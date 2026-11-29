@@ -3685,5 +3685,27 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-11-29T22:21:23.501Z"
+  },
+  {
+    "releaseKey": "full:0.0.219:0.0.219-1795991858587",
+    "version": "0.0.219",
+    "buildId": "0.0.219-1795991858587",
+    "channel": "full",
+    "title": "Versión 0.0.219",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "La migración de transferencias copia los permisos de inventario sin duplicarlos.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      },
+      {
+        "scope": "frontend",
+        "message": "El planificador muestra la semana en una sola franja, sin huecos entre los días.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-11-29T22:37:38.587Z"
   }
 ];

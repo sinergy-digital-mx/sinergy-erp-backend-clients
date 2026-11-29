@@ -3254,6 +3254,36 @@
       "version": "0.0.218",
       "shippedAt": "2026-11-29T14:22:31-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261129-142337",
+      "at": "2026-11-29T14:23:37-08:00",
+      "scope": "backend",
+      "message": "La migración de transferencias copia los permisos de inventario sin duplicarlos.",
+      "status": "shipped",
+      "version": "0.0.219",
+      "shippedAt": "2026-11-29T14:38:39-08:00",
+      "module": "inventory"
+    },
+    {
+      "id": "20261129-143704",
+      "at": "2026-11-29T14:37:04-08:00",
+      "scope": "frontend",
+      "message": "El planificador muestra la semana en una sola franja, sin huecos entre los días.",
+      "status": "shipped",
+      "version": "0.0.219",
+      "shippedAt": "2026-11-29T14:38:39-08:00",
+      "module": "logistics"
+    },
+    {
+      "id": "20261129-143801",
+      "at": "2026-11-29T14:38:01-08:00",
+      "scope": "frontend",
+      "message": "En transferencias el folio ya no va subrayado, varios productos se resumen con lista al pasar el cursor, la ruta es sucursal a sucursal con la razón social corta, el estado usa badge y la fecha es Ago 23 26.",
+      "status": "shipped",
+      "version": "0.0.219",
+      "shippedAt": "2026-11-29T14:38:39-08:00",
+      "module": "inventory"
     }
   ]
 }

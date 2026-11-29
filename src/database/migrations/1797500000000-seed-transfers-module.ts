@@ -54,25 +54,28 @@ export class SeedTransfersModule1797500000000 implements MigrationInterface {
 
     await queryRunner.query(`
       INSERT INTO rbac_role_permissions (id, role_id, permission_id, created_at)
-      SELECT UUID(), src.role_id, dest.id, NOW()
-      FROM rbac_role_permissions src
-      JOIN rbac_permissions inv ON inv.id = src.permission_id
-      JOIN modules inv_mod ON inv_mod.id = inv.module_id AND inv_mod.code = 'inventory'
-      JOIN rbac_permissions dest ON dest.module_id = (
-        SELECT id FROM modules WHERE code = 'transfers' LIMIT 1
-      )
-      WHERE (
-        (
-          LOWER(inv.action) IN ('read', 'viewmenu')
-          AND dest.action IN ('ViewMenu', 'Read')
-        ) OR (
-          LOWER(inv.action) IN ('transfer', 'create', 'write', 'update')
-          AND dest.action IN ('Create', 'Update', 'ViewMenu', 'Read')
+      SELECT UUID(), pairs.role_id, pairs.permission_id, NOW()
+      FROM (
+        SELECT DISTINCT src.role_id, dest.id AS permission_id
+        FROM rbac_role_permissions src
+        JOIN rbac_permissions inv ON inv.id = src.permission_id
+        JOIN modules inv_mod ON inv_mod.id = inv.module_id AND inv_mod.code = 'inventory'
+        JOIN rbac_permissions dest ON dest.module_id = (
+          SELECT id FROM modules WHERE code = 'transfers' LIMIT 1
         )
-      )
-      AND NOT EXISTS (
+        WHERE (
+          (
+            LOWER(inv.action) IN ('read', 'viewmenu')
+            AND dest.action IN ('ViewMenu', 'Read')
+          ) OR (
+            LOWER(inv.action) IN ('transfer', 'create', 'write', 'update')
+            AND dest.action IN ('Create', 'Update', 'ViewMenu', 'Read')
+          )
+        )
+      ) pairs
+      WHERE NOT EXISTS (
         SELECT 1 FROM rbac_role_permissions rp
-        WHERE rp.role_id = src.role_id AND rp.permission_id = dest.id
+        WHERE rp.role_id = pairs.role_id AND rp.permission_id = pairs.permission_id
       );
     `);
 

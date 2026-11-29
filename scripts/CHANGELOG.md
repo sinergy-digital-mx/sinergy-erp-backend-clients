@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Noviembre 2026
 
+#### Versión 0.0.219 · 29 nov
+
+- Inventario · La migración de transferencias copia los permisos de inventario sin duplicarlos.
+- Logística · El planificador muestra la semana en una sola franja, sin huecos entre los días.
+- Inventario · En transferencias el folio ya no va subrayado, varios productos se resumen con lista al pasar el cursor, la ruta es sucursal a sucursal con la razón social corta, el estado usa badge y la fecha es Ago 23 26.
+
 #### Versión 0.0.218 · 29 nov
 
 - Logística · El planificador semanal acomoda las órdenes de envío por día y orden de armado, y queda prendido en Verdulería.

@@ -13,3 +13,7 @@ PATCH /tenant/planner/placements
 ```
 
 `planned_date` null regresa la orden a la bandeja. Permisos: ViewMenu, Read, Update.
+
+## 2026-11-29
+
+La semana es una sola franja a todo el alto. Los días van pegados, con encabezado de una línea (`LUN 23`) y la orden en dos renglones.

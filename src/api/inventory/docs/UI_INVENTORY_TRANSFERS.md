@@ -1,5 +1,9 @@
 # Transferencias de Inventario — Guía para UI
 
+## 2026-11-29 — Listado más corto
+
+El folio ya no va subrayado. Con varios productos la celda muestra solo «N productos»; la lista (nombre, cantidad y SKU) aparece al pasar el cursor. La ruta es sucursal → sucursal, con la razón social en clave corta del RFC (MZN) debajo de cada sucursal. El estado usa el badge del detalle. La fecha es compacta: Ago 23 26.
+
 ## 2026-11-25 — Módulo propio, listado y PDF
 
 Transferencias sale del menú de Inventario y queda en el menú principal (`/transfers`). El permiso es `Transfer:ViewMenu` / `Read` / `Create` / `Update`. Quien ya tenía inventario conserva el acceso. El listado cabe en el viewport: folio, producto, sucursal origen → sucursal destino, estado y fecha. El PDF abre con **sucursal origen → sucursal destino**; el almacén queda como dato secundario.
@@ -409,7 +413,7 @@ Catálogo de filtros: `GET /api/tenant/inventory/locations` (igual que el listad
 
 | Folio | Producto | Cantidad | Origen | Destino | Usuario | Fecha |
 
-Si `products_count > 1`, la celda de producto muestra «N productos» y los nombres; la cantidad lista el total de cada uno (no sumes piezas con kilogramos).
+Si `products_count > 1`, la celda muestra solo «N productos». El detalle de cada uno (nombre, cantidad y unidad, SKU) sale al pasar el cursor. No sumes piezas con kilogramos.
 |-------|----------|----------|--------|---------|---------|-------|
 
 **Origen / Destino** — celda de 3 líneas, no un string plano:
