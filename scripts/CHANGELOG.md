@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Noviembre 2026
 
+#### Versión 0.0.218 · 29 nov
+
+- Logística · El planificador semanal acomoda las órdenes de envío por día y orden de armado, y queda prendido en Verdulería.
+
 #### Versión 0.0.217 · 27 nov
 
 - Logística · Choferes, flota, calendario y viajes filtran por sucursal: entra la principal y el viaje se ve si esa sucursal es origen o destino.

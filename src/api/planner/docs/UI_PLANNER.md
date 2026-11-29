@@ -1,0 +1,15 @@
+# UI — Planificador
+
+## 2026-11-29
+
+Módulo opcional. Nace apagado. La migración lo prende solo en Verdulería (`tenant_modules.is_enabled`). Otro cliente se prende en ese mismo registro, sin código nuevo.
+
+Semana de lunes a domingo. Las órdenes con envío y estatus Creada, En Selección, Lista para entrega o En cola entran a la bandeja si su fecha tentativa cae en la semana y todavía no tienen día. Arrastrar fija el día y el orden de armado. La fecha tentativa de la orden no cambia.
+
+```
+GET /tenant/planner/week?from=2026-11-23
+PATCH /tenant/planner/placements
+{ "placements": [{ "sales_order_id": "...", "planned_date": "2026-11-25", "sort_order": 0 }] }
+```
+
+`planned_date` null regresa la orden a la bandeja. Permisos: ViewMenu, Read, Update.

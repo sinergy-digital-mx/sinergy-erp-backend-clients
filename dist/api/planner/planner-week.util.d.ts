@@ -1,0 +1,30 @@
+export declare const PLANNER_TIME_ZONE = "America/Tijuana";
+export declare const PLANNER_ELIGIBLE_STATUSES: readonly ["Creada", "En Selección", "Lista para entrega", "En cola"];
+export interface PlannerCard {
+    sales_order_id: string;
+    folio: string;
+    customer_name: string;
+    city: string | null;
+    general_status: string;
+    tentative_date: string | null;
+    route_code: string | null;
+    route_name: string | null;
+    sort_order: number | null;
+    planned_date: string | null;
+}
+export interface PlannerWeekBucket {
+    week_start: string;
+    week_end: string;
+    outside_count: number;
+    unscheduled: PlannerCard[];
+    days: {
+        date: string;
+        items: PlannerCard[];
+    }[];
+}
+export declare function isRealIsoDate(value: string): boolean;
+export declare function addIsoDays(iso: string, days: number): string;
+export declare function mondayOf(iso: string): string;
+export declare function todayInTimeZone(now: Date, timeZone?: string): string;
+export declare function weekDaysFrom(anchorIso: string): string[];
+export declare function bucketPlannerWeek(rows: PlannerCard[], days: string[]): PlannerWeekBucket;

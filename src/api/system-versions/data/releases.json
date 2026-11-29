@@ -3660,5 +3660,21 @@
       }
     ],
     "releasedAt": "2026-11-28T03:44:18.042Z"
+  },
+  {
+    "releaseKey": "full:0.0.218:0.0.218-1795990883501",
+    "version": "0.0.218",
+    "buildId": "0.0.218-1795990883501",
+    "channel": "full",
+    "title": "Versión 0.0.218",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "El planificador semanal acomoda las órdenes de envío por día y orden de armado, y queda prendido en Verdulería.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-11-29T22:21:23.501Z"
   }
 ]

@@ -3244,6 +3244,16 @@
       "version": "0.0.217",
       "shippedAt": "2026-11-27T19:45:27-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261129-011302",
+      "at": "2026-11-29T01:13:02-08:00",
+      "scope": "both",
+      "message": "El planificador semanal acomoda las órdenes de envío por día y orden de armado, y queda prendido en Verdulería.",
+      "status": "shipped",
+      "version": "0.0.218",
+      "shippedAt": "2026-11-29T14:22:31-08:00",
+      "module": "logistics"
     }
   ]
 }
