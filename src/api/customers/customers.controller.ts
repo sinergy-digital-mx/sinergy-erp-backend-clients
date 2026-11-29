@@ -125,6 +125,19 @@ export class CustomersController {
         );
     }
 
+    @Put(':id/default-route')
+    @RequirePermissions({ entityType: 'customers', action: 'Update' })
+    @ApiOperation({ summary: 'Asignar la ruta habitual del cliente' })
+    setDefaultRoute(
+        @Param('id') id: string,
+        @Body() body: { route_id?: string | null },
+        @Req() req,
+    ) {
+        const tenantId = req.user.tenant_id ?? req.user.tenantId;
+        const routeId = body?.route_id ?? null;
+        return this.customersService.setDefaultRoute(Number(id), tenantId, routeId);
+    }
+
     @Put(':id')
     @RequirePermissions({ entityType: 'customers', action: 'Update' })
     @ApiOperation({ summary: 'Update an existing customer' })

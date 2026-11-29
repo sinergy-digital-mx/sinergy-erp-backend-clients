@@ -15,6 +15,7 @@ import { User } from '../../entities/users/user.entity';
 import { CustomerGroupsService } from './customer-groups.service';
 import { CustomerCreditService } from './services/customer-credit.service';
 import { CustomerAssignmentService } from './services/customer-assignment.service';
+import { LogisticsRoutesService } from '../logistics-routes/logistics-routes.service';
 import { UpsertCustomerCreditsDto } from './dto/upsert-customer-credit.dto';
 export type CustomerDuplicateMatchReason = 'email' | 'phone' | 'name' | 'rfc';
 export interface CustomerDuplicateMatch {
@@ -61,7 +62,8 @@ export declare class CustomersService {
     private readonly customerGroupsService;
     private readonly customerCreditService;
     private readonly customerAssignmentService;
-    constructor(customerRepo: Repository<Customer>, statusRepo: Repository<CustomerStatus>, warehouseRepo: Repository<Warehouse>, billingBranchRepo: Repository<BillingBranch>, fiscalConfigRepo: Repository<FiscalConfiguration>, userRepo: Repository<User>, addressRepo: Repository<CustomerAddress>, salesOrderRepo: Repository<SalesOrder>, customerGroupsService: CustomerGroupsService, customerCreditService: CustomerCreditService, customerAssignmentService: CustomerAssignmentService);
+    private readonly logisticsRoutes;
+    constructor(customerRepo: Repository<Customer>, statusRepo: Repository<CustomerStatus>, warehouseRepo: Repository<Warehouse>, billingBranchRepo: Repository<BillingBranch>, fiscalConfigRepo: Repository<FiscalConfiguration>, userRepo: Repository<User>, addressRepo: Repository<CustomerAddress>, salesOrderRepo: Repository<SalesOrder>, customerGroupsService: CustomerGroupsService, customerCreditService: CustomerCreditService, customerAssignmentService: CustomerAssignmentService, logisticsRoutes: LogisticsRoutesService);
     private resolveDefaultStatus;
     findAllStatuses(): Promise<CustomerStatus[]>;
     create(dto: CreateCustomerDto, tenantId: string, currentUserId?: string): Promise<{
@@ -109,6 +111,10 @@ export declare class CustomersService {
         warehouse_id?: string;
         auto_generate_invoice?: boolean;
     } & Customer>;
+    setDefaultRoute(id: number, tenantId: string, routeId: string | null): Promise<{
+        id: number;
+        default_route_id: string | null;
+    }>;
     update(id: number, dto: UpdateCustomerDto, tenantId: string, currentUserId?: string): Promise<{
         assignment_history: import("../../common/utils/assignment-change.util").AssignmentHistoryRow[];
         credits: import("./utils/customer-credit.util").CustomerCreditFiscalSnapshot[];

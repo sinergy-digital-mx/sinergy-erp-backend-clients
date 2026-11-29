@@ -28,6 +28,14 @@ let LogisticsRoutesController = class LogisticsRoutesController {
         this.assertCanRead(req.user);
         return this.routes.list(req.user.tenant_id, active === '1' || active === 'true');
     }
+    searchCustomers(search, req) {
+        this.assertCanRead(req.user);
+        return this.routes.searchCustomers(req.user.tenant_id, search || '');
+    }
+    customers(id, req) {
+        this.assertCanRead(req.user);
+        return this.routes.customersOnRoute(req.user.tenant_id, id);
+    }
     create(dto, req) {
         this.assertCanWrite(req.user);
         return this.routes.create(req.user.tenant_id, dto);
@@ -69,6 +77,24 @@ __decorate([
     __metadata("design:paramtypes", [Object, Object]),
     __metadata("design:returntype", void 0)
 ], LogisticsRoutesController.prototype, "list", null);
+__decorate([
+    (0, common_1.Get)('assignable-customers'),
+    (0, swagger_1.ApiOperation)({ summary: 'Buscar clientes para asignarles ruta' }),
+    __param(0, (0, common_1.Query)('search')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", void 0)
+], LogisticsRoutesController.prototype, "searchCustomers", null);
+__decorate([
+    (0, common_1.Get)(':id/customers'),
+    (0, swagger_1.ApiOperation)({ summary: 'Clientes que tienen esta ruta habitual' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], LogisticsRoutesController.prototype, "customers", null);
 __decorate([
     (0, common_1.Post)(),
     (0, swagger_1.ApiOperation)({ summary: 'Crear ruta de reparto' }),

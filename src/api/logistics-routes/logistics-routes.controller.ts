@@ -31,6 +31,20 @@ export class LogisticsRoutesController {
     return this.routes.list(req.user.tenant_id, active === '1' || active === 'true');
   }
 
+  @Get('assignable-customers')
+  @ApiOperation({ summary: 'Buscar clientes para asignarles ruta' })
+  searchCustomers(@Query('search') search: string | undefined, @Req() req: any) {
+    this.assertCanRead(req.user);
+    return this.routes.searchCustomers(req.user.tenant_id, search || '');
+  }
+
+  @Get(':id/customers')
+  @ApiOperation({ summary: 'Clientes que tienen esta ruta habitual' })
+  customers(@Param('id') id: string, @Req() req: any) {
+    this.assertCanRead(req.user);
+    return this.routes.customersOnRoute(req.user.tenant_id, id);
+  }
+
   @Post()
   @ApiOperation({ summary: 'Crear ruta de reparto' })
   create(@Body() dto: UpsertLogisticsRouteDto, @Req() req: any) {

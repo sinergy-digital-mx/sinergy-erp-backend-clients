@@ -3707,5 +3707,21 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-11-29T22:37:38.587Z"
+  },
+  {
+    "releaseKey": "full:0.0.220:0.0.220-1795995506708",
+    "version": "0.0.220",
+    "buildId": "0.0.220-1795995506708",
+    "channel": "full",
+    "title": "Versión 0.0.220",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "En logística las rutas se listan y se asignan al cliente, y las órdenes de envío entran al planificador en su fecha de entrega.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-11-29T23:38:26.708Z"
   }
 ];

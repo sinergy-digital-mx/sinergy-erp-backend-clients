@@ -80,11 +80,15 @@ function bucketPlannerWeek(rows, days) {
         }
         if (row.planned_date)
             continue;
-        const inWeek = !row.tentative_date || (row.tentative_date >= start && row.tentative_date <= end);
-        if (inWeek)
+        if (row.has_placement || !row.tentative_date) {
             unscheduled.push(row);
-        else
-            outsideCount += 1;
+            continue;
+        }
+        if (row.tentative_date >= start && row.tentative_date <= end) {
+            byDay.get(row.tentative_date)?.push(row);
+            continue;
+        }
+        outsideCount += 1;
     }
     unscheduled.sort(compareInbox);
     for (const items of byDay.values())

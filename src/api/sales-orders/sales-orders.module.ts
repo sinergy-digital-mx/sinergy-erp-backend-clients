@@ -48,6 +48,7 @@ import { CustomerDebtLedgerModule } from '../accounting/customer-debt-ledger.mod
 import { ExchangeRateModule } from '../exchange-rate/exchange-rate.module';
 import { WhatsappModule } from '../whatsapp/whatsapp.module';
 import { CustomersModule } from '../customers/customers.module';
+import { LogisticsRoutesModule } from '../logistics-routes/logistics-routes.module';
 
 @Module({
   imports: [
@@ -86,6 +87,7 @@ import { CustomersModule } from '../customers/customers.module';
     ExchangeRateModule,
     WhatsappModule,
     CustomersModule,
+    LogisticsRoutesModule,
   ],
   controllers: [SalesOrderController],
   providers: [

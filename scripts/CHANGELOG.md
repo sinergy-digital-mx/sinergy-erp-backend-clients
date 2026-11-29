@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Noviembre 2026
 
+#### Versión 0.0.220 · 29 nov
+
+- Logística · En logística las rutas se listan y se asignan al cliente, y las órdenes de envío entran al planificador en su fecha de entrega.
+
 #### Versión 0.0.219 · 29 nov
 
 - Inventario · La migración de transferencias copia los permisos de inventario sin duplicarlos.

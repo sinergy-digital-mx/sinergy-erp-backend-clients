@@ -22,6 +22,7 @@ interface PlannerSqlRow {
   route_name: string | null;
   sort_order: number | string | null;
   planned_date: string | Date | null;
+  has_placement: number | boolean | null;
 }
 
 @Injectable()
@@ -120,6 +121,7 @@ export class PlannerService {
       route_name: blankToNull(row.route_name),
       sort_order: row.sort_order == null || row.sort_order === '' ? null : Number(row.sort_order),
       planned_date: asIsoDate(row.planned_date),
+      has_placement: Number(row.has_placement) === 1 || row.has_placement === true,
     };
   }
 }
@@ -178,6 +180,7 @@ const WEEK_SQL = `
     DATE_FORMAT(COALESCE(so.estimated_delivery_date, so.expected_delivery_date), '%Y-%m-%d') AS tentative_date,
     DATE_FORMAT(pp.planned_date, '%Y-%m-%d') AS planned_date,
     pp.sort_order,
+    (pp.id IS NOT NULL) AS has_placement,
     lr.code AS route_code,
     lr.name AS route_name
   FROM inv_s_sales_orders so

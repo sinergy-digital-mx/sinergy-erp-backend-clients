@@ -11,6 +11,7 @@ function card(partial: Partial<PlannerCard> & Pick<PlannerCard, 'sales_order_id'
     route_name: null,
     sort_order: null,
     planned_date: null,
+    has_placement: false,
     ...partial,
   };
 }
@@ -35,7 +36,7 @@ describe('planner week', () => {
     ]);
   });
 
-  it('keeps unplaced orders of the week in the inbox and counts the rest', () => {
+  it('places an order on its delivery date unless it was pulled back to the inbox', () => {
     const days = weekDaysFrom('2026-11-23');
     const bucket = bucketPlannerWeek(
       [
@@ -67,9 +68,9 @@ describe('planner week', () => {
       days,
     );
 
-    expect(bucket.unscheduled.map((item) => item.folio)).toEqual(['A', 'B', 'D']);
+    expect(bucket.unscheduled.map((item) => item.folio)).toEqual(['D']);
     expect(bucket.outside_count).toBe(1);
     expect(bucket.days[1].items.map((item) => item.folio)).toEqual(['F', 'E']);
-    expect(bucket.days[0].items).toEqual([]);
+    expect(bucket.days[2].items.map((item) => item.folio)).toEqual(['A', 'B']);
   });
 });

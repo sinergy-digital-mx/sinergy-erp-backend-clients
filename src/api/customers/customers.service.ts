@@ -29,6 +29,7 @@ import {
 } from './utils/fiscal-domicile.util';
 import { CustomerCreditService } from './services/customer-credit.service';
 import { CustomerAssignmentService } from './services/customer-assignment.service';
+import { LogisticsRoutesService } from '../logistics-routes/logistics-routes.service';
 import { getFiscalInvoiceReadiness } from './utils/fiscal-invoice-readiness.util';
 import { mapCustomerCheckoutFields } from './utils/map-customer-checkout.util';
 import { buildCreditSnapshot, extractCreditPatchFromBody } from './utils/customer-credit.util';
@@ -117,6 +118,7 @@ export class CustomersService {
         private readonly customerGroupsService: CustomerGroupsService,
         private readonly customerCreditService: CustomerCreditService,
         private readonly customerAssignmentService: CustomerAssignmentService,
+        private readonly logisticsRoutes: LogisticsRoutesService,
     ) { }
 
     private async resolveDefaultStatus(): Promise<CustomerStatus> {
@@ -229,6 +231,15 @@ export class CustomersService {
         });
 
         return saved;
+    }
+
+    async setDefaultRoute(id: number, tenantId: string, routeId: string | null) {
+        const customer = await this.customerRepo.findOne({ where: { id, tenant_id: tenantId } });
+        if (!customer) throw new NotFoundException('Cliente no encontrado');
+        if (routeId) await this.logisticsRoutes.assertActive(tenantId, routeId);
+        customer.default_route_id = routeId;
+        await this.customerRepo.save(customer);
+        return { id: customer.id, default_route_id: customer.default_route_id };
     }
 
     async update(id: number, dto: UpdateCustomerDto, tenantId: string, currentUserId?: string) {

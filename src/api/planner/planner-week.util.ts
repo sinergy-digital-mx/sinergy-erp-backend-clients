@@ -18,6 +18,8 @@ export interface PlannerCard {
   route_name: string | null;
   sort_order: number | null;
   planned_date: string | null;
+  /** Fila en planner_placements. Si no hay, la fecha tentativa acomoda el día. */
+  has_placement: boolean;
 }
 
 export interface PlannerWeekBucket {
@@ -103,10 +105,15 @@ export function bucketPlannerWeek(rows: PlannerCard[], days: string[]): PlannerW
       continue;
     }
     if (row.planned_date) continue;
-    const inWeek =
-      !row.tentative_date || (row.tentative_date >= start && row.tentative_date <= end);
-    if (inWeek) unscheduled.push(row);
-    else outsideCount += 1;
+    if (row.has_placement || !row.tentative_date) {
+      unscheduled.push(row);
+      continue;
+    }
+    if (row.tentative_date >= start && row.tentative_date <= end) {
+      byDay.get(row.tentative_date)?.push(row);
+      continue;
+    }
+    outsideCount += 1;
   }
 
   unscheduled.sort(compareInbox);

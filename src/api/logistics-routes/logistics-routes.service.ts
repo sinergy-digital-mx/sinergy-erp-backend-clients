@@ -1,12 +1,25 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { QueryFailedError, Repository } from 'typeorm';
+import { DataSource, QueryFailedError, Repository } from 'typeorm';
 import { LogisticsRoute } from '../../entities/logistics/logistics-route.entity';
 import { Module } from '../../entities/rbac/module.entity';
 import { TenantModule } from '../../entities/rbac/tenant-module.entity';
 import { UpsertLogisticsRouteDto } from './dto/logistics-route.dto';
 
 const MODULE_CODE = 'logistics_routes';
+
+export interface RouteCustomerRow {
+  id: number;
+  name: string;
+  company_name: string | null;
+  city: string | null;
+}
+
+export interface RouteCustomerSearchRow extends RouteCustomerRow {
+  default_route_id: string | null;
+  route_name: string | null;
+  route_code: string | null;
+}
 
 @Injectable()
 export class LogisticsRoutesService {
@@ -17,6 +30,7 @@ export class LogisticsRoutesService {
     private readonly modules: Repository<Module>,
     @InjectRepository(TenantModule)
     private readonly tenantModules: Repository<TenantModule>,
+    private readonly dataSource: DataSource,
   ) {}
 
   async isEnabled(tenantId: string): Promise<boolean> {
@@ -56,12 +70,70 @@ export class LogisticsRoutesService {
     return enabled;
   }
 
-  async list(tenantId: string, activeOnly = false): Promise<LogisticsRoute[]> {
+  async list(tenantId: string, activeOnly = false): Promise<Array<LogisticsRoute & { customer_count: number }>> {
     if (!(await this.isEnabled(tenantId))) return [];
-    return this.routes.find({
+    const rows = await this.routes.find({
       where: { tenant_id: tenantId, ...(activeOnly ? { is_active: true } : {}) },
       order: { name: 'ASC' },
     });
+    const counts: { id: string; total: number | string }[] = await this.dataSource.query(
+      `
+      SELECT default_route_id AS id, COUNT(*) AS total
+      FROM customers
+      WHERE tenant_id = ? AND default_route_id IS NOT NULL
+      GROUP BY default_route_id
+      `,
+      [tenantId],
+    );
+    const byRoute = new Map(counts.map((row) => [row.id, Number(row.total)]));
+    return rows.map((row) => ({ ...row, customer_count: byRoute.get(row.id) ?? 0 }));
+  }
+
+  async customersOnRoute(tenantId: string, routeId: string): Promise<RouteCustomerRow[]> {
+    await this.assertEnabled(tenantId);
+    const route = await this.routes.findOne({ where: { id: routeId, tenant_id: tenantId } });
+    if (!route) throw new NotFoundException('Ruta no encontrada');
+    return this.dataSource.query(
+      `
+      SELECT
+        c.id,
+        COALESCE(NULLIF(TRIM(CONCAT_WS(' ', c.name, c.lastname)), ''), NULLIF(c.company_name, ''), c.name) AS name,
+        NULLIF(c.company_name, '') AS company_name,
+        NULLIF(c.fiscal_city, '') AS city
+      FROM customers c
+      WHERE c.tenant_id = ? AND c.default_route_id = ?
+      ORDER BY name
+      LIMIT 200
+      `,
+      [tenantId, routeId],
+    );
+  }
+
+  async searchCustomers(tenantId: string, search: string): Promise<RouteCustomerSearchRow[]> {
+    await this.assertEnabled(tenantId);
+    const term = `%${search.trim()}%`;
+    return this.dataSource.query(
+      `
+      SELECT
+        c.id,
+        COALESCE(NULLIF(TRIM(CONCAT_WS(' ', c.name, c.lastname)), ''), NULLIF(c.company_name, ''), c.name) AS name,
+        NULLIF(c.company_name, '') AS company_name,
+        NULLIF(c.fiscal_city, '') AS city,
+        c.default_route_id,
+        lr.name AS route_name,
+        lr.code AS route_code
+      FROM customers c
+      LEFT JOIN logistics_routes lr ON lr.id = c.default_route_id AND lr.tenant_id = c.tenant_id
+      WHERE c.tenant_id = ?
+        AND (
+          c.name LIKE ? OR c.lastname LIKE ? OR c.company_name LIKE ?
+          OR c.fiscal_razon_social LIKE ? OR c.fiscal_rfc LIKE ?
+        )
+      ORDER BY name
+      LIMIT 20
+      `,
+      [tenantId, term, term, term, term, term],
+    );
   }
 
   async create(tenantId: string, dto: UpsertLogisticsRouteDto): Promise<LogisticsRoute> {

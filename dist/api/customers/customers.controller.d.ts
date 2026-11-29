@@ -75,6 +75,12 @@ export declare class CustomersController {
         matches: import("./customers.service").CustomerDuplicateMatch[];
     }>;
     updateListSettings(dto: UpdateCustomerListSettingsDto, req: any): Promise<import("./utils/customer-list-settings.util").CustomerListSettings>;
+    setDefaultRoute(id: string, body: {
+        route_id?: string | null;
+    }, req: any): Promise<{
+        id: number;
+        default_route_id: string | null;
+    }>;
     update(id: string, dto: UpdateCustomerDto, req: any): Promise<{
         assignment_history: import("../../common/utils/assignment-change.util").AssignmentHistoryRow[];
         credits: import("./utils/customer-credit.util").CustomerCreditFiscalSnapshot[];

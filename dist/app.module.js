@@ -51,6 +51,7 @@ const shippings_module_1 = require("./api/shippings/shippings.module");
 const gps_tracking_module_1 = require("./api/gps-tracking/gps-tracking.module");
 const warehouse_control_module_1 = require("./api/warehouse-control/warehouse-control.module");
 const planner_module_1 = require("./api/planner/planner.module");
+const logistics_routes_module_1 = require("./api/logistics-routes/logistics-routes.module");
 const madereria_inventory_import_module_1 = require("./api/madereria-inventory-import/madereria-inventory-import.module");
 const self_invoice_module_1 = require("./api/self-invoice/self-invoice.module");
 const service_subscriptions_module_1 = require("./api/service-subscriptions/service-subscriptions.module");
@@ -105,6 +106,7 @@ exports.AppModule = AppModule = __decorate([
             gps_tracking_module_1.GpsTrackingModule,
             warehouse_control_module_1.WarehouseControlModule,
             planner_module_1.PlannerModule,
+            logistics_routes_module_1.LogisticsRoutesModule,
             madereria_inventory_import_module_1.MadereriaInventoryImportModule,
             self_invoice_module_1.SelfInvoiceModule,
             service_subscriptions_module_1.ServiceSubscriptionsModule,

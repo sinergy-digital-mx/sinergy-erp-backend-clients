@@ -49,6 +49,7 @@ const customer_assignment_service_1 = require("./services/customer-assignment.se
 const customer_list_settings_service_1 = require("./services/customer-list-settings.service");
 const customer_list_settings_entity_1 = require("../../entities/customers/customer-list-settings.entity");
 const exchange_rate_module_1 = require("../exchange-rate/exchange-rate.module");
+const logistics_routes_module_1 = require("../logistics-routes/logistics-routes.module");
 let CustomersModule = class CustomersModule {
 };
 exports.CustomersModule = CustomersModule;
@@ -82,6 +83,7 @@ exports.CustomersModule = CustomersModule = __decorate([
             ]),
             rbac_module_1.RBACModule,
             exchange_rate_module_1.ExchangeRateModule,
+            logistics_routes_module_1.LogisticsRoutesModule,
         ],
         providers: [
             customers_service_1.CustomersService,

@@ -3284,6 +3284,16 @@
       "version": "0.0.219",
       "shippedAt": "2026-11-29T14:38:39-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261129-153516",
+      "at": "2026-11-29T15:35:16-08:00",
+      "scope": "both",
+      "message": "En logística las rutas se listan y se asignan al cliente, y las órdenes de envío entran al planificador en su fecha de entrega.",
+      "status": "shipped",
+      "version": "0.0.220",
+      "shippedAt": "2026-11-29T15:39:36-08:00",
+      "module": "logistics"
     }
   ]
 }

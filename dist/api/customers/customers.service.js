@@ -30,6 +30,7 @@ const customer_groups_service_1 = require("./customer-groups.service");
 const fiscal_domicile_util_1 = require("./utils/fiscal-domicile.util");
 const customer_credit_service_1 = require("./services/customer-credit.service");
 const customer_assignment_service_1 = require("./services/customer-assignment.service");
+const logistics_routes_service_1 = require("../logistics-routes/logistics-routes.service");
 const fiscal_invoice_readiness_util_1 = require("./utils/fiscal-invoice-readiness.util");
 const map_customer_checkout_util_1 = require("./utils/map-customer-checkout.util");
 const customer_credit_util_1 = require("./utils/customer-credit.util");
@@ -52,7 +53,8 @@ let CustomersService = class CustomersService {
     customerGroupsService;
     customerCreditService;
     customerAssignmentService;
-    constructor(customerRepo, statusRepo, warehouseRepo, billingBranchRepo, fiscalConfigRepo, userRepo, addressRepo, salesOrderRepo, customerGroupsService, customerCreditService, customerAssignmentService) {
+    logisticsRoutes;
+    constructor(customerRepo, statusRepo, warehouseRepo, billingBranchRepo, fiscalConfigRepo, userRepo, addressRepo, salesOrderRepo, customerGroupsService, customerCreditService, customerAssignmentService, logisticsRoutes) {
         this.customerRepo = customerRepo;
         this.statusRepo = statusRepo;
         this.warehouseRepo = warehouseRepo;
@@ -64,6 +66,7 @@ let CustomersService = class CustomersService {
         this.customerGroupsService = customerGroupsService;
         this.customerCreditService = customerCreditService;
         this.customerAssignmentService = customerAssignmentService;
+        this.logisticsRoutes = logisticsRoutes;
     }
     async resolveDefaultStatus() {
         const active = await this.statusRepo.findOne({
@@ -148,6 +151,16 @@ let CustomersService = class CustomersService {
             changes: initialChanges,
         });
         return saved;
+    }
+    async setDefaultRoute(id, tenantId, routeId) {
+        const customer = await this.customerRepo.findOne({ where: { id, tenant_id: tenantId } });
+        if (!customer)
+            throw new common_1.NotFoundException('Cliente no encontrado');
+        if (routeId)
+            await this.logisticsRoutes.assertActive(tenantId, routeId);
+        customer.default_route_id = routeId;
+        await this.customerRepo.save(customer);
+        return { id: customer.id, default_route_id: customer.default_route_id };
     }
     async update(id, dto, tenantId, currentUserId) {
         const customer = await this.customerRepo.findOneOrFail({
@@ -986,7 +999,8 @@ exports.CustomersService = CustomersService = __decorate([
         typeorm_2.Repository,
         customer_groups_service_1.CustomerGroupsService,
         customer_credit_service_1.CustomerCreditService,
-        customer_assignment_service_1.CustomerAssignmentService])
+        customer_assignment_service_1.CustomerAssignmentService,
+        logistics_routes_service_1.LogisticsRoutesService])
 ], CustomersService);
 function toSatConstanciaUpdate(data) {
     const dto = {

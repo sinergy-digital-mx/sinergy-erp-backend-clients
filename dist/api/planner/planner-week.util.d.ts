@@ -11,6 +11,7 @@ export interface PlannerCard {
     route_name: string | null;
     sort_order: number | null;
     planned_date: string | null;
+    has_placement: boolean;
 }
 export interface PlannerWeekBucket {
     week_start: string;

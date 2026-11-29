@@ -47,6 +47,7 @@ const customer_debt_ledger_module_1 = require("../accounting/customer-debt-ledge
 const exchange_rate_module_1 = require("../exchange-rate/exchange-rate.module");
 const whatsapp_module_1 = require("../whatsapp/whatsapp.module");
 const customers_module_1 = require("../customers/customers.module");
+const logistics_routes_module_1 = require("../logistics-routes/logistics-routes.module");
 let SalesOrdersModule = class SalesOrdersModule {
 };
 exports.SalesOrdersModule = SalesOrdersModule;
@@ -88,6 +89,7 @@ exports.SalesOrdersModule = SalesOrdersModule = __decorate([
             exchange_rate_module_1.ExchangeRateModule,
             whatsapp_module_1.WhatsappModule,
             customers_module_1.CustomersModule,
+            logistics_routes_module_1.LogisticsRoutesModule,
         ],
         controllers: [sales_order_controller_1.SalesOrderController],
         providers: [

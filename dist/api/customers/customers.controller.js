@@ -81,6 +81,11 @@ let CustomersController = class CustomersController {
         }
         return this.listSettings.update(req.user.tenant_id ?? req.user.tenantId, req.user.id ?? req.user.user_id, dto);
     }
+    setDefaultRoute(id, body, req) {
+        const tenantId = req.user.tenant_id ?? req.user.tenantId;
+        const routeId = body?.route_id ?? null;
+        return this.customersService.setDefaultRoute(Number(id), tenantId, routeId);
+    }
     update(id, dto, req) {
         return this.customersService.update(Number(id), dto, req.user.tenantId, req.user.id ?? req.user.user_id);
     }
@@ -203,6 +208,17 @@ __decorate([
     __metadata("design:paramtypes", [update_customer_list_settings_dto_1.UpdateCustomerListSettingsDto, Object]),
     __metadata("design:returntype", void 0)
 ], CustomersController.prototype, "updateListSettings", null);
+__decorate([
+    (0, common_1.Put)(':id/default-route'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customers', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Asignar la ruta habitual del cliente' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", void 0)
+], CustomersController.prototype, "setDefaultRoute", null);
 __decorate([
     (0, common_1.Put)(':id'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customers', action: 'Update' }),

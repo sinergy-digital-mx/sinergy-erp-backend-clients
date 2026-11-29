@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository } from 'typeorm';
 import { SalesOrderCreationSettings } from '../../../entities/sales-orders/sales-order-creation-settings.entity';
+import { LogisticsRoutesService } from '../../logistics-routes/logistics-routes.service';
 import {
   normalizeSalesOrderCreationFields,
   SalesOrderCreationFields,
@@ -15,18 +16,24 @@ export class SalesOrderCreationSettingsService {
   constructor(
     @InjectRepository(SalesOrderCreationSettings)
     private readonly repo: Repository<SalesOrderCreationSettings>,
+    private readonly logisticsRoutes: LogisticsRoutesService,
   ) {}
 
-  async get(tenantId: string): Promise<{ fields: SalesOrderCreationFields }> {
-    try {
-      const row = await this.repo.findOne({ where: { tenant_id: tenantId } });
-      return { fields: normalizeSalesOrderCreationFields(row?.fields) };
-    } catch (error) {
-      if (this.isMissingTable(error)) {
-        return { fields: normalizeSalesOrderCreationFields(undefined) };
-      }
-      throw error;
-    }
+  async get(tenantId: string): Promise<{
+    fields: SalesOrderCreationFields;
+    routes_enabled: boolean;
+    routes: { id: string; name: string; code: string }[];
+  }> {
+    const fields = await this.readFields(tenantId);
+    const routesEnabled = await this.logisticsRoutes.isEnabled(tenantId);
+    const routes = routesEnabled
+      ? (await this.logisticsRoutes.list(tenantId, true)).map((route) => ({
+          id: route.id,
+          name: route.name,
+          code: route.code,
+        }))
+      : [];
+    return { fields, routes_enabled: routesEnabled, routes };
   }
 
   async update(
@@ -55,6 +62,16 @@ export class SalesOrderCreationSettingsService {
       if (this.isMissingTable(error)) {
         throw new BadRequestException(MISSING_TABLE_MESSAGE);
       }
+      throw error;
+    }
+  }
+
+  private async readFields(tenantId: string): Promise<SalesOrderCreationFields> {
+    try {
+      const row = await this.repo.findOne({ where: { tenant_id: tenantId } });
+      return normalizeSalesOrderCreationFields(row?.fields);
+    } catch (error) {
+      if (this.isMissingTable(error)) return normalizeSalesOrderCreationFields(undefined);
       throw error;
     }
   }

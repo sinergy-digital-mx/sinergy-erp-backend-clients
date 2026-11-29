@@ -41,6 +41,7 @@ import { CustomerAssignmentService } from './services/customer-assignment.servic
 import { CustomerListSettingsService } from './services/customer-list-settings.service';
 import { CustomerListSettings } from '../../entities/customers/customer-list-settings.entity';
 import { ExchangeRateModule } from '../exchange-rate/exchange-rate.module';
+import { LogisticsRoutesModule } from '../logistics-routes/logistics-routes.module';
 
 @Module({
     imports: [
@@ -71,6 +72,7 @@ import { ExchangeRateModule } from '../exchange-rate/exchange-rate.module';
         ]),
         RBACModule,
         ExchangeRateModule,
+        LogisticsRoutesModule,
     ],
     providers: [
         CustomersService,

@@ -17,24 +17,27 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const sales_order_creation_settings_entity_1 = require("../../../entities/sales-orders/sales-order-creation-settings.entity");
+const logistics_routes_service_1 = require("../../logistics-routes/logistics-routes.service");
 const sales_order_creation_settings_util_1 = require("../utils/sales-order-creation-settings.util");
 const MISSING_TABLE_MESSAGE = 'Falta aplicar la actualización de base de datos de la configuración de órdenes de venta.';
 let SalesOrderCreationSettingsService = class SalesOrderCreationSettingsService {
     repo;
-    constructor(repo) {
+    logisticsRoutes;
+    constructor(repo, logisticsRoutes) {
         this.repo = repo;
+        this.logisticsRoutes = logisticsRoutes;
     }
     async get(tenantId) {
-        try {
-            const row = await this.repo.findOne({ where: { tenant_id: tenantId } });
-            return { fields: (0, sales_order_creation_settings_util_1.normalizeSalesOrderCreationFields)(row?.fields) };
-        }
-        catch (error) {
-            if (this.isMissingTable(error)) {
-                return { fields: (0, sales_order_creation_settings_util_1.normalizeSalesOrderCreationFields)(undefined) };
-            }
-            throw error;
-        }
+        const fields = await this.readFields(tenantId);
+        const routesEnabled = await this.logisticsRoutes.isEnabled(tenantId);
+        const routes = routesEnabled
+            ? (await this.logisticsRoutes.list(tenantId, true)).map((route) => ({
+                id: route.id,
+                name: route.name,
+                code: route.code,
+            }))
+            : [];
+        return { fields, routes_enabled: routesEnabled, routes };
     }
     async update(tenantId, userId, rawFields) {
         const fields = (0, sales_order_creation_settings_util_1.normalizeSalesOrderCreationFields)(rawFields);
@@ -61,6 +64,17 @@ let SalesOrderCreationSettingsService = class SalesOrderCreationSettingsService 
             throw error;
         }
     }
+    async readFields(tenantId) {
+        try {
+            const row = await this.repo.findOne({ where: { tenant_id: tenantId } });
+            return (0, sales_order_creation_settings_util_1.normalizeSalesOrderCreationFields)(row?.fields);
+        }
+        catch (error) {
+            if (this.isMissingTable(error))
+                return (0, sales_order_creation_settings_util_1.normalizeSalesOrderCreationFields)(undefined);
+            throw error;
+        }
+    }
     isMissingTable(error) {
         if (!(error instanceof typeorm_2.QueryFailedError))
             return false;
@@ -72,6 +86,7 @@ exports.SalesOrderCreationSettingsService = SalesOrderCreationSettingsService;
 exports.SalesOrderCreationSettingsService = SalesOrderCreationSettingsService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, typeorm_1.InjectRepository)(sales_order_creation_settings_entity_1.SalesOrderCreationSettings)),
-    __metadata("design:paramtypes", [typeorm_2.Repository])
+    __metadata("design:paramtypes", [typeorm_2.Repository,
+        logistics_routes_service_1.LogisticsRoutesService])
 ], SalesOrderCreationSettingsService);
 //# sourceMappingURL=sales-order-creation-settings.service.js.map

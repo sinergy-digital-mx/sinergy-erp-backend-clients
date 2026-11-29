@@ -24,10 +24,12 @@ let LogisticsRoutesService = class LogisticsRoutesService {
     routes;
     modules;
     tenantModules;
-    constructor(routes, modules, tenantModules) {
+    dataSource;
+    constructor(routes, modules, tenantModules, dataSource) {
         this.routes = routes;
         this.modules = modules;
         this.tenantModules = tenantModules;
+        this.dataSource = dataSource;
     }
     async isEnabled(tenantId) {
         try {
@@ -69,10 +71,58 @@ let LogisticsRoutesService = class LogisticsRoutesService {
     async list(tenantId, activeOnly = false) {
         if (!(await this.isEnabled(tenantId)))
             return [];
-        return this.routes.find({
+        const rows = await this.routes.find({
             where: { tenant_id: tenantId, ...(activeOnly ? { is_active: true } : {}) },
             order: { name: 'ASC' },
         });
+        const counts = await this.dataSource.query(`
+      SELECT default_route_id AS id, COUNT(*) AS total
+      FROM customers
+      WHERE tenant_id = ? AND default_route_id IS NOT NULL
+      GROUP BY default_route_id
+      `, [tenantId]);
+        const byRoute = new Map(counts.map((row) => [row.id, Number(row.total)]));
+        return rows.map((row) => ({ ...row, customer_count: byRoute.get(row.id) ?? 0 }));
+    }
+    async customersOnRoute(tenantId, routeId) {
+        await this.assertEnabled(tenantId);
+        const route = await this.routes.findOne({ where: { id: routeId, tenant_id: tenantId } });
+        if (!route)
+            throw new common_1.NotFoundException('Ruta no encontrada');
+        return this.dataSource.query(`
+      SELECT
+        c.id,
+        COALESCE(NULLIF(TRIM(CONCAT_WS(' ', c.name, c.lastname)), ''), NULLIF(c.company_name, ''), c.name) AS name,
+        NULLIF(c.company_name, '') AS company_name,
+        NULLIF(c.fiscal_city, '') AS city
+      FROM customers c
+      WHERE c.tenant_id = ? AND c.default_route_id = ?
+      ORDER BY name
+      LIMIT 200
+      `, [tenantId, routeId]);
+    }
+    async searchCustomers(tenantId, search) {
+        await this.assertEnabled(tenantId);
+        const term = `%${search.trim()}%`;
+        return this.dataSource.query(`
+      SELECT
+        c.id,
+        COALESCE(NULLIF(TRIM(CONCAT_WS(' ', c.name, c.lastname)), ''), NULLIF(c.company_name, ''), c.name) AS name,
+        NULLIF(c.company_name, '') AS company_name,
+        NULLIF(c.fiscal_city, '') AS city,
+        c.default_route_id,
+        lr.name AS route_name,
+        lr.code AS route_code
+      FROM customers c
+      LEFT JOIN logistics_routes lr ON lr.id = c.default_route_id AND lr.tenant_id = c.tenant_id
+      WHERE c.tenant_id = ?
+        AND (
+          c.name LIKE ? OR c.lastname LIKE ? OR c.company_name LIKE ?
+          OR c.fiscal_razon_social LIKE ? OR c.fiscal_rfc LIKE ?
+        )
+      ORDER BY name
+      LIMIT 20
+      `, [tenantId, term, term, term, term, term]);
     }
     async create(tenantId, dto) {
         await this.assertEnabled(tenantId);
@@ -156,6 +206,7 @@ exports.LogisticsRoutesService = LogisticsRoutesService = __decorate([
     __param(2, (0, typeorm_1.InjectRepository)(tenant_module_entity_1.TenantModule)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
         typeorm_2.Repository,
-        typeorm_2.Repository])
+        typeorm_2.Repository,
+        typeorm_2.DataSource])
 ], LogisticsRoutesService);
 //# sourceMappingURL=logistics-routes.service.js.map

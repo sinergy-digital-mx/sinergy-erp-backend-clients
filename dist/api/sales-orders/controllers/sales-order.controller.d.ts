@@ -37,6 +37,12 @@ export declare class SalesOrderController {
     }>;
     getCreationSettings(req: any): Promise<{
         fields: import("../utils/sales-order-creation-settings.util").SalesOrderCreationFields;
+        routes_enabled: boolean;
+        routes: {
+            id: string;
+            name: string;
+            code: string;
+        }[];
     }>;
     updateCreationSettings(dto: UpdateSalesOrderCreationSettingsDto, req: any): Promise<{
         fields: import("../utils/sales-order-creation-settings.util").SalesOrderCreationFields;

@@ -11,6 +11,8 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const logistics_route_entity_1 = require("../../entities/logistics/logistics-route.entity");
 const rbac_1 = require("../../entities/rbac");
+const auth_module_1 = require("../auth/auth.module");
+const rbac_module_1 = require("../rbac/rbac.module");
 const logistics_routes_controller_1 = require("./logistics-routes.controller");
 const logistics_routes_service_1 = require("./logistics-routes.service");
 let LogisticsRoutesModule = class LogisticsRoutesModule {
@@ -18,7 +20,11 @@ let LogisticsRoutesModule = class LogisticsRoutesModule {
 exports.LogisticsRoutesModule = LogisticsRoutesModule;
 exports.LogisticsRoutesModule = LogisticsRoutesModule = __decorate([
     (0, common_1.Module)({
-        imports: [typeorm_1.TypeOrmModule.forFeature([logistics_route_entity_1.LogisticsRoute, rbac_1.Module, rbac_1.TenantModule])],
+        imports: [
+            typeorm_1.TypeOrmModule.forFeature([logistics_route_entity_1.LogisticsRoute, rbac_1.Module, rbac_1.TenantModule]),
+            auth_module_1.AuthModule,
+            rbac_module_1.RBACModule,
+        ],
         controllers: [logistics_routes_controller_1.LogisticsRoutesController],
         providers: [logistics_routes_service_1.LogisticsRoutesService],
         exports: [logistics_routes_service_1.LogisticsRoutesService],
