@@ -3769,6 +3769,40 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-11-30T01:57:04.753Z"
+    },
+    {
+        "releaseKey": "full:0.0.224:0.0.224-1796018358683",
+        "version": "0.0.224",
+        "buildId": "0.0.224-1796018358683",
+        "channel": "full",
+        "title": "Versión 0.0.224",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "En el planificador la columna Sin acomodar queda más angosta que los días.",
+                "module": "logistics",
+                "moduleLabel": "Logística"
+            },
+            {
+                "scope": "frontend",
+                "message": "En el planificador la tarjeta muestra el nombre de la ruta, sin la ciudad.",
+                "module": "logistics",
+                "moduleLabel": "Logística"
+            },
+            {
+                "scope": "frontend",
+                "message": "En el detalle de la orden, una pantalla de 1920 lo abre al 95% y un monitor más grande no lo pasa de ese tamaño.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            },
+            {
+                "scope": "frontend",
+                "message": "En el detalle de la orden la tabla de productos llega al botón Agregar producto, y el modal de ruta usa el mismo diálogo.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            }
+        ],
+        "releasedAt": "2026-11-30T05:59:18.683Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

@@ -6,7 +6,11 @@ En el detalle, el bloque TOTALES ya no muestra «Esta orden es en MXN» ni «Est
 
 El bloque de fechas ya no lleva el título FECHAS y las filas quedan un poco más compactas.
 
-Desde 1800px de ancho el detalle de la orden se queda en 1560px y la tabla de productos en 1080px, para que las filas no se estiren en un monitor grande.
+## 2026-11-29 — Tamaño del detalle
+
+En una pantalla de 1920×1080 el detalle de la orden ocupa cerca del 95% del alto y del ancho. En un monitor más grande no pasa de ese mismo tamaño (1824×1026).
+
+La tabla de productos llega al mismo borde derecho que el botón Agregar producto. El modal de ruta usa el mismo encabezado, cuerpo y pie que el resto de los diálogos.
 
 ## 2026-11-26 — El detalle respondía 500
 

@@ -12,6 +12,13 @@ No hay solicitudes pendientes de deploy.
 
 ### Noviembre 2026
 
+#### Versión 0.0.224 · 29 nov
+
+- Logística · En el planificador la columna Sin acomodar queda más angosta que los días.
+- Logística · En el planificador la tarjeta muestra el nombre de la ruta, sin la ciudad.
+- Órdenes de venta · En el detalle de la orden, una pantalla de 1920 lo abre al 95% y un monitor más grande no lo pasa de ese tamaño.
+- Órdenes de venta · En el detalle de la orden la tabla de productos llega al botón Agregar producto, y el modal de ruta usa el mismo diálogo.
+
 #### Versión 0.0.222 · 29 nov
 
 - Logística · En el planificador la tarjeta muestra el folio de la orden y la ruta, y el clic abre cliente, detalle o mover a la semana siguiente.

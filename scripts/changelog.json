@@ -3324,6 +3324,46 @@
       "version": "0.0.222",
       "shippedAt": "2026-11-29T17:22:36-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261129-181052",
+      "at": "2026-11-29T18:10:52-08:00",
+      "scope": "frontend",
+      "message": "En el planificador la columna Sin acomodar queda más angosta que los días.",
+      "status": "shipped",
+      "version": "0.0.224",
+      "shippedAt": "2026-11-29T22:00:15-08:00",
+      "module": "logistics"
+    },
+    {
+      "id": "20261129-181413",
+      "at": "2026-11-29T18:14:13-08:00",
+      "scope": "frontend",
+      "message": "En el planificador la tarjeta muestra el nombre de la ruta, sin la ciudad.",
+      "status": "shipped",
+      "version": "0.0.224",
+      "shippedAt": "2026-11-29T22:00:15-08:00",
+      "module": "logistics"
+    },
+    {
+      "id": "20261129-181658",
+      "at": "2026-11-29T18:16:58-08:00",
+      "scope": "frontend",
+      "message": "En el detalle de la orden, una pantalla de 1920 lo abre al 95% y un monitor más grande no lo pasa de ese tamaño.",
+      "status": "shipped",
+      "version": "0.0.224",
+      "shippedAt": "2026-11-29T22:00:15-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261129-185740",
+      "at": "2026-11-29T18:57:40-08:00",
+      "scope": "frontend",
+      "message": "En el detalle de la orden la tabla de productos llega al botón Agregar producto, y el modal de ruta usa el mismo diálogo.",
+      "status": "shipped",
+      "version": "0.0.224",
+      "shippedAt": "2026-11-29T22:00:15-08:00",
+      "module": "sales-orders"
     }
   ]
 }
