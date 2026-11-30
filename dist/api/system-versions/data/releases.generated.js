@@ -3755,6 +3755,20 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-11-30T01:21:19.917Z"
+    },
+    {
+        "releaseKey": "full:0.0.223:0.0.223-1796003824753",
+        "version": "0.0.223",
+        "buildId": "0.0.223-1796003824753",
+        "channel": "full",
+        "title": "Versión 0.0.223",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-11-30T01:57:04.753Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
