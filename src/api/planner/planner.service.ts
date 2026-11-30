@@ -14,6 +14,7 @@ import {
 interface PlannerSqlRow {
   sales_order_id: string;
   folio: string;
+  customer_id: number | string;
   customer_name: string | null;
   city: string | null;
   general_status: string;
@@ -113,6 +114,7 @@ export class PlannerService {
     return {
       sales_order_id: row.sales_order_id,
       folio: row.folio,
+      customer_id: Number(row.customer_id),
       customer_name: (row.customer_name || row.folio || '').trim(),
       city: blankToNull(row.city),
       general_status: row.general_status,
@@ -147,6 +149,7 @@ const WEEK_SQL = `
   SELECT
     so.id AS sales_order_id,
     so.folio,
+    so.customer_id,
     so.general_status,
     COALESCE(
       NULLIF(TRIM(CONCAT_WS(' ', c.name, c.lastname)), ''),

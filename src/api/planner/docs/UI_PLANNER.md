@@ -16,4 +16,4 @@ PATCH /tenant/planner/placements
 
 ## 2026-11-29
 
-La semana es una sola franja a todo el alto. Los días van pegados, con encabezado de una línea (`LUN 23`) y la orden en dos renglones. El número de orden del día va en una bolita, separado del nombre.
+La semana es una sola franja a todo el alto. Los días van pegados, con encabezado de una línea (`LUN 23`) y la orden en dos renglones. El número de orden del día va en una bolita, separado del nombre. La tarjeta muestra el folio (`OSV-000123`), la ruta y el estatus; no la ciudad. Un clic abre ir al cliente, el detalle de la orden, o moverla a la semana siguiente indicando el día.

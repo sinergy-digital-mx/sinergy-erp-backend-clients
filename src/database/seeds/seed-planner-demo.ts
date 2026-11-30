@@ -62,6 +62,17 @@ async function ensureRoutes(): Promise<Array<{ id: string; code: string }>> {
   return saved;
 }
 
+async function nextOsvFolio(): Promise<string> {
+  const max = await AppDataSource.query(
+    `SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX(folio, '-', -1) AS UNSIGNED)), 0) AS maxSeq
+     FROM inv_s_sales_orders
+     WHERE tenant_id = ? AND folio LIKE 'OSV-%'`,
+    [TENANT_ID],
+  );
+  const next = Number(max[0]?.maxSeq || 0) + 1;
+  return `OSV-${String(next).padStart(6, '0')}`;
+}
+
 async function main() {
   await AppDataSource.initialize();
   const weekStart = mondayOf(todayIso());
@@ -108,21 +119,32 @@ async function main() {
     );
   }
 
+  const demoRows: { id: string; folio: string }[] = await AppDataSource.query(
+    `SELECT id, folio
+     FROM inv_s_sales_orders
+     WHERE tenant_id = ?
+       AND (folio LIKE 'PLN-DEMO-%' OR notes = 'Orden de prueba del planificador')
+     ORDER BY expected_delivery_date, folio`,
+    [TENANT_ID],
+  );
+  for (const row of demoRows) {
+    if (!String(row.folio).startsWith('PLN-DEMO-')) continue;
+    const folio = await nextOsvFolio();
+    await AppDataSource.query(`UPDATE inv_s_sales_orders SET folio = ? WHERE id = ?`, [folio, row.id]);
+    row.folio = folio;
+    console.log(folio);
+  }
+
   let created = 0;
   for (let index = 0; index < 14; index += 1) {
-    const folio = `PLN-DEMO-${String(index + 1).padStart(2, '0')}`;
     const day = days[Math.floor(index / 2)];
     const status = STATUSES[index % STATUSES.length];
     const customer = customers[index % customers.length];
     const route = routes[index % routes.length];
     const sortOrder = index % 2;
+    const folio = demoRows[index]?.folio || (await nextOsvFolio());
 
-    const existing = await AppDataSource.query(
-      `SELECT id FROM inv_s_sales_orders WHERE tenant_id = ? AND folio = ? LIMIT 1`,
-      [TENANT_ID, folio],
-    );
-
-    let orderId = existing[0]?.id as string | undefined;
+    let orderId = demoRows[index]?.id as string | undefined;
     if (orderId) {
       const sets = [
         'customer_id = ?',

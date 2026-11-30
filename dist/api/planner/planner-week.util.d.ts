@@ -3,6 +3,7 @@ export declare const PLANNER_ELIGIBLE_STATUSES: readonly ["Creada", "En Selecci√
 export interface PlannerCard {
     sales_order_id: string;
     folio: string;
+    customer_id: number;
     customer_name: string;
     city: string | null;
     general_status: string;

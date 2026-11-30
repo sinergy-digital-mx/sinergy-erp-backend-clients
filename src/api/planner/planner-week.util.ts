@@ -10,6 +10,7 @@ export const PLANNER_ELIGIBLE_STATUSES = [
 export interface PlannerCard {
   sales_order_id: string;
   folio: string;
+  customer_id: number;
   customer_name: string;
   city: string | null;
   general_status: string;

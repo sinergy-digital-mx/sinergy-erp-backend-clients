@@ -3314,6 +3314,16 @@
       "version": "0.0.221",
       "shippedAt": "2026-11-29T16:22:30-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261129-162914",
+      "at": "2026-11-29T16:29:14-08:00",
+      "scope": "both",
+      "message": "En el planificador la tarjeta muestra el folio de la orden y la ruta, y el clic abre cliente, detalle o mover a la semana siguiente.",
+      "status": "shipped",
+      "version": "0.0.222",
+      "shippedAt": "2026-11-29T17:22:36-08:00",
+      "module": "logistics"
     }
   ]
 }

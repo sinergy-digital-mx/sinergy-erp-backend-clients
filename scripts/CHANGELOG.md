@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Noviembre 2026
 
+#### Versión 0.0.222 · 29 nov
+
+- Logística · En el planificador la tarjeta muestra el folio de la orden y la ruta, y el clic abre cliente, detalle o mover a la semana siguiente.
+
 #### Versión 0.0.221 · 29 nov
 
 - Logística · En logística el catálogo de rutas separa el alta, la lista y los clientes de cada ruta.

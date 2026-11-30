@@ -3,6 +3,7 @@ import { PlannerCard } from './planner-week.util';
 
 function card(partial: Partial<PlannerCard> & Pick<PlannerCard, 'sales_order_id' | 'folio'>): PlannerCard {
   return {
+    customer_id: 0,
     customer_name: partial.folio,
     city: null,
     general_status: 'Creada',
