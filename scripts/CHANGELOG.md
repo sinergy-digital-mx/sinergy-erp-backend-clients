@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Noviembre 2026
 
+#### Versión 0.0.226 · 30 nov
+
+- Logística · En el planificador Sin acomodar y los días tienen el mismo ancho.
+
 #### Versión 0.0.224 · 29 nov
 
 - Logística · En el planificador la columna Sin acomodar queda más angosta que los días.

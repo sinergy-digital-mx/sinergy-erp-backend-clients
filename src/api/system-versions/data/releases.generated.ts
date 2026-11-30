@@ -3809,5 +3809,37 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-11-30T05:59:18.683Z"
+  },
+  {
+    "releaseKey": "full:0.0.225:0.0.225-1796065609731",
+    "version": "0.0.225",
+    "buildId": "0.0.225-1796065609731",
+    "channel": "full",
+    "title": "Versión 0.0.225",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "En el planificador Sin acomodar y los días tienen el mismo ancho.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-11-30T19:06:49.731Z"
+  },
+  {
+    "releaseKey": "full:0.0.226:0.0.226-1796065896888",
+    "version": "0.0.226",
+    "buildId": "0.0.226-1796065896888",
+    "channel": "full",
+    "title": "Versión 0.0.226",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "En el planificador Sin acomodar y los días tienen el mismo ancho.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-11-30T19:11:36.888Z"
   }
 ];
