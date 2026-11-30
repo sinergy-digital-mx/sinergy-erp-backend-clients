@@ -2,7 +2,7 @@
 
 ## 2026-11-29
 
-`/logistics/routes` lista las rutas por nombre y código, y a la derecha asigna o quita la ruta habitual del cliente. La misma asignación está en la ficha del cliente, pestaña Ruta, junto a Información fiscal.
+`/logistics/routes` abre con el título y el botón Nueva ruta. El alta sale aparte, no mezclada con la lista. A la izquierda están las rutas creadas; a la derecha, la ruta elegida y sus clientes en tabla. Buscar un cliente lo ofrece en un desplegable para asignarlo. La misma asignación está en la ficha del cliente, pestaña Ruta, junto a Información fiscal.
 
 ```
 GET /tenant/logistics-routes

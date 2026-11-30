@@ -3723,5 +3723,27 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-11-29T23:38:26.708Z"
+  },
+  {
+    "releaseKey": "full:0.0.221:0.0.221-1795998085529",
+    "version": "0.0.221",
+    "buildId": "0.0.221-1795998085529",
+    "channel": "full",
+    "title": "Versión 0.0.221",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "En logística el catálogo de rutas separa el alta, la lista y los clientes de cada ruta.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      },
+      {
+        "scope": "frontend",
+        "message": "En el planificador el número de orden de la tarjeta va en una bolita, separado del nombre.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-11-30T00:21:25.529Z"
   }
 ];

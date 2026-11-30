@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Noviembre 2026
 
+#### Versión 0.0.221 · 29 nov
+
+- Logística · En logística el catálogo de rutas separa el alta, la lista y los clientes de cada ruta.
+- Logística · En el planificador el número de orden de la tarjeta va en una bolita, separado del nombre.
+
 #### Versión 0.0.220 · 29 nov
 
 - Logística · En logística las rutas se listan y se asignan al cliente, y las órdenes de envío entran al planificador en su fecha de entrega.

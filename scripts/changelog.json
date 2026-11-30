@@ -3294,6 +3294,26 @@
       "version": "0.0.220",
       "shippedAt": "2026-11-29T15:39:36-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261129-154449",
+      "at": "2026-11-29T15:44:49-08:00",
+      "scope": "frontend",
+      "message": "En logística el catálogo de rutas separa el alta, la lista y los clientes de cada ruta.",
+      "status": "shipped",
+      "version": "0.0.221",
+      "shippedAt": "2026-11-29T16:22:30-08:00",
+      "module": "logistics"
+    },
+    {
+      "id": "20261129-161849",
+      "at": "2026-11-29T16:18:49-08:00",
+      "scope": "frontend",
+      "message": "En el planificador el número de orden de la tarjeta va en una bolita, separado del nombre.",
+      "status": "shipped",
+      "version": "0.0.221",
+      "shippedAt": "2026-11-29T16:22:30-08:00",
+      "module": "logistics"
     }
   ]
 }

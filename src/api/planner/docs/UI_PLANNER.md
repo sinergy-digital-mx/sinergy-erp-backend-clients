@@ -16,4 +16,4 @@ PATCH /tenant/planner/placements
 
 ## 2026-11-29
 
-La semana es una sola franja a todo el alto. Los días van pegados, con encabezado de una línea (`LUN 23`) y la orden en dos renglones.
+La semana es una sola franja a todo el alto. Los días van pegados, con encabezado de una línea (`LUN 23`) y la orden en dos renglones. El número de orden del día va en una bolita, separado del nombre.
