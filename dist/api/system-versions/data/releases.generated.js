@@ -3895,6 +3895,28 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-01T05:43:00.944Z"
+    },
+    {
+        "releaseKey": "full:0.0.230:0.0.230-1796106490555",
+        "version": "0.0.230",
+        "buildId": "0.0.230-1796106490555",
+        "channel": "full",
+        "title": "Versión 0.0.230",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "En Mesa de Control el armado de la tarima abre un modal al centro, partido en Frío y Seco, con el paso y los números de surtido arriba.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            },
+            {
+                "scope": "frontend",
+                "message": "En Mesa de Control solo entra Creada PEPS. El mapa lleva el título dentro de las tarimas y la búsqueda queda a la derecha.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            }
+        ],
+        "releasedAt": "2026-12-01T06:28:10.555Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

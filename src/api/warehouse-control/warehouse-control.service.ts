@@ -746,11 +746,7 @@ export class WarehouseControlService {
       .leftJoinAndSelect('so.line_items', 'line_items')
       .where('so.tenant_id = :tenantId', { tenantId })
       .andWhere('so.general_status IN (:...openDesk)', {
-        openDesk: [
-          SALES_ORDER_STATUS_CREATED,
-          SALES_ORDER_STATUS_CREATED_PEPS,
-          SALES_ORDER_STATUS_SELECTING,
-        ],
+        openDesk: [SALES_ORDER_STATUS_CREATED_PEPS, SALES_ORDER_STATUS_SELECTING],
       })
       .andWhere('so.requires_selection_assembly = 1')
       .andWhere('job.id IS NULL')
@@ -996,11 +992,7 @@ export class WarehouseControlService {
       .where('task.tenant_id = :tenantId', { tenantId })
       .andWhere('job.status != :cancelled', { cancelled: 'cancelled' })
       .andWhere('so.general_status IN (:...openDesk)', {
-        openDesk: [
-          SALES_ORDER_STATUS_CREATED,
-          SALES_ORDER_STATUS_CREATED_PEPS,
-          SALES_ORDER_STATUS_SELECTING,
-        ],
+        openDesk: [SALES_ORDER_STATUS_CREATED_PEPS, SALES_ORDER_STATUS_SELECTING],
       });
     if (scope.billingBranchId) {
       taskQb.andWhere('job.billing_branch_id = :billingBranchId', {

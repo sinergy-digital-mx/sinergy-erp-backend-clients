@@ -1,5 +1,13 @@
 # UI — Mesa de Control
 
+## 2026-11-30 — Solo Creada PEPS entra
+
+En la mesa no aparece el estatus Creada. Una orden entra solo si el inventario ya quedó seleccionado y el estatus es Creada PEPS. Si falta inventario, no se puede enviar. El mapa de piso lleva el título dentro de las tarimas, sin el texto de la sucursal. La búsqueda y la sucursal quedan a la derecha del título.
+
+## 2026-11-30 — Modal de armado
+
+El detalle de una tarima abre un modal al centro. Arriba va el proceso de izquierda a derecha: En tarima, Surtido (almacenes cerrados / total), Armado y Lista para envío. Abajo, Frío queda a la izquierda y Seco a la derecha. Cada columna muestra el paso (Pendiente, En surtido, Surtido o Faltante) y los números de productos y piezas surtidas. Lo que falta por surtir no cuenta como avance.
+
 ## 2026-11-30 — Día, tarimas y estatus
 
 La sucursal de arriba se selecciona sola: la primera disponible. El calendario del día filtra las órdenes por fecha de entrega. **Hoy** es un texto chico, del mismo alto que la fecha. Las tarimas ocupan todo el ancho y se ven a color completo, aunque la entrega sea de otro día. **Seleccionadas** abre el panel de la derecha con las Creada PEPS de ese día, todavía sin tarima. El hover de cada estatus explica la orden: en tarima, lista para envío o en camión no se edita. La tarima en sí no lleva ese aviso.

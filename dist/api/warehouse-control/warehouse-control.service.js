@@ -552,11 +552,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             .leftJoinAndSelect('so.line_items', 'line_items')
             .where('so.tenant_id = :tenantId', { tenantId })
             .andWhere('so.general_status IN (:...openDesk)', {
-            openDesk: [
-                sales_order_desk_status_1.SALES_ORDER_STATUS_CREATED,
-                sales_order_desk_status_1.SALES_ORDER_STATUS_CREATED_PEPS,
-                sales_order_desk_status_1.SALES_ORDER_STATUS_SELECTING,
-            ],
+            openDesk: [sales_order_desk_status_1.SALES_ORDER_STATUS_CREATED_PEPS, sales_order_desk_status_1.SALES_ORDER_STATUS_SELECTING],
         })
             .andWhere('so.requires_selection_assembly = 1')
             .andWhere('job.id IS NULL')
@@ -764,11 +760,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             .where('task.tenant_id = :tenantId', { tenantId })
             .andWhere('job.status != :cancelled', { cancelled: 'cancelled' })
             .andWhere('so.general_status IN (:...openDesk)', {
-            openDesk: [
-                sales_order_desk_status_1.SALES_ORDER_STATUS_CREATED,
-                sales_order_desk_status_1.SALES_ORDER_STATUS_CREATED_PEPS,
-                sales_order_desk_status_1.SALES_ORDER_STATUS_SELECTING,
-            ],
+            openDesk: [sales_order_desk_status_1.SALES_ORDER_STATUS_CREATED_PEPS, sales_order_desk_status_1.SALES_ORDER_STATUS_SELECTING],
         });
         if (scope.billingBranchId) {
             taskQb.andWhere('job.billing_branch_id = :billingBranchId', {

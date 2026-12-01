@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Noviembre 2026
 
+#### Versión 0.0.230 · 30 nov
+
+- Órdenes de venta · En Mesa de Control el armado de la tarima abre un modal al centro, partido en Frío y Seco, con el paso y los números de surtido arriba.
+- Órdenes de venta · En Mesa de Control solo entra Creada PEPS. El mapa lleva el título dentro de las tarimas y la búsqueda queda a la derecha.
+
 #### Versión 0.0.229 · 30 nov
 
 - Órdenes de venta · En Mesa de Control las tarimas se ven a color completo. El aviso de no editar queda en el estatus de la orden.
