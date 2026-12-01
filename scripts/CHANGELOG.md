@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Noviembre 2026
 
+#### Versión 0.0.227 · 30 nov
+
+- Logística · En la tarjeta del viaje ya no sale el id; se ve cuántas entregas lleva y la ruta.
+- Logística · Al mover una orden a la semana siguiente se elige el día en el calendario de esa semana.
+
 #### Versión 0.0.226 · 30 nov
 
 - Logística · En el planificador Sin acomodar y los días tienen el mismo ancho.

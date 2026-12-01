@@ -16,4 +16,4 @@ PATCH /tenant/planner/placements
 
 ## 2026-11-29
 
-La semana es una sola franja a todo el alto. Sin acomodar y los días tienen el mismo ancho. El encabezado es de una línea (`LUN 23`) y la orden va en dos renglones. El número de orden del día va en una bolita, separado del nombre. La tarjeta muestra el folio (`OSV-000123`), el nombre de la ruta y el estatus. No muestra la ciudad ni el código de la ruta. Un clic abre ir al cliente, el detalle de la orden, o moverla a la semana siguiente indicando el día.
+La semana es una sola franja a todo el alto. Sin acomodar y los días tienen el mismo ancho. El encabezado es de una línea (`LUN 23`) y la orden va en dos renglones. El número de orden del día va en una bolita, separado del nombre. La tarjeta muestra el folio (`OSV-000123`), el nombre de la ruta y el estatus. No muestra la ciudad ni el código de la ruta. Un clic abre ir al cliente, el detalle de la orden, o moverla a la semana siguiente. Ese modal trae el calendario de esa semana para elegir el día.

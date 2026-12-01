@@ -1,5 +1,9 @@
 # UI — Logística (camiones + envíos)
 
+## 2026-11-30 — Tarjeta del viaje
+
+En el dashboard y en la lista, la tarjeta ya no muestra el id recortado del viaje. Después de la sucursal va cuántas entregas lleva (o traslados, si no hay paradas). La línea de abajo es la ruta: los clientes en el orden de las paradas, luego unidad, chofer y km.
+
 ## 2026-11-27 — Uso del chofer
 
 En **Choferes** el correo se queda. La columna **Uso** muestra **Disponible** o **En uso** con el folio, igual que en flota. Naranja si el viaje está en ruta, azul si está creado. El folio abre el viaje.

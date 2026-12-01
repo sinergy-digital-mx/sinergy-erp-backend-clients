@@ -3374,6 +3374,26 @@
       "version": "0.0.226",
       "shippedAt": "2026-11-30T11:12:30-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261130-165006",
+      "at": "2026-11-30T16:50:06-08:00",
+      "scope": "frontend",
+      "message": "En la tarjeta del viaje ya no sale el id; se ve cuántas entregas lleva y la ruta.",
+      "status": "shipped",
+      "version": "0.0.227",
+      "shippedAt": "2026-11-30T17:36:40-08:00",
+      "module": "logistics"
+    },
+    {
+      "id": "20261130-165349",
+      "at": "2026-11-30T16:53:49-08:00",
+      "scope": "frontend",
+      "message": "Al mover una orden a la semana siguiente se elige el día en el calendario de esa semana.",
+      "status": "shipped",
+      "version": "0.0.227",
+      "shippedAt": "2026-11-30T17:36:40-08:00",
+      "module": "logistics"
     }
   ]
 }
