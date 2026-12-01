@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.234 · 1 dic
+
+- Órdenes de venta · En la cola el total va en la tarjeta y Siguiente libre queda chico. En el armado, Frío y Seco van separados y sin la franja de faltantes.
+
 #### Versión 0.0.233 · 1 dic
 
 - Órdenes de venta · En órdenes en cola cada orden es una tarjeta: cliente aparte y los botones al pie.

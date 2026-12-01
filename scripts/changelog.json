@@ -3474,6 +3474,16 @@
       "version": "0.0.233",
       "shippedAt": "2026-12-01T01:34:21-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261201-014639",
+      "at": "2026-12-01T01:46:39-08:00",
+      "scope": "frontend",
+      "message": "En la cola el total va en la tarjeta y Siguiente libre queda chico. En el armado, Frío y Seco van separados y sin la franja de faltantes.",
+      "status": "shipped",
+      "version": "0.0.234",
+      "shippedAt": "2026-12-01T01:48:38-08:00",
+      "module": "sales-orders"
     }
   ]
 }

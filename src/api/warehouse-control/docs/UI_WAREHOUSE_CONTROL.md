@@ -1,5 +1,9 @@
 # UI — Mesa de Control
 
+## 2026-12-01 — Cola y armado
+
+En Órdenes en cola el total va junto al cliente. **Siguiente libre** y **Asignar** miden 26px y quedan a la derecha de la tarjeta. En el armado se quitó la franja de faltantes. Frío y Seco van en tarjetas separadas, con espacio entre ellas.
+
 ## 2026-12-01 — Panel de órdenes en cola
 
 Cada orden de la cola va en su propia tarjeta: folio y estatus arriba, el cliente debajo y los almacenes en una línea aparte. **Siguiente libre** y **Asignar** quedan al pie de la tarjeta, separados del nombre. El fondo del panel es gris y las tarjetas blancas.

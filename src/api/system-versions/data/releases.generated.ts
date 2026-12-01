@@ -3971,5 +3971,21 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-01T09:33:19.430Z"
+  },
+  {
+    "releaseKey": "full:0.0.234:0.0.234-1796118457539",
+    "version": "0.0.234",
+    "buildId": "0.0.234-1796118457539",
+    "channel": "full",
+    "title": "Versión 0.0.234",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "En la cola el total va en la tarjeta y Siguiente libre queda chico. En el armado, Frío y Seco van separados y sin la franja de faltantes.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-01T09:47:37.539Z"
   }
 ];
