@@ -3949,6 +3949,22 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-01T09:25:47.833Z"
+    },
+    {
+        "releaseKey": "full:0.0.233:0.0.233-1796117599430",
+        "version": "0.0.233",
+        "buildId": "0.0.233-1796117599430",
+        "channel": "full",
+        "title": "Versión 0.0.233",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "En órdenes en cola cada orden es una tarjeta: cliente aparte y los botones al pie.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            }
+        ],
+        "releasedAt": "2026-12-01T09:33:19.430Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

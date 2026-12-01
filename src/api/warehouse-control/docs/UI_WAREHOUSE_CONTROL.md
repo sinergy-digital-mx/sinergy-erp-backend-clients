@@ -2,7 +2,7 @@
 
 ## 2026-12-01 — Panel de órdenes en cola
 
-El panel de la derecha separa el título del borde: 22px arriba y 24px a los lados. La lista usa el mismo margen y cada orden tiene 14px de aire. El vacío ya no se aplasta contra el título.
+Cada orden de la cola va en su propia tarjeta: folio y estatus arriba, el cliente debajo y los almacenes en una línea aparte. **Siguiente libre** y **Asignar** quedan al pie de la tarjeta, separados del nombre. El fondo del panel es gris y las tarjetas blancas.
 
 ## 2026-12-01 — Mesa por día
 

@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.233 · 1 dic
+
+- Órdenes de venta · En órdenes en cola cada orden es una tarjeta: cliente aparte y los botones al pie.
+
 #### Versión 0.0.232 · 1 dic
 
 - Órdenes de venta · El panel de órdenes en cola separa el título y la lista del borde.

@@ -3464,6 +3464,16 @@
       "version": "0.0.232",
       "shippedAt": "2026-12-01T01:26:38-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261201-012928",
+      "at": "2026-12-01T01:29:28-08:00",
+      "scope": "frontend",
+      "message": "En órdenes en cola cada orden es una tarjeta: cliente aparte y los botones al pie.",
+      "status": "shipped",
+      "version": "0.0.233",
+      "shippedAt": "2026-12-01T01:34:21-08:00",
+      "module": "sales-orders"
     }
   ]
 }
