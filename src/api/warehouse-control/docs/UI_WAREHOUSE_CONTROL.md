@@ -1,5 +1,9 @@
 # UI — Mesa de Control
 
+## 2026-12-01 — Panel de órdenes en cola
+
+El panel de la derecha separa el título del borde: 22px arriba y 24px a los lados. La lista usa el mismo margen y cada orden tiene 14px de aire. El vacío ya no se aplasta contra el título.
+
 ## 2026-12-01 — Mesa por día
 
 La mesa sigue el día del planificador. Arriba quedan el día, **Órdenes en cola** de ese día y Configurar. La búsqueda, recargar y los estatus de arriba se quitaron. Con una sola sucursal no se muestra el selector; la sucursal queda guardada.

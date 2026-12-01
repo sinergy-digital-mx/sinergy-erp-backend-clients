@@ -3933,6 +3933,22 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-01T08:47:30.419Z"
+    },
+    {
+        "releaseKey": "full:0.0.232:0.0.232-1796117147833",
+        "version": "0.0.232",
+        "buildId": "0.0.232-1796117147833",
+        "channel": "full",
+        "title": "Versión 0.0.232",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "El panel de órdenes en cola separa el título y la lista del borde.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            }
+        ],
+        "releasedAt": "2026-12-01T09:25:47.833Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

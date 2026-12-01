@@ -3454,6 +3454,16 @@
       "version": "0.0.231",
       "shippedAt": "2026-12-01T00:48:41-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261201-005931",
+      "at": "2026-12-01T00:59:31-08:00",
+      "scope": "frontend",
+      "message": "El panel de órdenes en cola separa el título y la lista del borde.",
+      "status": "shipped",
+      "version": "0.0.232",
+      "shippedAt": "2026-12-01T01:26:38-08:00",
+      "module": "sales-orders"
     }
   ]
 }

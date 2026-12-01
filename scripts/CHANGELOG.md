@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.232 · 1 dic
+
+- Órdenes de venta · El panel de órdenes en cola separa el título y la lista del borde.
+
 #### Versión 0.0.231 · 1 dic
 
 - Órdenes de venta · La mesa de control es por día: órdenes en cola, tarimas azul amarillo o verde, y abajo las armadas. Lo que no se armó de un día anterior suelta la tarima.
