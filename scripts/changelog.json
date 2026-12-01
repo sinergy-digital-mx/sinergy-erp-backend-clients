@@ -3444,6 +3444,16 @@
       "version": "0.0.230",
       "shippedAt": "2026-11-30T22:29:27-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261201-003314",
+      "at": "2026-12-01T00:33:14-08:00",
+      "scope": "both",
+      "message": "La mesa de control es por día: órdenes en cola, tarimas azul amarillo o verde, y abajo las armadas. Lo que no se armó de un día anterior suelta la tarima.",
+      "status": "shipped",
+      "version": "0.0.231",
+      "shippedAt": "2026-12-01T00:48:41-08:00",
+      "module": "sales-orders"
     }
   ]
 }

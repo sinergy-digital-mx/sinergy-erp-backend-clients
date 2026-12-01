@@ -20,6 +20,7 @@ import { UserWarehouseAssignment } from '../../entities/control-desk/user-wareho
 import { CONTROL_DESK_TERMINAL_TASK_STATUSES } from '../../entities/control-desk/control-desk.constants';
 import { SalesOrderFulfillmentService } from '../sales-orders/services/sales-order-fulfillment.service';
 import { ControlDeskLifecycleService } from './control-desk-lifecycle.service';
+import { todayInTimeZone } from '../planner/planner-week.util';
 import { QueryControlDeskBoardDto } from './dto/query-control-desk-board.dto';
 import { AssignPositionDto } from './dto/assign-position.dto';
 import { CompletePickTaskDto } from './dto/complete-pick-task.dto';
@@ -77,6 +78,7 @@ export class WarehouseControlService {
     actor: Actor,
     filters: QueryControlDeskBoardDto,
   ) {
+    await this.releaseStaleOpenPositions(tenantId, actor.userId);
     await this.ensureJobsForOpenOrders(tenantId, actor.userId);
 
     const scope = await this.resolveScope(tenantId, actor, filters);
@@ -133,6 +135,7 @@ export class WarehouseControlService {
 
     const jobs = await qb.getMany();
     const mappedJobs = jobs.map((job) => this.mapJob(job, scope.warehouseIds));
+    await this.attachDeskDates(tenantId, mappedJobs);
     const floorJobs = mappedJobs.filter((job) => !!job.position);
     const listed = this.filterJobsByStage(mappedJobs, stage || status);
     const queue = mappedJobs.filter(
@@ -563,7 +566,6 @@ export class WarehouseControlService {
         { id: job.id },
         {
           status: 'assembled',
-          position_id: null,
           updated_by: actor.userId,
         },
       );
@@ -1047,6 +1049,88 @@ export class WarehouseControlService {
       occupied: byPosition.has(position.id),
       job: byPosition.get(position.id) ?? null,
     }));
+  }
+
+  /** Suelta tarimas de días anteriores que no llegaron a armarse. La orden vuelve a la cola. */
+  private async releaseStaleOpenPositions(tenantId: string, userId: string) {
+    const today = todayInTimeZone(new Date());
+    const jobs = await this.jobRepo
+      .createQueryBuilder('job')
+      .leftJoinAndSelect('job.sales_order', 'so')
+      .where('job.tenant_id = :tenantId', { tenantId })
+      .andWhere('job.position_id IS NOT NULL')
+      .andWhere('job.status NOT IN (:...closed)', { closed: ['cancelled', 'assembled'] })
+      .andWhere('so.general_status NOT IN (:...done)', {
+        done: ['Lista para envío', 'Lista para entrega', 'En camión', 'En Camino'],
+      })
+      .getMany();
+    if (!jobs.length) return;
+
+    const days = await this.loadDeskDays(
+      tenantId,
+      jobs.map((job) => job.sales_order_id).filter((id): id is string => !!id),
+    );
+    for (const job of jobs) {
+      const day = job.sales_order_id ? days.get(job.sales_order_id) ?? null : null;
+      if (!day || day >= today) continue;
+      await this.jobRepo.update({ id: job.id }, { position_id: null, updated_by: userId });
+      if (job.sales_order?.general_status === SALES_ORDER_STATUS_SELECTING && job.sales_order.id) {
+        await this.soRepo.update(
+          { id: job.sales_order.id, tenant_id: tenantId },
+          { general_status: SALES_ORDER_STATUS_CREATED_PEPS, updated_by: userId },
+        );
+      }
+      await this.lifecycle.refreshJobProgress(this.dataSource.manager, job.id, userId);
+    }
+  }
+
+  private async attachDeskDates(
+    tenantId: string,
+    jobs: Array<{ sales_order_id?: string | null; desk_date?: string | null }>,
+  ) {
+    const ids = jobs.map((job) => job.sales_order_id).filter((id): id is string => !!id);
+    const days = await this.loadDeskDays(tenantId, ids);
+    for (const job of jobs) {
+      job.desk_date = job.sales_order_id ? days.get(job.sales_order_id) ?? null : null;
+    }
+  }
+
+  private async loadDeskDays(tenantId: string, salesOrderIds: string[]): Promise<Map<string, string | null>> {
+    const map = new Map<string, string | null>();
+    const ids = [...new Set(salesOrderIds)];
+    if (!ids.length) return map;
+    const rows: Array<{
+      sales_order_id: string;
+      planned_date: string | null;
+      has_placement: number | string;
+      tentative_date: string | null;
+    }> = await this.dataSource.query(
+      `SELECT so.id AS sales_order_id,
+              DATE_FORMAT(pp.planned_date, '%Y-%m-%d') AS planned_date,
+              IF(pp.id IS NULL, 0, 1) AS has_placement,
+              DATE_FORMAT(COALESCE(so.estimated_delivery_date, so.expected_delivery_date), '%Y-%m-%d') AS tentative_date
+       FROM inv_s_sales_orders so
+       LEFT JOIN planner_placements pp
+         ON pp.sales_order_id = so.id AND pp.tenant_id = so.tenant_id
+       WHERE so.tenant_id = ? AND so.id IN (${ids.map(() => '?').join(',')})`,
+      [tenantId, ...ids],
+    );
+    for (const row of rows) {
+      map.set(row.sales_order_id, this.resolveDeskDay(row));
+    }
+    return map;
+  }
+
+  private resolveDeskDay(row: {
+    planned_date?: string | null;
+    has_placement?: number | string;
+    tentative_date?: string | null;
+  }): string | null {
+    const planned = String(row.planned_date || '').slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(planned)) return planned;
+    if (Number(row.has_placement)) return null;
+    const tentative = String(row.tentative_date || '').slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(tentative) ? tentative : null;
   }
 
   private isWaitingPallet(status?: string | null): boolean {

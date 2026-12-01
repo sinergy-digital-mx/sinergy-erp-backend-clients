@@ -1,5 +1,11 @@
 # UI — Mesa de Control
 
+## 2026-12-01 — Mesa por día
+
+La mesa sigue el día del planificador. Arriba quedan el día, **Órdenes en cola** de ese día y Configurar. La búsqueda, recargar y los estatus de arriba se quitaron. Con una sola sucursal no se muestra el selector; la sucursal queda guardada.
+
+El mapa pinta la tarima de azul si nadie ha empezado, amarillo si se está armando y verde cuando ya se puede subir al camión. Abajo, **Armadas del día** lista las que ya quedaron verdes. Una tarima de un día anterior que no se armó se suelta y la orden vuelve a la cola.
+
 ## 2026-11-30 — Solo Creada PEPS entra
 
 En la mesa no aparece el estatus Creada. Una orden entra solo si el inventario ya quedó seleccionado y el estatus es Creada PEPS. Si falta inventario, no se puede enviar. El mapa de piso lleva el título dentro de las tarimas, sin el texto de la sucursal. La búsqueda y la sucursal quedan a la derecha del título.

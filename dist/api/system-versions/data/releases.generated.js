@@ -3917,6 +3917,22 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-01T06:28:10.555Z"
+    },
+    {
+        "releaseKey": "full:0.0.231:0.0.231-1796114850419",
+        "version": "0.0.231",
+        "buildId": "0.0.231-1796114850419",
+        "channel": "full",
+        "title": "Versión 0.0.231",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "La mesa de control es por día: órdenes en cola, tarimas azul amarillo o verde, y abajo las armadas. Lo que no se armó de un día anterior suelta la tarima.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            }
+        ],
+        "releasedAt": "2026-12-01T08:47:30.419Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

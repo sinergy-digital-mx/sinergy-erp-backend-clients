@@ -30,6 +30,7 @@ const user_warehouse_assignment_entity_1 = require("../../entities/control-desk/
 const control_desk_constants_1 = require("../../entities/control-desk/control-desk.constants");
 const sales_order_fulfillment_service_1 = require("../sales-orders/services/sales-order-fulfillment.service");
 const control_desk_lifecycle_service_1 = require("./control-desk-lifecycle.service");
+const planner_week_util_1 = require("../planner/planner-week.util");
 const pos_sale_collection_mapper_1 = require("../pos-shifts/mappers/pos-sale-collection.mapper");
 const sales_order_desk_status_1 = require("../sales-orders/sales-order-desk-status");
 let WarehouseControlService = WarehouseControlService_1 = class WarehouseControlService {
@@ -57,6 +58,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
         this.dataSource = dataSource;
     }
     async getBoard(tenantId, actor, filters) {
+        await this.releaseStaleOpenPositions(tenantId, actor.userId);
         await this.ensureJobsForOpenOrders(tenantId, actor.userId);
         const scope = await this.resolveScope(tenantId, actor, filters);
         const { search, status, stage, page = 1, limit = 50 } = filters;
@@ -100,6 +102,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
         qb.orderBy('so.created_at', 'ASC');
         const jobs = await qb.getMany();
         const mappedJobs = jobs.map((job) => this.mapJob(job, scope.warehouseIds));
+        await this.attachDeskDates(tenantId, mappedJobs);
         const floorJobs = mappedJobs.filter((job) => !!job.position);
         const listed = this.filterJobsByStage(mappedJobs, stage || status);
         const queue = mappedJobs.filter((job) => !job.position && this.isWaitingPallet(job.sales_order?.general_status));
@@ -402,7 +405,6 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             }
             await qr.manager.update(control_desk_job_entity_1.ControlDeskJob, { id: job.id }, {
                 status: 'assembled',
-                position_id: null,
                 updated_by: actor.userId,
             });
             await qr.manager.update(sales_order_entity_1.SalesOrder, { id: so.id, tenant_id: tenantId }, {
@@ -804,6 +806,66 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             occupied: byPosition.has(position.id),
             job: byPosition.get(position.id) ?? null,
         }));
+    }
+    async releaseStaleOpenPositions(tenantId, userId) {
+        const today = (0, planner_week_util_1.todayInTimeZone)(new Date());
+        const jobs = await this.jobRepo
+            .createQueryBuilder('job')
+            .leftJoinAndSelect('job.sales_order', 'so')
+            .where('job.tenant_id = :tenantId', { tenantId })
+            .andWhere('job.position_id IS NOT NULL')
+            .andWhere('job.status NOT IN (:...closed)', { closed: ['cancelled', 'assembled'] })
+            .andWhere('so.general_status NOT IN (:...done)', {
+            done: ['Lista para envío', 'Lista para entrega', 'En camión', 'En Camino'],
+        })
+            .getMany();
+        if (!jobs.length)
+            return;
+        const days = await this.loadDeskDays(tenantId, jobs.map((job) => job.sales_order_id).filter((id) => !!id));
+        for (const job of jobs) {
+            const day = job.sales_order_id ? days.get(job.sales_order_id) ?? null : null;
+            if (!day || day >= today)
+                continue;
+            await this.jobRepo.update({ id: job.id }, { position_id: null, updated_by: userId });
+            if (job.sales_order?.general_status === sales_order_desk_status_1.SALES_ORDER_STATUS_SELECTING && job.sales_order.id) {
+                await this.soRepo.update({ id: job.sales_order.id, tenant_id: tenantId }, { general_status: sales_order_desk_status_1.SALES_ORDER_STATUS_CREATED_PEPS, updated_by: userId });
+            }
+            await this.lifecycle.refreshJobProgress(this.dataSource.manager, job.id, userId);
+        }
+    }
+    async attachDeskDates(tenantId, jobs) {
+        const ids = jobs.map((job) => job.sales_order_id).filter((id) => !!id);
+        const days = await this.loadDeskDays(tenantId, ids);
+        for (const job of jobs) {
+            job.desk_date = job.sales_order_id ? days.get(job.sales_order_id) ?? null : null;
+        }
+    }
+    async loadDeskDays(tenantId, salesOrderIds) {
+        const map = new Map();
+        const ids = [...new Set(salesOrderIds)];
+        if (!ids.length)
+            return map;
+        const rows = await this.dataSource.query(`SELECT so.id AS sales_order_id,
+              DATE_FORMAT(pp.planned_date, '%Y-%m-%d') AS planned_date,
+              IF(pp.id IS NULL, 0, 1) AS has_placement,
+              DATE_FORMAT(COALESCE(so.estimated_delivery_date, so.expected_delivery_date), '%Y-%m-%d') AS tentative_date
+       FROM inv_s_sales_orders so
+       LEFT JOIN planner_placements pp
+         ON pp.sales_order_id = so.id AND pp.tenant_id = so.tenant_id
+       WHERE so.tenant_id = ? AND so.id IN (${ids.map(() => '?').join(',')})`, [tenantId, ...ids]);
+        for (const row of rows) {
+            map.set(row.sales_order_id, this.resolveDeskDay(row));
+        }
+        return map;
+    }
+    resolveDeskDay(row) {
+        const planned = String(row.planned_date || '').slice(0, 10);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(planned))
+            return planned;
+        if (Number(row.has_placement))
+            return null;
+        const tentative = String(row.tentative_date || '').slice(0, 10);
+        return /^\d{4}-\d{2}-\d{2}$/.test(tentative) ? tentative : null;
     }
     isWaitingPallet(status) {
         return (status === sales_order_desk_status_1.SALES_ORDER_STATUS_CREATED_PEPS || status === sales_order_desk_status_1.SALES_ORDER_STATUS_SELECTING);

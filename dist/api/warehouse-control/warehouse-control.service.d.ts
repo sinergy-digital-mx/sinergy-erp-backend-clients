@@ -1777,6 +1777,10 @@ export declare class WarehouseControlService {
     private getAssignedWarehouses;
     private buildStats;
     private listPositionsInternal;
+    private releaseStaleOpenPositions;
+    private attachDeskDates;
+    private loadDeskDays;
+    private resolveDeskDay;
     private isWaitingPallet;
     private deskBucket;
     private stageOf;
