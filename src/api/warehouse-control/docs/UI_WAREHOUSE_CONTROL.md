@@ -2,7 +2,7 @@
 
 ## 2026-11-30 — Día, tarimas y estatus
 
-La sucursal de arriba se selecciona sola: la primera disponible. El calendario del día filtra las órdenes por fecha de entrega. Las tarimas ocupan todo el ancho. **Seleccionadas** abre el panel de la derecha con las Creada PEPS de ese día, todavía sin tarima.
+La sucursal de arriba se selecciona sola: la primera disponible. El calendario del día filtra las órdenes por fecha de entrega. **Hoy** es un texto chico, del mismo alto que la fecha. Las tarimas ocupan todo el ancho y se ven a color completo, aunque la entrega sea de otro día. **Seleccionadas** abre el panel de la derecha con las Creada PEPS de ese día, todavía sin tarima. El hover de cada estatus explica la orden: en tarima, lista para envío o en camión no se edita. La tarima en sí no lleva ese aviso.
 
 | Estatus | Cuándo | Hover |
 |---------|--------|--------|

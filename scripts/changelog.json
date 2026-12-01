@@ -3404,6 +3404,26 @@
       "version": "0.0.228",
       "shippedAt": "2026-11-30T21:21:13-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261130-212656",
+      "at": "2026-11-30T21:26:56-08:00",
+      "scope": "both",
+      "message": "En Mesa de Control las tarimas se ven a color completo. El aviso de no editar queda en el estatus de la orden.",
+      "status": "shipped",
+      "version": "0.0.229",
+      "shippedAt": "2026-11-30T21:44:11-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261130-212809",
+      "at": "2026-11-30T21:28:09-08:00",
+      "scope": "both",
+      "message": "En Mesa de Control el botón Hoy queda chico, del mismo alto que la fecha.",
+      "status": "shipped",
+      "version": "0.0.229",
+      "shippedAt": "2026-11-30T21:44:11-08:00",
+      "module": "sales-orders"
     }
   ]
 }

@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Noviembre 2026
 
+#### Versión 0.0.229 · 30 nov
+
+- Órdenes de venta · En Mesa de Control las tarimas se ven a color completo. El aviso de no editar queda en el estatus de la orden.
+- Órdenes de venta · En Mesa de Control el botón Hoy queda chico, del mismo alto que la fecha.
+
 #### Versión 0.0.228 · 30 nov
 
 - Órdenes de venta · En Mesa de Control la sucursal se elige sola, las tarimas ocupan el ancho y Seleccionadas abre la cola del día. La orden queda Creada, Creada PEPS, En selección, Lista para envío o En camión.

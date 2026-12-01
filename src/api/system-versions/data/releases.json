@@ -3870,5 +3870,27 @@
       }
     ],
     "releasedAt": "2026-12-01T05:19:59.063Z"
+  },
+  {
+    "releaseKey": "full:0.0.229:0.0.229-1796103780944",
+    "version": "0.0.229",
+    "buildId": "0.0.229-1796103780944",
+    "channel": "full",
+    "title": "Versión 0.0.229",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "En Mesa de Control las tarimas se ven a color completo. El aviso de no editar queda en el estatus de la orden.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "En Mesa de Control el botón Hoy queda chico, del mismo alto que la fecha.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-01T05:43:00.944Z"
   }
 ]
