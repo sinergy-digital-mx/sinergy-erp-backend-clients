@@ -4,7 +4,7 @@
 
 Módulo opcional. Nace apagado. La migración lo prende solo en Verdulería (`tenant_modules.is_enabled`). Otro cliente se prende en ese mismo registro, sin código nuevo.
 
-Semana de lunes a domingo. Las órdenes con envío y estatus Creada, En Selección, Lista para entrega o En cola quedan en el día de su fecha de entrega. Si todavía no tienen fecha, o si se arrastraron de vuelta, quedan en Sin acomodar. Arrastrar fija el día y el orden de armado. La fecha de la orden no cambia.
+Semana de lunes a domingo. Las órdenes con envío y estatus Creada, Creada PEPS, En Selección, Lista para entrega, Lista para envío, En cola, En Camino o En camión quedan en el día de su fecha de entrega. Si todavía no tienen fecha, o si se arrastraron de vuelta, quedan en Sin acomodar. Arrastrar fija el día y el orden de armado. La fecha de la orden no cambia.
 
 ```
 GET /tenant/planner/week?from=2026-11-23

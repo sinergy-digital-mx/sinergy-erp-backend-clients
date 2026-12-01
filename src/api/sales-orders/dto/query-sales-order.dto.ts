@@ -12,12 +12,15 @@ import {
 
 const GENERAL_STATUS_VALUES = [
   'Creada',
+  'Creada PEPS',
   'En Selección',
   'Lista para entrega',
+  'Lista para envío',
   'Surtida',
   'Cancelada',
   'En cola',
   'En Camino',
+  'En camión',
 ] as const;
 
 function parseFlag(value: unknown): boolean | unknown {

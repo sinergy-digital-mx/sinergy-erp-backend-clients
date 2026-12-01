@@ -53,6 +53,9 @@ let WarehouseControlController = class WarehouseControlController {
     findOne(jobId, req) {
         return this.service.findOneJob(jobId, req.user.tenant_id, this.actor(req));
     }
+    clearPosition(jobId, req) {
+        return this.service.clearPosition(jobId, req.user.tenant_id, this.actor(req));
+    }
     assignPosition(jobId, dto, req) {
         return this.service.assignPosition(jobId, dto, req.user.tenant_id, this.actor(req));
     }
@@ -147,6 +150,16 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], WarehouseControlController.prototype, "findOne", null);
+__decorate([
+    (0, common_1.Post)(':jobId/clear-position'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'WarehouseControl', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Quitar la orden de la tarima y regresarla a Creada PEPS' }),
+    __param(0, (0, common_1.Param)('jobId')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], WarehouseControlController.prototype, "clearPosition", null);
 __decorate([
     (0, common_1.Post)(':jobId/assign-position'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'WarehouseControl', action: 'Update' }),

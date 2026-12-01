@@ -548,7 +548,7 @@ export class SalesOrderService {
         saleScope !== SalesOrderSaleScope.Services &&
         hasGoodsLines &&
         !!dto.requires_selection_assembly;
-      const initialStatus = requiresSelectionAssembly ? 'En Selección' : 'Creada';
+      const initialStatus = 'Creada';
 
       const so = qr.manager.create(SalesOrder, {
         id: uuidv4(),
@@ -709,7 +709,11 @@ export class SalesOrderService {
         });
       }
 
-      if (salesOrderType === 'POS' && holdAvailable) {
+      if (requiresSelectionAssembly) {
+        const fullyHeld = await this.holdAvailableLines(qr, savedSO, savedDetails, userId);
+        savedSO.general_status = fullyHeld ? 'Creada PEPS' : 'Creada';
+        await qr.manager.save(SalesOrder, savedSO);
+      } else if (salesOrderType === 'POS' && holdAvailable) {
         const fullyHeld = await this.holdAvailableLines(qr, savedSO, savedDetails, userId);
         savedSO.general_status = fullyHeld ? 'Surtida' : 'Creada';
         savedSO.pos_stage = SalesOrderPosStage.Ventas;
@@ -2234,7 +2238,7 @@ export class SalesOrderService {
   async fulfill(id: string, dto: FulfillSalesOrderDto, tenantId: string, userId: string): Promise<SalesOrder> {
     const so = await this.findOne(id, tenantId);
 
-    if (so.general_status === 'En Selección') {
+    if (so.general_status === 'En Selección' || so.general_status === 'Creada PEPS') {
       throw new BadRequestException(
         `La orden ${so.folio} está en selección; debe corroborarse en Mesa de Control`,
       );
@@ -3070,9 +3074,19 @@ export class SalesOrderService {
 
   private resolveCanEditLines(
     status: string | undefined,
-    controlDesk: { status?: string | null; progress?: { warehouses_done?: number } } | null,
+    controlDesk: {
+      status?: string | null;
+      position?: { id?: string } | null;
+      progress?: { warehouses_done?: number };
+    } | null,
   ): boolean {
-    if (status !== 'Creada' && status !== 'En Selección') {
+    if (status === 'Creada' || status === 'Creada PEPS') {
+      return !controlDesk?.position?.id;
+    }
+    if (status !== 'En Selección') {
+      return false;
+    }
+    if (controlDesk?.position?.id) {
       return false;
     }
     if (!controlDesk) {

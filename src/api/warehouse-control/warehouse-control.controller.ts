@@ -84,6 +84,13 @@ export class WarehouseControlController {
     return this.service.findOneJob(jobId, req.user.tenant_id, this.actor(req));
   }
 
+  @Post(':jobId/clear-position')
+  @RequirePermissions({ entityType: 'WarehouseControl', action: 'Update' })
+  @ApiOperation({ summary: 'Quitar la orden de la tarima y regresarla a Creada PEPS' })
+  clearPosition(@Param('jobId') jobId: string, @Req() req: any) {
+    return this.service.clearPosition(jobId, req.user.tenant_id, this.actor(req));
+  }
+
   @Post(':jobId/assign-position')
   @RequirePermissions({ entityType: 'WarehouseControl', action: 'Update' })
   @ApiOperation({ summary: 'Asignar posición de piso (o la siguiente libre)' })

@@ -31,6 +31,17 @@ import {
   formatCustomerDisplayName,
   mapPosUser,
 } from '../pos-shifts/mappers/pos-sale-collection.mapper';
+import {
+  isLockedDeskStatus,
+  isReadyToShipStatus,
+  SALES_ORDER_DESK_STATUSES,
+  SALES_ORDER_STATUS_CREATED,
+  SALES_ORDER_STATUS_CREATED_PEPS,
+  SALES_ORDER_STATUS_ON_TRUCK,
+  SALES_ORDER_STATUS_ON_TRUCK_LEGACY,
+  SALES_ORDER_STATUS_READY_TO_SHIP,
+  SALES_ORDER_STATUS_SELECTING,
+} from '../sales-orders/sales-order-desk-status';
 
 type Actor = {
   userId: string;
@@ -86,14 +97,9 @@ export class WarehouseControlService {
       .leftJoinAndSelect('product_uom.uom', 'uom')
       .where('job.tenant_id = :tenantId', { tenantId })
       .andWhere('job.status != :cancelled', { cancelled: 'cancelled' })
-      .andWhere(
-        `(so.general_status = :enSeleccion OR (job.status = :assembledStatus AND so.general_status = :readyStatus))`,
-        {
-          enSeleccion: 'En Selección',
-          assembledStatus: 'assembled',
-          readyStatus: 'Lista para entrega',
-        },
-      );
+      .andWhere('so.general_status IN (:...deskStatuses)', {
+        deskStatuses: [...SALES_ORDER_DESK_STATUSES],
+      });
 
     if (scope.billingBranchId) {
       qb.andWhere('job.billing_branch_id = :billingBranchId', {
@@ -127,19 +133,17 @@ export class WarehouseControlService {
 
     const jobs = await qb.getMany();
     const mappedJobs = jobs.map((job) => this.mapJob(job, scope.warehouseIds));
-    const onDesk = mappedJobs.filter(
-      (job) => job.sales_order?.general_status === 'En Selección',
-    );
+    const floorJobs = mappedJobs.filter((job) => !!job.position);
     const listed = this.filterJobsByStage(mappedJobs, stage || status);
-    const queue = listed.filter(
-      (job) => !job.position && job.sales_order?.general_status === 'En Selección',
+    const queue = mappedJobs.filter(
+      (job) => !job.position && this.isWaitingPallet(job.sales_order?.general_status),
     );
     const paged = listed.slice((page - 1) * limit, page * limit);
 
     const [stats, positions] = await Promise.all([
       this.buildStats(tenantId, scope),
       scope.billingBranchId
-        ? this.listPositionsInternal(tenantId, scope.billingBranchId, onDesk)
+        ? this.listPositionsInternal(tenantId, scope.billingBranchId, floorJobs)
         : [],
     ]);
 
@@ -233,11 +237,75 @@ export class WarehouseControlService {
         }
       }
 
+      const orderStatus = job.sales_order?.general_status;
+      if (isLockedDeskStatus(orderStatus)) {
+        throw new BadRequestException('La orden ya está lista para envío y no se puede mover de tarima');
+      }
+      if (orderStatus === SALES_ORDER_STATUS_CREATED) {
+        throw new BadRequestException('Falta seleccionar el inventario de la orden');
+      }
+
       await qr.manager.update(
         ControlDeskJob,
         { id: job.id },
         { position_id: position.id, updated_by: actor.userId },
       );
+      if (
+        job.sales_order &&
+        (orderStatus === SALES_ORDER_STATUS_CREATED_PEPS ||
+          orderStatus === SALES_ORDER_STATUS_SELECTING)
+      ) {
+        await qr.manager.update(
+          SalesOrder,
+          { id: job.sales_order.id, tenant_id: tenantId },
+          { general_status: SALES_ORDER_STATUS_SELECTING, updated_by: actor.userId },
+        );
+      }
+      await this.lifecycle.refreshJobProgress(qr.manager, job.id, actor.userId);
+      await qr.commitTransaction();
+      return this.findOneJob(job.id, tenantId, actor);
+    } catch (err) {
+      await qr.rollbackTransaction();
+      throw err;
+    } finally {
+      await qr.release();
+    }
+  }
+
+  async clearPosition(jobId: string, tenantId: string, actor: Actor) {
+    this.assertAdminOrUnscoped(actor, await this.getAssignedWarehouses(tenantId, actor.userId));
+
+    const qr = this.dataSource.createQueryRunner();
+    await qr.connect();
+    await qr.startTransaction();
+    try {
+      const job = await this.loadJobOrFail(jobId, tenantId, qr.manager);
+      const orderStatus = job.sales_order?.general_status;
+      if (isLockedDeskStatus(orderStatus)) {
+        throw new BadRequestException('La orden ya está lista para envío y no se puede quitar de la tarima');
+      }
+      if (!job.position_id) {
+        throw new BadRequestException('La orden no está en una tarima');
+      }
+      const started = (job.tasks ?? []).some(
+        (task) => task.status !== 'pending' && task.status !== 'cancelled',
+      );
+      if (started) {
+        throw new BadRequestException('Ya empezó el surtido. No se puede quitar de la tarima');
+      }
+
+      await qr.manager.update(
+        ControlDeskJob,
+        { id: job.id },
+        { position_id: null, updated_by: actor.userId },
+      );
+      if (job.sales_order && orderStatus === SALES_ORDER_STATUS_SELECTING) {
+        await qr.manager.update(
+          SalesOrder,
+          { id: job.sales_order.id, tenant_id: tenantId },
+          { general_status: SALES_ORDER_STATUS_CREATED_PEPS, updated_by: actor.userId },
+        );
+      }
       await this.lifecycle.refreshJobProgress(qr.manager, job.id, actor.userId);
       await qr.commitTransaction();
       return this.findOneJob(job.id, tenantId, actor);
@@ -462,7 +530,7 @@ export class WarehouseControlService {
       this.assertTasksTerminal(job);
 
       const so = job.sales_order;
-      if (!so || so.general_status !== 'En Selección') {
+      if (!so || so.general_status !== SALES_ORDER_STATUS_SELECTING) {
         throw new BadRequestException(
           `La orden no está pendiente de corroboración (estado: ${so?.general_status ?? '—'})`,
         );
@@ -503,7 +571,7 @@ export class WarehouseControlService {
         SalesOrder,
         { id: so.id, tenant_id: tenantId },
         {
-          general_status: 'Lista para entrega',
+          general_status: SALES_ORDER_STATUS_READY_TO_SHIP,
           corroborated_by: actor.userId,
           corroborated_at: new Date(),
           ...(dto.notes !== undefined ? { notes: dto.notes } : {}),
@@ -677,7 +745,13 @@ export class WarehouseControlService {
       )
       .leftJoinAndSelect('so.line_items', 'line_items')
       .where('so.tenant_id = :tenantId', { tenantId })
-      .andWhere('so.general_status = :status', { status: 'En Selección' })
+      .andWhere('so.general_status IN (:...openDesk)', {
+        openDesk: [
+          SALES_ORDER_STATUS_CREATED,
+          SALES_ORDER_STATUS_CREATED_PEPS,
+          SALES_ORDER_STATUS_SELECTING,
+        ],
+      })
       .andWhere('so.requires_selection_assembly = 1')
       .andWhere('job.id IS NULL')
       .getMany();
@@ -823,6 +897,11 @@ export class WarehouseControlService {
     const empty = {
       in_desk: 0,
       queue: 0,
+      created: 0,
+      created_peps: 0,
+      selecting: 0,
+      ready_to_ship: 0,
+      on_truck: 0,
       released: 0,
       picking: 0,
       waiting_assembly: 0,
@@ -844,14 +923,9 @@ export class WarehouseControlService {
       .innerJoinAndSelect('job.sales_order', 'so')
       .where('job.tenant_id = :tenantId', { tenantId })
       .andWhere('job.status != :cancelled', { cancelled: 'cancelled' })
-      .andWhere(
-        `(so.general_status = :enSeleccion OR (job.status = :assembledStatus AND so.general_status = :readyStatus))`,
-        {
-          enSeleccion: 'En Selección',
-          assembledStatus: 'assembled',
-          readyStatus: 'Lista para entrega',
-        },
-      );
+      .andWhere('so.general_status IN (:...deskStatuses)', {
+        deskStatuses: [...SALES_ORDER_DESK_STATUSES],
+      });
     if (scope.billingBranchId) {
       jobQb.andWhere('job.billing_branch_id = :billingBranchId', {
         billingBranchId: scope.billingBranchId,
@@ -871,7 +945,17 @@ export class WarehouseControlService {
     const jobs = await jobQb.getMany();
     const stats = { ...empty, warehouse: { ...empty.warehouse } };
     for (const job of jobs) {
-      const onDesk = job.sales_order?.general_status === 'En Selección';
+      const bucket = this.deskBucket(
+        job.sales_order?.general_status,
+        !!job.position_id,
+        job.status,
+      );
+      if (bucket === 'created') stats.created += 1;
+      else if (bucket === 'peps') stats.created_peps += 1;
+      else if (bucket === 'selecting') stats.selecting += 1;
+      else if (bucket === 'ready') stats.ready_to_ship += 1;
+      else if (bucket === 'truck') stats.on_truck += 1;
+      const onDesk = bucket === 'created' || bucket === 'peps' || bucket === 'selecting';
       const stage = this.stageOf(job.status, !!job.position_id);
       if (onDesk) {
         stats.in_desk += 1;
@@ -883,7 +967,7 @@ export class WarehouseControlService {
         }
         if (job.has_shortage) stats.with_shortage += 1;
       }
-      if (job.status === 'assembled') {
+      if (bucket === 'ready' || job.status === 'assembled') {
         stats.assembled += 1;
         if (this.isSameLocalDay(job.updated_at)) stats.assembled_today += 1;
       }
@@ -911,7 +995,13 @@ export class WarehouseControlService {
       .innerJoin('job.sales_order', 'so')
       .where('task.tenant_id = :tenantId', { tenantId })
       .andWhere('job.status != :cancelled', { cancelled: 'cancelled' })
-      .andWhere('so.general_status = :enSeleccion', { enSeleccion: 'En Selección' });
+      .andWhere('so.general_status IN (:...openDesk)', {
+        openDesk: [
+          SALES_ORDER_STATUS_CREATED,
+          SALES_ORDER_STATUS_CREATED_PEPS,
+          SALES_ORDER_STATUS_SELECTING,
+        ],
+      });
     if (scope.billingBranchId) {
       taskQb.andWhere('job.billing_branch_id = :billingBranchId', {
         billingBranchId: scope.billingBranchId,
@@ -967,6 +1057,30 @@ export class WarehouseControlService {
     }));
   }
 
+  private isWaitingPallet(status?: string | null): boolean {
+    return (
+      status === SALES_ORDER_STATUS_CREATED_PEPS || status === SALES_ORDER_STATUS_SELECTING
+    );
+  }
+
+  private deskBucket(
+    status: string | undefined,
+    hasPosition: boolean,
+    jobStatus: string,
+  ): 'created' | 'peps' | 'selecting' | 'ready' | 'truck' | null {
+    if (
+      status === SALES_ORDER_STATUS_ON_TRUCK ||
+      status === SALES_ORDER_STATUS_ON_TRUCK_LEGACY
+    ) {
+      return 'truck';
+    }
+    if (isReadyToShipStatus(status) || jobStatus === 'assembled') return 'ready';
+    if (status === SALES_ORDER_STATUS_CREATED_PEPS) return hasPosition ? 'selecting' : 'peps';
+    if (status === SALES_ORDER_STATUS_SELECTING) return hasPosition ? 'selecting' : 'peps';
+    if (status === SALES_ORDER_STATUS_CREATED) return 'created';
+    return null;
+  }
+
   private stageOf(
     status: string,
     hasPosition: boolean,
@@ -994,7 +1108,7 @@ export class WarehouseControlService {
     stage?: string,
   ) {
     if (!stage) {
-      return jobs.filter((job) => job.sales_order?.general_status === 'En Selección');
+      return jobs;
     }
     if (stage === 'today') {
       return jobs.filter(
@@ -1004,7 +1118,7 @@ export class WarehouseControlService {
     const wanted =
       stage === 'released' ? 'queue' : stage === 'waiting_assembly' ? 'assembling' : stage;
     return jobs.filter((job) => {
-      const onDesk = job.sales_order?.general_status === 'En Selección';
+      const onDesk = !isLockedDeskStatus(job.sales_order?.general_status);
       const current = this.stageOf(job.status, !!job.position?.id);
       if (wanted === 'assembled') return current === 'assembled';
       return onDesk && current === wanted;

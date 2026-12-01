@@ -14,12 +14,15 @@ const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 const GENERAL_STATUS_VALUES = [
     'Creada',
+    'Creada PEPS',
     'En Selección',
     'Lista para entrega',
+    'Lista para envío',
     'Surtida',
     'Cancelada',
     'En cola',
     'En Camino',
+    'En camión',
 ];
 function parseFlag(value) {
     if (value === true || value === 'true' || value === '1')

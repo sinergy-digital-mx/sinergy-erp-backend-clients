@@ -329,7 +329,7 @@ let SalesOrderService = class SalesOrderService {
                 saleScope !== sales_order_sale_scope_enum_1.SalesOrderSaleScope.Services &&
                 hasGoodsLines &&
                 !!dto.requires_selection_assembly;
-            const initialStatus = requiresSelectionAssembly ? 'En Selección' : 'Creada';
+            const initialStatus = 'Creada';
             const so = qr.manager.create(sales_order_entity_1.SalesOrder, {
                 id: (0, uuid_1.v4)(),
                 tenant_id: tenantId,
@@ -438,7 +438,12 @@ let SalesOrderService = class SalesOrderService {
                     requiresSelection: true,
                 });
             }
-            if (salesOrderType === 'POS' && holdAvailable) {
+            if (requiresSelectionAssembly) {
+                const fullyHeld = await this.holdAvailableLines(qr, savedSO, savedDetails, userId);
+                savedSO.general_status = fullyHeld ? 'Creada PEPS' : 'Creada';
+                await qr.manager.save(sales_order_entity_1.SalesOrder, savedSO);
+            }
+            else if (salesOrderType === 'POS' && holdAvailable) {
                 const fullyHeld = await this.holdAvailableLines(qr, savedSO, savedDetails, userId);
                 savedSO.general_status = fullyHeld ? 'Surtida' : 'Creada';
                 savedSO.pos_stage = sales_order_pos_stage_enum_1.SalesOrderPosStage.Ventas;
@@ -1497,7 +1502,7 @@ let SalesOrderService = class SalesOrderService {
     }
     async fulfill(id, dto, tenantId, userId) {
         const so = await this.findOne(id, tenantId);
-        if (so.general_status === 'En Selección') {
+        if (so.general_status === 'En Selección' || so.general_status === 'Creada PEPS') {
             throw new common_1.BadRequestException(`La orden ${so.folio} está en selección; debe corroborarse en Mesa de Control`);
         }
         if (so.general_status !== 'Creada') {
@@ -2072,7 +2077,13 @@ let SalesOrderService = class SalesOrderService {
         return saved;
     }
     resolveCanEditLines(status, controlDesk) {
-        if (status !== 'Creada' && status !== 'En Selección') {
+        if (status === 'Creada' || status === 'Creada PEPS') {
+            return !controlDesk?.position?.id;
+        }
+        if (status !== 'En Selección') {
+            return false;
+        }
+        if (controlDesk?.position?.id) {
             return false;
         }
         if (!controlDesk) {

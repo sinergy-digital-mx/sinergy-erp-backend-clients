@@ -60,6 +60,11 @@ export declare class WarehouseControlService {
             };
             in_desk: number;
             queue: number;
+            created: number;
+            created_peps: number;
+            selecting: number;
+            ready_to_ship: number;
+            on_truck: number;
             released: number;
             picking: number;
             waiting_assembly: number;
@@ -518,6 +523,11 @@ export declare class WarehouseControlService {
             };
             in_desk: number;
             queue: number;
+            created: number;
+            created_peps: number;
+            selecting: number;
+            ready_to_ship: number;
+            on_truck: number;
             released: number;
             picking: number;
             waiting_assembly: number;
@@ -665,6 +675,141 @@ export declare class WarehouseControlService {
         }[];
     }>;
     assignPosition(jobId: string, dto: AssignPositionDto, tenantId: string, actor: Actor): Promise<{
+        id: string;
+        sales_order_id: string;
+        folio: string;
+        customer_name: string | null;
+        customer_display_name: string | null;
+        expected_delivery_date: Date;
+        status: "cancelled" | "released" | "picking" | "waiting_assembly" | "assembling" | "assembled";
+        has_shortage: boolean;
+        created_at: Date;
+        updated_at: Date;
+        sales_order: {
+            id: string;
+            folio: string;
+            general_status: string;
+            expected_delivery_date: Date;
+            notes: string | null;
+            total: number;
+            created_at: Date;
+            customer_display_name: string | null;
+            customer: {
+                id: number;
+                name: string;
+                lastname: string;
+                display_name: string | null;
+                phone: string;
+                company_name: string;
+            } | null;
+        } | null;
+        billing_branch: {
+            id: string;
+            code: string;
+            display_name: string;
+        } | null;
+        position: {
+            id: string;
+            code: string;
+            name: string | null;
+            row: number;
+            col: number;
+        } | null;
+        progress: {
+            warehouses_done: number;
+            warehouses_total: number;
+        };
+        tasks: {
+            id: string;
+            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            warehouse: {
+                id: string;
+                name: string;
+                code: string;
+            } | null;
+            started_at: Date | null;
+            completed_at: Date | null;
+            started_by_user: {
+                id: string;
+                first_name: string;
+                last_name: string;
+                pos_user_code: number | null;
+                pos_user_type: import("../../entities/users/pos-user-type.enum").PosUserType | null;
+            } | null;
+            completed_by_user: {
+                id: string;
+                first_name: string;
+                last_name: string;
+                pos_user_code: number | null;
+                pos_user_type: import("../../entities/users/pos-user-type.enum").PosUserType | null;
+            } | null;
+            lines_count: number;
+            quantity_requested_total: number;
+            lines: {
+                id: string;
+                sales_order_detail_id: string;
+                product_id: string;
+                product_name: string;
+                product_sku: string;
+                quantity: number;
+                quantity_picked: number;
+                uom_name: string;
+                quantity_base_requested: number;
+                quantity_base_picked: number;
+                quantity_base_missing: number;
+                status: "pending" | "cancelled" | "short" | "picked";
+            }[];
+        }[];
+        pick_tasks: {
+            id: string;
+            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            warehouse: {
+                id: string;
+                name: string;
+                code: string;
+            } | null;
+            started_at: Date | null;
+            completed_at: Date | null;
+            started_by_user: {
+                id: string;
+                first_name: string;
+                last_name: string;
+                pos_user_code: number | null;
+                pos_user_type: import("../../entities/users/pos-user-type.enum").PosUserType | null;
+            } | null;
+            completed_by_user: {
+                id: string;
+                first_name: string;
+                last_name: string;
+                pos_user_code: number | null;
+                pos_user_type: import("../../entities/users/pos-user-type.enum").PosUserType | null;
+            } | null;
+            lines_count: number;
+            quantity_requested_total: number;
+            lines: {
+                id: string;
+                sales_order_detail_id: string;
+                product_id: string;
+                product_name: string;
+                product_sku: string;
+                quantity: number;
+                quantity_picked: number;
+                uom_name: string;
+                quantity_base_requested: number;
+                quantity_base_picked: number;
+                quantity_base_missing: number;
+                status: "pending" | "cancelled" | "short" | "picked";
+            }[];
+        }[];
+        missing: {
+            warehouse_id: string | null;
+            warehouse_name: string | null;
+            product_name: string;
+            product_sku: string;
+            quantity_base_missing: number;
+        }[];
+    }>;
+    clearPosition(jobId: string, tenantId: string, actor: Actor): Promise<{
         id: string;
         sales_order_id: string;
         folio: string;
@@ -1632,6 +1777,8 @@ export declare class WarehouseControlService {
     private getAssignedWarehouses;
     private buildStats;
     private listPositionsInternal;
+    private isWaitingPallet;
+    private deskBucket;
     private stageOf;
     private isSameLocalDay;
     private filterJobsByStage;

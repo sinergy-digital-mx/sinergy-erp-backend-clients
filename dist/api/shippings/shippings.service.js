@@ -23,6 +23,7 @@ const warehouse_entity_1 = require("../../entities/warehouse/warehouse.entity");
 const billing_branch_entity_1 = require("../../entities/billing/billing-branch.entity");
 const user_entity_1 = require("../../entities/users/user.entity");
 const sales_order_entity_1 = require("../../entities/sales-orders/sales-order.entity");
+const sales_order_desk_status_1 = require("../sales-orders/sales-order-desk-status");
 const customer_address_entity_1 = require("../../entities/customers/customer-address.entity");
 const carta_porte_util_1 = require("./utils/carta-porte.util");
 const shipping_cargo_util_1 = require("./utils/shipping-cargo.util");
@@ -31,7 +32,7 @@ const inventory_transfer_entity_1 = require("../../entities/inventory/inventory-
 const shipping_inventory_transfer_entity_1 = require("../../entities/logistics/shipping-inventory-transfer.entity");
 const geo_helper_1 = require("../../common/utils/geo.helper");
 const user_branch_scope_util_1 = require("../../common/user-branch-scope.util");
-const ELIGIBLE_SHIPPING_STATUSES = ['Surtida', 'Lista para entrega'];
+const ELIGIBLE_SHIPPING_STATUSES = ['Surtida', 'Lista para entrega', 'Lista para envío'];
 const ALLOWED_TRANSITIONS = {
     Creado: ['En Ruta', 'Cancelado'],
     'En Ruta': ['Completado', 'Cancelado'],
@@ -125,7 +126,7 @@ let ShippingsService = class ShippingsService {
                     delivery_longitude: r.delivery_longitude,
                     distance_from_previous_km: dist,
                 }));
-                await qr.manager.update(sales_order_entity_1.SalesOrder, { id: r.sales_order.id, tenant_id: tenantId }, { general_status: 'En Camino' });
+                await qr.manager.update(sales_order_entity_1.SalesOrder, { id: r.sales_order.id, tenant_id: tenantId }, { general_status: (0, sales_order_desk_status_1.statusWhenLoaded)(r.sales_order) });
             }
             await qr.commitTransaction();
             return this.findOne(saved.id, tenantId);
@@ -431,7 +432,7 @@ let ShippingsService = class ShippingsService {
                     delivery_longitude: r.delivery_longitude,
                     distance_from_previous_km: distances.byOrderId.get(r.sales_order.id) ?? null,
                 }));
-                await qr.manager.update(sales_order_entity_1.SalesOrder, { id: r.sales_order.id, tenant_id: tenantId }, { general_status: 'En Camino' });
+                await qr.manager.update(sales_order_entity_1.SalesOrder, { id: r.sales_order.id, tenant_id: tenantId }, { general_status: (0, sales_order_desk_status_1.statusWhenLoaded)(r.sales_order) });
             }
             for (const stop of existingStops) {
                 await qr.manager.update(shipping_stop_entity_1.ShippingStop, { id: stop.id }, {
@@ -675,7 +676,7 @@ let ShippingsService = class ShippingsService {
                     if (!order)
                         continue;
                     const restoreStatus = order.corroborated_at || order.requires_selection_assembly
-                        ? 'Lista para entrega'
+                        ? sales_order_desk_status_1.SALES_ORDER_STATUS_READY_TO_SHIP
                         : 'Surtida';
                     await qr.manager.update(sales_order_entity_1.SalesOrder, { id: order.id, tenant_id: tenantId }, { general_status: restoreStatus });
                 }
@@ -920,8 +921,7 @@ let ShippingsService = class ShippingsService {
                     so.warehouse?.billing_branch_id !== origin.billing_branch_id) {
                     throw new common_1.BadRequestException(`La orden ${so.folio} no pertenece a la sucursal de origen`);
                 }
-                if (so.general_status !== 'Surtida' &&
-                    so.general_status !== 'Lista para entrega') {
+                if (so.general_status !== 'Surtida' && !(0, sales_order_desk_status_1.isReadyToShipStatus)(so.general_status)) {
                     throw new common_1.BadRequestException(`La orden ${so.folio} no está lista para envío (estado: ${so.general_status})`);
                 }
             }

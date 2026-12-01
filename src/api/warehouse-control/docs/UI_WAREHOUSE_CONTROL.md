@@ -1,5 +1,19 @@
 # UI — Mesa de Control
 
+## 2026-11-30 — Día, tarimas y estatus
+
+La sucursal de arriba se selecciona sola: la primera disponible. El calendario del día filtra las órdenes por fecha de entrega. Las tarimas ocupan todo el ancho. **Seleccionadas** abre el panel de la derecha con las Creada PEPS de ese día, todavía sin tarima.
+
+| Estatus | Cuándo | Hover |
+|---------|--------|--------|
+| Creada | Falta seleccionar inventario de algún producto | Si se quita una selección, vuelve aquí |
+| Creada PEPS | Todo quedó seleccionado por PEPS y aún no hay tarima | Primero en entrar, primero en salir |
+| En selección | Ya está en una tarima y se arma | Para editarla hay que quitarla de la tarima; vuelve a Creada PEPS |
+| Lista para envío | Ya está armada | No se puede regresar |
+| En camión | Ya se subió a una unidad | No se puede regresar |
+
+Al crear la orden con selección, el inventario se aparta por PEPS. Si alcanza para todo, queda Creada PEPS; si no, Creada. Ponerla en tarima la pasa a En selección. Corroborar la pasa a Lista para envío. Subirla a un viaje la pasa a En camión. Los estatus anteriores se siguen leyendo.
+
 ## 2026-10-09 — Flujo corto de Mesa de Control
 
 Una orden entra a la mesa con el checkbox del alta o con **Enviar a Mesa de Control** en el detalle de la OV. Sin eso no aparece.

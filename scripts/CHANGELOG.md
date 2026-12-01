@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Noviembre 2026
 
+#### Versión 0.0.228 · 30 nov
+
+- Órdenes de venta · En Mesa de Control la sucursal se elige sola, las tarimas ocupan el ancho y Seleccionadas abre la cola del día. La orden queda Creada, Creada PEPS, En selección, Lista para envío o En camión.
+
 #### Versión 0.0.227 · 30 nov
 
 - Logística · En la tarjeta del viaje ya no sale el id; se ve cuántas entregas lleva y la ruta.

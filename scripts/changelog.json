@@ -3394,6 +3394,16 @@
       "version": "0.0.227",
       "shippedAt": "2026-11-30T17:36:40-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261130-211048",
+      "at": "2026-11-30T21:10:48-08:00",
+      "scope": "both",
+      "message": "En Mesa de Control la sucursal se elige sola, las tarimas ocupan el ancho y Seleccionadas abre la cola del día. La orden queda Creada, Creada PEPS, En selección, Lista para envío o En camión.",
+      "status": "shipped",
+      "version": "0.0.228",
+      "shippedAt": "2026-11-30T21:21:13-08:00",
+      "module": "sales-orders"
     }
   ]
 }

@@ -10,9 +10,13 @@ exports.bucketPlannerWeek = bucketPlannerWeek;
 exports.PLANNER_TIME_ZONE = 'America/Tijuana';
 exports.PLANNER_ELIGIBLE_STATUSES = [
     'Creada',
+    'Creada PEPS',
     'En Selección',
     'Lista para entrega',
+    'Lista para envío',
     'En cola',
+    'En Camino',
+    'En camión',
 ];
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 function isRealIsoDate(value) {

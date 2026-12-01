@@ -108,12 +108,15 @@ export class SalesOrder {
     type: 'enum',
     enum: [
       'Creada',
+      'Creada PEPS',
       'En Selección',
       'Lista para entrega',
+      'Lista para envío',
       'Surtida',
       'Cancelada',
       'En cola',
       'En Camino',
+      'En camión',
     ],
     default: 'Creada',
   })

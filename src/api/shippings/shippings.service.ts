@@ -21,6 +21,11 @@ import { Warehouse } from '../../entities/warehouse/warehouse.entity';
 import { BillingBranch } from '../../entities/billing/billing-branch.entity';
 import { User } from '../../entities/users/user.entity';
 import { SalesOrder } from '../../entities/sales-orders/sales-order.entity';
+import {
+  isReadyToShipStatus,
+  SALES_ORDER_STATUS_READY_TO_SHIP,
+  statusWhenLoaded,
+} from '../sales-orders/sales-order-desk-status';
 import { CustomerAddress } from '../../entities/customers/customer-address.entity';
 import {
   assessDriver,
@@ -64,7 +69,7 @@ export interface CustomerAddressOption {
   longitude: number | null;
 }
 
-const ELIGIBLE_SHIPPING_STATUSES = ['Surtida', 'Lista para entrega'] as const;
+const ELIGIBLE_SHIPPING_STATUSES = ['Surtida', 'Lista para entrega', 'Lista para envío'] as const;
 
 const ALLOWED_TRANSITIONS: Record<ShippingStatus, ShippingStatus[]> = {
   Creado: ['En Ruta', 'Cancelado'],
@@ -234,7 +239,7 @@ export class ShippingsService {
         await qr.manager.update(
           SalesOrder,
           { id: r.sales_order.id, tenant_id: tenantId },
-          { general_status: 'En Camino' },
+          { general_status: statusWhenLoaded(r.sales_order) },
         );
       }
 
@@ -616,7 +621,7 @@ export class ShippingsService {
         await qr.manager.update(
           SalesOrder,
           { id: r.sales_order.id, tenant_id: tenantId },
-          { general_status: 'En Camino' },
+          { general_status: statusWhenLoaded(r.sales_order) },
         );
       }
 
@@ -965,7 +970,7 @@ export class ShippingsService {
 
           const restoreStatus =
             order.corroborated_at || order.requires_selection_assembly
-              ? 'Lista para entrega'
+              ? SALES_ORDER_STATUS_READY_TO_SHIP
               : 'Surtida';
 
           await qr.manager.update(
@@ -1280,10 +1285,7 @@ export class ShippingsService {
             `La orden ${so.folio} no pertenece a la sucursal de origen`,
           );
         }
-        if (
-          so.general_status !== 'Surtida' &&
-          so.general_status !== 'Lista para entrega'
-        ) {
+        if (so.general_status !== 'Surtida' && !isReadyToShipStatus(so.general_status)) {
           throw new BadRequestException(
             `La orden ${so.folio} no está lista para envío (estado: ${so.general_status})`,
           );
