@@ -5001,5 +5001,33 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-02T23:34:00.657Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.259:0.0.259-1796254881747",
+    "version": "0.0.259",
+    "buildId": "0.0.259-1796254881747",
+    "channel": "frontend",
+    "title": "Versión 0.0.259",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-02T23:41:21.747Z"
+  },
+  {
+    "releaseKey": "backend:0.0.230:0.0.230-backend-1796254914006",
+    "version": "0.0.230",
+    "buildId": "0.0.230-backend-1796254914006",
+    "channel": "backend",
+    "title": "Versión 0.0.230",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-02T23:41:54.006Z"
   }
 ];
