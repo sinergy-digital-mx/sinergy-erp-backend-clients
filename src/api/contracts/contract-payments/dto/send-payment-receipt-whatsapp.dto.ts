@@ -12,7 +12,7 @@ export class SendPaymentReceiptWhatsappDto {
   phone?: string;
 
   @ApiPropertyOptional({
-    description: 'Texto que acompaña al PDF. Si se omite se usa "Recibo de pago #N · contrato · monto".',
+    description: 'Texto que acompaña a la imagen del recibo. Si se omite se usa el saludo por defecto (cliente, contrato, monto, fecha y razón social).',
   })
   @IsOptional()
   @IsString()

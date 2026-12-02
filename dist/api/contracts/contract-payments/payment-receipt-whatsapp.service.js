@@ -14,6 +14,7 @@ const common_1 = require("@nestjs/common");
 const whatsapp_message_service_1 = require("../../whatsapp/services/whatsapp-message.service");
 const whatsapp_session_service_1 = require("../../whatsapp/services/whatsapp-session.service");
 const payment_receipt_service_1 = require("./payment-receipt.service");
+const payment_receipt_image_util_1 = require("./payment-receipt-image.util");
 const payment_receipt_whatsapp_util_1 = require("./payment-receipt-whatsapp.util");
 const REFERENCE_TYPES = {
     payment: 'contract_payment',
@@ -34,7 +35,7 @@ let PaymentReceiptWhatsappService = class PaymentReceiptWhatsappService {
         return {
             phone: (0, payment_receipt_whatsapp_util_1.customerWhatsappPhone)(bundle.customer),
             customer_name: bundle.values.customer_name,
-            caption: this.caption(kind, bundle.values),
+            caption: this.caption(bundle),
             attachment_name: bundle.filename,
         };
     }
@@ -46,30 +47,81 @@ let PaymentReceiptWhatsappService = class PaymentReceiptWhatsappService {
             throw new common_1.BadRequestException(destination.error);
         if (!bundle.buffer)
             throw new common_1.BadRequestException('No se pudo generar el recibo.');
-        const caption = dto?.message?.trim() || this.caption(kind, bundle.values);
-        const message = await this.whatsapp.sendBuffer(organizationId, userId, {
-            phone: destination.phone,
-            data: bundle.buffer,
-            file_name: bundle.filename,
-            mimetype: 'application/pdf',
-            caption,
-            reference_type: REFERENCE_TYPES[kind],
-            reference_id: paymentId,
-        });
+        const caption = dto?.message?.trim() || this.caption(bundle);
+        const reference = { reference_type: REFERENCE_TYPES[kind], reference_id: paymentId };
+        const image = (0, payment_receipt_image_util_1.renderPaymentReceiptImage)(this.imageInput(bundle));
+        const first = await this.whatsapp.sendBuffer(organizationId, userId, image
+            ? {
+                phone: destination.phone,
+                data: image,
+                file_name: bundle.filename.replace(/\.pdf$/i, '.png'),
+                mimetype: 'image/png',
+                caption,
+                ...reference,
+            }
+            : {
+                phone: destination.phone,
+                data: bundle.buffer,
+                file_name: bundle.filename,
+                mimetype: 'application/pdf',
+                caption,
+                ...reference,
+            });
+        if (image) {
+            await this.whatsapp.sendBuffer(organizationId, userId, {
+                phone: destination.phone,
+                data: bundle.buffer,
+                file_name: bundle.filename,
+                mimetype: 'application/pdf',
+                caption: `Recibo en PDF · ${(0, payment_receipt_whatsapp_util_1.receiptConceptLabel)(kind, bundle.values.payment_number)}`,
+                ...reference,
+            });
+        }
         return {
             queued: true,
-            message_id: message.id,
-            sent_to: message.to_phone,
-            status: message.status,
+            message_id: first.id,
+            sent_to: first.to_phone,
+            status: first.status,
+            image_sent: !!image,
         };
     }
-    caption(kind, values) {
+    caption(bundle) {
+        const { values } = bundle;
         return (0, payment_receipt_whatsapp_util_1.buildReceiptWhatsappCaption)({
-            kind,
+            kind: bundle.kind,
+            first_name: this.firstName(bundle),
             payment_number: values.payment_number,
             contract_number: values.contract_number,
+            lot: values.lot_phrase || values.property_code,
             amount_paid: values.amount_paid,
+            payment_date: values.payment_date,
+            payment_method: bundle.payment_method,
+            organization_name: values.organization_name,
         });
+    }
+    imageInput(bundle) {
+        const { values } = bundle;
+        const concept = (0, payment_receipt_whatsapp_util_1.receiptConceptLabel)(bundle.kind, values.payment_number);
+        return {
+            kind: bundle.kind,
+            organizationName: values.organization_name,
+            organizationRfc: values.organization_rfc || null,
+            logoData: bundle.logo_data || null,
+            customerName: values.customer_name,
+            amountPaid: values.amount_paid,
+            concept: values.payment_month ? `${concept} · ${values.payment_month}` : concept,
+            contractNumber: values.contract_number,
+            lot: values.lot_phrase || values.property_code || null,
+            paymentDate: values.payment_date,
+            paymentMethod: bundle.payment_method || null,
+            pendingAmount: bundle.pending > 0 ? values.amount_pending : null,
+        };
+    }
+    firstName(bundle) {
+        const name = (0, payment_receipt_whatsapp_util_1.customerFirstName)(bundle.customer?.name);
+        if (name)
+            return name;
+        return bundle.values.customer_name === 'cliente' ? '' : (0, payment_receipt_whatsapp_util_1.customerFirstName)(bundle.values.customer_name);
     }
 };
 exports.PaymentReceiptWhatsappService = PaymentReceiptWhatsappService;

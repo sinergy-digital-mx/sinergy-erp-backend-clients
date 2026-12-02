@@ -3,11 +3,16 @@ import { WhatsappMessageService } from '../../whatsapp/services/whatsapp-message
 import { WhatsappSessionService } from '../../whatsapp/services/whatsapp-session.service';
 import { SendPaymentReceiptWhatsappDto } from './dto/send-payment-receipt-whatsapp.dto';
 import { PaymentReceiptService, ReceiptKind } from './payment-receipt.service';
+import { ReceiptImageInput, renderPaymentReceiptImage } from './payment-receipt-image.util';
 import {
   buildReceiptWhatsappCaption,
+  customerFirstName,
   customerWhatsappPhone,
+  receiptConceptLabel,
   resolveReceiptWhatsappPhone,
 } from './payment-receipt-whatsapp.util';
+
+type ReceiptBundle = Awaited<ReturnType<PaymentReceiptService['receiptBundle']>>;
 
 /** Tipo de referencia con que se registra el mensaje en whatsapp_messages. */
 const REFERENCE_TYPES: Record<ReceiptKind, string> = {
@@ -17,8 +22,9 @@ const REFERENCE_TYPES: Record<ReceiptKind, string> = {
 };
 
 /**
- * Envío del recibo de pago (mismo PDF que correo/descarga) por WhatsApp.
- * Usa la cola de WhatsApp, así el mensaje queda en "Últimos mensajes".
+ * Envío del recibo de pago por WhatsApp: primero una imagen del recibo con un
+ * texto amable (saludo y razón social) y después el mismo PDF de correo/descarga.
+ * Usa la cola de WhatsApp (en orden por sesión), así ambos quedan en "Últimos mensajes".
  */
 @Injectable()
 export class PaymentReceiptWhatsappService {
@@ -38,7 +44,7 @@ export class PaymentReceiptWhatsappService {
     return {
       phone: customerWhatsappPhone(bundle.customer),
       customer_name: bundle.values.customer_name,
-      caption: this.caption(kind, bundle.values),
+      caption: this.caption(bundle),
       attachment_name: bundle.filename,
     };
   }
@@ -69,33 +75,86 @@ export class PaymentReceiptWhatsappService {
     if ('error' in destination) throw new BadRequestException(destination.error);
     if (!bundle.buffer) throw new BadRequestException('No se pudo generar el recibo.');
 
-    const caption = dto?.message?.trim() || this.caption(kind, bundle.values);
-    const message = await this.whatsapp.sendBuffer(organizationId, userId, {
-      phone: destination.phone,
-      data: bundle.buffer,
-      file_name: bundle.filename,
-      mimetype: 'application/pdf',
-      caption,
-      reference_type: REFERENCE_TYPES[kind],
-      reference_id: paymentId,
-    });
+    const caption = dto?.message?.trim() || this.caption(bundle);
+    const reference = { reference_type: REFERENCE_TYPES[kind], reference_id: paymentId };
+    const image = renderPaymentReceiptImage(this.imageInput(bundle));
+
+    // Con imagen: imagen + texto, luego el PDF con una línea corta.
+    // Sin imagen (resvg no disponible): solo el PDF con el texto, como antes.
+    const first = await this.whatsapp.sendBuffer(organizationId, userId, image
+      ? {
+          phone: destination.phone,
+          data: image,
+          file_name: bundle.filename.replace(/\.pdf$/i, '.png'),
+          mimetype: 'image/png',
+          caption,
+          ...reference,
+        }
+      : {
+          phone: destination.phone,
+          data: bundle.buffer,
+          file_name: bundle.filename,
+          mimetype: 'application/pdf',
+          caption,
+          ...reference,
+        });
+    if (image) {
+      await this.whatsapp.sendBuffer(organizationId, userId, {
+        phone: destination.phone,
+        data: bundle.buffer,
+        file_name: bundle.filename,
+        mimetype: 'application/pdf',
+        caption: `Recibo en PDF · ${receiptConceptLabel(kind, bundle.values.payment_number)}`,
+        ...reference,
+      });
+    }
     return {
       queued: true,
-      message_id: message.id,
-      sent_to: message.to_phone,
-      status: message.status,
+      message_id: first.id,
+      sent_to: first.to_phone,
+      status: first.status,
+      image_sent: !!image,
     };
   }
 
-  private caption(
-    kind: ReceiptKind,
-    values: { payment_number: string; contract_number: string; amount_paid: string },
-  ): string {
+  /** Texto por defecto (el que muestra el diálogo y se usa si no se edita). */
+  private caption(bundle: ReceiptBundle): string {
+    const { values } = bundle;
     return buildReceiptWhatsappCaption({
-      kind,
+      kind: bundle.kind,
+      first_name: this.firstName(bundle),
       payment_number: values.payment_number,
       contract_number: values.contract_number,
+      lot: values.lot_phrase || values.property_code,
       amount_paid: values.amount_paid,
+      payment_date: values.payment_date,
+      payment_method: bundle.payment_method,
+      organization_name: values.organization_name,
     });
+  }
+
+  private imageInput(bundle: ReceiptBundle): ReceiptImageInput {
+    const { values } = bundle;
+    const concept = receiptConceptLabel(bundle.kind, values.payment_number);
+    return {
+      kind: bundle.kind,
+      organizationName: values.organization_name,
+      organizationRfc: values.organization_rfc || null,
+      logoData: bundle.logo_data || null,
+      customerName: values.customer_name,
+      amountPaid: values.amount_paid,
+      concept: values.payment_month ? `${concept} · ${values.payment_month}` : concept,
+      contractNumber: values.contract_number,
+      lot: values.lot_phrase || values.property_code || null,
+      paymentDate: values.payment_date,
+      paymentMethod: bundle.payment_method || null,
+      pendingAmount: bundle.pending > 0 ? values.amount_pending : null,
+    };
+  }
+
+  private firstName(bundle: ReceiptBundle): string {
+    const name = customerFirstName(bundle.customer?.name);
+    if (name) return name;
+    return bundle.values.customer_name === 'cliente' ? '' : customerFirstName(bundle.values.customer_name);
   }
 }

@@ -186,7 +186,8 @@ export class PaymentReceiptService {
 
   /**
    * Datos del recibo para otros canales (WhatsApp): valores públicos, cliente,
-   * nombre del archivo y, si se pide, el mismo PDF que se descarga o se envía por correo.
+   * nombre del archivo, logo, saldo y forma de pago, y, si se pide, el mismo PDF
+   * que se descarga o se envía por correo.
    * No crea la plantilla de correo.
    */
   async receiptBundle(
@@ -199,13 +200,19 @@ export class PaymentReceiptService {
     const payment = await this.loadPayment(organizationId, contractId, paymentId, kind);
     const values = await this.buildValues(organizationId, payment, '');
     const buffer = withPdf ? await this.buildPdf(values) : null;
-    const { logo_data: _logo, ...publicValues } = values;
+    const { logo_data: logoData, ...publicValues } = values;
     return {
       kind,
       values: publicValues,
       customer: payment.contract?.customer ?? null,
       filename: this.fileName(payment),
       buffer,
+      // Logo de la razón social (data URI) para la imagen de WhatsApp.
+      logo_data: logoData,
+      // Saldo pendiente de este pago (> 0 = pago parcial).
+      pending: Number(payment.amount_pending || 0),
+      // Forma de pago tal como se registró (vacío si no hay).
+      payment_method: payment.payment_method ? methodLabel(payment.payment_method) : '',
     };
   }
 
@@ -334,9 +341,10 @@ export class PaymentReceiptService {
       amount_pending: this.money(pending, currency),
       payment_date: this.formatLongDate(payment.paid_date || payment.payment_date),
       due_date: this.formatDate(payment.due_date),
-      payment_method: methodLabel(payment.payment_method),
+      // Primera letra en mayúscula: se muestran como valor en la tabla del recibo.
+      payment_method: capitalize(methodLabel(payment.payment_method)),
       concept,
-      status: payment.status || '',
+      status: capitalize(payment.status || ''),
       extra_message: extraMessage,
       property_link: payment.kind === 'hoa' ? 'del' : 'por la compraventa del',
       logo_data: logo,
@@ -361,8 +369,8 @@ export class PaymentReceiptService {
       amount_pending: '$0.00 USD',
       payment_date: '07/10/2026',
       due_date: '05/10/2026',
-      payment_method: 'transferencia',
-      status: 'pagado',
+      payment_method: 'Transferencia',
+      status: 'Pagado',
       extra_message: '',
     };
   }

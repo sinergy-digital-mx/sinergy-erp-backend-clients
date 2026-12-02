@@ -29,7 +29,7 @@ __decorate([
 ], SendPaymentReceiptWhatsappDto.prototype, "phone", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({
-        description: 'Texto que acompaña al PDF. Si se omite se usa "Recibo de pago #N · contrato · monto".',
+        description: 'Texto que acompaña a la imagen del recibo. Si se omite se usa el saludo por defecto (cliente, contrato, monto, fecha y razón social).',
     }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),

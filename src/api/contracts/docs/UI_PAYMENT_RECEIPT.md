@@ -1,5 +1,34 @@
 # UI — Recibo de pago
 
+## 2026-12-02 — Recibo por WhatsApp más amable (imagen + PDF)
+
+El cliente recibía solo `recibo-1.pdf` con un texto seco. Ahora se mandan dos mensajes, en orden, con la misma referencia (`contract_payment` / `contract_downpayment_payment`) en `whatsapp_messages`:
+
+1. **Imagen del recibo** (`recibo-N.png`) con el mensaje. Tarjeta con logo (PNG/JPG/GIF) y nombre de la razón social del recibo, "Recibo de pago/enganche", "Hola, {cliente}", monto grande, estado (pagado / pago parcial), concepto (`Pago #N · mes de año`), contrato, lote (`lote N, manzana M` o código), fecha de pago, forma de pago (si hay) y saldo de este pago (solo si es parcial). Misma técnica que el recordatorio de suscripciones (SVG → PNG con `@resvg/resvg-js` y Roboto).
+2. **PDF** (el mismo de correo/descarga) con `Recibo en PDF · Pago #N`.
+
+Mensaje por defecto (lo devuelve `compose` y el diálogo lo deja editar; si el usuario lo cambia, se usa su texto):
+
+```
+Hola Ana, 👋
+Te compartimos el recibo de tu pago #3 del contrato CONT-2-16 (lote 1, manzana 6).
+
+Monto: *$120.63 USD*
+Fecha: 3 de diciembre de 2026
+Forma de pago: depósito bancario
+
+¡Gracias por tu pago!
+— {Razón social}
+```
+
+Enganche: "tu pago de enganche #N". Sin lote, fecha o forma de pago, esas partes se omiten. Si la imagen no se puede generar, se manda solo el PDF con el mensaje. La respuesta del POST agrega `image_sent`.
+
+Código: `contract-payments/payment-receipt-image.util.ts` (+ spec), `payment-receipt-whatsapp.util.ts` (`buildReceiptWhatsappCaption`, `receiptConceptLabel`), `receiptBundle()` ahora también da `logo_data`, `pending` y `payment_method`.
+
+## 2026-12-02 — Forma de pago y estado con mayúscula
+
+En el recibo (correo, PDF y vista previa) "efectivo", "pagado"… salían en minúscula en la tabla. Ahora `payment_method` y `status` llevan la primera letra en mayúscula ("Efectivo", "Pagado"). Solo se usan como valor en la tabla, no a media frase.
+
 ## 2026-12-02 — Recibo por WhatsApp
 
 Pagos y enganche pueden mandar el mismo PDF del recibo por WhatsApp (pedido del cliente; solo si la organización tiene WhatsApp conectado).

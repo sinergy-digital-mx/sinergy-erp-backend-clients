@@ -137,13 +137,16 @@ let PaymentReceiptService = class PaymentReceiptService {
         const payment = await this.loadPayment(organizationId, contractId, paymentId, kind);
         const values = await this.buildValues(organizationId, payment, '');
         const buffer = withPdf ? await this.buildPdf(values) : null;
-        const { logo_data: _logo, ...publicValues } = values;
+        const { logo_data: logoData, ...publicValues } = values;
         return {
             kind,
             values: publicValues,
             customer: payment.contract?.customer ?? null,
             filename: this.fileName(payment),
             buffer,
+            logo_data: logoData,
+            pending: Number(payment.amount_pending || 0),
+            payment_method: payment.payment_method ? methodLabel(payment.payment_method) : '',
         };
     }
     async send(organizationId, contractId, paymentId, dto, kind = 'payment') {
@@ -243,9 +246,9 @@ let PaymentReceiptService = class PaymentReceiptService {
             amount_pending: this.money(pending, currency),
             payment_date: this.formatLongDate(payment.paid_date || payment.payment_date),
             due_date: this.formatDate(payment.due_date),
-            payment_method: methodLabel(payment.payment_method),
+            payment_method: capitalize(methodLabel(payment.payment_method)),
             concept,
-            status: payment.status || '',
+            status: capitalize(payment.status || ''),
             extra_message: extraMessage,
             property_link: payment.kind === 'hoa' ? 'del' : 'por la compraventa del',
             logo_data: logo,
@@ -269,8 +272,8 @@ let PaymentReceiptService = class PaymentReceiptService {
             amount_pending: '$0.00 USD',
             payment_date: '07/10/2026',
             due_date: '05/10/2026',
-            payment_method: 'transferencia',
-            status: 'pagado',
+            payment_method: 'Transferencia',
+            status: 'Pagado',
             extra_message: '',
         };
     }

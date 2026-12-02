@@ -73,6 +73,7 @@ export declare class DownpaymentPaymentsController {
         message_id: string;
         sent_to: string;
         status: string;
+        image_sent: boolean;
     }>;
     update(contractId: string, paymentId: string, dto: UpdateDownpaymentPaymentDto): Promise<import("../../../entities/contracts/contract-downpayment-payment.entity").ContractDownpaymentPayment>;
     cancel(contractId: string, paymentId: string): Promise<import("../../../entities/contracts/contract-downpayment-payment.entity").ContractDownpaymentPayment>;

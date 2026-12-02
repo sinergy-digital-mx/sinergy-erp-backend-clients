@@ -18,6 +18,9 @@ export declare class PaymentReceiptWhatsappService {
         message_id: string;
         sent_to: string;
         status: string;
+        image_sent: boolean;
     }>;
     private caption;
+    private imageInput;
+    private firstName;
 }

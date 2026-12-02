@@ -4892,5 +4892,41 @@
       }
     ],
     "releasedAt": "2026-12-02T22:35:14.398Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.256:0.0.256-1796251839328",
+    "version": "0.0.256",
+    "buildId": "0.0.256-1796251839328",
+    "channel": "frontend",
+    "title": "Versión 0.0.256",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Cambios en contratos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en WhatsApp"
+      }
+    ],
+    "releasedAt": "2026-12-02T22:50:39.328Z"
+  },
+  {
+    "releaseKey": "backend:0.0.227:0.0.227-backend-1796251879876",
+    "version": "0.0.227",
+    "buildId": "0.0.227-backend-1796251879876",
+    "channel": "backend",
+    "title": "Versión 0.0.227",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en WhatsApp"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en contratos"
+      }
+    ],
+    "releasedAt": "2026-12-02T22:51:19.876Z"
   }
 ]

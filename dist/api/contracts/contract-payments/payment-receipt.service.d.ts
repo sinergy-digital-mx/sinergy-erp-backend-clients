@@ -233,6 +233,9 @@ export declare class PaymentReceiptService {
         customer: import("../../../entities/customers/customer.entity").Customer;
         filename: string;
         buffer: Buffer<ArrayBufferLike> | null;
+        logo_data: string;
+        pending: number;
+        payment_method: string;
     }>;
     send(organizationId: string, contractId: string, paymentId: string, dto: {
         to_email?: string;

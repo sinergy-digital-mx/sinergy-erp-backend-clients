@@ -291,6 +291,7 @@ export declare class PaymentsController {
         message_id: string;
         sent_to: string;
         status: string;
+        image_sent: boolean;
     }>;
     getPayment(contractId: string, paymentId: string, req: any): Promise<import("../../../entities/contracts/payment.entity").Payment | null>;
     updatePayment(contractId: string, paymentId: string, body: {
