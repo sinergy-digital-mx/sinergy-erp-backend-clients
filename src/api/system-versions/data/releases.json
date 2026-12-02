@@ -4864,5 +4864,33 @@
       }
     ],
     "releasedAt": "2026-12-02T22:31:51.336Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.255:0.0.255-1796250876220",
+    "version": "0.0.255",
+    "buildId": "0.0.255-1796250876220",
+    "channel": "frontend",
+    "title": "Versión 0.0.255",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Cambios en contratos"
+      }
+    ],
+    "releasedAt": "2026-12-02T22:34:36.220Z"
+  },
+  {
+    "releaseKey": "backend:0.0.226:0.0.226-backend-1796250914398",
+    "version": "0.0.226",
+    "buildId": "0.0.226-backend-1796250914398",
+    "channel": "backend",
+    "title": "Versión 0.0.226",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-02T22:35:14.398Z"
   }
 ]
