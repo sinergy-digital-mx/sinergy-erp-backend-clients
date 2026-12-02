@@ -4747,6 +4747,78 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-02T20:47:36.198Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.253:0.0.253-1796249079219",
+        "version": "0.0.253",
+        "buildId": "0.0.253-1796249079219",
+        "channel": "frontend",
+        "title": "Versión 0.0.253",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Cambios en clientes"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en metas"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en CRM"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en ventas"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en compras"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en accesos y permisos"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en configuración"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en tipo de cambio"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en facturación"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en correo"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en versiones"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en cotizaciones"
+            }
+        ],
+        "releasedAt": "2026-12-02T22:04:39.219Z"
+    },
+    {
+        "releaseKey": "backend:0.0.224:0.0.224-backend-1796249123248",
+        "version": "0.0.224",
+        "buildId": "0.0.224-backend-1796249123248",
+        "channel": "backend",
+        "title": "Versión 0.0.224",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-02T22:05:23.248Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
