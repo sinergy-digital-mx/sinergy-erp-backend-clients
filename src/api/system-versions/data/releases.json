@@ -4488,5 +4488,85 @@
       }
     ],
     "releasedAt": "2026-12-02T19:23:42.265Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.247:0.0.247-1796240229524",
+    "version": "0.0.247",
+    "buildId": "0.0.247-1796240229524",
+    "channel": "frontend",
+    "title": "Versión 0.0.247",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Cambios en contratos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en clientes"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en Divino"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en inventario"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en inmuebles"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en compras"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en cotizaciones"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en accesos y permisos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en reports"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en productos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en versiones"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en configuración"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en zona norte reports"
+      }
+    ],
+    "releasedAt": "2026-12-02T19:37:09.524Z"
+  },
+  {
+    "releaseKey": "backend:0.0.220:0.0.220-backend-1796240269095",
+    "version": "0.0.220",
+    "buildId": "0.0.220-backend-1796240269095",
+    "channel": "backend",
+    "title": "Versión 0.0.220",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-02T19:37:49.095Z"
   }
 ]
