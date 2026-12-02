@@ -2,6 +2,7 @@
 
 ## Historial
 
+- 2026-12-01: La pestaña Estado de cuenta deja la descarga del PDF y eliminar el contrato en dos paneles. La descarga sigue abriendo el mismo PDF.
 - 2026-11-04: En **Pagos del contrato**, cada mensualidad tiene columna **Interés**. Si no aplica, sale `—`. El total de esa columna es el de la cabecera.
 - 2026-11-03: El PDF muestra **Total vencido** (enganche + mensualidades, solo lo pendiente) e **Intereses moratorios** de las mensualidades. El interés no se suma al saldo pendiente.
 

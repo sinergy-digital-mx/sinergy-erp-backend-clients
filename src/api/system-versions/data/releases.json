@@ -4090,5 +4090,33 @@
       }
     ],
     "releasedAt": "2026-12-02T02:49:07.839Z"
+  },
+  {
+    "releaseKey": "full:0.0.237:0.0.237-1796180758921",
+    "version": "0.0.237",
+    "buildId": "0.0.237-1796180758921",
+    "channel": "full",
+    "title": "Versión 0.0.237",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "En Estado de cuenta la descarga del PDF y eliminar el contrato quedan en dos paneles.",
+        "module": "contracts",
+        "moduleLabel": "Contratos"
+      },
+      {
+        "scope": "frontend",
+        "message": "La lista principal muestra avance de pago, siguiente pago y estado en una sola tabla. El detalle no cambia.",
+        "module": "contracts",
+        "moduleLabel": "Contratos"
+      },
+      {
+        "scope": "frontend",
+        "message": "El detalle del contrato muestra la ruta, Imprimir, Exportar y el resumen plano de las fotos. Pagos, enganche y HOA dejan conteo y monto.",
+        "module": "contracts",
+        "moduleLabel": "Contratos"
+      }
+    ],
+    "releasedAt": "2026-12-02T03:05:58.921Z"
   }
 ]

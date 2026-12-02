@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.237 · 1 dic
+
+- Contratos · En Estado de cuenta la descarga del PDF y eliminar el contrato quedan en dos paneles.
+- Contratos · La lista principal muestra avance de pago, siguiente pago y estado en una sola tabla. El detalle no cambia.
+- Contratos · El detalle del contrato muestra la ruta, Imprimir, Exportar y el resumen plano de las fotos. Pagos, enganche y HOA dejan conteo y monto.
+
 #### Versión 0.0.235 · 1 dic
 
 - Órdenes de venta · La cola muestra el mismo número 1, 2, 3 del día en el planificador.
