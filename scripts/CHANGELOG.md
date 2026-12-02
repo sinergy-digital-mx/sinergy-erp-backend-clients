@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.240 · 1 dic
+
+- Contratos · En el detalle la ruta va en una barra blanca pegada arriba. La flecha atrás no lleva color. Eliminar y guardar quedan fijos abajo en todas las pestañas.
+
 #### Versión 0.0.239 · 1 dic
 
 - Contratos · Métricas de contratos muestra el mes, lo cobrado, el atraso y la tabla con estado y totales.

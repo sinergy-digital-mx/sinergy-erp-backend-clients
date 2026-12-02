@@ -4155,5 +4155,21 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-02T03:16:25.891Z"
+  },
+  {
+    "releaseKey": "full:0.0.240:0.0.240-1796182215285",
+    "version": "0.0.240",
+    "buildId": "0.0.240-1796182215285",
+    "channel": "full",
+    "title": "Versión 0.0.240",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "En el detalle la ruta va en una barra blanca pegada arriba. La flecha atrás no lleva color. Eliminar y guardar quedan fijos abajo en todas las pestañas.",
+        "module": "contracts",
+        "moduleLabel": "Contratos"
+      }
+    ],
+    "releasedAt": "2026-12-02T03:30:15.285Z"
   }
 ];

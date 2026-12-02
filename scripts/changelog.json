@@ -3714,6 +3714,16 @@
       "version": "0.0.239",
       "shippedAt": "2026-12-01T19:17:14-08:00",
       "module": "contracts"
+    },
+    {
+      "id": "20261201-192257",
+      "at": "2026-12-01T19:22:57-08:00",
+      "scope": "frontend",
+      "message": "En el detalle la ruta va en una barra blanca pegada arriba. La flecha atrás no lleva color. Eliminar y guardar quedan fijos abajo en todas las pestañas.",
+      "status": "shipped",
+      "version": "0.0.240",
+      "shippedAt": "2026-12-01T19:31:06-08:00",
+      "module": "contracts"
     }
   ]
 }
