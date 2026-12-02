@@ -4931,6 +4931,38 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-02T22:51:19.876Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.257:0.0.257-1796253237650",
+        "version": "0.0.257",
+        "buildId": "0.0.257-1796253237650",
+        "channel": "frontend",
+        "title": "Versión 0.0.257",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-02T23:13:57.650Z"
+    },
+    {
+        "releaseKey": "backend:0.0.228:0.0.228-backend-1796253275462",
+        "version": "0.0.228",
+        "buildId": "0.0.228-backend-1796253275462",
+        "channel": "backend",
+        "title": "Versión 0.0.228",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en WhatsApp"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en contratos"
+            }
+        ],
+        "releasedAt": "2026-12-02T23:14:35.462Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

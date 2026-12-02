@@ -1,5 +1,9 @@
 # UI — Recibo de pago
 
+## 2026-12-02 — Error de WhatsApp con el paso que falló
+
+Al enviar el recibo por WhatsApp salía "Internal server error" sin detalle. Ahora `PaymentReceiptWhatsappService.send` marca el paso en curso (conexión, PDF, teléfono, imagen, encolar) y, si algo inesperado truena, responde 500 con "No se pudo enviar por WhatsApp (al <paso>): <detalle>" y lo deja en el log. La imagen es opcional: si falla, se manda solo el PDF.
+
 ## 2026-12-02 — Recibo por WhatsApp más amable (imagen + PDF)
 
 El cliente recibía solo `recibo-1.pdf` con un texto seco. Ahora se mandan dos mensajes, en orden, con la misma referencia (`contract_payment` / `contract_downpayment_payment`) en `whatsapp_messages`:

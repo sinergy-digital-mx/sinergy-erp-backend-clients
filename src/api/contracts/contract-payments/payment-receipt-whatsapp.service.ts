@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, HttpException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { WhatsappMessageService } from '../../whatsapp/services/whatsapp-message.service';
 import { WhatsappSessionService } from '../../whatsapp/services/whatsapp-session.service';
 import { SendPaymentReceiptWhatsappDto } from './dto/send-payment-receipt-whatsapp.dto';
@@ -28,6 +28,8 @@ const REFERENCE_TYPES: Record<ReceiptKind, string> = {
  */
 @Injectable()
 export class PaymentReceiptWhatsappService {
+  private readonly logger = new Logger(PaymentReceiptWhatsappService.name);
+
   constructor(
     private readonly receipts: PaymentReceiptService,
     private readonly whatsapp: WhatsappMessageService,
@@ -57,64 +59,85 @@ export class PaymentReceiptWhatsappService {
     dto: SendPaymentReceiptWhatsappDto,
     kind: ReceiptKind = 'payment',
   ) {
-    // Primero la conexión: si no hay sesión activa no se genera el PDF.
-    await this.sessions.requireConnected(organizationId);
+    // Paso en curso: si algo truena, el error dice dónde (antes solo "Internal server error").
+    let step = 'revisar la conexión';
+    try {
+      // Primero la conexión: si no hay sesión activa no se genera el PDF.
+      await this.sessions.requireConnected(organizationId);
 
-    const bundle = await this.receipts.receiptBundle(
-      organizationId,
-      contractId,
-      paymentId,
-      kind,
-      true,
-    );
-    const destination = resolveReceiptWhatsappPhone(
-      dto?.phone,
-      bundle.customer,
-      process.env.WHATSAPP_DEFAULT_COUNTRY_CODE?.trim(),
-    );
-    if ('error' in destination) throw new BadRequestException(destination.error);
-    if (!bundle.buffer) throw new BadRequestException('No se pudo generar el recibo.');
+      step = 'generar el PDF del recibo';
+      const bundle = await this.receipts.receiptBundle(
+        organizationId,
+        contractId,
+        paymentId,
+        kind,
+        true,
+      );
+      step = 'validar el teléfono';
+      const destination = resolveReceiptWhatsappPhone(
+        dto?.phone,
+        bundle.customer,
+        process.env.WHATSAPP_DEFAULT_COUNTRY_CODE?.trim(),
+      );
+      if ('error' in destination) throw new BadRequestException(destination.error);
+      if (!bundle.buffer) throw new BadRequestException('No se pudo generar el recibo.');
 
-    const caption = dto?.message?.trim() || this.caption(bundle);
-    const reference = { reference_type: REFERENCE_TYPES[kind], reference_id: paymentId };
-    const image = renderPaymentReceiptImage(this.imageInput(bundle));
+      const caption = dto?.message?.trim() || this.caption(bundle);
+      const reference = { reference_type: REFERENCE_TYPES[kind], reference_id: paymentId };
+      step = 'generar la imagen del recibo';
+      let image: Buffer | null = null;
+      try {
+        image = renderPaymentReceiptImage(this.imageInput(bundle));
+      } catch (err) {
+        // La imagen es opcional: si falla se manda solo el PDF.
+        this.logger.warn(`No se pudo generar la imagen del recibo: ${(err as Error)?.message}`);
+        image = null;
+      }
 
-    // Con imagen: imagen + texto, luego el PDF con una línea corta.
-    // Sin imagen (resvg no disponible): solo el PDF con el texto, como antes.
-    const first = await this.whatsapp.sendBuffer(organizationId, userId, image
-      ? {
-          phone: destination.phone,
-          data: image,
-          file_name: bundle.filename.replace(/\.pdf$/i, '.png'),
-          mimetype: 'image/png',
-          caption,
-          ...reference,
-        }
-      : {
+      // Con imagen: imagen + texto, luego el PDF con una línea corta.
+      // Sin imagen (resvg no disponible): solo el PDF con el texto, como antes.
+      step = 'encolar el mensaje';
+      const first = await this.whatsapp.sendBuffer(organizationId, userId, image
+        ? {
+            phone: destination.phone,
+            data: image,
+            file_name: bundle.filename.replace(/\.pdf$/i, '.png'),
+            mimetype: 'image/png',
+            caption,
+            ...reference,
+          }
+        : {
+            phone: destination.phone,
+            data: bundle.buffer,
+            file_name: bundle.filename,
+            mimetype: 'application/pdf',
+            caption,
+            ...reference,
+          });
+      if (image) {
+        step = 'encolar el PDF';
+        await this.whatsapp.sendBuffer(organizationId, userId, {
           phone: destination.phone,
           data: bundle.buffer,
           file_name: bundle.filename,
           mimetype: 'application/pdf',
-          caption,
+          caption: `Recibo en PDF · ${receiptConceptLabel(kind, bundle.values.payment_number)}`,
           ...reference,
         });
-    if (image) {
-      await this.whatsapp.sendBuffer(organizationId, userId, {
-        phone: destination.phone,
-        data: bundle.buffer,
-        file_name: bundle.filename,
-        mimetype: 'application/pdf',
-        caption: `Recibo en PDF · ${receiptConceptLabel(kind, bundle.values.payment_number)}`,
-        ...reference,
-      });
+      }
+      return {
+        queued: true,
+        message_id: first.id,
+        sent_to: first.to_phone,
+        status: first.status,
+        image_sent: !!image,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      const detail = (err as Error)?.message || String(err);
+      this.logger.error(`Recibo por WhatsApp falló al ${step}: ${detail}`, (err as Error)?.stack);
+      throw new InternalServerErrorException(`No se pudo enviar por WhatsApp (al ${step}): ${detail}`);
     }
-    return {
-      queued: true,
-      message_id: first.id,
-      sent_to: first.to_phone,
-      status: first.status,
-      image_sent: !!image,
-    };
   }
 
   /** Texto por defecto (el que muestra el diálogo y se usa si no se edita). */

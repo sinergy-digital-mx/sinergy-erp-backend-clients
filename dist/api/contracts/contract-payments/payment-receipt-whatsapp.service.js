@@ -8,6 +8,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var PaymentReceiptWhatsappService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PaymentReceiptWhatsappService = void 0;
 const common_1 = require("@nestjs/common");
@@ -21,10 +22,11 @@ const REFERENCE_TYPES = {
     downpayment: 'contract_downpayment_payment',
     hoa: 'contract_hoa_payment',
 };
-let PaymentReceiptWhatsappService = class PaymentReceiptWhatsappService {
+let PaymentReceiptWhatsappService = PaymentReceiptWhatsappService_1 = class PaymentReceiptWhatsappService {
     receipts;
     whatsapp;
     sessions;
+    logger = new common_1.Logger(PaymentReceiptWhatsappService_1.name);
     constructor(receipts, whatsapp, sessions) {
         this.receipts = receipts;
         this.whatsapp = whatsapp;
@@ -40,50 +42,72 @@ let PaymentReceiptWhatsappService = class PaymentReceiptWhatsappService {
         };
     }
     async send(organizationId, userId, contractId, paymentId, dto, kind = 'payment') {
-        await this.sessions.requireConnected(organizationId);
-        const bundle = await this.receipts.receiptBundle(organizationId, contractId, paymentId, kind, true);
-        const destination = (0, payment_receipt_whatsapp_util_1.resolveReceiptWhatsappPhone)(dto?.phone, bundle.customer, process.env.WHATSAPP_DEFAULT_COUNTRY_CODE?.trim());
-        if ('error' in destination)
-            throw new common_1.BadRequestException(destination.error);
-        if (!bundle.buffer)
-            throw new common_1.BadRequestException('No se pudo generar el recibo.');
-        const caption = dto?.message?.trim() || this.caption(bundle);
-        const reference = { reference_type: REFERENCE_TYPES[kind], reference_id: paymentId };
-        const image = (0, payment_receipt_image_util_1.renderPaymentReceiptImage)(this.imageInput(bundle));
-        const first = await this.whatsapp.sendBuffer(organizationId, userId, image
-            ? {
-                phone: destination.phone,
-                data: image,
-                file_name: bundle.filename.replace(/\.pdf$/i, '.png'),
-                mimetype: 'image/png',
-                caption,
-                ...reference,
+        let step = 'revisar la conexión';
+        try {
+            await this.sessions.requireConnected(organizationId);
+            step = 'generar el PDF del recibo';
+            const bundle = await this.receipts.receiptBundle(organizationId, contractId, paymentId, kind, true);
+            step = 'validar el teléfono';
+            const destination = (0, payment_receipt_whatsapp_util_1.resolveReceiptWhatsappPhone)(dto?.phone, bundle.customer, process.env.WHATSAPP_DEFAULT_COUNTRY_CODE?.trim());
+            if ('error' in destination)
+                throw new common_1.BadRequestException(destination.error);
+            if (!bundle.buffer)
+                throw new common_1.BadRequestException('No se pudo generar el recibo.');
+            const caption = dto?.message?.trim() || this.caption(bundle);
+            const reference = { reference_type: REFERENCE_TYPES[kind], reference_id: paymentId };
+            step = 'generar la imagen del recibo';
+            let image = null;
+            try {
+                image = (0, payment_receipt_image_util_1.renderPaymentReceiptImage)(this.imageInput(bundle));
             }
-            : {
-                phone: destination.phone,
-                data: bundle.buffer,
-                file_name: bundle.filename,
-                mimetype: 'application/pdf',
-                caption,
-                ...reference,
-            });
-        if (image) {
-            await this.whatsapp.sendBuffer(organizationId, userId, {
-                phone: destination.phone,
-                data: bundle.buffer,
-                file_name: bundle.filename,
-                mimetype: 'application/pdf',
-                caption: `Recibo en PDF · ${(0, payment_receipt_whatsapp_util_1.receiptConceptLabel)(kind, bundle.values.payment_number)}`,
-                ...reference,
-            });
+            catch (err) {
+                this.logger.warn(`No se pudo generar la imagen del recibo: ${err?.message}`);
+                image = null;
+            }
+            step = 'encolar el mensaje';
+            const first = await this.whatsapp.sendBuffer(organizationId, userId, image
+                ? {
+                    phone: destination.phone,
+                    data: image,
+                    file_name: bundle.filename.replace(/\.pdf$/i, '.png'),
+                    mimetype: 'image/png',
+                    caption,
+                    ...reference,
+                }
+                : {
+                    phone: destination.phone,
+                    data: bundle.buffer,
+                    file_name: bundle.filename,
+                    mimetype: 'application/pdf',
+                    caption,
+                    ...reference,
+                });
+            if (image) {
+                step = 'encolar el PDF';
+                await this.whatsapp.sendBuffer(organizationId, userId, {
+                    phone: destination.phone,
+                    data: bundle.buffer,
+                    file_name: bundle.filename,
+                    mimetype: 'application/pdf',
+                    caption: `Recibo en PDF · ${(0, payment_receipt_whatsapp_util_1.receiptConceptLabel)(kind, bundle.values.payment_number)}`,
+                    ...reference,
+                });
+            }
+            return {
+                queued: true,
+                message_id: first.id,
+                sent_to: first.to_phone,
+                status: first.status,
+                image_sent: !!image,
+            };
         }
-        return {
-            queued: true,
-            message_id: first.id,
-            sent_to: first.to_phone,
-            status: first.status,
-            image_sent: !!image,
-        };
+        catch (err) {
+            if (err instanceof common_1.HttpException)
+                throw err;
+            const detail = err?.message || String(err);
+            this.logger.error(`Recibo por WhatsApp falló al ${step}: ${detail}`, err?.stack);
+            throw new common_1.InternalServerErrorException(`No se pudo enviar por WhatsApp (al ${step}): ${detail}`);
+        }
     }
     caption(bundle) {
         const { values } = bundle;
@@ -125,7 +149,7 @@ let PaymentReceiptWhatsappService = class PaymentReceiptWhatsappService {
     }
 };
 exports.PaymentReceiptWhatsappService = PaymentReceiptWhatsappService;
-exports.PaymentReceiptWhatsappService = PaymentReceiptWhatsappService = __decorate([
+exports.PaymentReceiptWhatsappService = PaymentReceiptWhatsappService = PaymentReceiptWhatsappService_1 = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [payment_receipt_service_1.PaymentReceiptService,
         whatsapp_message_service_1.WhatsappMessageService,

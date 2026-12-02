@@ -6,6 +6,7 @@ export declare class PaymentReceiptWhatsappService {
     private readonly receipts;
     private readonly whatsapp;
     private readonly sessions;
+    private readonly logger;
     constructor(receipts: PaymentReceiptService, whatsapp: WhatsappMessageService, sessions: WhatsappSessionService);
     compose(organizationId: string, contractId: string, paymentId: string, kind?: ReceiptKind): Promise<{
         phone: string;
