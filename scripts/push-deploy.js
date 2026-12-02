@@ -8,6 +8,7 @@ const {
   deployCommitMessage,
   commitWithMessage,
 } = require('./lib/session-changelog');
+const { buildDeployCommitMessage } = require('./lib/deploy-commit');
 
 const rootDir = path.resolve(__dirname, '..');
 
@@ -135,10 +136,18 @@ try {
   if (!staged) {
     console.log('No hay cambios para commitear.');
   } else {
-    commitWithMessage(
-      rootDir,
-      deployCommitMessage(`Deploying version ${version}`, shippedNotes),
-    );
+    let message;
+    try {
+      message = buildDeployCommitMessage(rootDir, {
+        title: `Deploying version ${version}`,
+        notes: shippedNotes,
+        scope: 'backend',
+      });
+    } catch (error) {
+      console.warn(`No se pudo armar el mensaje detallado: ${error.message}`);
+      message = deployCommitMessage(`Deploying version ${version}`, shippedNotes);
+    }
+    commitWithMessage(rootDir, message);
     notesCommitted = true;
   }
 } catch (error) {

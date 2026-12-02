@@ -1,5 +1,14 @@
 # UI — Listado de órdenes de venta (razón social + sucursal)
 
+## 2026-12-02 — Stats: canceladas y entregadas sin cobrar
+
+`stats.by_currency.{MXN,USD}` trae dos cubos más, calculados con la misma consulta (sin SQL nuevo):
+
+- `cancelled`: órdenes en estado Cancelada (`count`, `amount`).
+- `delivered_unpaid`: Surtidas con `payment_status = Pendiente`.
+
+Sirven para que el listado muestre Ventas sin canceladas y cuántas entregas faltan por cobrar. Prueba: `sales-order-list-stats.util.spec.ts`.
+
 ## 2026-11-27 — Texto de moneda en totales
 
 En el detalle, el bloque TOTALES ya no muestra «Esta orden es en MXN» ni «Esta orden es en USD». La moneda sigue en la barra del encabezado.

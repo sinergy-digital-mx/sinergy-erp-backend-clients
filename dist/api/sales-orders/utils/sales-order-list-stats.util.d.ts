@@ -9,6 +9,8 @@ export interface SalesOrderCurrencyStats {
     delivered: SalesOrderStatBucket;
     paid: SalesOrderStatBucket;
     pending: SalesOrderStatBucket;
+    cancelled: SalesOrderStatBucket;
+    delivered_unpaid: SalesOrderStatBucket;
 }
 export interface SalesOrderListStats {
     count: number;

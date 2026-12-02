@@ -13,6 +13,8 @@ function emptyCurrencyStats() {
         delivered: emptyBucket(),
         paid: emptyBucket(),
         pending: emptyBucket(),
+        cancelled: emptyBucket(),
+        delivered_unpaid: emptyBucket(),
     };
 }
 function emptySalesOrderListStats() {
@@ -42,8 +44,16 @@ function buildSalesOrderListStats(rows) {
         if (row.general_status === 'Surtida') {
             bucket.delivered.count += count;
             bucket.delivered.amount = roundMoney(bucket.delivered.amount + amount);
+            if (row.payment_status === 'Pendiente') {
+                bucket.delivered_unpaid.count += count;
+                bucket.delivered_unpaid.amount = roundMoney(bucket.delivered_unpaid.amount + amount);
+            }
         }
-        else if (row.general_status !== 'Cancelada') {
+        else if (row.general_status === 'Cancelada') {
+            bucket.cancelled.count += count;
+            bucket.cancelled.amount = roundMoney(bucket.cancelled.amount + amount);
+        }
+        else {
             bucket.open.count += count;
             bucket.open.amount = roundMoney(bucket.open.amount + amount);
         }

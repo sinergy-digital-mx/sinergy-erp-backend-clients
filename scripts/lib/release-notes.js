@@ -66,7 +66,8 @@ const KEYWORD_RULES = [
   [/factur|cfdi|timbrar/i, 'billing'],
   [/contabil|cobranza/i, 'accounting'],
 ];
-const SKIP_SUBJECT = /^(deploying version\b|deploy backend build\b|deploy frontend\b|merge\b|merged\b)/i;
+// Acepta un emoji al inicio (p. ej. "🚀 Deploying version …") para seguir detectando el último deploy.
+const SKIP_SUBJECT = /^(?:\p{Extended_Pictographic}️?\s*)?(deploying version\b|deploy backend build\b|deploy frontend\b|merge\b|merged\b)/iu;
 const AREA_RULES = [
   [/system-versions|app-update-dialog|app-update\.service|generate-app-version|build-with-version|push-deploy|deploy-both|record-system-version|release-notes/, 'Cambios en versiones'],
   [/whatsapp/, 'Cambios en WhatsApp'],
@@ -476,6 +477,8 @@ module.exports = {
   FALLBACK_RELEASE_MESSAGE,
   selectReleaseSubjects,
   summarizeChangedPaths,
+  shouldIgnoreReleasePath,
+  areaMessage,
   changesFromSubjects,
   sanitizeReleaseChanges,
   mergeReleaseChanges,

@@ -108,4 +108,18 @@ describe('buildSalesOrderListStats', () => {
     expect(stats.by_currency.MXN.amount).toBe(0);
     expect(stats.by_currency.USD.amount).toBe(0);
   });
+
+  it('separa canceladas y entregadas sin cobrar', () => {
+    const stats = buildSalesOrderListStats([
+      { currency: 'MXN', general_status: 'Surtida', payment_status: 'Pendiente', cnt: 3, amount: 300 },
+      { currency: 'MXN', general_status: 'Surtida', payment_status: 'Pagado', cnt: 2, amount: 200 },
+      { currency: 'MXN', general_status: 'Cancelada', payment_status: 'Pendiente', cnt: 1, amount: 50 },
+      { currency: 'MXN', general_status: 'En Camino', payment_status: 'Pendiente', cnt: 4, amount: 400 },
+    ]);
+    const mxn = stats.by_currency.MXN;
+    expect(mxn.cancelled).toEqual({ count: 1, amount: 50 });
+    expect(mxn.delivered_unpaid).toEqual({ count: 3, amount: 300 });
+    expect(mxn.open).toEqual({ count: 4, amount: 400 });
+    expect(mxn.delivered).toEqual({ count: 5, amount: 500 });
+  });
 });

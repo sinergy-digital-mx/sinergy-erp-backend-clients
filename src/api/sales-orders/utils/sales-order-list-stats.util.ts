@@ -12,6 +12,10 @@ export interface SalesOrderCurrencyStats {
   delivered: SalesOrderStatBucket;
   paid: SalesOrderStatBucket;
   pending: SalesOrderStatBucket;
+  /** Estado Cancelada (no cuenta como venta). */
+  cancelled: SalesOrderStatBucket;
+  /** Surtidas con pago pendiente: mercancía entregada sin cobrar. */
+  delivered_unpaid: SalesOrderStatBucket;
 }
 
 /** Totales del listado: todas las órdenes del filtro, no la página. El monto es `total`. */
@@ -43,6 +47,8 @@ function emptyCurrencyStats(): SalesOrderCurrencyStats {
     delivered: emptyBucket(),
     paid: emptyBucket(),
     pending: emptyBucket(),
+    cancelled: emptyBucket(),
+    delivered_unpaid: emptyBucket(),
   };
 }
 
@@ -78,7 +84,14 @@ export function buildSalesOrderListStats(rows: SalesOrderListStatRow[]): SalesOr
     if (row.general_status === 'Surtida') {
       bucket.delivered.count += count;
       bucket.delivered.amount = roundMoney(bucket.delivered.amount + amount);
-    } else if (row.general_status !== 'Cancelada') {
+      if (row.payment_status === 'Pendiente') {
+        bucket.delivered_unpaid.count += count;
+        bucket.delivered_unpaid.amount = roundMoney(bucket.delivered_unpaid.amount + amount);
+      }
+    } else if (row.general_status === 'Cancelada') {
+      bucket.cancelled.count += count;
+      bucket.cancelled.amount = roundMoney(bucket.cancelled.amount + amount);
+    } else {
       bucket.open.count += count;
       bucket.open.amount = roundMoney(bucket.open.amount + amount);
     }
