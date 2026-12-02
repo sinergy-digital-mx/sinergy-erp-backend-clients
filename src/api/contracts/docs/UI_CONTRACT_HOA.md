@@ -1,5 +1,7 @@
 # UI — Cuotas HOA / mantenimiento
 
+- 2026-12-01: La pestaña HOA deja el calendario y los totales en el mismo panel. Generar, marcar vencidos y las acciones de cada cuota siguen igual.
+- 2026-12-01: Las tarjetas de HOA van en el mismo panel que el resumen de clientes: ícono, cantidad, barra y monto.
 - 2026-10-23: `overdue_count` solo cuenta cuotas abiertas. Una cuota pagada no sigue como vencida.
 
 Tab **HOA** del detalle de contrato. Las cuotas se listan **por mes calendario**, no por el número con el que se generaron.

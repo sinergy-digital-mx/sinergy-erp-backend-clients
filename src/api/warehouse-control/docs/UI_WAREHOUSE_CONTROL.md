@@ -2,7 +2,7 @@
 
 ## 2026-12-01 — Cola y armado
 
-En Órdenes en cola el total va junto al cliente. **Siguiente libre** y **Asignar** miden 26px y quedan a la derecha de la tarjeta. En el armado se quitó la franja de faltantes. Frío y Seco van en tarjetas separadas, con espacio entre ellas.
+En Órdenes en cola el total va junto al cliente, y el número es el mismo 1, 2, 3 de la columna de ese día en el planificador. **Siguiente libre** y **Asignar** miden 26px y quedan a la derecha de la tarjeta. En el armado se quitó la franja de faltantes. Frío y Seco van en tarjetas separadas, con espacio entre ellas.
 
 ## 2026-12-01 — Panel de órdenes en cola
 

@@ -2,6 +2,7 @@
 
 ## Cambios
 
+- 2026-12-01: Las cuatro tarjetas del inbox usan el mismo panel que el resumen de clientes: ícono, número, barra y porcentaje. Siguen filtrando la lista.
 - 2026-11-02: Cada fila trae `seller` y lo muestra como **Vendedor**. Es el autor de la actividad; si la nota no tiene autor, el vendedor asignado al cliente; si tampoco, quien lo registró. El Excel usa el mismo nombre.
 - 2026-10-15: Filtro y columna **Resultado** en el inbox. Query `outcome`. `none` = sin resultado. Valores: `satisfied`, `unsatisfied`, `issue_resolved`, `escalated`, `follow_up_needed`.
 

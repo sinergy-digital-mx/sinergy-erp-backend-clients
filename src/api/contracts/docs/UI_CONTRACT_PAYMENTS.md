@@ -1,5 +1,8 @@
 # UI — Calendario de pagos del contrato
 
+- 2026-12-01: La pestaña Pagos deja el rango, el calendario y los totales en el mismo panel. Registrar, editar, recibo e interés siguen igual.
+- 2026-12-01: En pantalla chica el resumen queda en una o dos columnas y cada pago se lee como ficha, sin tabla horizontal.
+- 2026-12-01: El resumen del contrato y las tarjetas de pagos, enganche y HOA usan el mismo panel que el listado de clientes.
 - 2026-11-19: Un contrato `sale_type: cash` no genera ni regenera mensualidades. El tab Pagos lo explica y manda los abonos a Enganche. Ver `UI_CONTRACT_SALE_TYPE.md`.
 - 2026-10-23: Interés de morosos: columna Interés editable + cards aparte. Ver `UI_CONTRACT_LATE_INTEREST.md`.
 - 2026-10-23: El aviso de pagos cobrados ya no se muestra solo en el tab. Solo aparece al pulsar **Regenerar calendario**, con confirmación.

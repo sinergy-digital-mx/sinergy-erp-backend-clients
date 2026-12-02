@@ -126,7 +126,7 @@ export class CustomersController {
     }
 
     @Put(':id/default-route')
-    @RequirePermissions({ entityType: 'customers', action: 'Update' })
+    @RequirePermissions({ entityType: 'customer_route', action: 'Update' })
     @ApiOperation({ summary: 'Asignar la ruta habitual del cliente' })
     setDefaultRoute(
         @Param('id') id: string,
@@ -309,7 +309,7 @@ export class CustomersController {
     }
 
     @Get(':id/credits')
-    @RequirePermissions({ entityType: 'customers', action: 'Read' })
+    @RequirePermissions({ entityType: 'customer_credit', action: 'Read' })
     @ApiOperation({
         summary: 'Crédito del cliente por razón social (no por almacén)',
     })
@@ -319,7 +319,7 @@ export class CustomersController {
     }
 
     @Put(':id/credits')
-    @RequirePermissions({ entityType: 'customers', action: 'Update' })
+    @RequirePermissions({ entityType: 'customer_credit', action: 'Update' })
     @ApiOperation({
         summary: 'Activar o editar crédito por razón social',
     })
@@ -391,7 +391,7 @@ export class CustomersController {
     }
 
     @Get(':id/sales-stats')
-    @RequirePermissions({ entityType: 'customers', action: 'Read' })
+    @RequirePermissions({ entityType: 'customer_sales', action: 'Read' })
     @ApiOperation({ summary: 'Resumen de ventas del cliente' })
     @ApiParam({ name: 'id', type: 'number' })
     salesStats(@Param('id') id: string, @Req() req) {
@@ -399,7 +399,7 @@ export class CustomersController {
     }
 
     @Get(':id/purchase-trend')
-    @RequirePermissions({ entityType: 'customers', action: 'Read' })
+    @RequirePermissions({ entityType: 'customer_sales', action: 'Read' })
     @ApiOperation({ summary: 'Compras del cliente en los últimos 12 meses' })
     @ApiParam({ name: 'id', type: 'number' })
     purchaseTrend(@Param('id') id: string, @Req() req) {

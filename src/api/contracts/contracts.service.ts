@@ -42,6 +42,10 @@ export class ContractsService {
   ) {}
 
   async create(tenantId: string, dto: CreateContractDto): Promise<Contract> {
+    const link = await this.resolveLeadLink(tenantId, dto.customer_id, dto.lead_id ?? null);
+    dto.lead_id = link.lead_id ?? undefined;
+    dto.lead_group_id = link.lead_group_id ?? undefined;
+
     // Generate contract number if not provided
     let contractNumber = dto.contract_number;
     if (!contractNumber) {
@@ -136,6 +140,42 @@ export class ContractsService {
     });
 
     return this.contractRepo.save(contract);
+  }
+
+  /**
+   * El origen sale del lead. Si el lead no tiene cliente, se liga el del contrato.
+   * Si ya tiene, no se cambia.
+   */
+  private async resolveLeadLink(
+    tenantId: string,
+    customerId: number | null | undefined,
+    leadId: number | null,
+  ): Promise<{ lead_id: number | null; lead_group_id: string | null }> {
+    if (!leadId) {
+      return { lead_id: null, lead_group_id: null };
+    }
+
+    const rows: Array<{ id: number; customer_id: number | null; group_id: string | null }> =
+      await this.contractRepo.manager.query(
+        `SELECT id, customer_id, group_id FROM leads WHERE id = ? AND tenant_id = ? LIMIT 1`,
+        [leadId, tenantId],
+      );
+    const lead = rows[0];
+    if (!lead) {
+      throw new BadRequestException('Lead no encontrado');
+    }
+
+    if (!lead.customer_id && customerId) {
+      await this.contractRepo.manager.query(
+        `UPDATE leads SET customer_id = ? WHERE id = ? AND tenant_id = ? AND customer_id IS NULL`,
+        [customerId, leadId, tenantId],
+      );
+    }
+
+    return {
+      lead_id: Number(lead.id),
+      lead_group_id: lead.group_id ?? null,
+    };
   }
 
   /** Contado: sin enganche financiado, sin meses y sin mensualidad fija. */
@@ -426,7 +466,7 @@ export class ContractsService {
   async findOne(tenantId: string, id: string): Promise<any> {
     const contract = await this.contractRepo.findOne({
       where: { id, tenant_id: tenantId },
-      relations: ['customer', 'property', 'seller', 'fiscal_configuration'],
+      relations: ['customer', 'property', 'seller', 'fiscal_configuration', 'lead', 'lead.group'],
     });
 
     if (!contract) {
@@ -514,6 +554,19 @@ export class ContractsService {
       list_price: contract.list_price,
       lead_id: contract.lead_id,
       lead_group_id: contract.lead_group_id,
+      lead: contract.lead
+        ? {
+            id: contract.lead.id,
+            name: contract.lead.name,
+            lastname: contract.lead.lastname,
+            email: contract.lead.email,
+            source: contract.lead.source,
+            customer_id: contract.lead.customer_id,
+            group: contract.lead.group
+              ? { id: contract.lead.group.id, name: contract.lead.group.name }
+              : null,
+          }
+        : null,
       sale_type: contract.sale_type,
       down_payment_financed: contract.down_payment_financed,
       down_payment_months: contract.down_payment_months,
@@ -689,6 +742,16 @@ export class ContractsService {
 
     if (dto.fiscal_configuration_id) {
       await this.assertFiscalConfiguration(tenantId, dto.fiscal_configuration_id);
+    }
+
+    if (dto.lead_id !== undefined) {
+      const link = await this.resolveLeadLink(
+        tenantId,
+        contract.customer_id,
+        dto.lead_id ?? null,
+      );
+      dto.lead_id = link.lead_id;
+      dto.lead_group_id = link.lead_group_id;
     }
 
     if (contract.sale_type === 'cash') {

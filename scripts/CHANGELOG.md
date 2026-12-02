@@ -12,6 +12,26 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.235 · 1 dic
+
+- Órdenes de venta · La cola muestra el mismo número 1, 2, 3 del día en el planificador.
+- CRM · El modal de actividad del lead tiene padding en el título, los campos y el botón.
+- CRM · El modal de actualizar lead tiene padding y el grupo ocupa el ancho completo.
+- CRM · En el detalle del lead se puede crear un cliente nuevo o ligarlo a uno existente.
+- Contratos · En el contrato el origen sale del lead: se busca en una lista y, si el lead no tiene cliente, se relaciona el del contrato.
+- Clientes · En la ficha del cliente, crédito, ruta y ventas piden permiso y Divino no los tiene; ahí se ve el resumen de contratos.
+- CRM · Las tarjetas del CRM quedan en el mismo panel que el resumen de clientes.
+- Contratos · Las tarjetas del listado de contratos quedan en el mismo panel que el resumen de clientes.
+- Contratos · La franja azul de filtros activos del listado queda más baja.
+- Contratos · En el detalle las tarjetas del contrato, pagos, enganche y HOA quedan en el mismo panel que el resumen de clientes.
+- Empleados · En empleados se quita el puesto y las iniciales, los días quedan en un panel y el reloj del horario es más chico.
+- Contratos · En el detalle del contrato la pantalla chica apila el resumen y muestra cada pago como ficha.
+- Plataforma · En los listados la barra para mover la tabla a la derecha queda visible, sin bajar hasta el final.
+- Contratos · En la pestaña Editar del contrato el lote, los montos y lo fiscal quedan en paneles, con las mismas acciones.
+- Contratos · En la pestaña Pagos el calendario y los totales quedan en el mismo panel, sin quitar acciones.
+- Contratos · En la pestaña Enganche los abonos y los totales quedan en el mismo panel, sin quitar acciones.
+- Contratos · En la pestaña HOA el calendario y los totales quedan en el mismo panel, sin quitar acciones.
+
 #### Versión 0.0.234 · 1 dic
 
 - Órdenes de venta · En la cola el total va en la tarjeta y Siguiente libre queda chico. En el armado, Frío y Seco van separados y sin la franja de faltantes.

@@ -16,6 +16,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody, ApiBearerAuth, A
 import { LeadsService } from './leads.service';
 import { CreateLeadDto } from './dto/create-lead.dto';
 import { UpdateLeadDto } from './dto/update-lead.dto';
+import { ConvertLeadDto } from './dto/convert-lead.dto';
 import { QueryLeadsDto } from './dto/query-leads.dto';
 import { PaginatedLeadsDto } from './dto/paginated-leads.dto';
 import { LeadsStatsDto } from './dto/leads-stats.dto';
@@ -54,6 +55,23 @@ export class LeadsController {
     @ApiResponse({ status: 404, description: 'Not found - Lead does not exist' })
     update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateLeadDto, @Req() req: any) {
         return this.leadsService.update(id, dto, req.user.tenantId);
+    }
+
+    @Post(':id/convert')
+    @RequirePermissions({ entityType: 'leads', action: 'Update' })
+    @ApiOperation({ summary: 'Convierte el lead en un cliente nuevo o lo liga a uno existente' })
+    @ApiParam({ name: 'id', type: 'number', description: 'Lead ID' })
+    @ApiBody({ type: ConvertLeadDto })
+    @ApiResponse({ status: 201, description: 'Lead convertido' })
+    @ApiResponse({ status: 400, description: 'El lead ya está ligado o faltan datos' })
+    @ApiResponse({ status: 404, description: 'Lead o cliente no encontrado' })
+    convert(@Param('id', ParseIntPipe) id: number, @Body() dto: ConvertLeadDto, @Req() req: any) {
+        return this.leadsService.convert(
+            id,
+            dto,
+            req.user.tenantId,
+            req.user.id ?? req.user.user_id,
+        );
     }
 
     @Get('debug')

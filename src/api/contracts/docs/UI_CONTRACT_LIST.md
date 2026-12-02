@@ -2,6 +2,8 @@
 
 ## Historial
 
+- 2026-12-01: La franja azul de filtros activos y el botón de enganche financiado quedan más bajos.
+- 2026-12-01: Las cuatro tarjetas del listado usan el mismo panel que el resumen de clientes. Siguen filtrando y muestran monto, porcentaje, pagado, pendiente y el vencido de contrato y enganche.
 - 2026-11-19: El alta dice **Crear**. **Métricas** es texto junto al título, no un botón. El título de Contratos es del tamaño del resto de la barra.
 - 2026-11-19: El badge del número es el tipo de venta: **Contado**, **Financiado E + F** o **Financiado F**. Ver `UI_CONTRACT_SALE_TYPE.md`. Enganche / Contrato queda solo en el siguiente pago.
 - 2026-10-23: En **Siguiente pago** la UI pinta `next_payment_amount` y la fecha corta `dd/MM/yyyy`, tanto en fase contrato como enganche.

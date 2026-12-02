@@ -1780,6 +1780,7 @@ export declare class WarehouseControlService {
     private releaseStaleOpenPositions;
     private attachDeskDates;
     private loadDeskDays;
+    private attachPlannerSeq;
     private resolveDeskDay;
     private isWaitingPallet;
     private deskBucket;

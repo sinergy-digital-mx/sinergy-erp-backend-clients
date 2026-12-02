@@ -20,7 +20,7 @@ import { UserWarehouseAssignment } from '../../entities/control-desk/user-wareho
 import { CONTROL_DESK_TERMINAL_TASK_STATUSES } from '../../entities/control-desk/control-desk.constants';
 import { SalesOrderFulfillmentService } from '../sales-orders/services/sales-order-fulfillment.service';
 import { ControlDeskLifecycleService } from './control-desk-lifecycle.service';
-import { todayInTimeZone } from '../planner/planner-week.util';
+import { PLANNER_ELIGIBLE_STATUSES, todayInTimeZone } from '../planner/planner-week.util';
 import { QueryControlDeskBoardDto } from './dto/query-control-desk-board.dto';
 import { AssignPositionDto } from './dto/assign-position.dto';
 import { CompletePickTaskDto } from './dto/complete-pick-task.dto';
@@ -136,6 +136,7 @@ export class WarehouseControlService {
     const jobs = await qb.getMany();
     const mappedJobs = jobs.map((job) => this.mapJob(job, scope.warehouseIds));
     await this.attachDeskDates(tenantId, mappedJobs);
+    await this.attachPlannerSeq(tenantId, mappedJobs);
     const floorJobs = mappedJobs.filter((job) => !!job.position);
     const listed = this.filterJobsByStage(mappedJobs, stage || status);
     const queue = mappedJobs.filter(
@@ -1119,6 +1120,67 @@ export class WarehouseControlService {
       map.set(row.sales_order_id, this.resolveDeskDay(row));
     }
     return map;
+  }
+
+  /** Mismo 1, 2, 3 del día en el planificador: sort de la colocación y luego el folio. */
+  private async attachPlannerSeq(
+    tenantId: string,
+    jobs: Array<{ sales_order_id?: string | null; desk_date?: string | null; planner_seq?: number | null }>,
+  ) {
+    for (const job of jobs) job.planner_seq = null;
+    const dates = [...new Set(jobs.map((job) => job.desk_date).filter((day): day is string => !!day))];
+    if (!dates.length) return;
+
+    const rows: Array<{
+      sales_order_id: string;
+      folio: string | null;
+      sort_order: number | string | null;
+      planned_date: string | null;
+      has_placement: number | string;
+      tentative_date: string | null;
+    }> = await this.dataSource.query(
+      `SELECT so.id AS sales_order_id,
+              so.folio,
+              pp.sort_order,
+              DATE_FORMAT(pp.planned_date, '%Y-%m-%d') AS planned_date,
+              IF(pp.id IS NULL, 0, 1) AS has_placement,
+              DATE_FORMAT(COALESCE(so.estimated_delivery_date, so.expected_delivery_date), '%Y-%m-%d') AS tentative_date
+       FROM inv_s_sales_orders so
+       LEFT JOIN planner_placements pp
+         ON pp.sales_order_id = so.id AND pp.tenant_id = so.tenant_id
+       WHERE so.tenant_id = ?
+         AND so.for_shipping = 1
+         AND so.general_status IN (${PLANNER_ELIGIBLE_STATUSES.map(() => '?').join(',')})
+         AND (
+           pp.planned_date IN (${dates.map(() => '?').join(',')})
+           OR (
+             pp.id IS NULL
+             AND DATE(COALESCE(so.estimated_delivery_date, so.expected_delivery_date)) IN (${dates.map(() => '?').join(',')})
+           )
+         )`,
+      [tenantId, ...PLANNER_ELIGIBLE_STATUSES, ...dates, ...dates],
+    );
+
+    const byDay = new Map<string, Array<{ id: string; folio: string; sort: number }>>();
+    for (const row of rows) {
+      const day = this.resolveDeskDay(row);
+      if (!day || !dates.includes(day)) continue;
+      const list = byDay.get(day) ?? [];
+      const sort = row.sort_order == null || row.sort_order === ''
+        ? Number.MAX_SAFE_INTEGER
+        : Number(row.sort_order);
+      list.push({ id: row.sales_order_id, folio: row.folio || '', sort });
+      byDay.set(day, list);
+    }
+
+    const seq = new Map<string, number>();
+    for (const list of byDay.values()) {
+      list.sort((a, b) => a.sort - b.sort || a.folio.localeCompare(b.folio, 'es'));
+      list.forEach((item, index) => seq.set(item.id, index + 1));
+    }
+    for (const job of jobs) {
+      job.planner_seq = job.sales_order_id ? seq.get(job.sales_order_id) ?? null : null;
+    }
   }
 
   private resolveDeskDay(row: {

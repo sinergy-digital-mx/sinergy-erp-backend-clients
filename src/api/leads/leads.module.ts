@@ -14,11 +14,13 @@ import { LeadAddress } from '../../entities/leads/lead-address.entity';
 import { LeadGroup } from '../../entities/leads/lead-group.entity';
 import { RBACTenant } from '../../entities/rbac/tenant.entity';
 import { RBACModule } from '../rbac/rbac.module';
+import { CustomersModule } from '../customers/customers.module';
 
 @Module({
     imports: [
         TypeOrmModule.forFeature([Lead, LeadStatus, LeadActivity, LeadAddress, LeadGroup, RBACTenant]),
         RBACModule,
+        CustomersModule,
     ],
     providers: [
         LeadsService,

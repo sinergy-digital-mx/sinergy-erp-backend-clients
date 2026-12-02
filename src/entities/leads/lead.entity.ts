@@ -59,6 +59,9 @@ export class Lead {
     @Column({ nullable: true })
     source: string;
 
+    @Column({ name: 'customer_id', type: 'int', nullable: true })
+    customer_id: number | null;
+
     @Column({ nullable: true })
     company_name: string;
 

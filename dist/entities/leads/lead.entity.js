@@ -31,6 +31,7 @@ let Lead = class Lead {
     phone_country;
     phone_code;
     source;
+    customer_id;
     company_name;
     company_phone;
     website;
@@ -105,6 +106,10 @@ __decorate([
     (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", String)
 ], Lead.prototype, "source", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ name: 'customer_id', type: 'int', nullable: true }),
+    __metadata("design:type", Object)
+], Lead.prototype, "customer_id", void 0);
 __decorate([
     (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", String)

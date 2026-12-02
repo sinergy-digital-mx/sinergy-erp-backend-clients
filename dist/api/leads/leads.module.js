@@ -22,6 +22,7 @@ const lead_address_entity_1 = require("../../entities/leads/lead-address.entity"
 const lead_group_entity_1 = require("../../entities/leads/lead-group.entity");
 const tenant_entity_1 = require("../../entities/rbac/tenant.entity");
 const rbac_module_1 = require("../rbac/rbac.module");
+const customers_module_1 = require("../customers/customers.module");
 let LeadsModule = class LeadsModule {
 };
 exports.LeadsModule = LeadsModule;
@@ -30,6 +31,7 @@ exports.LeadsModule = LeadsModule = __decorate([
         imports: [
             typeorm_1.TypeOrmModule.forFeature([lead_entity_1.Lead, lead_status_entity_1.LeadStatus, lead_activity_entity_1.LeadActivity, lead_address_entity_1.LeadAddress, lead_group_entity_1.LeadGroup, tenant_entity_1.RBACTenant]),
             rbac_module_1.RBACModule,
+            customers_module_1.CustomersModule,
         ],
         providers: [
             leads_service_1.LeadsService,

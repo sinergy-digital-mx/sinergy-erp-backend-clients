@@ -18,6 +18,7 @@ const swagger_1 = require("@nestjs/swagger");
 const leads_service_1 = require("./leads.service");
 const create_lead_dto_1 = require("./dto/create-lead.dto");
 const update_lead_dto_1 = require("./dto/update-lead.dto");
+const convert_lead_dto_1 = require("./dto/convert-lead.dto");
 const query_leads_dto_1 = require("./dto/query-leads.dto");
 const paginated_leads_dto_1 = require("./dto/paginated-leads.dto");
 const leads_stats_dto_1 = require("./dto/leads-stats.dto");
@@ -34,6 +35,9 @@ let LeadsController = class LeadsController {
     }
     update(id, dto, req) {
         return this.leadsService.update(id, dto, req.user.tenantId);
+    }
+    convert(id, dto, req) {
+        return this.leadsService.convert(id, dto, req.user.tenantId, req.user.id ?? req.user.user_id);
     }
     debugAuth(req) {
         return {
@@ -89,6 +93,22 @@ __decorate([
     __metadata("design:paramtypes", [Number, update_lead_dto_1.UpdateLeadDto, Object]),
     __metadata("design:returntype", void 0)
 ], LeadsController.prototype, "update", null);
+__decorate([
+    (0, common_1.Post)(':id/convert'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'leads', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Convierte el lead en un cliente nuevo o lo liga a uno existente' }),
+    (0, swagger_1.ApiParam)({ name: 'id', type: 'number', description: 'Lead ID' }),
+    (0, swagger_1.ApiBody)({ type: convert_lead_dto_1.ConvertLeadDto }),
+    (0, swagger_1.ApiResponse)({ status: 201, description: 'Lead convertido' }),
+    (0, swagger_1.ApiResponse)({ status: 400, description: 'El lead ya está ligado o faltan datos' }),
+    (0, swagger_1.ApiResponse)({ status: 404, description: 'Lead o cliente no encontrado' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, convert_lead_dto_1.ConvertLeadDto, Object]),
+    __metadata("design:returntype", void 0)
+], LeadsController.prototype, "convert", null);
 __decorate([
     (0, common_1.Get)('debug'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),

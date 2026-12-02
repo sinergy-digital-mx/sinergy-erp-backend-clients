@@ -210,7 +210,7 @@ __decorate([
 ], CustomersController.prototype, "updateListSettings", null);
 __decorate([
     (0, common_1.Put)(':id/default-route'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customers', action: 'Update' }),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customer_route', action: 'Update' }),
     (0, swagger_1.ApiOperation)({ summary: 'Asignar la ruta habitual del cliente' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
@@ -374,7 +374,7 @@ __decorate([
 ], CustomersController.prototype, "getAssignmentHistory", null);
 __decorate([
     (0, common_1.Get)(':id/credits'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customers', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customer_credit', action: 'Read' }),
     (0, swagger_1.ApiOperation)({
         summary: 'Crédito del cliente por razón social (no por almacén)',
     }),
@@ -387,7 +387,7 @@ __decorate([
 ], CustomersController.prototype, "listCredits", null);
 __decorate([
     (0, common_1.Put)(':id/credits'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customers', action: 'Update' }),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customer_credit', action: 'Update' }),
     (0, swagger_1.ApiOperation)({
         summary: 'Activar o editar crédito por razón social',
     }),
@@ -451,7 +451,7 @@ __decorate([
 ], CustomersController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Get)(':id/sales-stats'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customers', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customer_sales', action: 'Read' }),
     (0, swagger_1.ApiOperation)({ summary: 'Resumen de ventas del cliente' }),
     (0, swagger_1.ApiParam)({ name: 'id', type: 'number' }),
     __param(0, (0, common_1.Param)('id')),
@@ -462,7 +462,7 @@ __decorate([
 ], CustomersController.prototype, "salesStats", null);
 __decorate([
     (0, common_1.Get)(':id/purchase-trend'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customers', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customer_sales', action: 'Read' }),
     (0, swagger_1.ApiOperation)({ summary: 'Compras del cliente en los últimos 12 meses' }),
     (0, swagger_1.ApiParam)({ name: 'id', type: 'number' }),
     __param(0, (0, common_1.Param)('id')),

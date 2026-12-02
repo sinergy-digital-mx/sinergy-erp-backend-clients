@@ -1,6 +1,7 @@
 import { LeadsService } from './leads.service';
 import { CreateLeadDto } from './dto/create-lead.dto';
 import { UpdateLeadDto } from './dto/update-lead.dto';
+import { ConvertLeadDto } from './dto/convert-lead.dto';
 import { QueryLeadsDto } from './dto/query-leads.dto';
 import { PaginatedLeadsDto } from './dto/paginated-leads.dto';
 export declare class LeadsController {
@@ -26,6 +27,10 @@ export declare class LeadsController {
         group_id?: string;
     } & import("../../entities/leads/lead.entity").Lead>;
     update(id: number, dto: UpdateLeadDto, req: any): Promise<import("../../entities/leads/lead.entity").Lead>;
+    convert(id: number, dto: ConvertLeadDto, req: any): Promise<{
+        customer_id: number;
+        created: boolean;
+    }>;
     debugAuth(req: any): {
         message: string;
         user: any;

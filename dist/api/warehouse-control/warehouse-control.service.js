@@ -103,6 +103,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
         const jobs = await qb.getMany();
         const mappedJobs = jobs.map((job) => this.mapJob(job, scope.warehouseIds));
         await this.attachDeskDates(tenantId, mappedJobs);
+        await this.attachPlannerSeq(tenantId, mappedJobs);
         const floorJobs = mappedJobs.filter((job) => !!job.position);
         const listed = this.filterJobsByStage(mappedJobs, stage || status);
         const queue = mappedJobs.filter((job) => !job.position && this.isWaitingPallet(job.sales_order?.general_status));
@@ -857,6 +858,52 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             map.set(row.sales_order_id, this.resolveDeskDay(row));
         }
         return map;
+    }
+    async attachPlannerSeq(tenantId, jobs) {
+        for (const job of jobs)
+            job.planner_seq = null;
+        const dates = [...new Set(jobs.map((job) => job.desk_date).filter((day) => !!day))];
+        if (!dates.length)
+            return;
+        const rows = await this.dataSource.query(`SELECT so.id AS sales_order_id,
+              so.folio,
+              pp.sort_order,
+              DATE_FORMAT(pp.planned_date, '%Y-%m-%d') AS planned_date,
+              IF(pp.id IS NULL, 0, 1) AS has_placement,
+              DATE_FORMAT(COALESCE(so.estimated_delivery_date, so.expected_delivery_date), '%Y-%m-%d') AS tentative_date
+       FROM inv_s_sales_orders so
+       LEFT JOIN planner_placements pp
+         ON pp.sales_order_id = so.id AND pp.tenant_id = so.tenant_id
+       WHERE so.tenant_id = ?
+         AND so.for_shipping = 1
+         AND so.general_status IN (${planner_week_util_1.PLANNER_ELIGIBLE_STATUSES.map(() => '?').join(',')})
+         AND (
+           pp.planned_date IN (${dates.map(() => '?').join(',')})
+           OR (
+             pp.id IS NULL
+             AND DATE(COALESCE(so.estimated_delivery_date, so.expected_delivery_date)) IN (${dates.map(() => '?').join(',')})
+           )
+         )`, [tenantId, ...planner_week_util_1.PLANNER_ELIGIBLE_STATUSES, ...dates, ...dates]);
+        const byDay = new Map();
+        for (const row of rows) {
+            const day = this.resolveDeskDay(row);
+            if (!day || !dates.includes(day))
+                continue;
+            const list = byDay.get(day) ?? [];
+            const sort = row.sort_order == null || row.sort_order === ''
+                ? Number.MAX_SAFE_INTEGER
+                : Number(row.sort_order);
+            list.push({ id: row.sales_order_id, folio: row.folio || '', sort });
+            byDay.set(day, list);
+        }
+        const seq = new Map();
+        for (const list of byDay.values()) {
+            list.sort((a, b) => a.sort - b.sort || a.folio.localeCompare(b.folio, 'es'));
+            list.forEach((item, index) => seq.set(item.id, index + 1));
+        }
+        for (const job of jobs) {
+            job.planner_seq = job.sales_order_id ? seq.get(job.sales_order_id) ?? null : null;
+        }
     }
     resolveDeskDay(row) {
         const planned = String(row.planned_date || '').slice(0, 10);

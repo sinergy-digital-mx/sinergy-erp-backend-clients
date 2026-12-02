@@ -7,6 +7,7 @@ export declare class ContractsService {
     private contractRepo;
     constructor(contractRepo: Repository<Contract>);
     create(tenantId: string, dto: CreateContractDto): Promise<Contract>;
+    private resolveLeadLink;
     private createCashContract;
     private computeFinancing;
     private generateContractNumber;

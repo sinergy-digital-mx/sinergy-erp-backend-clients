@@ -29,6 +29,9 @@ let ContractsService = class ContractsService {
         this.contractRepo = contractRepo;
     }
     async create(tenantId, dto) {
+        const link = await this.resolveLeadLink(tenantId, dto.customer_id, dto.lead_id ?? null);
+        dto.lead_id = link.lead_id ?? undefined;
+        dto.lead_group_id = link.lead_group_id ?? undefined;
         let contractNumber = dto.contract_number;
         if (!contractNumber) {
             contractNumber = await this.generateContractNumber(tenantId, dto.property_id);
@@ -87,6 +90,23 @@ let ContractsService = class ContractsService {
             monthly_payment,
         });
         return this.contractRepo.save(contract);
+    }
+    async resolveLeadLink(tenantId, customerId, leadId) {
+        if (!leadId) {
+            return { lead_id: null, lead_group_id: null };
+        }
+        const rows = await this.contractRepo.manager.query(`SELECT id, customer_id, group_id FROM leads WHERE id = ? AND tenant_id = ? LIMIT 1`, [leadId, tenantId]);
+        const lead = rows[0];
+        if (!lead) {
+            throw new common_1.BadRequestException('Lead no encontrado');
+        }
+        if (!lead.customer_id && customerId) {
+            await this.contractRepo.manager.query(`UPDATE leads SET customer_id = ? WHERE id = ? AND tenant_id = ? AND customer_id IS NULL`, [customerId, leadId, tenantId]);
+        }
+        return {
+            lead_id: Number(lead.id),
+            lead_group_id: lead.group_id ?? null,
+        };
     }
     async createCashContract(tenantId, dto, contractNumber, listPrice, currency) {
         if (dto.down_payment_financed) {
@@ -297,7 +317,7 @@ let ContractsService = class ContractsService {
     async findOne(tenantId, id) {
         const contract = await this.contractRepo.findOne({
             where: { id, tenant_id: tenantId },
-            relations: ['customer', 'property', 'seller', 'fiscal_configuration'],
+            relations: ['customer', 'property', 'seller', 'fiscal_configuration', 'lead', 'lead.group'],
         });
         if (!contract) {
             return null;
@@ -366,6 +386,19 @@ let ContractsService = class ContractsService {
             list_price: contract.list_price,
             lead_id: contract.lead_id,
             lead_group_id: contract.lead_group_id,
+            lead: contract.lead
+                ? {
+                    id: contract.lead.id,
+                    name: contract.lead.name,
+                    lastname: contract.lead.lastname,
+                    email: contract.lead.email,
+                    source: contract.lead.source,
+                    customer_id: contract.lead.customer_id,
+                    group: contract.lead.group
+                        ? { id: contract.lead.group.id, name: contract.lead.group.name }
+                        : null,
+                }
+                : null,
             sale_type: contract.sale_type,
             down_payment_financed: contract.down_payment_financed,
             down_payment_months: contract.down_payment_months,
@@ -501,6 +534,11 @@ let ContractsService = class ContractsService {
         }
         if (dto.fiscal_configuration_id) {
             await this.assertFiscalConfiguration(tenantId, dto.fiscal_configuration_id);
+        }
+        if (dto.lead_id !== undefined) {
+            const link = await this.resolveLeadLink(tenantId, contract.customer_id, dto.lead_id ?? null);
+            dto.lead_id = link.lead_id;
+            dto.lead_group_id = link.lead_group_id;
         }
         if (contract.sale_type === 'cash') {
             if (dto.down_payment_financed) {

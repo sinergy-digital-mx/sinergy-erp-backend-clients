@@ -1,5 +1,7 @@
 # UI — Enganche financiado
 
+- 2026-12-01: La pestaña Enganche deja los abonos y los totales en el mismo panel. Agregar, registrar, recibo y eliminar siguen igual.
+- 2026-12-01: Las tarjetas de meta, abonos y cuotas del enganche usan el mismo panel que el resumen de clientes.
 - 2026-11-19: Un contrato `sale_type: cash` también usa esta pestaña para abonos manuales (2 o 3 pagos de un contado). No pide meta ni cuotas del saldo, y no lo pasa a financiado. Ver `UI_CONTRACT_SALE_TYPE.md`.
 - 2026-10-23: `overdue_count` solo cuenta cuotas abiertas (`pendiente`/`parcial`). Una cuota pagada no sigue como vencida. Si la meta ya está cubierta, se pueden generar las mensualidades aunque quede un renglón sucio.
 

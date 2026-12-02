@@ -1,20 +1,24 @@
 // src/leads/leads.service.ts
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { CreateLeadDto } from './dto/create-lead.dto';
 import { UpdateLeadDto } from './dto/update-lead.dto';
+import { ConvertLeadDto } from './dto/convert-lead.dto';
 import { QueryLeadsDto } from './dto/query-leads.dto';
 import { PaginatedLeadsDto } from './dto/paginated-leads.dto';
 import { LeadStatus } from '../../entities/leads/lead-status.entity';
 import { Lead } from '../../entities/leads/lead.entity';
+import { LeadAddress } from '../../entities/leads/lead-address.entity';
+import { CustomersService } from '../customers/customers.service';
 
 @Injectable()
 export class LeadsService {
     constructor(
         @InjectRepository(Lead) private leadRepo: Repository<Lead>,
         @InjectRepository(LeadStatus) private statusRepo: Repository<LeadStatus>,
+        private customersService: CustomersService,
     ) { }
 
     async create(dto: CreateLeadDto, tenantId: string) {
@@ -51,6 +55,85 @@ export class LeadsService {
 
         Object.assign(lead, dto);
         return this.leadRepo.save(lead);
+    }
+
+    async convert(id: number, dto: ConvertLeadDto, tenantId: string, userId?: string) {
+        const lead = await this.leadRepo.findOne({
+            where: { id, tenant_id: tenantId },
+            relations: ['addresses'],
+        });
+        if (!lead) {
+            throw new NotFoundException('Lead no encontrado');
+        }
+        if (lead.customer_id) {
+            throw new BadRequestException('Este lead ya está ligado a un cliente.');
+        }
+
+        if (dto.mode === 'existing') {
+            if (!dto.customer_id) {
+                throw new BadRequestException('Selecciona un cliente.');
+            }
+            const customer = await this.customersService.findOne(dto.customer_id, tenantId);
+            if (!customer) {
+                throw new NotFoundException('Cliente no encontrado');
+            }
+            lead.customer_id = dto.customer_id;
+            await this.leadRepo.save(lead);
+            return { customer_id: dto.customer_id, created: false };
+        }
+
+        const name = (lead.name || '').trim();
+        if (!name) {
+            throw new BadRequestException('El lead no tiene nombre.');
+        }
+
+        const created = await this.customersService.create(
+            {
+                name,
+                lastname: lead.lastname?.trim() || undefined,
+                email: lead.email?.trim() || undefined,
+                phone: lead.phone?.trim() || undefined,
+                phone_code: lead.phone_code?.trim() || undefined,
+                phone_country: lead.phone_country?.trim() || undefined,
+                company_name: lead.company_name?.trim() || undefined,
+                website: lead.website?.trim() || undefined,
+            },
+            tenantId,
+            userId,
+        );
+
+        await this.copyAddresses(created.id, lead.addresses || [], tenantId);
+        lead.customer_id = created.id;
+        await this.leadRepo.save(lead);
+        return { customer_id: created.id, created: true };
+    }
+
+    private async copyAddresses(customerId: number, addresses: LeadAddress[], tenantId: string) {
+        for (const address of addresses) {
+            if (!address.street_address || !address.city || !address.state || !address.postal_code || !address.country) {
+                continue;
+            }
+            const type = address.type === 'work'
+                ? 'billing'
+                : address.is_primary || address.type === 'primary'
+                    ? 'primary'
+                    : 'shipping';
+            await this.customersService.createAddress(
+                customerId,
+                {
+                    type,
+                    street_address: address.street_address,
+                    street_address_2: address.street_address_2 || undefined,
+                    city: address.city,
+                    state: address.state,
+                    postal_code: address.postal_code,
+                    country: address.country,
+                    is_primary: !!address.is_primary || type === 'primary',
+                    address_source: 'lead',
+                },
+                tenantId,
+            );
+        }
     }
 
     async findAll(tenantId: string, query: QueryLeadsDto): Promise<PaginatedLeadsDto> {

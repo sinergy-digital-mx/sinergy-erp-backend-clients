@@ -18,12 +18,15 @@ const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const lead_status_entity_1 = require("../../entities/leads/lead-status.entity");
 const lead_entity_1 = require("../../entities/leads/lead.entity");
+const customers_service_1 = require("../customers/customers.service");
 let LeadsService = class LeadsService {
     leadRepo;
     statusRepo;
-    constructor(leadRepo, statusRepo) {
+    customersService;
+    constructor(leadRepo, statusRepo, customersService) {
         this.leadRepo = leadRepo;
         this.statusRepo = statusRepo;
+        this.customersService = customersService;
     }
     async create(dto, tenantId) {
         let status;
@@ -54,6 +57,71 @@ let LeadsService = class LeadsService {
         }
         Object.assign(lead, dto);
         return this.leadRepo.save(lead);
+    }
+    async convert(id, dto, tenantId, userId) {
+        const lead = await this.leadRepo.findOne({
+            where: { id, tenant_id: tenantId },
+            relations: ['addresses'],
+        });
+        if (!lead) {
+            throw new common_1.NotFoundException('Lead no encontrado');
+        }
+        if (lead.customer_id) {
+            throw new common_1.BadRequestException('Este lead ya está ligado a un cliente.');
+        }
+        if (dto.mode === 'existing') {
+            if (!dto.customer_id) {
+                throw new common_1.BadRequestException('Selecciona un cliente.');
+            }
+            const customer = await this.customersService.findOne(dto.customer_id, tenantId);
+            if (!customer) {
+                throw new common_1.NotFoundException('Cliente no encontrado');
+            }
+            lead.customer_id = dto.customer_id;
+            await this.leadRepo.save(lead);
+            return { customer_id: dto.customer_id, created: false };
+        }
+        const name = (lead.name || '').trim();
+        if (!name) {
+            throw new common_1.BadRequestException('El lead no tiene nombre.');
+        }
+        const created = await this.customersService.create({
+            name,
+            lastname: lead.lastname?.trim() || undefined,
+            email: lead.email?.trim() || undefined,
+            phone: lead.phone?.trim() || undefined,
+            phone_code: lead.phone_code?.trim() || undefined,
+            phone_country: lead.phone_country?.trim() || undefined,
+            company_name: lead.company_name?.trim() || undefined,
+            website: lead.website?.trim() || undefined,
+        }, tenantId, userId);
+        await this.copyAddresses(created.id, lead.addresses || [], tenantId);
+        lead.customer_id = created.id;
+        await this.leadRepo.save(lead);
+        return { customer_id: created.id, created: true };
+    }
+    async copyAddresses(customerId, addresses, tenantId) {
+        for (const address of addresses) {
+            if (!address.street_address || !address.city || !address.state || !address.postal_code || !address.country) {
+                continue;
+            }
+            const type = address.type === 'work'
+                ? 'billing'
+                : address.is_primary || address.type === 'primary'
+                    ? 'primary'
+                    : 'shipping';
+            await this.customersService.createAddress(customerId, {
+                type,
+                street_address: address.street_address,
+                street_address_2: address.street_address_2 || undefined,
+                city: address.city,
+                state: address.state,
+                postal_code: address.postal_code,
+                country: address.country,
+                is_primary: !!address.is_primary || type === 'primary',
+                address_source: 'lead',
+            }, tenantId);
+        }
     }
     async findAll(tenantId, query) {
         let page = Number(query.page) || 1;
@@ -171,6 +239,7 @@ exports.LeadsService = LeadsService = __decorate([
     __param(0, (0, typeorm_1.InjectRepository)(lead_entity_1.Lead)),
     __param(1, (0, typeorm_1.InjectRepository)(lead_status_entity_1.LeadStatus)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
-        typeorm_2.Repository])
+        typeorm_2.Repository,
+        customers_service_1.CustomersService])
 ], LeadsService);
 //# sourceMappingURL=leads.service.js.map

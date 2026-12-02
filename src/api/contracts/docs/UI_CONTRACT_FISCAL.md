@@ -2,6 +2,7 @@
 
 ## Historial
 
+- 2026-12-01: La pestaña Editar agrupa lote, contrato, montos, intereses y fiscal en paneles. Las mismas acciones siguen disponibles.
 - 2026-10-23: El contrato guarda la razón social emisora. El PDF y el correo del recibo toman de ahí el nombre, el RFC y el logo.
 
 Cada contrato pertenece a **una** razón social de la organización. Eso decide qué logo y qué nombre salen en el recibo (enganche y mensualidad).

@@ -18,6 +18,7 @@ export declare class Lead {
     phone_country: string;
     phone_code: string;
     source: string;
+    customer_id: number | null;
     company_name: string;
     company_phone: string;
     website: string;
