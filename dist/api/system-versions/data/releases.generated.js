@@ -4599,6 +4599,126 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-02T19:39:46.752Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.251:0.0.251-1796242792140",
+        "version": "0.0.251",
+        "buildId": "0.0.251-1796242792140",
+        "channel": "frontend",
+        "title": "Versión 0.0.251",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Cambios en versiones"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en contabilidad"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en contratos"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en CRM"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en clientes"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en ventas"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en Divino"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en empleados"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en inventario"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en logística"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en planner"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en price updates"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en inmuebles"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en compras"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en cotizaciones"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en accesos y permisos"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en reports"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en WhatsApp"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en suscripciones"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en configuración"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en facturación"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en productos"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en proveedores"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cambios en zona norte reports"
+            }
+        ],
+        "releasedAt": "2026-12-02T20:19:52.140Z"
+    },
+    {
+        "releaseKey": "backend:0.0.222:0.0.222-backend-1796242844129",
+        "version": "0.0.222",
+        "buildId": "0.0.222-backend-1796242844129",
+        "channel": "backend",
+        "title": "Versión 0.0.222",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-02T20:20:44.129Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
