@@ -4190,5 +4190,19 @@
       }
     ],
     "releasedAt": "2026-12-02T03:51:15.184Z"
+  },
+  {
+    "releaseKey": "full:0.0.242:0.0.242-1796184780002",
+    "version": "0.0.242",
+    "buildId": "0.0.242-1796184780002",
+    "channel": "full",
+    "title": "Versión 0.0.242",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-02T04:13:00.002Z"
   }
 ]
