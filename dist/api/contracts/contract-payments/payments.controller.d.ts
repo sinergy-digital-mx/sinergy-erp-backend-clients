@@ -1,14 +1,17 @@
 import { TenantContextService } from '../../rbac/services/tenant-context.service';
 import { PaymentsService } from './payments.service';
 import { PaymentReceiptService } from './payment-receipt.service';
+import { PaymentReceiptWhatsappService } from './payment-receipt-whatsapp.service';
+import { SendPaymentReceiptWhatsappDto } from './dto/send-payment-receipt-whatsapp.dto';
 import { RecordPartialPaymentDto } from '../dto/record-partial-payment.dto';
 import { GenerateContractPaymentsDto } from './dto/generate-contract-payments.dto';
 import { UpdateLateInterestDto } from './dto/update-late-interest.dto';
 export declare class PaymentsController {
     private paymentsService;
     private paymentReceiptService;
+    private paymentReceiptWhatsappService;
     private tenantContext;
-    constructor(paymentsService: PaymentsService, paymentReceiptService: PaymentReceiptService, tenantContext: TenantContextService);
+    constructor(paymentsService: PaymentsService, paymentReceiptService: PaymentReceiptService, paymentReceiptWhatsappService: PaymentReceiptWhatsappService, tenantContext: TenantContextService);
     generatePayments(contractId: string, dto: GenerateContractPaymentsDto | undefined, req: any): Promise<import("./payments.service").GeneratedPaymentsResult>;
     regeneratePayments(contractId: string, dto: GenerateContractPaymentsDto | undefined, req: any): Promise<import("./payments.service").GeneratedPaymentsResult>;
     getPayments(contractId: string, req: any): Promise<any[]>;
@@ -277,6 +280,18 @@ export declare class PaymentsController {
         sent: boolean;
         to_email: string;
     }>;
+    composeReceiptWhatsapp(contractId: string, paymentId: string): Promise<{
+        phone: string;
+        customer_name: string;
+        caption: string;
+        attachment_name: string;
+    }>;
+    sendReceiptWhatsapp(contractId: string, paymentId: string, dto: SendPaymentReceiptWhatsappDto): Promise<{
+        queued: boolean;
+        message_id: string;
+        sent_to: string;
+        status: string;
+    }>;
     getPayment(contractId: string, paymentId: string, req: any): Promise<import("../../../entities/contracts/payment.entity").Payment | null>;
     updatePayment(contractId: string, paymentId: string, body: {
         amount_paid?: number;
@@ -297,5 +312,6 @@ export declare class PaymentsController {
         message: string;
         updated_count: number;
     }>;
+    private requireUserId;
     private requireOrganizationId;
 }

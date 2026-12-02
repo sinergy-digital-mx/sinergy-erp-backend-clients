@@ -204,6 +204,36 @@ export declare class PaymentReceiptService {
         buffer: Buffer<ArrayBufferLike>;
         filename: string;
     }>;
+    receiptBundle(organizationId: string, contractId: string, paymentId: string, kind?: ReceiptKind, withPdf?: boolean): Promise<{
+        kind: ReceiptKind;
+        values: {
+            organization_name: string;
+            organization_rfc: string;
+            customer_name: string;
+            contract_number: string;
+            property_code: string;
+            cadastral_key: string;
+            cadastral_line: string;
+            lot_phrase: string;
+            payment_number: string;
+            payment_month: string;
+            payment_reference: string;
+            amount_paid: string;
+            amount_words: string;
+            amount: string;
+            amount_pending: string;
+            payment_date: string;
+            due_date: string;
+            payment_method: string;
+            concept: string;
+            status: string;
+            extra_message: string;
+            property_link: string;
+        };
+        customer: import("../../../entities/customers/customer.entity").Customer;
+        filename: string;
+        buffer: Buffer<ArrayBufferLike> | null;
+    }>;
     send(organizationId: string, contractId: string, paymentId: string, dto: {
         to_email?: string;
         cc?: string[];

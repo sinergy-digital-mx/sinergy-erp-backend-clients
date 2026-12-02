@@ -184,6 +184,31 @@ export class PaymentReceiptService {
     return { buffer, filename: this.fileName(payment) };
   }
 
+  /**
+   * Datos del recibo para otros canales (WhatsApp): valores públicos, cliente,
+   * nombre del archivo y, si se pide, el mismo PDF que se descarga o se envía por correo.
+   * No crea la plantilla de correo.
+   */
+  async receiptBundle(
+    organizationId: string,
+    contractId: string,
+    paymentId: string,
+    kind: ReceiptKind = 'payment',
+    withPdf = false,
+  ) {
+    const payment = await this.loadPayment(organizationId, contractId, paymentId, kind);
+    const values = await this.buildValues(organizationId, payment, '');
+    const buffer = withPdf ? await this.buildPdf(values) : null;
+    const { logo_data: _logo, ...publicValues } = values;
+    return {
+      kind,
+      values: publicValues,
+      customer: payment.contract?.customer ?? null,
+      filename: this.fileName(payment),
+      buffer,
+    };
+  }
+
   async send(
     organizationId: string,
     contractId: string,

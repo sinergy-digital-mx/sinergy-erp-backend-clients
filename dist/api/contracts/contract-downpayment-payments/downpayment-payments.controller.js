@@ -25,13 +25,18 @@ const update_downpayment_payment_dto_1 = require("./dto/update-downpayment-payme
 const update_downpayment_target_dto_1 = require("./dto/update-downpayment-target.dto");
 const downpayment_payments_service_1 = require("./downpayment-payments.service");
 const payment_receipt_service_1 = require("../contract-payments/payment-receipt.service");
+const payment_receipt_whatsapp_service_1 = require("../contract-payments/payment-receipt-whatsapp.service");
+const send_payment_receipt_whatsapp_dto_1 = require("../contract-payments/dto/send-payment-receipt-whatsapp.dto");
+const whatsapp_constants_1 = require("../../whatsapp/whatsapp.constants");
 let DownpaymentPaymentsController = class DownpaymentPaymentsController {
     downpaymentPaymentsService;
     paymentReceiptService;
+    paymentReceiptWhatsappService;
     tenantContext;
-    constructor(downpaymentPaymentsService, paymentReceiptService, tenantContext) {
+    constructor(downpaymentPaymentsService, paymentReceiptService, paymentReceiptWhatsappService, tenantContext) {
         this.downpaymentPaymentsService = downpaymentPaymentsService;
         this.paymentReceiptService = paymentReceiptService;
+        this.paymentReceiptWhatsappService = paymentReceiptWhatsappService;
         this.tenantContext = tenantContext;
     }
     async createManual(contractId, dto) {
@@ -64,6 +69,12 @@ let DownpaymentPaymentsController = class DownpaymentPaymentsController {
     sendReceipt(contractId, paymentId, body) {
         return this.paymentReceiptService.send(this.getTenantIdOrThrow(), contractId, paymentId, body, 'downpayment');
     }
+    composeReceiptWhatsapp(contractId, paymentId) {
+        return this.paymentReceiptWhatsappService.compose(this.getTenantIdOrThrow(), contractId, paymentId, 'downpayment');
+    }
+    sendReceiptWhatsapp(contractId, paymentId, dto) {
+        return this.paymentReceiptWhatsappService.send(this.getTenantIdOrThrow(), this.getUserIdOrThrow(), contractId, paymentId, dto ?? {}, 'downpayment');
+    }
     async update(contractId, paymentId, dto) {
         return this.downpaymentPaymentsService.updateDownpaymentPayment(this.getTenantIdOrThrow(), contractId, paymentId, dto);
     }
@@ -83,6 +94,13 @@ let DownpaymentPaymentsController = class DownpaymentPaymentsController {
             message: `Marked ${updatedCount} downpayment payments as overdue`,
             updated_count: updatedCount,
         };
+    }
+    getUserIdOrThrow() {
+        const userId = this.tenantContext.getCurrentUserId();
+        if (!userId) {
+            throw new Error('Se requiere el contexto de la organización');
+        }
+        return userId;
     }
     getTenantIdOrThrow() {
         const tenantId = this.tenantContext.getCurrentTenantId();
@@ -176,6 +194,26 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], DownpaymentPaymentsController.prototype, "sendReceipt", null);
 __decorate([
+    (0, common_1.Get)(':paymentId/receipt/whatsapp/compose'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Contract', action: 'Read' }, { entityType: whatsapp_constants_1.WHATSAPP_ENTITY_CODE, action: 'Create' }),
+    __param(0, (0, common_1.Param)('contractId')),
+    __param(1, (0, common_1.Param)('paymentId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", void 0)
+], DownpaymentPaymentsController.prototype, "composeReceiptWhatsapp", null);
+__decorate([
+    (0, common_1.Post)(':paymentId/receipt/whatsapp'),
+    (0, common_1.HttpCode)(202),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Contract', action: 'Update' }, { entityType: whatsapp_constants_1.WHATSAPP_ENTITY_CODE, action: 'Create' }),
+    __param(0, (0, common_1.Param)('contractId')),
+    __param(1, (0, common_1.Param)('paymentId')),
+    __param(2, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, send_payment_receipt_whatsapp_dto_1.SendPaymentReceiptWhatsappDto]),
+    __metadata("design:returntype", void 0)
+], DownpaymentPaymentsController.prototype, "sendReceiptWhatsapp", null);
+__decorate([
     (0, common_1.Put)(':paymentId'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Contract', action: 'Update' }),
     __param(0, (0, common_1.Param)('contractId')),
@@ -225,6 +263,7 @@ exports.DownpaymentPaymentsController = DownpaymentPaymentsController = __decora
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, permission_guard_1.PermissionGuard),
     __metadata("design:paramtypes", [downpayment_payments_service_1.DownpaymentPaymentsService,
         payment_receipt_service_1.PaymentReceiptService,
+        payment_receipt_whatsapp_service_1.PaymentReceiptWhatsappService,
         tenant_context_service_1.TenantContextService])
 ], DownpaymentPaymentsController);
 //# sourceMappingURL=downpayment-payments.controller.js.map

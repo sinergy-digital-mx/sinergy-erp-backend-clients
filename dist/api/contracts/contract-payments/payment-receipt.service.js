@@ -133,6 +133,19 @@ let PaymentReceiptService = class PaymentReceiptService {
         const buffer = await this.buildPdf(values);
         return { buffer, filename: this.fileName(payment) };
     }
+    async receiptBundle(organizationId, contractId, paymentId, kind = 'payment', withPdf = false) {
+        const payment = await this.loadPayment(organizationId, contractId, paymentId, kind);
+        const values = await this.buildValues(organizationId, payment, '');
+        const buffer = withPdf ? await this.buildPdf(values) : null;
+        const { logo_data: _logo, ...publicValues } = values;
+        return {
+            kind,
+            values: publicValues,
+            customer: payment.contract?.customer ?? null,
+            filename: this.fileName(payment),
+            buffer,
+        };
+    }
     async send(organizationId, contractId, paymentId, dto, kind = 'payment') {
         const composed = await this.compose(organizationId, contractId, paymentId, this.wrapNote(dto.extra_message), kind);
         const toEmail = (dto.to_email || composed.to_email || '').trim();

@@ -6,11 +6,14 @@ import { UpdateDownpaymentPaymentDto } from './dto/update-downpayment-payment.dt
 import { UpdateDownpaymentTargetDto } from './dto/update-downpayment-target.dto';
 import { DownpaymentPaymentsService } from './downpayment-payments.service';
 import { PaymentReceiptService } from '../contract-payments/payment-receipt.service';
+import { PaymentReceiptWhatsappService } from '../contract-payments/payment-receipt-whatsapp.service';
+import { SendPaymentReceiptWhatsappDto } from '../contract-payments/dto/send-payment-receipt-whatsapp.dto';
 export declare class DownpaymentPaymentsController {
     private readonly downpaymentPaymentsService;
     private readonly paymentReceiptService;
+    private readonly paymentReceiptWhatsappService;
     private readonly tenantContext;
-    constructor(downpaymentPaymentsService: DownpaymentPaymentsService, paymentReceiptService: PaymentReceiptService, tenantContext: TenantContextService);
+    constructor(downpaymentPaymentsService: DownpaymentPaymentsService, paymentReceiptService: PaymentReceiptService, paymentReceiptWhatsappService: PaymentReceiptWhatsappService, tenantContext: TenantContextService);
     createManual(contractId: string, dto: CreateManualDownpaymentPaymentDto): Promise<import("../../../entities/contracts/contract-downpayment-payment.entity").ContractDownpaymentPayment>;
     generate(contractId: string, dto: GenerateDownpaymentPaymentsDto): Promise<import("../../../entities/contracts/contract-downpayment-payment.entity").ContractDownpaymentPayment[]>;
     updateTarget(contractId: string, dto: UpdateDownpaymentTargetDto): Promise<any>;
@@ -59,6 +62,18 @@ export declare class DownpaymentPaymentsController {
         sent: boolean;
         to_email: string;
     }>;
+    composeReceiptWhatsapp(contractId: string, paymentId: string): Promise<{
+        phone: string;
+        customer_name: string;
+        caption: string;
+        attachment_name: string;
+    }>;
+    sendReceiptWhatsapp(contractId: string, paymentId: string, dto: SendPaymentReceiptWhatsappDto): Promise<{
+        queued: boolean;
+        message_id: string;
+        sent_to: string;
+        status: string;
+    }>;
     update(contractId: string, paymentId: string, dto: UpdateDownpaymentPaymentDto): Promise<import("../../../entities/contracts/contract-downpayment-payment.entity").ContractDownpaymentPayment>;
     cancel(contractId: string, paymentId: string): Promise<import("../../../entities/contracts/contract-downpayment-payment.entity").ContractDownpaymentPayment>;
     reset(contractId: string, paymentId: string): Promise<import("../../../entities/contracts/contract-downpayment-payment.entity").ContractDownpaymentPayment>;
@@ -69,5 +84,6 @@ export declare class DownpaymentPaymentsController {
         message: string;
         updated_count: number;
     }>;
+    private getUserIdOrThrow;
     private getTenantIdOrThrow;
 }

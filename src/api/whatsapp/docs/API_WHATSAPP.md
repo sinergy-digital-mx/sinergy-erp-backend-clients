@@ -2,6 +2,10 @@
 
 Envío de mensajes por WhatsApp desde el ERP. Hay **un solo servidor [WAHA](https://waha.devlike.pro/)** compartido y **una sesión por organización**: cada empresa escanea su propio QR y envía con su número. La API key de WAHA vive solo en el backend; el navegador nunca la ve.
 
+## 2026-12-02 — Recibos de contratos por WhatsApp
+
+Nuevo uso de `sendBuffer`: el recibo PDF de pagos y de enganche de un contrato (`POST …/payments/:paymentId/receipt/whatsapp` y `…/downpayment-payments/:paymentId/receipt/whatsapp`). Requiere `whatsapp:Create` además del permiso del contrato. Los mensajes quedan con `reference_type` `contract_payment` / `contract_downpayment_payment` y `reference_id` = id del pago. `PaymentsModule` ahora importa `WhatsappModule`. Detalle en `src/api/contracts/docs/UI_PAYMENT_RECEIPT.md`.
+
 ## Historial
 
 - 2026-10-23: `GET /groups` entiende el mapa de NOWEB (`{ "id@g.us": {…} }`) y, si /groups viene vacío, lista los `…@g.us` de `/chats`.

@@ -4816,5 +4816,53 @@
       }
     ],
     "releasedAt": "2026-12-02T22:05:23.248Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.254:0.0.254-1796250675826",
+    "version": "0.0.254",
+    "buildId": "0.0.254-1796250675826",
+    "channel": "frontend",
+    "title": "Versión 0.0.254",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Cambios en contratos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en Divino"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en accesos y permisos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en WhatsApp"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en configuración"
+      }
+    ],
+    "releasedAt": "2026-12-02T22:31:15.826Z"
+  },
+  {
+    "releaseKey": "backend:0.0.225:0.0.225-backend-1796250711336",
+    "version": "0.0.225",
+    "buildId": "0.0.225-backend-1796250711336",
+    "channel": "backend",
+    "title": "Versión 0.0.225",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en contratos"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en WhatsApp"
+      }
+    ],
+    "releasedAt": "2026-12-02T22:31:51.336Z"
   }
 ]

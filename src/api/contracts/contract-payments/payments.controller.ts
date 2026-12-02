@@ -14,6 +14,7 @@ import {
   UploadedFile,
   Req,
   Res,
+  HttpCode,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
@@ -22,6 +23,9 @@ import { RequirePermissions } from '../../rbac/decorators/require-permissions.de
 import { TenantContextService } from '../../rbac/services/tenant-context.service';
 import { PaymentsService } from './payments.service';
 import { PaymentReceiptService } from './payment-receipt.service';
+import { PaymentReceiptWhatsappService } from './payment-receipt-whatsapp.service';
+import { SendPaymentReceiptWhatsappDto } from './dto/send-payment-receipt-whatsapp.dto';
+import { WHATSAPP_ENTITY_CODE } from '../../whatsapp/whatsapp.constants';
 import { RecordPartialPaymentDto } from '../dto/record-partial-payment.dto';
 import { GenerateContractPaymentsDto } from './dto/generate-contract-payments.dto';
 import { UpdateLateInterestDto } from './dto/update-late-interest.dto';
@@ -32,6 +36,7 @@ export class PaymentsController {
   constructor(
     private paymentsService: PaymentsService,
     private paymentReceiptService: PaymentReceiptService,
+    private paymentReceiptWhatsappService: PaymentReceiptWhatsappService,
     private tenantContext: TenantContextService,
   ) {}
 
@@ -188,6 +193,40 @@ export class PaymentsController {
     return this.paymentReceiptService.send(organizationId, contractId, paymentId, body);
   }
 
+  @Get(':paymentId/receipt/whatsapp/compose')
+  @RequirePermissions(
+    { entityType: 'Contract', action: 'Read' },
+    { entityType: WHATSAPP_ENTITY_CODE, action: 'Create' },
+  )
+  composeReceiptWhatsapp(
+    @Param('contractId') contractId: string,
+    @Param('paymentId') paymentId: string,
+  ) {
+    const organizationId = this.requireOrganizationId();
+    return this.paymentReceiptWhatsappService.compose(organizationId, contractId, paymentId);
+  }
+
+  @Post(':paymentId/receipt/whatsapp')
+  @HttpCode(202)
+  @RequirePermissions(
+    { entityType: 'Contract', action: 'Update' },
+    { entityType: WHATSAPP_ENTITY_CODE, action: 'Create' },
+  )
+  sendReceiptWhatsapp(
+    @Param('contractId') contractId: string,
+    @Param('paymentId') paymentId: string,
+    @Body() dto: SendPaymentReceiptWhatsappDto,
+  ) {
+    const organizationId = this.requireOrganizationId();
+    return this.paymentReceiptWhatsappService.send(
+      organizationId,
+      this.requireUserId(),
+      contractId,
+      paymentId,
+      dto ?? {},
+    );
+  }
+
   @Get(':paymentId')
   @RequirePermissions({ entityType: 'Contract', action: 'Read' })
   async getPayment(
@@ -327,6 +366,14 @@ export class PaymentsController {
       message: `Marked ${updatedCount} payments as overdue`,
       updated_count: updatedCount,
     };
+  }
+
+  private requireUserId(): string {
+    const userId = this.tenantContext.getCurrentUserId();
+    if (!userId) {
+      throw new Error('Se requiere el contexto de la organización');
+    }
+    return userId;
   }
 
   private requireOrganizationId(): string {

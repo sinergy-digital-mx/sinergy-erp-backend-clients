@@ -1,5 +1,17 @@
 # UI — Recibo de pago
 
+## 2026-12-02 — Recibo por WhatsApp
+
+Pagos y enganche pueden mandar el mismo PDF del recibo por WhatsApp (pedido del cliente; solo si la organización tiene WhatsApp conectado).
+
+- `GET  /api/tenant/contracts/:contractId/payments/:paymentId/receipt/whatsapp/compose` → `{ phone, customer_name, caption, attachment_name }`.
+- `POST /api/tenant/contracts/:contractId/payments/:paymentId/receipt/whatsapp` (202) body `{ phone?, message? }` → `{ queued, message_id, sent_to, status }`.
+- Igual en `/downpayment-payments/:paymentId/receipt/whatsapp[/compose]`.
+- Permisos: los del correo (`Contract:Read` para compose, `Contract:Update` para enviar) **y** `whatsapp:Create`.
+- Teléfono: el escrito o el del cliente (principal, luego adicional, con su lada); 10 dígitos → `52…`. Texto por defecto: `Recibo de pago #N · CONT-XXX · $monto USD` (`Recibo de enganche #N …`).
+- Sin sesión conectada responde 400 «WhatsApp no está conectado…» antes de generar el PDF. El envío entra a la cola de WhatsApp (`whatsapp_messages`, `reference_type` `contract_payment` / `contract_downpayment_payment`), así aparece en "Últimos mensajes".
+- Código: `contract-payments/payment-receipt-whatsapp.service.ts`, `payment-receipt-whatsapp.util.ts`, `PaymentReceiptService.receiptBundle()`.
+
 ## Historial
 
 - 2026-11-20: El recibo dice manzana y número de lote. Ya no pone el código del lote ni el nombre del lote como proyecto.

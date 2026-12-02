@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
   Param,
   Post,
   Put,
@@ -20,6 +21,9 @@ import { UpdateDownpaymentPaymentDto } from './dto/update-downpayment-payment.dt
 import { UpdateDownpaymentTargetDto } from './dto/update-downpayment-target.dto';
 import { DownpaymentPaymentsService } from './downpayment-payments.service';
 import { PaymentReceiptService } from '../contract-payments/payment-receipt.service';
+import { PaymentReceiptWhatsappService } from '../contract-payments/payment-receipt-whatsapp.service';
+import { SendPaymentReceiptWhatsappDto } from '../contract-payments/dto/send-payment-receipt-whatsapp.dto';
+import { WHATSAPP_ENTITY_CODE } from '../../whatsapp/whatsapp.constants';
 
 @Controller('tenant/contracts/:contractId/downpayment-payments')
 @UseGuards(JwtAuthGuard, PermissionGuard)
@@ -27,6 +31,7 @@ export class DownpaymentPaymentsController {
   constructor(
     private readonly downpaymentPaymentsService: DownpaymentPaymentsService,
     private readonly paymentReceiptService: PaymentReceiptService,
+    private readonly paymentReceiptWhatsappService: PaymentReceiptWhatsappService,
     private readonly tenantContext: TenantContextService,
   ) {}
 
@@ -155,6 +160,44 @@ export class DownpaymentPaymentsController {
     );
   }
 
+  @Get(':paymentId/receipt/whatsapp/compose')
+  @RequirePermissions(
+    { entityType: 'Contract', action: 'Read' },
+    { entityType: WHATSAPP_ENTITY_CODE, action: 'Create' },
+  )
+  composeReceiptWhatsapp(
+    @Param('contractId') contractId: string,
+    @Param('paymentId') paymentId: string,
+  ) {
+    return this.paymentReceiptWhatsappService.compose(
+      this.getTenantIdOrThrow(),
+      contractId,
+      paymentId,
+      'downpayment',
+    );
+  }
+
+  @Post(':paymentId/receipt/whatsapp')
+  @HttpCode(202)
+  @RequirePermissions(
+    { entityType: 'Contract', action: 'Update' },
+    { entityType: WHATSAPP_ENTITY_CODE, action: 'Create' },
+  )
+  sendReceiptWhatsapp(
+    @Param('contractId') contractId: string,
+    @Param('paymentId') paymentId: string,
+    @Body() dto: SendPaymentReceiptWhatsappDto,
+  ) {
+    return this.paymentReceiptWhatsappService.send(
+      this.getTenantIdOrThrow(),
+      this.getUserIdOrThrow(),
+      contractId,
+      paymentId,
+      dto ?? {},
+      'downpayment',
+    );
+  }
+
   @Put(':paymentId')
   @RequirePermissions({ entityType: 'Contract', action: 'Update' })
   async update(
@@ -222,6 +265,14 @@ export class DownpaymentPaymentsController {
       message: `Marked ${updatedCount} downpayment payments as overdue`,
       updated_count: updatedCount,
     };
+  }
+
+  private getUserIdOrThrow(): string {
+    const userId = this.tenantContext.getCurrentUserId();
+    if (!userId) {
+      throw new Error('Se requiere el contexto de la organización');
+    }
+    return userId;
   }
 
   private getTenantIdOrThrow(): string {
