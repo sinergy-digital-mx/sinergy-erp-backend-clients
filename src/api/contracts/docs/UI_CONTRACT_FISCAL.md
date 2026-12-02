@@ -2,6 +2,7 @@
 
 ## Historial
 
+- 2026-12-01: La ruta, Imprimir y Exportar quedan fuera. La tarjeta blanca es solo el encabezado y las pestañas. El formulario y el lote van abajo, en el fondo gris.
 - 2026-12-01: El detalle muestra la ruta, Imprimir y Exportar. El resumen de arriba es plano: fecha, precio, enganche, pagado, saldo, meses y mensualidad. Pagos, enganche y HOA dejan el conteo y el monto, sin barras.
 - 2026-12-01: La pestaña Editar agrupa lote, contrato, montos, intereses y fiscal en paneles. Las mismas acciones siguen disponibles.
 - 2026-10-23: El contrato guarda la razón social emisora. El PDF y el correo del recibo toman de ahí el nombre, el RFC y el logo.

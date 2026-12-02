@@ -2,6 +2,7 @@
 
 ## Historial
 
+- 2026-12-01: Métricas usa el mismo encabezado que la lista. El mes, lo cobrado, lo que falta y los atrasos quedan en dos tarjetas. La tabla tiene estado, totales y muestra siete filas hasta pedir ver todas.
 - 2026-11-19: Los filtros de la lista explican al pasar el cursor qué incluye cada uno. El texto de las cuotas de meses anteriores se lee completo, en varias líneas.
 - 2026-11-19: Los conteos del mes son ligas a la lista (todos, al corriente, sin pago, parciales, atraso). La lista va numerada. «Cuota» se explica al pasar el cursor. Se quitó la cartera activa.
 - 2026-11-19: El ingreso del mes ya no compara `tenant_id` entre tablas (collations distintas); eso devolvía 500.

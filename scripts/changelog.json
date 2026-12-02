@@ -3684,6 +3684,36 @@
       "version": "0.0.237",
       "shippedAt": "2026-12-01T19:06:52-08:00",
       "module": "contracts"
+    },
+    {
+      "id": "20261201-191038",
+      "at": "2026-12-01T19:10:38-08:00",
+      "scope": "frontend",
+      "message": "Métricas de contratos muestra el mes, lo cobrado, el atraso y la tabla con estado y totales.",
+      "status": "shipped",
+      "version": "0.0.239",
+      "shippedAt": "2026-12-01T19:17:14-08:00",
+      "module": "contracts"
+    },
+    {
+      "id": "20261201-191204",
+      "at": "2026-12-01T19:12:04-08:00",
+      "scope": "frontend",
+      "message": "La cabecera de contratos es una barra blanca. Crear contrato queda a la misma altura que Exportar.",
+      "status": "shipped",
+      "version": "0.0.239",
+      "shippedAt": "2026-12-01T19:17:14-08:00",
+      "module": "contracts"
+    },
+    {
+      "id": "20261201-191551",
+      "at": "2026-12-01T19:15:51-08:00",
+      "scope": "frontend",
+      "message": "En el detalle la ruta queda fuera y la tarjeta blanca es solo el encabezado. El formulario y el lote van abajo.",
+      "status": "shipped",
+      "version": "0.0.239",
+      "shippedAt": "2026-12-01T19:17:14-08:00",
+      "module": "contracts"
     }
   ]
 }

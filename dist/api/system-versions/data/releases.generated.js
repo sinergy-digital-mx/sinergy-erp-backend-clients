@@ -4121,6 +4121,34 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-02T03:05:58.921Z"
+    },
+    {
+        "releaseKey": "full:0.0.239:0.0.239-1796181385891",
+        "version": "0.0.239",
+        "buildId": "0.0.239-1796181385891",
+        "channel": "full",
+        "title": "Versión 0.0.239",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Métricas de contratos muestra el mes, lo cobrado, el atraso y la tabla con estado y totales.",
+                "module": "contracts",
+                "moduleLabel": "Contratos"
+            },
+            {
+                "scope": "frontend",
+                "message": "La cabecera de contratos es una barra blanca. Crear contrato queda a la misma altura que Exportar.",
+                "module": "contracts",
+                "moduleLabel": "Contratos"
+            },
+            {
+                "scope": "frontend",
+                "message": "En el detalle la ruta queda fuera y la tarjeta blanca es solo el encabezado. El formulario y el lote van abajo.",
+                "module": "contracts",
+                "moduleLabel": "Contratos"
+            }
+        ],
+        "releasedAt": "2026-12-02T03:16:25.891Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

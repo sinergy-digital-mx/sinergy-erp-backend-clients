@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.239 · 1 dic
+
+- Contratos · Métricas de contratos muestra el mes, lo cobrado, el atraso y la tabla con estado y totales.
+- Contratos · La cabecera de contratos es una barra blanca. Crear contrato queda a la misma altura que Exportar.
+- Contratos · En el detalle la ruta queda fuera y la tarjeta blanca es solo el encabezado. El formulario y el lote van abajo.
+
 #### Versión 0.0.237 · 1 dic
 
 - Contratos · En Estado de cuenta la descarga del PDF y eliminar el contrato quedan en dos paneles.
