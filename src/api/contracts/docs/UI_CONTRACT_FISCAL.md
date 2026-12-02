@@ -2,6 +2,7 @@
 
 ## Historial
 
+- 2026-12-01: En Editar, cada bloque lleva cabecera gris. Contrato va en tres columnas (número, vendedor, fecha) y el estado debajo. El lote usa filas con línea. Eliminar queda en contorno y la barra de acciones pegada al fondo.
 - 2026-12-01: La ruta, Imprimir y Exportar quedan fuera. La tarjeta blanca es solo el encabezado y las pestañas. El formulario y el lote van abajo, en el fondo gris.
 - 2026-12-01: El detalle muestra la ruta, Imprimir y Exportar. El resumen de arriba es plano: fecha, precio, enganche, pagado, saldo, meses y mensualidad. Pagos, enganche y HOA dejan el conteo y el monto, sin barras.
 - 2026-12-01: La pestaña Editar agrupa lote, contrato, montos, intereses y fiscal en paneles. Las mismas acciones siguen disponibles.

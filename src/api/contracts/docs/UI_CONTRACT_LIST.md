@@ -2,6 +2,7 @@
 
 ## Historial
 
+- 2026-12-01: La lista va de lado a lado. Contratos, Lista y Métricas quedan más bajos. La búsqueda, los stats y el paginador bajan de altura. Los stats no llevan división. La flecha de la fila es gris claro.
 - 2026-12-01: La cabecera de la lista es una barra blanca. Exportar y Crear contrato quedan a la misma altura; Crear contrato no se estira.
 - 2026-12-01: Solo la lista principal. Arriba van Lista y Métricas, Exportar y Crear contrato. El resumen es una franja que sigue filtrando. La tabla muestra contrato, cliente con lote, avance, siguiente pago y estado. La fila abre el detalle. El cliente y el lote siguen abriendo su ficha.
 - 2026-12-01: La franja azul de filtros activos y el botón de enganche financiado quedan más bajos.

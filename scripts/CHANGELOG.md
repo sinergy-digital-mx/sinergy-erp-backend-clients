@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.241 · 1 dic
+
+- Contratos · En Editar, contrato, montos y fiscal llevan cabecera gris. El lote va en filas. Eliminar queda en contorno y la barra de acciones pegada al fondo.
+- Contratos · La lista de contratos va de lado a lado. La búsqueda, los stats y el paginador quedan más bajos, y la flecha de la fila en gris claro.
+- Contratos · En Pagos cada cuota marca su color. Inicio y fin quedan pegados arriba. Imprimir y Exportar se ocultan y el botón de arriba abre el estado de cuenta.
+
 #### Versión 0.0.240 · 1 dic
 
 - Contratos · En el detalle la ruta va en una barra blanca pegada arriba. La flecha atrás no lleva color. Eliminar y guardar quedan fijos abajo en todas las pestañas.

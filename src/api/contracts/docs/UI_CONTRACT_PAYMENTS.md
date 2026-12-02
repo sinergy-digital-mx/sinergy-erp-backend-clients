@@ -1,5 +1,6 @@
 # UI — Calendario de pagos del contrato
 
+- 2026-12-01: Cada pago lleva una línea de color según su estado. Pagado va en verde y pendiente en rojo. Inicio y fin quedan pegados arriba de la pestaña, más bajos. El azul de pestañas y botones es `#2f4ad7`.
 - 2026-12-01: La pestaña Pagos deja el rango, el calendario y los totales en el mismo panel. Registrar, editar, recibo e interés siguen igual.
 - 2026-12-01: En pantalla chica el resumen queda en una o dos columnas y cada pago se lee como ficha, sin tabla horizontal.
 - 2026-12-01: El resumen del contrato y las tarjetas de pagos, enganche y HOA usan el mismo panel que el listado de clientes.
