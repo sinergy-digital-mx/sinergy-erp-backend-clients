@@ -4293,5 +4293,85 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-02T07:37:12.624Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.244:0.0.244-1796231795091",
+    "version": "0.0.244",
+    "buildId": "0.0.244-1796231795091",
+    "channel": "frontend",
+    "title": "Versión 0.0.244",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Cambios en contratos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en CRM"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en clientes"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en Divino"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en empleados"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en inmuebles"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en compras"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en cotizaciones"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en accesos y permisos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en configuración"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en productos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en proveedores"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambios en zona norte reports"
+      }
+    ],
+    "releasedAt": "2026-12-02T17:16:35.091Z"
+  },
+  {
+    "releaseKey": "backend:0.0.217:0.0.217-backend-1796231835786",
+    "version": "0.0.217",
+    "buildId": "0.0.217-backend-1796231835786",
+    "channel": "backend",
+    "title": "Versión 0.0.217",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-02T17:17:15.786Z"
   }
 ];
