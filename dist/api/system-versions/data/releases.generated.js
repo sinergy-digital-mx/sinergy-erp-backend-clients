@@ -4719,6 +4719,34 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-02T20:20:44.129Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.252:0.0.252-1796244416727",
+        "version": "0.0.252",
+        "buildId": "0.0.252-1796244416727",
+        "channel": "frontend",
+        "title": "Versión 0.0.252",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-02T20:46:56.727Z"
+    },
+    {
+        "releaseKey": "backend:0.0.223:0.0.223-backend-1796244456198",
+        "version": "0.0.223",
+        "buildId": "0.0.223-backend-1796244456198",
+        "channel": "backend",
+        "title": "Versión 0.0.223",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-02T20:47:36.198Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
