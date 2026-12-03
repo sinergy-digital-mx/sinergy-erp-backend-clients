@@ -109,6 +109,7 @@ No hay solicitudes pendientes de deploy.
 - Contratos · Métricas de contratos muestra el mes, lo cobrado, el atraso y la tabla con estado y totales.
 - Contratos · La cabecera de contratos es una barra blanca. Crear contrato queda a la misma altura que Exportar.
 - Contratos · En el detalle la ruta queda fuera y la tarjeta blanca es solo el encabezado. El formulario y el lote van abajo.
+- Inventario · Productos con varias medidas dicen "N medidas" y al expandir lotes la lista sube para verlos.
 
 #### Versión 0.0.237 · 1 dic
 
