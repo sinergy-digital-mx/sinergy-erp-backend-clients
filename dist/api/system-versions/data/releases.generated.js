@@ -3,44 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "full:0.0.79:0.0.79-1793211983139",
-        "version": "0.0.79",
-        "buildId": "0.0.79-1793211983139",
-        "channel": "full",
-        "title": "Versión 0.0.79",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Junto a Editar, chofer y camión muestran palomita o aviso de carta porte en el cursor, y se creó un envío de prueba con la orden OSV-000315 de Rodolfo Sinergy.",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            }
-        ],
-        "releasedAt": "2026-10-28T18:26:23.139Z"
-    },
-    {
-        "releaseKey": "full:0.0.80:0.0.80-1793243061825",
-        "version": "0.0.80",
-        "buildId": "0.0.80-1793243061825",
-        "channel": "full",
-        "title": "Versión 0.0.80",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En el reporte de ventas a costo promedio, el folio de una cotización abre la cotización igual que el folio de una orden abre la orden.",
-                "module": "quotations",
-                "moduleLabel": "Cotizaciones"
-            },
-            {
-                "scope": "frontend",
-                "message": "Importar lotes: omite filas duplicadas o inválidas, importa el resto y deja lista copiable de las que no entraron",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            }
-        ],
-        "releasedAt": "2026-10-29T03:04:21.825Z"
-    },
-    {
         "releaseKey": "full:0.0.81:0.0.81-1793299813714",
         "version": "0.0.81",
         "buildId": "0.0.81-1793299813714",
@@ -5319,6 +5281,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-03T06:22:33.325Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.271:0.0.271-1796288283417",
+        "version": "0.0.271",
+        "buildId": "0.0.271-1796288283417",
+        "channel": "frontend",
+        "title": "Versión 0.0.271",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "El historial de versiones muestra una sola entrada por actualización: ya no se intercalan versiones del servidor sin cambios.",
+                "module": "settings",
+                "moduleLabel": "Configuración"
+            }
+        ],
+        "releasedAt": "2026-12-03T08:58:03.417Z"
+    },
+    {
+        "releaseKey": "backend:0.0.242:0.0.242-backend-1796288313163",
+        "version": "0.0.242",
+        "buildId": "0.0.242-backend-1796288313163",
+        "channel": "backend",
+        "title": "Versión 0.0.242",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en versiones"
+            }
+        ],
+        "releasedAt": "2026-12-03T08:58:33.163Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

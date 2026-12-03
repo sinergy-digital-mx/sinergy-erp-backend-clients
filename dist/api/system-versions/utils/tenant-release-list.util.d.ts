@@ -23,5 +23,6 @@ export interface PaginatedTenantReleases {
     hasNext: boolean;
     hasPrev: boolean;
 }
+export declare function mergeDeployPairs(releases: ReleasePayload[]): ReleasePayload[];
 export declare function listReleasesForTenant(releases: ReleasePayload[], enabledModuleCodes: Iterable<string>): TenantVersionListItem[];
 export declare function paginateTenantReleases(items: TenantVersionListItem[], pageInput?: number, limitInput?: number, search?: string): PaginatedTenantReleases;

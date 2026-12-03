@@ -4564,6 +4564,16 @@
       "version": "0.0.240",
       "shippedAt": "2026-12-02T21:40:01-08:00",
       "module": "platform"
+    },
+    {
+      "id": "20261203-005514",
+      "at": "2026-12-03T00:55:14-08:00",
+      "scope": "both",
+      "message": "El historial de versiones muestra una sola entrada por actualización: ya no se intercalan versiones del servidor sin cambios.",
+      "status": "shipped",
+      "version": "0.0.242",
+      "shippedAt": "2026-12-03T00:59:00-08:00",
+      "module": "settings"
     }
   ]
 }

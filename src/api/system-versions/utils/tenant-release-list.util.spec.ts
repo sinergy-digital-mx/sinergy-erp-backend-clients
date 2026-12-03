@@ -60,3 +60,30 @@ describe('listReleasesForTenant', () => {
     expect(page.hasNext).toBe(false);
   });
 });
+
+describe('mergeDeployPairs', () => {
+  it('une el release del servidor con el de la app del mismo deploy y quita el texto genérico', () => {
+    const items = listReleasesForTenant([
+      {
+        releaseKey: 'frontend:0.0.270:f', version: '0.0.270', buildId: 'f', channel: 'frontend',
+        title: 'Versión 0.0.270', releasedAt: '2026-12-03T06:22:02.507Z',
+        changes: [{ scope: 'frontend', message: 'Cambios en clientes' }],
+      },
+      {
+        releaseKey: 'backend:0.0.241:b', version: '0.0.241', buildId: 'b', channel: 'backend',
+        title: 'Versión 0.0.241', releasedAt: '2026-12-03T06:22:33.325Z',
+        changes: [{ scope: 'frontend', message: 'Actualización de la plataforma.' }],
+      },
+      {
+        releaseKey: 'backend:0.0.240:b', version: '0.0.240', buildId: 'b0', channel: 'backend',
+        title: 'Versión 0.0.240', releasedAt: '2026-12-02T06:22:33.325Z',
+        changes: [{ scope: 'backend', message: 'Cambios en clientes' }],
+      },
+    ], ['customers']);
+
+    expect(items.map((item) => [item.version, item.channel, item.changes.length])).toEqual([
+      ['0.0.270', 'full', 1],
+      ['0.0.240', 'backend', 1],
+    ]);
+  });
+});

@@ -2,6 +2,10 @@
 
 Historial de actualizaciones del sistema, separado por organización. La tarjeta solo aparece en Configuración → Sistema si el tenant tiene el módulo `system-versions` habilitado y el rol trae `system-versions:ViewMenu` o `system-versions:Read`.
 
+## 2026-12-03 — Una versión por deploy
+
+`deploy:both` registra dos releases seguidos (app y servidor). Al listar, `mergeDeployPairs` une el del servidor con el de la app que salió hasta 15 minutos antes: queda una sola fila con la versión de la app y `channel: full`, y se quita "Actualización de la plataforma." si hay cambios reales. Antes el historial alternaba 0.0.27x y 0.0.24x con filas vacías.
+
 ## Lectura
 
 ```

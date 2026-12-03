@@ -1,11 +1,38 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.mergeDeployPairs = mergeDeployPairs;
 exports.listReleasesForTenant = listReleasesForTenant;
 exports.paginateTenantReleases = paginateTenantReleases;
 const release_notes_util_1 = require("./release-notes.util");
+const PAIR_WINDOW_MS = 15 * 60_000;
+function mergeDeployPairs(releases) {
+    const time = (release) => Date.parse(String(release.releasedAt || '')) || 0;
+    const ordered = [...(releases ?? [])].sort((left, right) => time(left) - time(right));
+    const result = [];
+    let lastFrontend = null;
+    for (const release of ordered) {
+        if (release.channel === 'backend' && lastFrontend && !lastFrontend.paired
+            && time(release) - time(lastFrontend.release) <= PAIR_WINDOW_MS) {
+            const target = lastFrontend.release;
+            target.channel = 'full';
+            target.changes = [...(target.changes ?? []), ...(release.changes ?? [])];
+            lastFrontend.paired = true;
+            continue;
+        }
+        const copy = { ...release, changes: [...(release.changes ?? [])] };
+        result.push(copy);
+        lastFrontend = release.channel === 'frontend' ? { release: copy, paired: false } : null;
+    }
+    for (const release of result) {
+        const real = release.changes.filter((change) => change.message !== release_notes_util_1.FALLBACK_RELEASE_MESSAGE);
+        if (real.length)
+            release.changes = real;
+    }
+    return result;
+}
 function listReleasesForTenant(releases, enabledModuleCodes) {
     const enabled = enabledModuleCodes;
-    return [...(releases ?? [])]
+    return mergeDeployPairs(releases)
         .map((release) => ({
         id: String(release.releaseKey || ''),
         version: String(release.version || ''),

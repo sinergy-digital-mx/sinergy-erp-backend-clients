@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.242 · 3 dic
+
+- Configuración · El historial de versiones muestra una sola entrada por actualización: ya no se intercalan versiones del servidor sin cambios.
+
 #### Versión 0.0.238 · 2 dic
 
 - Inventario · Aviso cuando el precio del producto está en otra unidad que el lote (por eso no hay margen).
