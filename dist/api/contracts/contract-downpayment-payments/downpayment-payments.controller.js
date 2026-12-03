@@ -60,7 +60,7 @@ let DownpaymentPaymentsController = class DownpaymentPaymentsController {
     async downloadReceipt(contractId, paymentId, res) {
         const { buffer, filename } = await this.paymentReceiptService.pdf(this.getTenantIdOrThrow(), contractId, paymentId, 'downpayment');
         res.setHeader('Content-Type', 'application/pdf');
-        res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+        res.setHeader('Content-Disposition', (0, payment_receipt_service_1.attachmentDisposition)(filename));
         res.send(buffer);
     }
     composeReceipt(contractId, paymentId) {

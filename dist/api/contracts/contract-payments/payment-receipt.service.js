@@ -16,6 +16,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PaymentReceiptService = void 0;
+exports.receiptFileName = receiptFileName;
+exports.attachmentDisposition = attachmentDisposition;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
@@ -331,8 +333,14 @@ let PaymentReceiptService = class PaymentReceiptService {
         });
     }
     fileName(payment) {
-        const safe = String(payment.payment_number || 'pago').replace(/[^\w.-]+/g, '-');
-        return `recibo-${payment.kind === 'hoa' ? 'hoa-' : ''}${safe}.pdf`;
+        return receiptFileName({
+            contractNumber: payment.contract?.contract_number,
+            kind: payment.kind,
+            paymentNumber: payment.payment_number,
+            customerName: [payment.contract?.customer?.name, payment.contract?.customer?.lastname]
+                .filter(Boolean)
+                .join(' '),
+        });
     }
     money(amount, currency) {
         const formatted = Number(amount || 0).toLocaleString('es-MX', {
@@ -584,5 +592,27 @@ function integerToSpanish(value) {
         return rest ? `${prefix} ${chunk(rest)}` : prefix;
     }
     return String(value);
+}
+function receiptFileName(input) {
+    const clean = (value) => String(value ?? '')
+        .replace(/[\\/:*?"<>|\r\n\t]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const label = input.kind === 'downpayment' ? 'Enganche' : input.kind === 'hoa' ? 'Cuota HOA' : 'Pago';
+    const number = clean(input.paymentNumber);
+    const parts = [
+        clean(input.contractNumber),
+        number ? `${label} #${number}` : label,
+        clean(input.customerName).slice(0, 80),
+    ].filter(Boolean);
+    return `${parts.join(' - ') || 'Recibo'}.pdf`;
+}
+function attachmentDisposition(filename) {
+    const ascii = filename
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .replace(/[^\x20-\x7e]/g, '')
+        .replace(/"/g, '');
+    return `attachment; filename="${ascii || 'recibo.pdf'}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
 }
 //# sourceMappingURL=payment-receipt.service.js.map

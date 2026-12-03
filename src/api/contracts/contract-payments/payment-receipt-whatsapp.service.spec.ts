@@ -67,7 +67,6 @@ describe('payment-receipt-whatsapp.util', () => {
         'Forma de pago: Depósito bancario',
         '',
         '¡Gracias por tu pago!',
-        '— Desarrollos del Mar SA de CV',
       ].join('\n'),
     );
   });
@@ -178,7 +177,7 @@ describe('PaymentReceiptWhatsappService', () => {
     expect(image.caption).toContain('Hola Ana, 👋');
     expect(image.caption).toContain('pago #3 del contrato CONT-010 (lote 4, manzana 2)');
     expect(image.caption).toContain('Forma de pago: Depósito bancario');
-    expect(image.caption).toContain('— Desarrollos del Mar');
+    expect(image.caption).not.toContain('— Desarrollos del Mar');
     expect(whatsapp.sendBuffer).toHaveBeenNthCalledWith(2, 'org-1', 'user-1', {
       phone: '526641745294',
       data: expect.any(Buffer),
@@ -245,7 +244,6 @@ describe('PaymentReceiptWhatsappService', () => {
         'Fecha: 3 de diciembre de 2026',
         '',
         '¡Gracias por tu pago!',
-        '— Desarrollos del Mar',
       ].join('\n'),
       attachment_name: 'recibo-3.pdf',
     });

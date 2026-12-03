@@ -68,7 +68,7 @@ async function bootstrap() {
             'Pragma',
             'Expires',
         ],
-        exposedHeaders: ['Authorization'],
+        exposedHeaders: ['Authorization', 'Content-Disposition'],
         preflightContinue: false,
         optionsSuccessStatus: 204,
     });

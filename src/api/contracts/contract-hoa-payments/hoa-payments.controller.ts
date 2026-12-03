@@ -17,7 +17,7 @@ import { GenerateHoaPaymentsDto } from './dto/generate-hoa-payments.dto';
 import { RecordHoaPaymentDto } from './dto/record-hoa-payment.dto';
 import { UpdateHoaPaymentDto } from './dto/update-hoa-payment.dto';
 import { HoaPaymentsService } from './hoa-payments.service';
-import { PaymentReceiptService } from '../contract-payments/payment-receipt.service';
+import { PaymentReceiptService, attachmentDisposition } from '../contract-payments/payment-receipt.service';
 
 @Controller('tenant/contracts/:contractId/hoa-payments')
 @UseGuards(JwtAuthGuard, PermissionGuard)
@@ -66,7 +66,7 @@ export class HoaPaymentsController {
       'hoa',
     );
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Disposition', attachmentDisposition(filename));
     res.send(buffer);
   }
 

@@ -435,9 +435,16 @@ export class PaymentReceiptService {
     });
   }
 
+  /** "CONT-2-16 - Pago #1 - Ana López.pdf" (contrato · tipo y número · cliente). */
   private fileName(payment: ReceiptPayment): string {
-    const safe = String(payment.payment_number || 'pago').replace(/[^\w.-]+/g, '-');
-    return `recibo-${payment.kind === 'hoa' ? 'hoa-' : ''}${safe}.pdf`;
+    return receiptFileName({
+      contractNumber: payment.contract?.contract_number,
+      kind: payment.kind,
+      paymentNumber: payment.payment_number,
+      customerName: [payment.contract?.customer?.name, payment.contract?.customer?.lastname]
+        .filter(Boolean)
+        .join(' '),
+    });
   }
 
   private money(amount: number, currency: string): string {
@@ -699,4 +706,39 @@ function integerToSpanish(value: number): string {
     return rest ? `${prefix} ${chunk(rest)}` : prefix;
   }
   return String(value);
+}
+
+/**
+ * Nombre del archivo del recibo: contrato, tipo (Pago / Enganche / Cuota HOA) con número
+ * y cliente. Se quitan los caracteres que Windows/macOS no aceptan en nombres de archivo.
+ */
+export function receiptFileName(input: {
+  contractNumber?: string | null;
+  kind: ReceiptKind;
+  paymentNumber?: string | number | null;
+  customerName?: string | null;
+}): string {
+  const clean = (value: unknown) =>
+    String(value ?? '')
+      .replace(/[\\/:*?"<>|\r\n\t]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const label = input.kind === 'downpayment' ? 'Enganche' : input.kind === 'hoa' ? 'Cuota HOA' : 'Pago';
+  const number = clean(input.paymentNumber);
+  const parts = [
+    clean(input.contractNumber),
+    number ? `${label} #${number}` : label,
+    clean(input.customerName).slice(0, 80),
+  ].filter(Boolean);
+  return `${parts.join(' - ') || 'Recibo'}.pdf`;
+}
+
+/** Content-Disposition que aguanta acentos y ñ (filename* en UTF-8 + respaldo ASCII). */
+export function attachmentDisposition(filename: string): string {
+  const ascii = filename
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^\x20-\x7e]/g, '')
+    .replace(/"/g, '');
+  return `attachment; filename="${ascii || 'recibo.pdf'}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
 }

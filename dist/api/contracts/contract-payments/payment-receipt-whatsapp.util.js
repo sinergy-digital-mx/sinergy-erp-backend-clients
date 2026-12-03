@@ -68,9 +68,6 @@ function buildReceiptWhatsappCaption(input) {
     if (method)
         lines.push(`Forma de pago: ${method.charAt(0).toUpperCase()}${method.slice(1)}`);
     lines.push('', '¡Gracias por tu pago!');
-    const org = String(input.organization_name ?? '').trim();
-    if (org)
-        lines.push(`— ${org}`);
     return lines.join('\n');
 }
 //# sourceMappingURL=payment-receipt-whatsapp.util.js.map

@@ -336,3 +336,10 @@ export declare class PaymentReceiptService {
     private loadLogo;
     private sendViaResend;
 }
+export declare function receiptFileName(input: {
+    contractNumber?: string | null;
+    kind: ReceiptKind;
+    paymentNumber?: string | number | null;
+    customerName?: string | null;
+}): string;
+export declare function attachmentDisposition(filename: string): string;

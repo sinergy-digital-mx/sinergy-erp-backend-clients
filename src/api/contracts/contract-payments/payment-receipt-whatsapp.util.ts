@@ -84,7 +84,7 @@ export function customerFirstName(name?: string | null): string {
 
 /**
  * Texto que acompaña a la imagen del recibo: saludo, concepto, contrato y lote,
- * monto, fecha, forma de pago y firma con la razón social.
+ * monto, fecha y forma de pago (sin firma: la razón social va en la imagen).
  */
 export function buildReceiptWhatsappCaption(input: ReceiptWhatsappCaptionInput): string {
   const name = String(input.first_name ?? '').trim();
@@ -103,8 +103,7 @@ export function buildReceiptWhatsappCaption(input: ReceiptWhatsappCaptionInput):
   if (amount) lines.push(`Monto: *${amount}*`);
   if (date && date !== '—') lines.push(`Fecha: ${date}`);
   if (method) lines.push(`Forma de pago: ${method.charAt(0).toUpperCase()}${method.slice(1)}`);
+  // Sin firma con la razón social: ya aparece en la imagen y en el PDF.
   lines.push('', '¡Gracias por tu pago!');
-  const org = String(input.organization_name ?? '').trim();
-  if (org) lines.push(`— ${org}`);
   return lines.join('\n');
 }

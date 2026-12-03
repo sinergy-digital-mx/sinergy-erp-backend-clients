@@ -20,7 +20,7 @@ import { GenerateDownpaymentPaymentsDto } from './dto/generate-downpayment-payme
 import { UpdateDownpaymentPaymentDto } from './dto/update-downpayment-payment.dto';
 import { UpdateDownpaymentTargetDto } from './dto/update-downpayment-target.dto';
 import { DownpaymentPaymentsService } from './downpayment-payments.service';
-import { PaymentReceiptService } from '../contract-payments/payment-receipt.service';
+import { PaymentReceiptService, attachmentDisposition } from '../contract-payments/payment-receipt.service';
 import { PaymentReceiptWhatsappService } from '../contract-payments/payment-receipt-whatsapp.service';
 import { SendPaymentReceiptWhatsappDto } from '../contract-payments/dto/send-payment-receipt-whatsapp.dto';
 import { WHATSAPP_ENTITY_CODE } from '../../whatsapp/whatsapp.constants';
@@ -125,7 +125,7 @@ export class DownpaymentPaymentsController {
       'downpayment',
     );
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Disposition', attachmentDisposition(filename));
     res.send(buffer);
   }
 

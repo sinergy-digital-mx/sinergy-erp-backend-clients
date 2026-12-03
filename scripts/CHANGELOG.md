@@ -12,6 +12,77 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.260 · 2 dic
+
+- Clientes · Detalle de cliente en celular tipo app: barra superior, editar como ícono y botones Llamar, WhatsApp y Correo.
+- WhatsApp · Se corrigió el error al enviar recibos por WhatsApp.
+
+#### Versión 0.0.259 · 2 dic
+
+- POS Ventas · En la lista del POS se agrega el producto tocando la tarjeta, sin botón.
+
+#### Versión 0.0.258 · 2 dic
+
+- Plataforma · El inicio de sesión en celular ya no brinca ni se traba al tocar el correo.
+- Órdenes de venta · Encabezado del detalle de orden de venta más limpio en celular y botón Agregar compacto.
+
+#### Versión 0.0.256 · 2 dic
+
+- WhatsApp · El recibo por WhatsApp llega con imagen, saludo al cliente y la razón social, y después el PDF.
+- Contratos · Métricas de contratos: lista completa con scroll y totales siempre visibles; el envío de recibo por correo ya no parpadea.
+
+#### Versión 0.0.255 · 2 dic
+
+- Contratos · Los contratos nuevos inician en dólares y toman la moneda del lote.
+
+#### Versión 0.0.254 · 2 dic
+
+- WhatsApp · Recibos de pago y de enganche por WhatsApp desde el contrato, si hay conexión activa.
+- WhatsApp · Configuración de WhatsApp renovada: estado de la conexión, código QR más claro y últimos mensajes.
+- Contratos · La vista previa del recibo se ve completa al enviarlo por correo.
+
+#### Versión 0.0.253 · 2 dic
+
+- POS Caja · Caja en celular: barra deslizable, tickets en tarjetas y panel para cobrar lateral.
+- Configuración · Razones sociales y sucursales rediseñadas, con sello y timbrado en su propia pestaña.
+- Configuración · Configuración renovada: menú principal, envío de correo, tipo de cambio, metas y versiones.
+- Órdenes de venta · Crear orden de venta, cotización u orden de compra en una sola pantalla; en celular, productos en tarjetas.
+- Clientes · Crear cliente y crear o editar lead con el formulario nuevo; en celular a pantalla completa.
+
+#### Versión 0.0.252 · 2 dic
+
+- Plataforma · La app instalada vuelve a ocupar toda la pantalla y los modales no quedan debajo del reloj.
+
+#### Versión 0.0.251 · 2 dic
+
+- Plataforma · Tarjetas iguales en todas las listas en celular y letra nueva más legible, con negritas más ligeras.
+- Plataforma · La app ya no hace zoom al tocar campos ni con pellizco (los PDF sí). En Android se puede instalar desde el menú.
+- POS Ventas · POS en celular: carrito como panel lateral desde la barra de arriba, lista por defecto y sin botón de pantalla completa.
+- Clientes · Detalle de cliente en celular: la información de arriba en tarjetas que se deslizan.
+
+#### Versión 0.0.246 · 2 dic
+
+- Plataforma · El menú no cambia de tamaño al abrirse y en celular ocupa menos espacio.
+- Plataforma · Las tablas anchas tienen su propio scroll: la barra horizontal siempre se ve abajo.
+- Contratos · Contratos, lotes y clientes se usan mejor en celular: encabezado ordenado y tarjetas más compactas.
+- Órdenes de venta · El detalle de órdenes de venta, compra y cotizaciones funciona en celular: Resumen primero y productos en tarjetas.
+- POS Ventas · Carrito del POS más claro: cliente en una fila, IVA dentro del total y total más visible.
+
+#### Versión 0.0.245 · 2 dic
+
+- Inventario · Inventario, Existencia, Transferencias y Auditorías con la estructura nueva: filtros compactos, avisos arriba y tablas más claras.
+- Inventario · Detalle del lote más claro: disponible arriba, detalles en una lista y movimientos resumidos.
+- Contratos · Detalle de contrato reorganizado: números neutros, formulario compacto y pagos más legibles.
+
+#### Versión 0.0.244 · 2 dic
+
+- Productos · Catálogo de productos con la estructura nueva: lista, ficha del producto, unidades, listas de precio y categorías.
+- Ventas · Reporte de ventas y comisiones, y reporte de clientes, con la estructura nueva y totales por vendedor.
+- Configuración · Detalle de usuario rediseñado con pestañas y sucursales con buscador; en celular abre a pantalla completa.
+- POS Ventas · El código de vendedor se pide directo sobre el catálogo, sin pantalla ni ventana aparte.
+- Plataforma · "Limpiar filtros" es un botón de ícono con tooltip en todas las vistas.
+- Órdenes de compra · En celular las tarjetas de órdenes de compra muestran el proveedor.
+
 #### Versión 0.0.241 · 1 dic
 
 - Contratos · En Editar, contrato, montos y fiscal llevan cabecera gris. El lote va en filas. Eliminar queda en contorno y la barra de acciones pegada al fondo.
@@ -65,6 +136,24 @@ No hay solicitudes pendientes de deploy.
 #### Versión 0.0.232 · 1 dic
 
 - Órdenes de venta · El panel de órdenes en cola separa el título y la lista del borde.
+- Plataforma · El aviso de actualización vuelve a mostrar los cambios por módulo y en celular sale como hoja inferior a todo lo ancho.
+- Configuración · Versiones: las actualizaciones recientes ya tienen su detalle por módulo.
+- Plataforma · En la app instalada ya no aparece la franja verde abajo.
+- Contratos · Los modales de contratos (pagos, enganche, HOA, documentos y detalle) tienen el mismo formato que Crear cliente.
+- Órdenes de venta · Los modales de órdenes de venta y cotizaciones (pago, notas, factura, cancelación, productos) tienen el formato nuevo.
+- Configuración · Los modales de configuración, proveedores, usuarios y roles tienen el formato nuevo.
+- Logística · Los modales de logística (viajes, paradas, ubicaciones) tienen el formato nuevo.
+- POS Ventas · Los diálogos de corte parcial y código de vendedor del POS tienen el formato nuevo.
+- Contabilidad · Los modales de contabilidad (cobranza, cortes, cuentas por cobrar y por pagar, visor de factura) tienen el formato nuevo.
+- Inventario · Exportar inventario y recibir transferencia tienen el formato nuevo.
+- WhatsApp · El mensaje del recibo por WhatsApp ya no lleva la firma con la razón social (va en la imagen y el PDF).
+- Contratos · Los recibos se descargan y envían con un nombre claro: contrato, pago o enganche con su número y el cliente.
+- Clientes · Los modales de clientes, leads, lotes, grupos y reservaciones tienen el formato nuevo (incluido Actualizar lote).
+- Plataforma · En el login desde celular el correo ya no empieza con mayúscula.
+- Plataforma · En iPad y tablets con la app instalada, la barra de la hora y la batería ya no tapa la app (vertical y horizontal).
+- Plataforma · En iPad y tablets el menú tiene una flecha para abrirlo; abierto se puede fijar con el pin y se cierra al tocar fuera o al navegar.
+- Clientes · Clientes ya no carga dos veces al abrir la lista ni las actividades en la ficha.
+- Plataforma · Todas las notificaciones (éxito, error, avisos) salen abajo al centro con un estilo nuevo, y muestran el mensaje claro del servidor cuando lo hay.
 
 #### Versión 0.0.231 · 1 dic
 

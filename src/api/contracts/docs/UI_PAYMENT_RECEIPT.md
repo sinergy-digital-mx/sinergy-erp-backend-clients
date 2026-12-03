@@ -1,5 +1,13 @@
 # UI — Recibo de pago
 
+## 2026-12-02 — Nombre del archivo del recibo
+
+Antes `recibo-1.pdf`. Ahora `receiptFileName()`: "CONT-2-16 - Pago #1 - Quiara Carranza.pdf" (contrato · Pago/Enganche/Cuota HOA con número · cliente), sin caracteres no válidos. Aplica a descarga, correo y WhatsApp (la imagen usa el mismo nombre en .png). La descarga manda `Content-Disposition` con `filename*` UTF-8 (`attachmentDisposition`) y CORS expone `Content-Disposition` para que el frontend use ese nombre al guardar.
+
+## 2026-12-02 — Mensaje de WhatsApp sin firma
+
+El texto del recibo por WhatsApp ya no termina con "— Razón social": la razón social ya va en la imagen y en el PDF.
+
 ## 2026-12-02 — Error de WhatsApp con el paso que falló
 
 Al enviar el recibo por WhatsApp salía "Internal server error" sin detalle. Ahora `PaymentReceiptWhatsappService.send` marca el paso en curso (conexión, PDF, teléfono, imagen, encolar) y, si algo inesperado truena, responde 500 con "No se pudo enviar por WhatsApp (al <paso>): <detalle>" y lo deja en el log. La imagen es opcional: si falla, se manda solo el PDF.

@@ -2485,7 +2485,7 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       },
       {
         "scope": "frontend",
-        "message": "En la barra, al pasar el cursor por el cuadrito de corte sale abajo la terminal, como estaba.",
+        "message": "En la barra, al pasar el cursor por el corte la terminal sale abajo como submenú, sin mover el resto.",
         "module": "pos",
         "moduleLabel": "POS Ventas"
       }
@@ -3218,6 +3218,12 @@ export const SYSTEM_VERSION_RELEASES: Array<{
         "message": "El botón principal quedó en índigo sobrio, con un degradado muy leve y el mismo alto que el secundario.",
         "module": "platform",
         "moduleLabel": "Plataforma"
+      },
+      {
+        "scope": "frontend",
+        "message": "En inventario los accesos de Existencia, Transferencias y Auditorías quedaron al mismo alto y estilo que Descargar Excel.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
       }
     ],
     "releasedAt": "2026-11-26T21:29:46.700Z"
@@ -3704,6 +3710,12 @@ export const SYSTEM_VERSION_RELEASES: Array<{
         "message": "El planificador muestra la semana en una sola franja, sin huecos entre los días.",
         "module": "logistics",
         "moduleLabel": "Logística"
+      },
+      {
+        "scope": "frontend",
+        "message": "En transferencias el folio ya no va subrayado, varios productos se resumen con lista al pasar el cursor, la ruta es sucursal a sucursal con la razón social corta, el estado usa badge y la fecha es Ago 23 26.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
       }
     ],
     "releasedAt": "2026-11-29T22:37:38.587Z"
@@ -4280,16 +4292,22 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "title": "Versión 0.0.216",
     "changes": [
       {
-        "scope": "backend",
-        "message": "Cambios en versiones"
+        "scope": "frontend",
+        "message": "En el detalle, el anticipo muestra el monto y los pasos en una línea vertical, no en cuatro cuadros.",
+        "module": "quotations",
+        "moduleLabel": "Cotizaciones"
       },
       {
-        "scope": "backend",
-        "message": "Cambios en clientes"
+        "scope": "frontend",
+        "message": "En el detalle, los botones del lateral quedan pegados al fondo y el conteo de la pestaña activa va en azul.",
+        "module": "quotations",
+        "moduleLabel": "Cotizaciones"
       },
       {
-        "scope": "backend",
-        "message": "Cambios en ventas"
+        "scope": "frontend",
+        "message": "En cotizaciones el vendedor se muestra sin el código.",
+        "module": "quotations",
+        "moduleLabel": "Cotizaciones"
       }
     ],
     "releasedAt": "2026-12-02T07:37:12.624Z"
@@ -4303,59 +4321,39 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Cambios en contratos"
+        "message": "Catálogo de productos con la estructura nueva: lista, ficha del producto, unidades, listas de precio y categorías.",
+        "module": "products",
+        "moduleLabel": "Productos"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en CRM"
+        "message": "Reporte de ventas y comisiones, y reporte de clientes, con la estructura nueva y totales por vendedor.",
+        "module": "sales",
+        "moduleLabel": "Ventas"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en clientes"
+        "message": "Detalle de usuario rediseñado con pestañas y sucursales con buscador; en celular abre a pantalla completa.",
+        "module": "settings",
+        "moduleLabel": "Configuración"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en Divino"
+        "message": "El código de vendedor se pide directo sobre el catálogo, sin pantalla ni ventana aparte.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en empleados"
+        "message": "\"Limpiar filtros\" es un botón de ícono con tooltip en todas las vistas.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en inmuebles"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en compras"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en cotizaciones"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en accesos y permisos"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en productos"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en proveedores"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en zona norte reports"
+        "message": "En celular las tarjetas de órdenes de compra muestran el proveedor.",
+        "module": "purchase-orders",
+        "moduleLabel": "Órdenes de compra"
       }
     ],
     "releasedAt": "2026-12-02T17:16:35.091Z"
@@ -4369,7 +4367,15 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Actualización de la plataforma."
+        "message": "Choferes, flota, calendario y viajes filtran por sucursal: entra la principal y el viaje se ve si esa sucursal es origen o destino.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      },
+      {
+        "scope": "frontend",
+        "message": "En choferes se ve si están en una ruta o disponibles, con el folio del viaje.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
       }
     ],
     "releasedAt": "2026-12-02T17:17:15.786Z"
@@ -4383,11 +4389,21 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Cambios en contratos"
+        "message": "Inventario, Existencia, Transferencias y Auditorías con la estructura nueva: filtros compactos, avisos arriba y tablas más claras.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en inventario"
+        "message": "Detalle del lote más claro: disponible arriba, detalles en una lista y movimientos resumidos.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      },
+      {
+        "scope": "frontend",
+        "message": "Detalle de contrato reorganizado: números neutros, formulario compacto y pagos más legibles.",
+        "module": "contracts",
+        "moduleLabel": "Contratos"
       }
     ],
     "releasedAt": "2026-12-02T17:52:29.428Z"
@@ -4401,7 +4417,9 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Actualización de la plataforma."
+        "message": "El planificador semanal acomoda las órdenes de envío por día y orden de armado, y queda prendido en Verdulería.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
       }
     ],
     "releasedAt": "2026-12-02T17:53:02.763Z"
@@ -4415,71 +4433,33 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Cambios en contratos"
+        "message": "El menú no cambia de tamaño al abrirse y en celular ocupa menos espacio.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en CRM"
+        "message": "Las tablas anchas tienen su propio scroll: la barra horizontal siempre se ve abajo.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en clientes"
+        "message": "Contratos, lotes y clientes se usan mejor en celular: encabezado ordenado y tarjetas más compactas.",
+        "module": "contracts",
+        "moduleLabel": "Contratos"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en Divino"
+        "message": "El detalle de órdenes de venta, compra y cotizaciones funciona en celular: Resumen primero y productos en tarjetas.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en empleados"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en price updates"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en inmuebles"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en compras"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en cotizaciones"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en reports"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en WhatsApp"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en suscripciones"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en productos"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en proveedores"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en zona norte reports"
+        "message": "Carrito del POS más claro: cliente en una fila, IVA dentro del total y total más visible.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
       }
     ],
     "releasedAt": "2026-12-02T19:22:47.893Z"
@@ -4492,8 +4472,22 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "title": "Versión 0.0.219",
     "changes": [
       {
+        "scope": "backend",
+        "message": "La migración de transferencias copia los permisos de inventario sin duplicarlos.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      },
+      {
         "scope": "frontend",
-        "message": "Actualización de la plataforma."
+        "message": "El planificador muestra la semana en una sola franja, sin huecos entre los días.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      },
+      {
+        "scope": "frontend",
+        "message": "En transferencias el folio ya no va subrayado, varios productos se resumen con lista al pasar el cursor, la ruta es sucursal a sucursal con la razón social corta, el estado usa badge y la fecha es Ago 23 26.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
       }
     ],
     "releasedAt": "2026-12-02T19:23:42.265Z"
@@ -4573,7 +4567,9 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Actualización de la plataforma."
+        "message": "En logística las rutas se listan y se asignan al cliente, y las órdenes de envío entran al planificador en su fecha de entrega.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
       }
     ],
     "releasedAt": "2026-12-02T19:37:49.095Z"
@@ -4601,7 +4597,15 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Actualización de la plataforma."
+        "message": "En logística el catálogo de rutas separa el alta, la lista y los clientes de cada ruta.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      },
+      {
+        "scope": "frontend",
+        "message": "En el planificador el número de orden de la tarjeta va en una bolita, separado del nombre.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
       }
     ],
     "releasedAt": "2026-12-02T19:39:46.752Z"
@@ -4615,99 +4619,27 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Cambios en versiones"
+        "message": "Tarjetas iguales en todas las listas en celular y letra nueva más legible, con negritas más ligeras.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en contabilidad"
+        "message": "La app ya no hace zoom al tocar campos ni con pellizco (los PDF sí). En Android se puede instalar desde el menú.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en contratos"
+        "message": "POS en celular: carrito como panel lateral desde la barra de arriba, lista por defecto y sin botón de pantalla completa.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en CRM"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en clientes"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en Divino"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en empleados"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en logística"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en planner"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en price updates"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en inmuebles"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en compras"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en cotizaciones"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en accesos y permisos"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en reports"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en WhatsApp"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en suscripciones"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en facturación"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en productos"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en proveedores"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en zona norte reports"
+        "message": "Detalle de cliente en celular: la información de arriba en tarjetas que se deslizan.",
+        "module": "customers",
+        "moduleLabel": "Clientes"
       }
     ],
     "releasedAt": "2026-12-02T20:19:52.140Z"
@@ -4721,7 +4653,9 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Actualización de la plataforma."
+        "message": "En el planificador la tarjeta muestra el folio de la orden y la ruta, y el clic abre cliente, detalle o mover a la semana siguiente.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
       }
     ],
     "releasedAt": "2026-12-02T20:20:44.129Z"
@@ -4735,7 +4669,9 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Actualización de la plataforma."
+        "message": "La app instalada vuelve a ocupar toda la pantalla y los modales no quedan debajo del reloj.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
       }
     ],
     "releasedAt": "2026-12-02T20:46:56.727Z"
@@ -4763,51 +4699,33 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Cambios en clientes"
+        "message": "Caja en celular: barra deslizable, tickets en tarjetas y panel para cobrar lateral.",
+        "module": "pos-cash",
+        "moduleLabel": "POS Caja"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en metas"
+        "message": "Razones sociales y sucursales rediseñadas, con sello y timbrado en su propia pestaña.",
+        "module": "settings",
+        "moduleLabel": "Configuración"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en CRM"
+        "message": "Configuración renovada: menú principal, envío de correo, tipo de cambio, metas y versiones.",
+        "module": "settings",
+        "moduleLabel": "Configuración"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en ventas"
+        "message": "Crear orden de venta, cotización u orden de compra en una sola pantalla; en celular, productos en tarjetas.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en compras"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en accesos y permisos"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en tipo de cambio"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en facturación"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en correo"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en versiones"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en cotizaciones"
+        "message": "Crear cliente y crear o editar lead con el formulario nuevo; en celular a pantalla completa.",
+        "module": "customers",
+        "moduleLabel": "Clientes"
       }
     ],
     "releasedAt": "2026-12-02T22:04:39.219Z"
@@ -4821,7 +4739,27 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Actualización de la plataforma."
+        "message": "En el planificador la columna Sin acomodar queda más angosta que los días.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      },
+      {
+        "scope": "frontend",
+        "message": "En el planificador la tarjeta muestra el nombre de la ruta, sin la ciudad.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      },
+      {
+        "scope": "frontend",
+        "message": "En el detalle de la orden, una pantalla de 1920 lo abre al 95% y un monitor más grande no lo pasa de ese tamaño.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "En el detalle de la orden la tabla de productos llega al botón Agregar producto, y el modal de ruta usa el mismo diálogo.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
       }
     ],
     "releasedAt": "2026-12-02T22:05:23.248Z"
@@ -4835,23 +4773,21 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Cambios en contratos"
+        "message": "Recibos de pago y de enganche por WhatsApp desde el contrato, si hay conexión activa.",
+        "module": "whatsapp",
+        "moduleLabel": "WhatsApp"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en Divino"
+        "message": "Configuración de WhatsApp renovada: estado de la conexión, código QR más claro y últimos mensajes.",
+        "module": "whatsapp",
+        "moduleLabel": "WhatsApp"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en accesos y permisos"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en WhatsApp"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en configuración"
+        "message": "La vista previa del recibo se ve completa al enviarlo por correo.",
+        "module": "contracts",
+        "moduleLabel": "Contratos"
       }
     ],
     "releasedAt": "2026-12-02T22:31:15.826Z"
@@ -4883,7 +4819,9 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Cambios en contratos"
+        "message": "Los contratos nuevos inician en dólares y toman la moneda del lote.",
+        "module": "contracts",
+        "moduleLabel": "Contratos"
       }
     ],
     "releasedAt": "2026-12-02T22:34:36.220Z"
@@ -4897,7 +4835,9 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Actualización de la plataforma."
+        "message": "En el planificador Sin acomodar y los días tienen el mismo ancho.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
       }
     ],
     "releasedAt": "2026-12-02T22:35:14.398Z"
@@ -4911,11 +4851,15 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Cambios en contratos"
+        "message": "El recibo por WhatsApp llega con imagen, saludo al cliente y la razón social, y después el PDF.",
+        "module": "whatsapp",
+        "moduleLabel": "WhatsApp"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en WhatsApp"
+        "message": "Métricas de contratos: lista completa con scroll y totales siempre visibles; el envío de recibo por correo ya no parpadea.",
+        "module": "contracts",
+        "moduleLabel": "Contratos"
       }
     ],
     "releasedAt": "2026-12-02T22:50:39.328Z"
@@ -4928,12 +4872,16 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "title": "Versión 0.0.227",
     "changes": [
       {
-        "scope": "backend",
-        "message": "Cambios en WhatsApp"
+        "scope": "frontend",
+        "message": "En la tarjeta del viaje ya no sale el id; se ve cuántas entregas lleva y la ruta.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
       },
       {
-        "scope": "backend",
-        "message": "Cambios en contratos"
+        "scope": "frontend",
+        "message": "Al mover una orden a la semana siguiente se elige el día en el calendario de esa semana.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
       }
     ],
     "releasedAt": "2026-12-02T22:51:19.876Z"
@@ -4960,12 +4908,10 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "title": "Versión 0.0.228",
     "changes": [
       {
-        "scope": "backend",
-        "message": "Cambios en WhatsApp"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en contratos"
+        "scope": "frontend",
+        "message": "En Mesa de Control la sucursal se elige sola, las tarimas ocupan el ancho y Seleccionadas abre la cola del día. La orden queda Creada, Creada PEPS, En selección, Lista para envío o En camión.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
       }
     ],
     "releasedAt": "2026-12-02T23:14:35.462Z"
@@ -4979,11 +4925,15 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Cambios en accesos y permisos"
+        "message": "El inicio de sesión en celular ya no brinca ni se traba al tocar el correo.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
       },
       {
         "scope": "frontend",
-        "message": "Cambios en ventas"
+        "message": "Encabezado del detalle de orden de venta más limpio en celular y botón Agregar compacto.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
       }
     ],
     "releasedAt": "2026-12-02T23:33:26.845Z"
@@ -4997,7 +4947,15 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Actualización de la plataforma."
+        "message": "En Mesa de Control las tarimas se ven a color completo. El aviso de no editar queda en el estatus de la orden.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "En Mesa de Control el botón Hoy queda chico, del mismo alto que la fecha.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
       }
     ],
     "releasedAt": "2026-12-02T23:34:00.657Z"
@@ -5011,7 +4969,9 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Cambios en ventas"
+        "message": "En la lista del POS se agrega el producto tocando la tarjeta, sin botón.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
       }
     ],
     "releasedAt": "2026-12-02T23:41:21.747Z"
@@ -5025,7 +4985,15 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Actualización de la plataforma."
+        "message": "En Mesa de Control el armado de la tarima abre un modal al centro, partido en Frío y Seco, con el paso y los números de surtido arriba.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "En Mesa de Control solo entra Creada PEPS. El mapa lleva el título dentro de las tarimas y la búsqueda queda a la derecha.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
       }
     ],
     "releasedAt": "2026-12-02T23:41:54.006Z"
@@ -5039,7 +5007,15 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "changes": [
       {
         "scope": "frontend",
-        "message": "Cambios en clientes"
+        "message": "Detalle de cliente en celular tipo app: barra superior, editar como ícono y botones Llamar, WhatsApp y Correo.",
+        "module": "customers",
+        "moduleLabel": "Clientes"
+      },
+      {
+        "scope": "frontend",
+        "message": "Se corrigió el error al enviar recibos por WhatsApp.",
+        "module": "whatsapp",
+        "moduleLabel": "WhatsApp"
       }
     ],
     "releasedAt": "2026-12-02T23:59:26.329Z"
@@ -5052,10 +5028,148 @@ export const SYSTEM_VERSION_RELEASES: Array<{
     "title": "Versión 0.0.231",
     "changes": [
       {
+        "scope": "frontend",
+        "message": "La mesa de control es por día: órdenes en cola, tarimas azul amarillo o verde, y abajo las armadas. Lo que no se armó de un día anterior suelta la tarima.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-03T00:00:00.668Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.261:0.0.261-1796258912015",
+    "version": "0.0.261",
+    "buildId": "0.0.261-1796258912015",
+    "channel": "frontend",
+    "title": "Versión 0.0.261",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "El aviso de actualización vuelve a mostrar los cambios por módulo y en celular sale como hoja inferior a todo lo ancho.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      },
+      {
+        "scope": "frontend",
+        "message": "Versiones: las actualizaciones recientes ya tienen su detalle por módulo.",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      },
+      {
+        "scope": "frontend",
+        "message": "En la app instalada ya no aparece la franja verde abajo.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      },
+      {
+        "scope": "frontend",
+        "message": "Los modales de contratos (pagos, enganche, HOA, documentos y detalle) tienen el mismo formato que Crear cliente.",
+        "module": "contracts",
+        "moduleLabel": "Contratos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Los modales de órdenes de venta y cotizaciones (pago, notas, factura, cancelación, productos) tienen el formato nuevo.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "Los modales de configuración, proveedores, usuarios y roles tienen el formato nuevo.",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      },
+      {
+        "scope": "frontend",
+        "message": "Los modales de logística (viajes, paradas, ubicaciones) tienen el formato nuevo.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      },
+      {
+        "scope": "frontend",
+        "message": "Los diálogos de corte parcial y código de vendedor del POS tienen el formato nuevo.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "Los modales de contabilidad (cobranza, cortes, cuentas por cobrar y por pagar, visor de factura) tienen el formato nuevo.",
+        "module": "accounting",
+        "moduleLabel": "Contabilidad"
+      },
+      {
+        "scope": "frontend",
+        "message": "Exportar inventario y recibir transferencia tienen el formato nuevo.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      },
+      {
+        "scope": "frontend",
+        "message": "El mensaje del recibo por WhatsApp ya no lleva la firma con la razón social (va en la imagen y el PDF).",
+        "module": "whatsapp",
+        "moduleLabel": "WhatsApp"
+      },
+      {
+        "scope": "frontend",
+        "message": "Los recibos se descargan y envían con un nombre claro: contrato, pago o enganche con su número y el cliente.",
+        "module": "contracts",
+        "moduleLabel": "Contratos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Los modales de clientes, leads, lotes, grupos y reservaciones tienen el formato nuevo (incluido Actualizar lote).",
+        "module": "customers",
+        "moduleLabel": "Clientes"
+      },
+      {
+        "scope": "frontend",
+        "message": "En el login desde celular el correo ya no empieza con mayúscula.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      },
+      {
+        "scope": "frontend",
+        "message": "En iPad y tablets con la app instalada, la barra de la hora y la batería ya no tapa la app (vertical y horizontal).",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      },
+      {
+        "scope": "frontend",
+        "message": "En iPad y tablets el menú tiene una flecha para abrirlo; abierto se puede fijar con el pin y se cierra al tocar fuera o al navegar.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      },
+      {
+        "scope": "frontend",
+        "message": "Clientes ya no carga dos veces al abrir la lista ni las actividades en la ficha.",
+        "module": "customers",
+        "moduleLabel": "Clientes"
+      },
+      {
+        "scope": "frontend",
+        "message": "Todas las notificaciones (éxito, error, avisos) salen abajo al centro con un estilo nuevo, y muestran el mensaje claro del servidor cuando lo hay.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      }
+    ],
+    "releasedAt": "2026-12-03T00:48:32.015Z"
+  },
+  {
+    "releaseKey": "backend:0.0.232:0.0.232-backend-1796258949127",
+    "version": "0.0.232",
+    "buildId": "0.0.232-backend-1796258949127",
+    "channel": "backend",
+    "title": "Versión 0.0.232",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en contratos"
+      },
+      {
         "scope": "backend",
         "message": "Cambios en WhatsApp"
       }
     ],
-    "releasedAt": "2026-12-03T00:00:00.668Z"
+    "releasedAt": "2026-12-03T00:49:09.127Z"
   }
 ];

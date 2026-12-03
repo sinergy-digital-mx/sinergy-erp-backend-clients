@@ -82,7 +82,8 @@ async function bootstrap() {
       'Pragma',
       'Expires',
     ],
-    exposedHeaders: ['Authorization'],
+    // Content-Disposition: el frontend lee el nombre del archivo (p. ej. recibos "CONT-1 - Pago #1 - Cliente.pdf").
+    exposedHeaders: ['Authorization', 'Content-Disposition'],
     preflightContinue: false,
     optionsSuccessStatus: 204,
   });

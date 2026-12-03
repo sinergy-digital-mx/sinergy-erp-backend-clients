@@ -22,7 +22,7 @@ import { PermissionGuard } from '../../rbac/guards/permission.guard';
 import { RequirePermissions } from '../../rbac/decorators/require-permissions.decorator';
 import { TenantContextService } from '../../rbac/services/tenant-context.service';
 import { PaymentsService } from './payments.service';
-import { PaymentReceiptService } from './payment-receipt.service';
+import { PaymentReceiptService, attachmentDisposition } from './payment-receipt.service';
 import { PaymentReceiptWhatsappService } from './payment-receipt-whatsapp.service';
 import { SendPaymentReceiptWhatsappDto } from './dto/send-payment-receipt-whatsapp.dto';
 import { WHATSAPP_ENTITY_CODE } from '../../whatsapp/whatsapp.constants';
@@ -168,7 +168,7 @@ export class PaymentsController {
       paymentId,
     );
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Disposition', attachmentDisposition(filename));
     res.send(buffer);
   }
 
