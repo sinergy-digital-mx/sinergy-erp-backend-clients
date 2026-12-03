@@ -86,6 +86,11 @@ No hay solicitudes pendientes de deploy.
 - Contratos · Contratos, lotes y clientes se usan mejor en celular: encabezado ordenado y tarjetas más compactas.
 - Órdenes de venta · El detalle de órdenes de venta, compra y cotizaciones funciona en celular: Resumen primero y productos en tarjetas.
 - POS Ventas · Carrito del POS más claro: cliente en una fila, IVA dentro del total y total más visible.
+- POS Ventas · La venta por medida ahora se llama por tamaño: pestaña Tamaños en el producto y "elige el tamaño" en el punto de venta.
+- POS Ventas · En caja, el panel de cobro tiene el botón Detalle (ojito) para ver la orden completa sin salir del cobro.
+- Logística · Nuevo viaje: cada transferencia muestra quién la creó y cuándo, cuántos productos y cuáles, y cuánto tiempo lleva esperando; van de la más antigua a la más nueva y se pueden seleccionar todas.
+- Logística · La configuración de Rastreo GPS tiene el diseño nuevo: encabezado, resumen de la cuenta en uso y su última prueba, tabla o tarjetas.
+- POS Ventas · Los anticipos que ya se cobraron (su venta está pagada) ya no aparecen en la lista de Anticipos del punto de venta.
 
 #### Versión 0.0.245 · 2 dic
 

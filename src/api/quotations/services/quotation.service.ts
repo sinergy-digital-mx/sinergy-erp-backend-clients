@@ -387,6 +387,17 @@ export class QuotationService {
     }
     if (filters.has_advance) {
       qb.andWhere('COALESCE(qt.advance_requested_total, 0) > 0.009');
+      // Anticipos ya terminados: la cotización se convirtió en venta y esa venta ya se cobró.
+      // No queda nada por continuar, así que salen de la lista.
+      qb.andWhere(
+        `NOT EXISTS (
+          SELECT 1 FROM inv_s_sales_orders paid_so
+          WHERE paid_so.id = qt.converted_to_sales_order_id
+            AND paid_so.tenant_id = qt.tenant_id
+            AND paid_so.payment_status = :paidStatus
+        )`,
+        { paidStatus: 'Pagado' },
+      );
     }
 
     const [rows, total] = await qb

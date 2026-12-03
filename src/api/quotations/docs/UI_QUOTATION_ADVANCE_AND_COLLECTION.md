@@ -1,5 +1,9 @@
 # UI — Anticipo, cobro al convertir y reversas
 
+## 2026-12-03 — Anticipos cobrados salen de la lista del POS
+
+La lista Folios → Anticipos (`has_advance=true` en las cotizaciones de folios) ya no muestra cotizaciones cuya venta (`converted_to_sales_order_id`) está en `payment_status = Pagado`: ya no hay nada que continuar. Las que tienen venta pendiente de cobro siguen apareciendo. Antes COT-000399 (venta OSV-000838 pagada) seguía en la lista.
+
 ## 2026-11-25 — El anticipo se cobra en caja
 
 Al guardar la cotización con anticipo no se timbra. La cotización entra a POS Caja, también si ya se abrió la venta de los productos. Caja cobra ese anticipo y el dinero entra al corte abierto. La venta no se cobra en ese momento: la diferencia y la factura final salen después, sobre la venta.
