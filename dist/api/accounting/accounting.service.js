@@ -51,6 +51,13 @@ const POS_COLLECTION_PAYMENT_FILTER_LABELS = {
     [query_accounting_base_dto_1.PosCollectionPaymentMethodFilter.CHECK]: 'Cheque',
     [query_accounting_base_dto_1.PosCollectionPaymentMethodFilter.CREDIT]: 'Crédito',
 };
+const RECEIVABLE_CREDIT_CUSTOMER_SQL = `EXISTS (
+  SELECT 1 FROM customer_credits cc
+  WHERE cc.tenant_id = so.tenant_id
+    AND cc.customer_id = so.customer_id
+    AND cc.fiscal_configuration_id = so.fiscal_configuration_id
+    AND cc.credit_enabled = 1
+)`;
 let AccountingService = class AccountingService {
     salesOrderRepo;
     collectionRepo;
@@ -962,7 +969,8 @@ let AccountingService = class AccountingService {
             .andWhere('so.payment_status = :pending', { pending: 'Pendiente' })
             .andWhere('so.general_status NOT IN (:...excluded)', {
             excluded: ['Cancelada', 'En cola'],
-        });
+        })
+            .andWhere(RECEIVABLE_CREDIT_CUSTOMER_SQL);
         if (fiscalConfigurationId) {
             qb.andWhere('so.fiscal_configuration_id = :fiscalConfigurationId', {
                 fiscalConfigurationId,
@@ -1019,7 +1027,8 @@ let AccountingService = class AccountingService {
             excluded: ['Cancelada', 'En cola'],
         })
             .andWhere('(customer.fiscal_razon_social IS NULL OR customer.fiscal_razon_social != :walkInFiscal)', { walkInFiscal: WALK_IN_FISCAL_NAME })
-            .andWhere('customer.name != :walkInName', { walkInName: WALK_IN_DISPLAY_NAME });
+            .andWhere('customer.name != :walkInName', { walkInName: WALK_IN_DISPLAY_NAME })
+            .andWhere(RECEIVABLE_CREDIT_CUSTOMER_SQL);
         if (filters.fiscal_configuration_id) {
             qb.andWhere('so.fiscal_configuration_id = :fiscalConfigurationId', {
                 fiscalConfigurationId: filters.fiscal_configuration_id,
@@ -1197,7 +1206,8 @@ let AccountingService = class AccountingService {
             excluded: ['Cancelada', 'En cola'],
         })
             .andWhere('(customer.fiscal_razon_social IS NULL OR customer.fiscal_razon_social != :walkInFiscal)', { walkInFiscal: WALK_IN_FISCAL_NAME })
-            .andWhere('customer.name != :walkInName', { walkInName: WALK_IN_DISPLAY_NAME });
+            .andWhere('customer.name != :walkInName', { walkInName: WALK_IN_DISPLAY_NAME })
+            .andWhere(RECEIVABLE_CREDIT_CUSTOMER_SQL);
         if (filters.fiscal_configuration_id) {
             qb.andWhere('so.fiscal_configuration_id = :fiscalConfigurationId', {
                 fiscalConfigurationId: filters.fiscal_configuration_id,

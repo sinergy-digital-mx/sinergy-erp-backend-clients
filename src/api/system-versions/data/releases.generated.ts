@@ -9,38 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.91:0.0.91-1793681139766",
-    "version": "0.0.91",
-    "buildId": "0.0.91-1793681139766",
-    "channel": "full",
-    "title": "Versión 0.0.91",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En la factura de la orden se puede enviar por WhatsApp a un teléfono o a un grupo, con el PDF y el XML.",
-        "module": "whatsapp",
-        "moduleLabel": "WhatsApp"
-      }
-    ],
-    "releasedAt": "2026-11-03T04:45:39.766Z"
-  },
-  {
-    "releaseKey": "full:0.0.92:0.0.92-1793682169698",
-    "version": "0.0.92",
-    "buildId": "0.0.92-1793682169698",
-    "channel": "full",
-    "title": "Versión 0.0.92",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "El envío de la factura por WhatsApp ahora manda primero una foto: tu pago está pendiente, o ya está pagada, con el total y los datos del CFDI.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-11-03T05:02:49.698Z"
-  },
-  {
     "releaseKey": "full:0.0.93:0.0.93-1793723308204",
     "version": "0.0.93",
     "buildId": "0.0.93-1793723308204",
@@ -5227,5 +5195,47 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-03T20:43:14.434Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.276:0.0.276-1796333006669",
+    "version": "0.0.276",
+    "buildId": "0.0.276-1796333006669",
+    "channel": "frontend",
+    "title": "Versión 0.0.276",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "En el punto de venta, con un cliente ya elegido aparece Editar para corregir su RFC o datos fiscales sin buscarlo otra vez.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cuentas por cobrar solo muestra clientes con crédito; las ventas de contado pendientes en caja ya no salen ahí.",
+        "module": "accounting",
+        "moduleLabel": "Contabilidad"
+      },
+      {
+        "scope": "frontend",
+        "message": "Caja y cuentas con diseño nuevo: pestañas arriba, filtros compactos, números más chicos y tabla o tarjetas en todas las secciones.",
+        "module": "accounting",
+        "moduleLabel": "Contabilidad"
+      }
+    ],
+    "releasedAt": "2026-12-03T21:23:26.669Z"
+  },
+  {
+    "releaseKey": "backend:0.0.247:0.0.247-backend-1796333043667",
+    "version": "0.0.247",
+    "buildId": "0.0.247-backend-1796333043667",
+    "channel": "backend",
+    "title": "Versión 0.0.247",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en contabilidad"
+      }
+    ],
+    "releasedAt": "2026-12-03T21:24:03.667Z"
   }
 ];

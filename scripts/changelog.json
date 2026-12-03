@@ -4654,6 +4654,36 @@
       "version": "0.0.246",
       "shippedAt": "2026-12-03T12:43:37-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261203-124504",
+      "at": "2026-12-03T12:45:04-08:00",
+      "scope": "frontend",
+      "message": "En el punto de venta, con un cliente ya elegido aparece Editar para corregir su RFC o datos fiscales sin buscarlo otra vez.",
+      "status": "shipped",
+      "version": "0.0.247",
+      "shippedAt": "2026-12-03T13:24:25-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261203-125029",
+      "at": "2026-12-03T12:50:29-08:00",
+      "scope": "backend",
+      "message": "Cuentas por cobrar solo muestra clientes con crédito; las ventas de contado pendientes en caja ya no salen ahí.",
+      "status": "shipped",
+      "version": "0.0.247",
+      "shippedAt": "2026-12-03T13:24:25-08:00",
+      "module": "accounting"
+    },
+    {
+      "id": "20261203-131044",
+      "at": "2026-12-03T13:10:44-08:00",
+      "scope": "frontend",
+      "message": "Caja y cuentas con diseño nuevo: pestañas arriba, filtros compactos, números más chicos y tabla o tarjetas en todas las secciones.",
+      "status": "shipped",
+      "version": "0.0.247",
+      "shippedAt": "2026-12-03T13:24:25-08:00",
+      "module": "accounting"
     }
   ]
 }

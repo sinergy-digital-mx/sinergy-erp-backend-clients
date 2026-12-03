@@ -206,6 +206,19 @@ type CustomerFieldsSource = {
   fiscal_razon_social?: string | null;
 };
 
+/**
+ * Cuentas por cobrar = solo clientes con crédito. La venta cuenta si su cliente tiene crédito
+ * activo para la razón social (configuración fiscal) de la venta. Las ventas de contado que
+ * siguen pendientes en caja no son cuentas por cobrar.
+ */
+const RECEIVABLE_CREDIT_CUSTOMER_SQL = `EXISTS (
+  SELECT 1 FROM customer_credits cc
+  WHERE cc.tenant_id = so.tenant_id
+    AND cc.customer_id = so.customer_id
+    AND cc.fiscal_configuration_id = so.fiscal_configuration_id
+    AND cc.credit_enabled = 1
+)`;
+
 @Injectable()
 export class AccountingService {
   constructor(
@@ -1420,7 +1433,8 @@ export class AccountingService {
       .andWhere('so.payment_status = :pending', { pending: 'Pendiente' })
       .andWhere('so.general_status NOT IN (:...excluded)', {
         excluded: ['Cancelada', 'En cola'],
-      });
+      })
+      .andWhere(RECEIVABLE_CREDIT_CUSTOMER_SQL);
 
     if (fiscalConfigurationId) {
       qb.andWhere('so.fiscal_configuration_id = :fiscalConfigurationId', {
@@ -1496,7 +1510,8 @@ export class AccountingService {
         '(customer.fiscal_razon_social IS NULL OR customer.fiscal_razon_social != :walkInFiscal)',
         { walkInFiscal: WALK_IN_FISCAL_NAME },
       )
-      .andWhere('customer.name != :walkInName', { walkInName: WALK_IN_DISPLAY_NAME });
+      .andWhere('customer.name != :walkInName', { walkInName: WALK_IN_DISPLAY_NAME })
+      .andWhere(RECEIVABLE_CREDIT_CUSTOMER_SQL);
 
     if (filters.fiscal_configuration_id) {
       qb.andWhere('so.fiscal_configuration_id = :fiscalConfigurationId', {
@@ -1737,7 +1752,8 @@ export class AccountingService {
         '(customer.fiscal_razon_social IS NULL OR customer.fiscal_razon_social != :walkInFiscal)',
         { walkInFiscal: WALK_IN_FISCAL_NAME },
       )
-      .andWhere('customer.name != :walkInName', { walkInName: WALK_IN_DISPLAY_NAME });
+      .andWhere('customer.name != :walkInName', { walkInName: WALK_IN_DISPLAY_NAME })
+      .andWhere(RECEIVABLE_CREDIT_CUSTOMER_SQL);
 
     if (filters.fiscal_configuration_id) {
       qb.andWhere('so.fiscal_configuration_id = :fiscalConfigurationId', {
