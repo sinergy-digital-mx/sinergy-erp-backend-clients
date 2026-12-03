@@ -1,5 +1,9 @@
 # UI — Anticipo, cobro al convertir y reversas
 
+## 2026-12-03 — Cotizar en POS con otra sucursal elegida
+
+Al guardar una cotización POS, la validación del almacén usa la sucursal elegida en el POS (`location.billingBranchId`), igual que la venta. Antes usaba la sucursal principal del usuario y fallaba con "El almacén \"Bodega\" no pertenece a la sucursal seleccionada" cuando el vendedor trabajaba en otra sucursal (p. ej. CENTRO — Tijuana).
+
 ## 2026-12-03 — Regresar a ventas un anticipo con productos sin cobrar
 
 Regla acordada: **anticipo sin cobrar → se puede regresar a ventas; ya cobrado → es cancelación.**

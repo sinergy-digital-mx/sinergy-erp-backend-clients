@@ -149,10 +149,13 @@ export class QuotationService {
     );
 
     if (isPos) {
+      // Misma regla que la venta POS: el almacén debe ser de la sucursal elegida en el POS
+      // (no de la sucursal principal del usuario, que puede ser otra).
       await this.posShiftsService.assertPosWarehouseForTerminal(
         tenantId,
         userId,
         location.warehouseId!,
+        location.billingBranchId ?? undefined,
       );
     }
 

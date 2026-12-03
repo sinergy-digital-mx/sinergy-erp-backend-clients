@@ -4764,6 +4764,26 @@
       "version": "0.0.251",
       "shippedAt": "2026-12-03T15:05:49-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261203-151007",
+      "at": "2026-12-03T15:10:07-08:00",
+      "scope": "backend",
+      "message": "Cotizar con anticipo en el punto de venta ya no falla con el almacén de otra sucursal: valida contra la sucursal elegida en el POS.",
+      "status": "shipped",
+      "version": "0.0.252",
+      "shippedAt": "2026-12-03T15:16:05-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261203-151007-2",
+      "at": "2026-12-03T15:10:07-08:00",
+      "scope": "frontend",
+      "message": "La ventana de la impresora explica con un dibujo qué hacer con el aviso de QZ Tray: marcar Recordar y dar clic en Permitir, una sola vez.",
+      "status": "shipped",
+      "version": "0.0.252",
+      "shippedAt": "2026-12-03T15:16:05-08:00",
+      "module": "pos"
     }
   ]
 }

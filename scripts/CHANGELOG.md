@@ -89,6 +89,8 @@ No hay solicitudes pendientes de deploy.
 #### Versión 0.0.252 · 2 dic
 
 - Plataforma · La app instalada vuelve a ocupar toda la pantalla y los modales no quedan debajo del reloj.
+- POS Ventas · Cotizar con anticipo en el punto de venta ya no falla con el almacén de otra sucursal: valida contra la sucursal elegida en el POS.
+- POS Ventas · La ventana de la impresora explica con un dibujo qué hacer con el aviso de QZ Tray: marcar Recordar y dar clic en Permitir, una sola vez.
 
 #### Versión 0.0.251 · 2 dic
 

@@ -1,55 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.101:0.0.101-1793810449359",
-    "version": "0.0.101",
-    "buildId": "0.0.101-1793810449359",
-    "channel": "full",
-    "title": "Versión 0.0.101",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Polux ERP queda en el nombre de la pestaña, junto a la estrella. Arriba del menú ya no va el texto: se ve la estrella, o el logo de la razón social si está activo.",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "En la alta de orden, la búsqueda de producto queda arriba y alineada con la lupa. Al elegir, los campos salen debajo, sin desbordarse al pie.",
-        "module": "products",
-        "moduleLabel": "Productos"
-      }
-    ],
-    "releasedAt": "2026-11-04T16:40:49.359Z"
-  },
-  {
-    "releaseKey": "full:0.0.102:0.0.102-1793815247076",
-    "version": "0.0.102",
-    "buildId": "0.0.102-1793815247076",
-    "channel": "full",
-    "title": "Versión 0.0.102",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En el cliente se habilitan una o varias listas de precio, con una predeterminada, y esa se preselecciona al crear una orden o cotización.",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones"
-      },
-      {
-        "scope": "frontend",
-        "message": "En proveedor nacional, al crear y al editar, se puede subir la constancia del SAT para llenar RFC, razón social y domicilio, y esos datos se pueden corregir antes de guardar.",
-        "module": "customers",
-        "moduleLabel": "Clientes"
-      },
-      {
-        "scope": "backend",
-        "message": "Se pidió cargar los clientes de Verdulería que venían en la hoja Clientes VTI; quedaron 254 en la organización, separados de los de Central por razón social, con crédito cuando el archivo traía límite.",
-        "module": "customers",
-        "moduleLabel": "Clientes"
-      }
-    ],
-    "releasedAt": "2026-11-04T18:00:47.076Z"
-  },
-  {
     "releaseKey": "full:0.0.103:0.0.103-1793815638310",
     "version": "0.0.103",
     "buildId": "0.0.103-1793815638310",
@@ -5120,5 +5070,41 @@
       }
     ],
     "releasedAt": "2026-12-03T23:05:24.594Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.281:0.0.281-1796339714248",
+    "version": "0.0.281",
+    "buildId": "0.0.281-1796339714248",
+    "channel": "frontend",
+    "title": "Versión 0.0.281",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cotizar con anticipo en el punto de venta ya no falla con el almacén de otra sucursal: valida contra la sucursal elegida en el POS.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "La ventana de la impresora explica con un dibujo qué hacer con el aviso de QZ Tray: marcar Recordar y dar clic en Permitir, una sola vez.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-03T23:15:14.248Z"
+  },
+  {
+    "releaseKey": "backend:0.0.252:0.0.252-backend-1796339746529",
+    "version": "0.0.252",
+    "buildId": "0.0.252-backend-1796339746529",
+    "channel": "backend",
+    "title": "Versión 0.0.252",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en cotizaciones"
+      }
+    ],
+    "releasedAt": "2026-12-03T23:15:46.529Z"
   }
 ]

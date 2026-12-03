@@ -111,7 +111,7 @@ let QuotationService = class QuotationService {
         const sellerUserId = isPos ? dto.seller_user_id : (dto.seller_user_id ?? userId);
         const assignedSellerUserId = await this.resolveAssignedSellerUserId(tenantId, customerId, sellerUserId, dto.assigned_seller_user_id);
         if (isPos) {
-            await this.posShiftsService.assertPosWarehouseForTerminal(tenantId, userId, location.warehouseId);
+            await this.posShiftsService.assertPosWarehouseForTerminal(tenantId, userId, location.warehouseId, location.billingBranchId ?? undefined);
         }
         const qr = this.dataSource.createQueryRunner();
         await qr.connect();
