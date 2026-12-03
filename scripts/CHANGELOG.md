@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.248 · 3 dic
+
+- Configuración · Usuarios tiene el header nuevo: flecha a Configuración, título con subtítulo y botón Nuevo usuario.
+
 #### Versión 0.0.247 · 3 dic
 
 - POS Ventas · En el punto de venta, con un cliente ya elegido aparece Editar para corregir su RFC o datos fiscales sin buscarlo otra vez.

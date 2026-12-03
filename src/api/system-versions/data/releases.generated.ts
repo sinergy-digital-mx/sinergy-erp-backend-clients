@@ -9,44 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.93:0.0.93-1793723308204",
-    "version": "0.0.93",
-    "buildId": "0.0.93-1793723308204",
-    "channel": "full",
-    "title": "Versión 0.0.93",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En Cobranza POS, junto a Todas, Público en General y Facturadas, los filtros de forma de pago llevan ícono y se puede filtrar Crédito; las columnas también filtran e incluyen Crédito.",
-        "module": "billing",
-        "moduleLabel": "Facturación"
-      }
-    ],
-    "releasedAt": "2026-11-03T16:28:28.204Z"
-  },
-  {
-    "releaseKey": "full:0.0.94:0.0.94-1793726468601",
-    "version": "0.0.94",
-    "buildId": "0.0.94-1793726468601",
-    "channel": "full",
-    "title": "Versión 0.0.94",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "El reporte de flujo de deuda, la antigüedad y su Excel muestran solo órdenes a crédito.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Un envío puede llevar varias transferencias: desde el detalle se crea el envío o se agrega a uno existente, y en el viaje se pueden sumar más.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-11-03T17:21:08.601Z"
-  },
-  {
     "releaseKey": "full:0.0.95:0.0.95-1793737062762",
     "version": "0.0.95",
     "buildId": "0.0.95-1793737062762",
@@ -5237,5 +5199,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-03T21:24:03.667Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.277:0.0.277-1796333625221",
+    "version": "0.0.277",
+    "buildId": "0.0.277-1796333625221",
+    "channel": "frontend",
+    "title": "Versión 0.0.277",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Usuarios tiene el header nuevo: flecha a Configuración, título con subtítulo y botón Nuevo usuario.",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      }
+    ],
+    "releasedAt": "2026-12-03T21:33:45.221Z"
+  },
+  {
+    "releaseKey": "backend:0.0.248:0.0.248-backend-1796333662381",
+    "version": "0.0.248",
+    "buildId": "0.0.248-backend-1796333662381",
+    "channel": "backend",
+    "title": "Versión 0.0.248",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-03T21:34:22.381Z"
   }
 ];

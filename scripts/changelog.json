@@ -4684,6 +4684,16 @@
       "version": "0.0.247",
       "shippedAt": "2026-12-03T13:24:25-08:00",
       "module": "accounting"
+    },
+    {
+      "id": "20261203-133323",
+      "at": "2026-12-03T13:33:23-08:00",
+      "scope": "frontend",
+      "message": "Usuarios tiene el header nuevo: flecha a Configuración, título con subtítulo y botón Nuevo usuario.",
+      "status": "shipped",
+      "version": "0.0.248",
+      "shippedAt": "2026-12-03T13:34:45-08:00",
+      "module": "settings"
     }
   ]
 }
