@@ -133,6 +133,7 @@ class ProductInventorySummaryDto {
     uom_id;
     uom_name;
     suggested_unit_price;
+    price_uom_names;
     suggested_iva_percentage;
     suggested_ieps_percentage;
     pricing_options;
@@ -196,6 +197,10 @@ __decorate([
     (0, swagger_1.ApiProperty)({ nullable: true, description: 'Suggested unit price for this product/UOM' }),
     __metadata("design:type", Object)
 ], ProductInventorySummaryDto.prototype, "suggested_unit_price", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ type: [String], description: 'Unidades en las que el producto tiene precio cuando esta unidad no tiene (vacío si coinciden)' }),
+    __metadata("design:type", Array)
+], ProductInventorySummaryDto.prototype, "price_uom_names", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ nullable: true, description: 'Suggested IVA percentage from price list' }),
     __metadata("design:type", Object)

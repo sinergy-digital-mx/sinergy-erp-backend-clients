@@ -50,6 +50,10 @@ export interface MarginExplanation {
 export interface MarginPriceInput {
   amount: number | null;
   listName: string | null;
+  /** Unidades en las que el producto sí tiene precio (solo cuando falta en la unidad del lote). */
+  priceUomNames?: string[];
+  /** Unidad del lote o del grupo que se está valuando. */
+  lotUomName?: string | null;
 }
 
 export interface MarginPurchaseInput {
@@ -121,6 +125,11 @@ function vendorLabel(name: string | null | undefined): string {
 
 function priceNote(price: MarginPriceInput): string {
   if (price.amount == null) {
+    const other = (price.priceUomNames ?? []).filter(Boolean);
+    if (other.length) {
+      const lot = price.lotUomName ? ` y este lote está en ${price.lotUomName}` : '';
+      return `El precio de este producto está en ${other.join(' / ')}${lot}. Por eso no hay precio sugerido ni margen: el lote debe estar en la misma unidad que el precio.`;
+    }
     return 'Este producto no tiene precio en una lista activa.';
   }
   if (price.listName) {

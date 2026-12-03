@@ -45,6 +45,11 @@ function vendorLabel(name) {
 }
 function priceNote(price) {
     if (price.amount == null) {
+        const other = (price.priceUomNames ?? []).filter(Boolean);
+        if (other.length) {
+            const lot = price.lotUomName ? ` y este lote está en ${price.lotUomName}` : '';
+            return `El precio de este producto está en ${other.join(' / ')}${lot}. Por eso no hay precio sugerido ni margen: el lote debe estar en la misma unidad que el precio.`;
+        }
         return 'Este producto no tiene precio en una lista activa.';
     }
     if (price.listName) {

@@ -36,6 +36,7 @@ export declare class ProductInventorySummaryDto {
     uom_id: string;
     uom_name: string;
     suggested_unit_price: string | null;
+    price_uom_names: string[];
     suggested_iva_percentage: string | null;
     suggested_ieps_percentage: string | null;
     pricing_options: Array<{

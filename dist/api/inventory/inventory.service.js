@@ -753,6 +753,31 @@ let InventoryService = InventoryService_1 = class InventoryService {
         }
         return priceMap;
     }
+    async buildPriceUomNamesMap(productIds) {
+        const map = new Map();
+        if (productIds.length === 0)
+            return map;
+        const rows = await this.productPriceRepo
+            .createQueryBuilder('pp')
+            .innerJoin('pp.price_list', 'price_list')
+            .innerJoin('pp.product_uom', 'product_uom')
+            .innerJoin('product_uom.uom', 'uom')
+            .select('pp.product_id', 'product_id')
+            .addSelect('uom.name', 'uom_name')
+            .where('pp.product_id IN (:...productIds)', { productIds })
+            .andWhere('price_list.is_active = :isActive', { isActive: true })
+            .groupBy('pp.product_id')
+            .addGroupBy('uom.name')
+            .getRawMany();
+        for (const row of rows) {
+            if (!row.uom_name)
+                continue;
+            const list = map.get(row.product_id) ?? [];
+            list.push(String(row.uom_name));
+            map.set(row.product_id, list);
+        }
+        return map;
+    }
     async buildProductUomMap(productIds, uomCatalogIds) {
         const map = new Map();
         if (productIds.length === 0 || uomCatalogIds.length === 0) {
@@ -1109,15 +1134,22 @@ let InventoryService = InventoryService_1 = class InventoryService {
                 this.signPhotoMap(groups.map((row) => row.product_photo)),
                 this.loadMarginConfigLines(productIds),
             ]);
+            const unpricedIds = Array.from(new Set(groups
+                .filter((row) => !(priceMap.get(`${row.product_id}|${row.uom_id}`) || []).length)
+                .map((row) => row.product_id)));
+            const priceUomNames = await this.buildPriceUomNamesMap(unpricedIds);
             const data = groups.map((row) => {
                 const key = `${row.product_id}|${row.warehouse_id}`;
                 const stocked = (batchesByGroup.get(key) ?? []).filter((batch) => this.hasAvailableStock(batch.available_quantity));
                 const pricingOptions = priceMap.get(`${row.product_id}|${row.uom_id}`) || [];
                 const suggestedPrice = (0, inventory_margin_util_1.pickMarginPriceOption)(pricingOptions);
                 const photoKey = row.product_photo ?? null;
+                const otherPriceUoms = suggestedPrice ? [] : (priceUomNames.get(row.product_id) ?? []);
                 const priceInput = {
                     amount: suggestedPrice ? this.parseDecimal(suggestedPrice.price) : null,
                     listName: suggestedPrice?.price_list_name ?? null,
+                    priceUomNames: otherPriceUoms,
+                    lotUomName: row.uom_name ?? null,
                 };
                 const lines = configLines.byProductUom.get(`${row.product_id}|${row.uom_id}`) ?? [];
                 const pricedBatches = stocked.map((batch) => {
@@ -1148,6 +1180,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
                     uom_id: row.uom_id,
                     uom_name: row.uom_name ?? '',
                     suggested_unit_price: suggestedPrice?.price ?? null,
+                    price_uom_names: otherPriceUoms,
                     suggested_iva_percentage: suggestedPrice?.iva_percentage ?? null,
                     suggested_ieps_percentage: suggestedPrice?.ieps_percentage ?? null,
                     pricing_options: pricingOptions.map(({ is_margin_default: _marginDefault, ...option }) => option),
@@ -1453,7 +1486,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
         return this.optionalMoney(line.unit_total);
     }
     async attachBatchCosting(dto, batch) {
-        const priceInput = await this.marginPriceFor(batch.product_id, batch.uom_id);
+        const priceInput = await this.marginPriceFor(batch.product_id, batch.uom_id, dto.uom_name ?? null);
         const lines = batch.product_id
             ? (await this.loadMarginConfigLines([batch.product_id])).byProductUom.get(`${batch.product_id}|${batch.uom_id}`) ?? []
             : [];
@@ -1462,6 +1495,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
             ...dto,
             suggested_unit_price: priceInput.amount,
             suggested_price_currency: priceInput.amount != null ? 'MXN' : null,
+            price_uom_names: priceInput.priceUomNames ?? [],
             margin_detail: explanation,
         };
     }
@@ -1583,13 +1617,14 @@ let InventoryService = InventoryService_1 = class InventoryService {
                 : 'No hay lotes con existencia ni costo configurado para calcular el margen.',
         };
     }
-    async marginPriceFor(productId, uomId) {
+    async marginPriceFor(productId, uomId, lotUomName = null) {
         if (!productId || !uomId) {
             return { amount: null, listName: null };
         }
         const suggested = (0, inventory_margin_util_1.pickMarginPriceOption)((await this.buildPriceMap([productId], [uomId])).get(`${productId}|${uomId}`));
         if (!suggested) {
-            return { amount: null, listName: null };
+            const other = (await this.buildPriceUomNamesMap([productId])).get(productId) ?? [];
+            return { amount: null, listName: null, priceUomNames: other, lotUomName };
         }
         return {
             amount: this.parseDecimal(suggested.price),

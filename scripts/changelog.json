@@ -4494,6 +4494,26 @@
       "version": "0.0.237",
       "shippedAt": "2026-12-02T19:51:50-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261202-200435",
+      "at": "2026-12-02T20:04:35-08:00",
+      "scope": "both",
+      "message": "Aviso cuando el precio del producto está en otra unidad que el lote (por eso no hay margen).",
+      "status": "shipped",
+      "version": "0.0.238",
+      "shippedAt": "2026-12-02T20:17:46-08:00",
+      "module": "inventory"
+    },
+    {
+      "id": "20261202-200445",
+      "at": "2026-12-02T20:04:45-08:00",
+      "scope": "frontend",
+      "message": "Pestaña Lotes de la orden de compra más clara y adaptada a iPad y celular.",
+      "status": "shipped",
+      "version": "0.0.238",
+      "shippedAt": "2026-12-02T20:17:46-08:00",
+      "module": "purchase-orders"
     }
   ]
 }

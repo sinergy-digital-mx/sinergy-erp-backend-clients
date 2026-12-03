@@ -9,138 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.71:0.0.71-1793056221841",
-    "version": "0.0.71",
-    "buildId": "0.0.71-1793056221841",
-    "channel": "full",
-    "title": "Versión 0.0.71",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cambios en versiones"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en clientes"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en empleados"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en accesos y permisos"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en configuración"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en contabilidad"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en facturación"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en contratos"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en CRM"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en Divino"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en facturación electrónica"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en tipo de cambio"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en productos"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en inmuebles"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en compras"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en autofactura"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en unidades de medida"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en usuarios"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en proveedores"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en almacenes"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en suscripciones"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en WhatsApp"
-      }
-    ],
-    "releasedAt": "2026-10-26T23:10:21.841Z"
-  },
-  {
-    "releaseKey": "full:0.0.72:0.0.72-1793056670849",
-    "version": "0.0.72",
-    "buildId": "0.0.72-1793056670849",
-    "channel": "full",
-    "title": "Versión 0.0.72",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cambios en clientes"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en versiones"
-      }
-    ],
-    "releasedAt": "2026-10-26T23:17:50.849Z"
-  },
-  {
     "releaseKey": "full:0.0.73:0.0.73-1793142555417",
     "version": "0.0.73",
     "buildId": "0.0.73-1793142555417",
@@ -5425,5 +5293,41 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-03T03:51:22.076Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.267:0.0.267-1796271413814",
+    "version": "0.0.267",
+    "buildId": "0.0.267-1796271413814",
+    "channel": "frontend",
+    "title": "Versión 0.0.267",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Aviso cuando el precio del producto está en otra unidad que el lote (por eso no hay margen).",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      },
+      {
+        "scope": "frontend",
+        "message": "Pestaña Lotes de la orden de compra más clara y adaptada a iPad y celular.",
+        "module": "purchase-orders",
+        "moduleLabel": "Órdenes de compra"
+      }
+    ],
+    "releasedAt": "2026-12-03T04:16:53.814Z"
+  },
+  {
+    "releaseKey": "backend:0.0.238:0.0.238-backend-1796271444235",
+    "version": "0.0.238",
+    "buildId": "0.0.238-backend-1796271444235",
+    "channel": "backend",
+    "title": "Versión 0.0.238",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      }
+    ],
+    "releasedAt": "2026-12-03T04:17:24.235Z"
   }
 ];

@@ -38,6 +38,8 @@ export interface MarginExplanation {
 export interface MarginPriceInput {
     amount: number | null;
     listName: string | null;
+    priceUomNames?: string[];
+    lotUomName?: string | null;
 }
 export interface MarginPurchaseInput {
     hasPurchase: boolean;

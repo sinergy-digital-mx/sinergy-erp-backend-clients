@@ -141,6 +141,9 @@ export class BatchDetailResponseDto {
   @ApiProperty({ nullable: true, description: 'Moneda del precio sugerido.' })
   suggested_price_currency: string | null;
 
+  @ApiProperty({ type: [String], description: 'Unidades en las que el producto tiene precio cuando el lote está en otra unidad (vacío si coinciden)' })
+  price_uom_names: string[];
+
   @ApiProperty() uom_id: string;
   @ApiProperty() uom_name: string;
 

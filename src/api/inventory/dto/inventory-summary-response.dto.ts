@@ -58,6 +58,9 @@ export class ProductInventorySummaryDto {
   @ApiProperty({ nullable: true, description: 'Suggested unit price for this product/UOM' })
   suggested_unit_price: string | null;
 
+  @ApiProperty({ type: [String], description: 'Unidades en las que el producto tiene precio cuando esta unidad no tiene (vacío si coinciden)' })
+  price_uom_names: string[];
+
   @ApiProperty({ nullable: true, description: 'Suggested IVA percentage from price list' })
   suggested_iva_percentage: string | null;
 

@@ -192,6 +192,7 @@ class BatchDetailResponseDto {
     customs_exchange_rate;
     suggested_unit_price;
     suggested_price_currency;
+    price_uom_names;
     uom_id;
     uom_name;
     initial_quantity;
@@ -358,6 +359,10 @@ __decorate([
     (0, swagger_1.ApiProperty)({ nullable: true, description: 'Moneda del precio sugerido.' }),
     __metadata("design:type", Object)
 ], BatchDetailResponseDto.prototype, "suggested_price_currency", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ type: [String], description: 'Unidades en las que el producto tiene precio cuando el lote está en otra unidad (vacío si coinciden)' }),
+    __metadata("design:type", Array)
+], BatchDetailResponseDto.prototype, "price_uom_names", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)(),
     __metadata("design:type", String)

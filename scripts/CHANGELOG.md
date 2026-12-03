@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.238 · 2 dic
+
+- Inventario · Aviso cuando el precio del producto está en otra unidad que el lote (por eso no hay margen).
+- Órdenes de compra · Pestaña Lotes de la orden de compra más clara y adaptada a iPad y celular.
+
 #### Versión 0.0.236 · 2 dic
 
 - Logística · Logística sin menú lateral: secciones como pestañas arriba.

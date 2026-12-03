@@ -1,5 +1,10 @@
 # UI — Margen de inventario
 
+## 2026-12-02 — Precio en otra unidad
+
+- El precio sugerido y el margen se buscan en la misma unidad del lote. Si el producto solo tiene precio en otra unidad (p. ej. Pie Tabla y el lote en Pieza), la nota del margen ahora lo explica y el detalle de lote y el resumen de inventario mandan `price_uom_names` (unidades con precio). Nuevo helper `buildPriceUomNamesMap` (solo consulta productos sin precio en la unidad del grupo).
+- Corrección de datos (Maderería Zona Norte, datos de prueba): 4,018 lotes de 608 productos cargados en "Pieza" pasaron a la unidad en la que su producto tiene precio (Pie Lineal, Metro Lineal, Juego, Pie Tabla, Par…), junto con 2,091 movimientos del kardex y 15 transferencias. Cantidades sin cambio. Quedan 44 lotes de 8 productos con precio en varias unidades: ahí aplica el aviso.
+
 ## 2026-11-25 — Columnas de costo
 
 El mismo permiso `inventory:ViewMargin` oculta las columnas de costo que seguían a la vista:

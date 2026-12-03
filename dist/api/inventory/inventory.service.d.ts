@@ -75,6 +75,7 @@ export declare class InventoryService {
     private buildCostMap;
     private average;
     private buildPriceMap;
+    private buildPriceUomNamesMap;
     private buildProductUomMap;
     private buildDiscountsByProductMap;
     findAll(tenantId: string, filters: BatchFilterDto): Promise<BatchListResponseDto>;
