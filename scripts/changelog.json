@@ -4524,6 +4524,46 @@
       "version": "0.0.239",
       "shippedAt": "2026-12-02T20:26:59-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261202-212942",
+      "at": "2026-12-02T21:29:42-08:00",
+      "scope": "frontend",
+      "message": "En celular el aviso de nueva versión ocupa todo el ancho y llega hasta abajo.",
+      "status": "shipped",
+      "version": "0.0.240",
+      "shippedAt": "2026-12-02T21:40:01-08:00",
+      "module": "platform"
+    },
+    {
+      "id": "20261202-213503",
+      "at": "2026-12-02T21:35:03-08:00",
+      "scope": "frontend",
+      "message": "Inventario en celular ya no se sale de lado: header, avisos y stats acomodados.",
+      "status": "shipped",
+      "version": "0.0.240",
+      "shippedAt": "2026-12-02T21:40:01-08:00",
+      "module": "inventory"
+    },
+    {
+      "id": "20261202-213704",
+      "at": "2026-12-02T21:37:04-08:00",
+      "scope": "frontend",
+      "message": "En iPhone con la app instalada ya no queda una franja gris abajo.",
+      "status": "shipped",
+      "version": "0.0.240",
+      "shippedAt": "2026-12-02T21:40:01-08:00",
+      "module": "platform"
+    },
+    {
+      "id": "20261202-213704-2",
+      "at": "2026-12-02T21:37:04-08:00",
+      "scope": "frontend",
+      "message": "Paginador en celular más claro: página al centro y botones con flecha.",
+      "status": "shipped",
+      "version": "0.0.240",
+      "shippedAt": "2026-12-02T21:40:01-08:00",
+      "module": "platform"
     }
   ]
 }

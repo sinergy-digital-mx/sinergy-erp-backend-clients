@@ -103,6 +103,10 @@ No hay solicitudes pendientes de deploy.
 #### Versión 0.0.240 · 1 dic
 
 - Contratos · En el detalle la ruta va en una barra blanca pegada arriba. La flecha atrás no lleva color. Eliminar y guardar quedan fijos abajo en todas las pestañas.
+- Plataforma · En celular el aviso de nueva versión ocupa todo el ancho y llega hasta abajo.
+- Inventario · Inventario en celular ya no se sale de lado: header, avisos y stats acomodados.
+- Plataforma · En iPhone con la app instalada ya no queda una franja gris abajo.
+- Plataforma · Paginador en celular más claro: página al centro y botones con flecha.
 
 #### Versión 0.0.239 · 1 dic
 

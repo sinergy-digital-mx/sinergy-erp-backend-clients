@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.75:0.0.75-1793144333888",
-    "version": "0.0.75",
-    "buildId": "0.0.75-1793144333888",
-    "channel": "full",
-    "title": "Versión 0.0.75",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cambios en inmuebles"
-      }
-    ],
-    "releasedAt": "2026-10-27T23:38:53.888Z"
-  },
-  {
-    "releaseKey": "full:0.0.76:0.0.76-1793158770484",
-    "version": "0.0.76",
-    "buildId": "0.0.76-1793158770484",
-    "channel": "full",
-    "title": "Versión 0.0.76",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Las solicitudes del día quedan en un changelog. El deploy escribe en el commit solo las pendientes y después las marca como enviadas.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      }
-    ],
-    "releasedAt": "2026-10-28T03:39:30.484Z"
-  },
-  {
     "releaseKey": "full:0.0.77:0.0.77-1793210289823",
     "version": "0.0.77",
     "buildId": "0.0.77-1793210289823",
@@ -5302,5 +5272,53 @@
       }
     ],
     "releasedAt": "2026-12-03T04:26:38.813Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.269:0.0.269-1796276335628",
+    "version": "0.0.269",
+    "buildId": "0.0.269-1796276335628",
+    "channel": "frontend",
+    "title": "Versión 0.0.269",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "En celular el aviso de nueva versión ocupa todo el ancho y llega hasta abajo.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      },
+      {
+        "scope": "frontend",
+        "message": "Inventario en celular ya no se sale de lado: header, avisos y stats acomodados.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      },
+      {
+        "scope": "frontend",
+        "message": "En iPhone con la app instalada ya no queda una franja gris abajo.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      },
+      {
+        "scope": "frontend",
+        "message": "Paginador en celular más claro: página al centro y botones con flecha.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      }
+    ],
+    "releasedAt": "2026-12-03T05:38:55.628Z"
+  },
+  {
+    "releaseKey": "backend:0.0.240:0.0.240-backend-1796276371750",
+    "version": "0.0.240",
+    "buildId": "0.0.240-backend-1796276371750",
+    "channel": "backend",
+    "title": "Versión 0.0.240",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-03T05:39:31.750Z"
   }
 ]
