@@ -50,6 +50,8 @@ export declare class PosSessionProductInventorySummaryDto {
     total_available_quantity: string | null;
     total_initial_quantity: string | null;
     total_batches: number;
+    sells_by_measure?: boolean;
+    measure_options?: number[];
     measure_totals: Array<{
         measure: string | null;
         measure_uom_id: string | null;

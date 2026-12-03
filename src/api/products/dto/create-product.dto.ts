@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, IsOptional, IsUUID, Length, IsEnum, ValidateIf } from 'class-validator';
+import { IsNotEmpty, IsString, IsOptional, IsUUID, Length, IsEnum, ValidateIf, IsBoolean, IsArray, ArrayMaxSize, IsNumber, IsPositive } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ProductItemKind } from '../../../entities/products/product-item-kind.enum';
 
@@ -65,6 +65,19 @@ export class CreateProductDto {
   @IsOptional()
   @IsUUID()
   base_uom_catalog_id?: string;
+
+  @ApiPropertyOptional({ example: true, description: 'Se vende por medida: el POS pide la medida y cobra precio × medida.' })
+  @IsOptional()
+  @IsBoolean()
+  sells_by_measure?: boolean;
+
+  @ApiPropertyOptional({ example: [2, 4, 6, 12], description: 'Medidas habilitadas, en la unidad base del producto.' })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(60)
+  @IsNumber({ maxDecimalPlaces: 3 }, { each: true })
+  @IsPositive({ each: true })
+  measure_options?: number[];
 
   /** Alias de `base_uom_catalog_id` (modal de producto). */
   @ApiPropertyOptional({ example: 'uuid-uom-catalog' })

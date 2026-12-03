@@ -92,6 +92,7 @@ No hay solicitudes pendientes de deploy.
 - Inventario · Inventario, Existencia, Transferencias y Auditorías con la estructura nueva: filtros compactos, avisos arriba y tablas más claras.
 - Inventario · Detalle del lote más claro: disponible arriba, detalles en una lista y movimientos resumidos.
 - Contratos · Detalle de contrato reorganizado: números neutros, formulario compacto y pagos más legibles.
+- POS Ventas · Productos por medida: en el producto se habilitan sus medidas (pestaña Medidas) y en el punto de venta se elige la medida y piezas; se cobra precio por unidad × medida y el carrito agrupa las medidas del producto.
 
 #### Versión 0.0.244 · 2 dic
 

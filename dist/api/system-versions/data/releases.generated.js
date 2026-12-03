@@ -3,62 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "full:0.0.86:0.0.86-1793645539596",
-        "version": "0.0.86",
-        "buildId": "0.0.86-1793645539596",
-        "channel": "full",
-        "title": "Versión 0.0.86",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "El historial de versiones se arma en memoria con el catálogo y los módulos de cada organización, sin copiar filas, y la pantalla usa un cargador centrado.",
-                "module": "settings",
-                "moduleLabel": "Configuración"
-            },
-            {
-                "scope": "frontend",
-                "message": "El nombre visible pasó de Pollux a Polux: la pestaña dice Polux, arriba dice Polux ERP y el favicon es una estrella en PNG sin fondo.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "El aviso de actualización lista las notas publicadas en app-version.json, sin consultar el historial, y Ver todas las versiones quedó como botón.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "Productos y Proveedores salen de Configuración y quedan en el menú principal, con permiso ViewMenu como el resto de vistas.",
-                "module": "products",
-                "moduleLabel": "Productos"
-            }
-        ],
-        "releasedAt": "2026-11-02T18:52:19.596Z"
-    },
-    {
-        "releaseKey": "full:0.0.88:0.0.88-1793649635025",
-        "version": "0.0.88",
-        "buildId": "0.0.88-1793649635025",
-        "channel": "full",
-        "title": "Versión 0.0.88",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En el reporte de punto de venta de cobranza, la fecha de pago del abono queda aparte de la fecha de cobro en caja, en la tabla y en el Excel.",
-                "module": "accounting",
-                "moduleLabel": "Contabilidad"
-            },
-            {
-                "scope": "frontend",
-                "message": "Se pidió marcar órdenes de venta como para envío al crearlas en el alta, el listado y el punto de venta, y poder agregarlo después en caja o en el detalle. El reporte de puntos de venta en cobranza muestra la marca y un total de envío.",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            }
-        ],
-        "releasedAt": "2026-11-02T20:00:35.025Z"
-    },
-    {
         "releaseKey": "full:0.0.89:0.0.89-1793649881454",
         "version": "0.0.89",
         "buildId": "0.0.89-1793649881454",
@@ -5211,6 +5155,48 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-03T18:16:23.268Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.274:0.0.274-1796326518305",
+        "version": "0.0.274",
+        "buildId": "0.0.274-1796326518305",
+        "channel": "frontend",
+        "title": "Versión 0.0.274",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Productos por medida: en el producto se habilitan sus medidas (pestaña Medidas) y en el punto de venta se elige la medida y piezas; se cobra precio por unidad × medida y el carrito agrupa las medidas del producto.",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-03T19:35:18.305Z"
+    },
+    {
+        "releaseKey": "backend:0.0.245:0.0.245-backend-1796326557187",
+        "version": "0.0.245",
+        "buildId": "0.0.245-backend-1796326557187",
+        "channel": "backend",
+        "title": "Versión 0.0.245",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en inventario"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en ventas"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en productos"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en cotizaciones"
+            }
+        ],
+        "releasedAt": "2026-12-03T19:35:57.187Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

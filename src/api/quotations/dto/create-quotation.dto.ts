@@ -28,6 +28,15 @@ export class CreateQuotationLineItemDto {
   quantity: number;
 
   @ApiProperty({
+    required: false,
+    description: 'Medida vendida (producto por medida). quantity ya es piezas × medida en la unidad del producto.',
+  })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 3 })
+  @IsPositive()
+  measure?: number;
+
+  @ApiProperty({
     description:
       'Precio unitario capturado en POS o en el alta manual. Hasta 4 decimales (p. ej. 2.150). Se persiste tal cual y se reusa al convertir a OV.',
   })

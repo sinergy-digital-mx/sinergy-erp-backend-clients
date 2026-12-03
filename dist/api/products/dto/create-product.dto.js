@@ -24,6 +24,8 @@ class CreateProductDto {
     subcategory_id;
     item_kind;
     base_uom_catalog_id;
+    sells_by_measure;
+    measure_options;
     base_uom_id;
 }
 exports.CreateProductDto = CreateProductDto;
@@ -99,6 +101,21 @@ __decorate([
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], CreateProductDto.prototype, "base_uom_catalog_id", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ example: true, description: 'Se vende por medida: el POS pide la medida y cobra precio × medida.' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], CreateProductDto.prototype, "sells_by_measure", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ example: [2, 4, 6, 12], description: 'Medidas habilitadas, en la unidad base del producto.' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMaxSize)(60),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 3 }, { each: true }),
+    (0, class_validator_1.IsPositive)({ each: true }),
+    __metadata("design:type", Array)
+], CreateProductDto.prototype, "measure_options", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ example: 'uuid-uom-catalog' }),
     (0, class_validator_1.IsOptional)(),

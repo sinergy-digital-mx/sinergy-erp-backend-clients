@@ -73,6 +73,14 @@ export class Product {
   @Column({ type: 'varchar', length: 8, nullable: true })
   sat_clave: string | null;
 
+  /** Se vende por medida (p. ej. covers): en el POS se elige la medida y se cobra precio × medida. */
+  @Column({ type: 'boolean', default: false })
+  sells_by_measure: boolean;
+
+  /** Medidas habilitadas para vender (en la unidad base del producto, p. ej. pies): [2, 4, 6]. */
+  @Column({ type: 'json', nullable: true })
+  measure_options: number[] | null;
+
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Date;
 

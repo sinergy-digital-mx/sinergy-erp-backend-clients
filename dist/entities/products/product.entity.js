@@ -31,6 +31,8 @@ let Product = class Product {
     subcategory;
     subcategory_id;
     sat_clave;
+    sells_by_measure;
+    measure_options;
     created_at;
     updated_at;
 };
@@ -98,6 +100,14 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 8, nullable: true }),
     __metadata("design:type", Object)
 ], Product.prototype, "sat_clave", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'boolean', default: false }),
+    __metadata("design:type", Boolean)
+], Product.prototype, "sells_by_measure", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'json', nullable: true }),
+    __metadata("design:type", Object)
+], Product.prototype, "measure_options", void 0);
 __decorate([
     (0, typeorm_1.CreateDateColumn)({ type: 'timestamp' }),
     __metadata("design:type", Date)

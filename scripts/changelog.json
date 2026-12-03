@@ -4594,6 +4594,16 @@
       "version": "0.0.244",
       "shippedAt": "2026-12-03T10:16:47-08:00",
       "module": "platform"
+    },
+    {
+      "id": "20261203-110724",
+      "at": "2026-12-03T11:07:24-08:00",
+      "scope": "both",
+      "message": "Productos por medida: en el producto se habilitan sus medidas (pestaña Medidas) y en el punto de venta se elige la medida y piezas; se cobra precio por unidad × medida y el carrito agrupa las medidas del producto.",
+      "status": "shipped",
+      "version": "0.0.245",
+      "shippedAt": "2026-12-03T11:36:20-08:00",
+      "module": "pos"
     }
   ]
 }

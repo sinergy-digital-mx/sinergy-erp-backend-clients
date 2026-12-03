@@ -130,6 +130,8 @@ class PosSessionProductInventorySummaryDto {
     total_available_quantity;
     total_initial_quantity;
     total_batches;
+    sells_by_measure;
+    measure_options;
     measure_totals;
     batches;
 }
@@ -222,6 +224,14 @@ __decorate([
     (0, swagger_1.ApiProperty)(),
     __metadata("design:type", Number)
 ], PosSessionProductInventorySummaryDto.prototype, "total_batches", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: false }),
+    __metadata("design:type", Boolean)
+], PosSessionProductInventorySummaryDto.prototype, "sells_by_measure", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: false, type: [Number] }),
+    __metadata("design:type", Array)
+], PosSessionProductInventorySummaryDto.prototype, "measure_options", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ type: [Object] }),
     __metadata("design:type", Array)

@@ -22,6 +22,7 @@ class CreateSalesOrderLineItemDto {
     discount_unit;
     product_discount_id;
     custom_description;
+    measure;
     notes;
     iva_percentage = 0;
     ieps_percentage = 0;
@@ -91,6 +92,16 @@ __decorate([
     (0, class_validator_1.MaxLength)(255),
     __metadata("design:type", String)
 ], CreateSalesOrderLineItemDto.prototype, "custom_description", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        required: false,
+        description: 'Medida vendida (producto por medida). quantity ya es piezas × medida en la unidad del producto.',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 3 }),
+    (0, class_validator_1.IsPositive)(),
+    __metadata("design:type", Number)
+], CreateSalesOrderLineItemDto.prototype, "measure", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
         required: false,

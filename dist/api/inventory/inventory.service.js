@@ -61,6 +61,19 @@ const UNIT_COST_SQL = `(
 )`;
 const BRANCH_SUMMARY_PAGE_MAX = 40;
 const SIGNED_PHOTO_CACHE_MS = 8 * 60 * 1000;
+function parseMeasureOptions(raw) {
+    if (raw == null || raw === '')
+        return [];
+    try {
+        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (!Array.isArray(parsed))
+            return [];
+        return parsed.map(Number).filter((n) => Number.isFinite(n) && n > 0).sort((a, b) => a - b);
+    }
+    catch {
+        return [];
+    }
+}
 let InventoryService = InventoryService_1 = class InventoryService {
     inventoryBatchRepo;
     productRepo;
@@ -500,6 +513,8 @@ let InventoryService = InventoryService_1 = class InventoryService {
             .addSelect('MAX(product.sku)', 'product_sku')
             .addSelect('MAX(product.external_sku)', 'product_external_sku')
             .addSelect('MAX(product.photo)', 'product_photo')
+            .addSelect('MAX(product.sells_by_measure)', 'sells_by_measure')
+            .addSelect('MAX(CAST(product.measure_options AS CHAR))', 'measure_options')
             .addSelect('MAX(uom.name)', 'uom_name')
             .addSelect('COALESCE(SUM(batch.available_quantity), 0)', 'total_available')
             .addSelect('COALESCE(SUM(batch.initial_quantity), 0)', 'total_initial')
@@ -563,6 +578,8 @@ let InventoryService = InventoryService_1 = class InventoryService {
                 total_initial_quantity: this.formatQty(this.parseDecimal(row.total_initial)),
                 total_batches: this.parseIntSafe(row.total_batches),
                 measure_totals: (0, inventory_measure_util_1.buildMeasureTotals)(batches),
+                sells_by_measure: Number(row.sells_by_measure) === 1,
+                measure_options: parseMeasureOptions(row.measure_options),
                 batches,
             };
         });

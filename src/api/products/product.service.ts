@@ -21,6 +21,16 @@ import {
   mapApplicableProductDiscount,
 } from './utils/product-discount.util';
 
+/** Medidas sin repetir, positivas y ordenadas de menor a mayor (máx. 3 decimales). */
+function normalizeMeasureOptions(values: number[] | null | undefined): number[] {
+  const unique = new Set<number>();
+  for (const value of values ?? []) {
+    const n = Math.round(Number(value) * 1000) / 1000;
+    if (Number.isFinite(n) && n > 0) unique.add(n);
+  }
+  return [...unique].sort((a, b) => a - b);
+}
+
 @Injectable()
 export class ProductService {
   constructor(
@@ -55,6 +65,8 @@ export class ProductService {
       ...(dto.subcategory_id !== undefined ? { subcategory_id: dto.subcategory_id } : {}),
       ...(dto.item_kind !== undefined ? { item_kind: dto.item_kind } : {}),
       ...(satClave !== undefined ? { sat_clave: satClave } : {}),
+      ...(dto.sells_by_measure !== undefined ? { sells_by_measure: !!dto.sells_by_measure } : {}),
+      ...(dto.measure_options !== undefined ? { measure_options: normalizeMeasureOptions(dto.measure_options) } : {}),
     };
   }
 

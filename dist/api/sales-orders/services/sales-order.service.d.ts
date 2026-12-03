@@ -715,6 +715,7 @@ export declare class SalesOrderService {
                 product_id: string;
                 product_uom: import("../../../entities/products").ProductUoM;
                 product_uom_id: string;
+                measure: number | null;
                 custom_description: string | null;
                 notes: string | null;
                 quantity: number;

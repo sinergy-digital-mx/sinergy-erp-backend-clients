@@ -18,6 +18,8 @@ export declare class Product {
     subcategory: Subcategory | null;
     subcategory_id: string | null;
     sat_clave: string | null;
+    sells_by_measure: boolean;
+    measure_options: number[] | null;
     created_at: Date;
     updated_at: Date;
 }

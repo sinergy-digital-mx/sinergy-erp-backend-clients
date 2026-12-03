@@ -11,6 +11,7 @@ export declare class QuotationDetail {
     product_id: string;
     product_uom: ProductUoM;
     product_uom_id: string;
+    measure: number | null;
     quantity: number;
     quantity_base_uom: number;
     base_uom: UoMCatalog;

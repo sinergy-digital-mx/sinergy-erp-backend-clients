@@ -1576,6 +1576,7 @@ export declare class PosShiftsService {
             uom_id: string;
             uom_name: string;
             quantity: number;
+            measure: number | null;
             unit_price: number;
             iva_percentage: number;
             ieps_percentage: number;
@@ -1638,6 +1639,7 @@ export declare class PosShiftsService {
             uom_id: string;
             uom_name: string;
             quantity: number;
+            measure: number | null;
             unit_price: number;
             iva_percentage: number;
             ieps_percentage: number;
@@ -1703,6 +1705,7 @@ export declare class PosShiftsService {
             uom_id: string;
             uom_name: string;
             quantity: number;
+            measure: number | null;
             unit_price: number;
             iva_percentage: number;
             ieps_percentage: number;

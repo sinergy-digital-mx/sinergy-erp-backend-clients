@@ -66,6 +66,14 @@ export class PosSessionProductInventorySummaryDto {
   @ApiProperty({ nullable: true }) total_available_quantity: string | null;
   @ApiProperty({ nullable: true }) total_initial_quantity: string | null;
   @ApiProperty() total_batches: number;
+  /** Se vende por medida: el POS pide la medida y cobra precio × medida. */
+  @ApiProperty({ required: false })
+  sells_by_measure?: boolean;
+
+  /** Medidas habilitadas (unidad base del producto). */
+  @ApiProperty({ required: false, type: [Number] })
+  measure_options?: number[];
+
   @ApiProperty({ type: [Object] })
   measure_totals: Array<{
     measure: string | null;

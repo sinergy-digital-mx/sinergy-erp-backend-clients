@@ -45,6 +45,11 @@ export class QuotationDetail {
   @Column()
   product_uom_id: string;
 
+  /** Medida vendida (productos por medida): la cantidad ya va en la unidad del producto
+   *  (piezas × medida); con esto el ticket muestra "3 × 6 ft". Null en líneas normales. */
+  @Column({ type: 'decimal', precision: 12, scale: 3, nullable: true })
+  measure: number | null;
+
   @Column({ type: 'decimal', precision: 12, scale: 3 })
   quantity: number;
 

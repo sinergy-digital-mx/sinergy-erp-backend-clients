@@ -81,6 +81,15 @@ export class CreateSalesOrderLineItemDto {
 
   @ApiProperty({
     required: false,
+    description: 'Medida vendida (producto por medida). quantity ya es piezas × medida en la unidad del producto.',
+  })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 3 })
+  @IsPositive()
+  measure?: number;
+
+  @ApiProperty({
+    required: false,
     description: 'Nota de la línea. Sale debajo del producto y en el PDF.',
   })
   @Transform(({ value }) =>

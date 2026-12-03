@@ -24,6 +24,7 @@ let QuotationDetail = class QuotationDetail {
     product_id;
     product_uom;
     product_uom_id;
+    measure;
     quantity;
     quantity_base_uom;
     base_uom;
@@ -77,6 +78,10 @@ __decorate([
     (0, typeorm_1.Column)(),
     __metadata("design:type", String)
 ], QuotationDetail.prototype, "product_uom_id", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'decimal', precision: 12, scale: 3, nullable: true }),
+    __metadata("design:type", Object)
+], QuotationDetail.prototype, "measure", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'decimal', precision: 12, scale: 3 }),
     __metadata("design:type", Number)

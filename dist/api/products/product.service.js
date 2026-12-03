@@ -25,6 +25,15 @@ const s3_service_1 = require("../../common/services/s3.service");
 const uom_catalog_service_1 = require("../uom-catalog/uom-catalog.service");
 const product_search_rank_util_1 = require("../inventory/utils/product-search-rank.util");
 const product_discount_util_1 = require("./utils/product-discount.util");
+function normalizeMeasureOptions(values) {
+    const unique = new Set();
+    for (const value of values ?? []) {
+        const n = Math.round(Number(value) * 1000) / 1000;
+        if (Number.isFinite(n) && n > 0)
+            unique.add(n);
+    }
+    return [...unique].sort((a, b) => a - b);
+}
 let ProductService = class ProductService {
     productRepository;
     productUomRepository;
@@ -60,6 +69,8 @@ let ProductService = class ProductService {
             ...(dto.subcategory_id !== undefined ? { subcategory_id: dto.subcategory_id } : {}),
             ...(dto.item_kind !== undefined ? { item_kind: dto.item_kind } : {}),
             ...(satClave !== undefined ? { sat_clave: satClave } : {}),
+            ...(dto.sells_by_measure !== undefined ? { sells_by_measure: !!dto.sells_by_measure } : {}),
+            ...(dto.measure_options !== undefined ? { measure_options: normalizeMeasureOptions(dto.measure_options) } : {}),
         };
     }
     async create(dto, tenantId) {
