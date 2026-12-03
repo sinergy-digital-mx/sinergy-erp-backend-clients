@@ -5251,5 +5251,53 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-03T02:00:16.907Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.263:0.0.263-1796264031193",
+    "version": "0.0.263",
+    "buildId": "0.0.263-1796264031193",
+    "channel": "frontend",
+    "title": "Versión 0.0.263",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Rediseñamos en la ficha del cliente los productos más comprados y los sugeridos: ahora son más compactos y muestran monto, compras y última compra.",
+        "module": "customers",
+        "moduleLabel": "Clientes"
+      },
+      {
+        "scope": "frontend",
+        "message": "El aviso de nueva versión es más compacto: cambios por módulo con panel de detalle.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      },
+      {
+        "scope": "frontend",
+        "message": "En iPad y celular los modales ya no tapan la hora ni la barra de estado.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      },
+      {
+        "scope": "frontend",
+        "message": "El calendario de Logística abre en vista Mes y el detalle de viaje sale centrado.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-03T02:13:51.193Z"
+  },
+  {
+    "releaseKey": "backend:0.0.234:0.0.234-backend-1796264070301",
+    "version": "0.0.234",
+    "buildId": "0.0.234-backend-1796264070301",
+    "channel": "backend",
+    "title": "Versión 0.0.234",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-03T02:14:30.301Z"
   }
 ];

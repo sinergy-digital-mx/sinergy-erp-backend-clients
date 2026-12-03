@@ -128,6 +128,10 @@ No hay solicitudes pendientes de deploy.
 #### Versión 0.0.234 · 1 dic
 
 - Órdenes de venta · En la cola el total va en la tarjeta y Siguiente libre queda chico. En el armado, Frío y Seco van separados y sin la franja de faltantes.
+- Clientes · Rediseñamos en la ficha del cliente los productos más comprados y los sugeridos: ahora son más compactos y muestran monto, compras y última compra.
+- Plataforma · El aviso de nueva versión es más compacto: cambios por módulo con panel de detalle.
+- Plataforma · En iPad y celular los modales ya no tapan la hora ni la barra de estado.
+- Logística · El calendario de Logística abre en vista Mes y el detalle de viaje sale centrado.
 
 #### Versión 0.0.233 · 1 dic
 

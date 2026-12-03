@@ -4364,6 +4364,46 @@
       "version": "0.0.233",
       "shippedAt": "2026-12-02T18:00:40-08:00",
       "module": "contracts"
+    },
+    {
+      "id": "20261202-180903",
+      "at": "2026-12-02T18:09:03-08:00",
+      "scope": "frontend",
+      "message": "Rediseñamos en la ficha del cliente los productos más comprados y los sugeridos: ahora son más compactos y muestran monto, compras y última compra.",
+      "status": "shipped",
+      "version": "0.0.234",
+      "shippedAt": "2026-12-02T18:14:55-08:00",
+      "module": "customers"
+    },
+    {
+      "id": "20261202-181125",
+      "at": "2026-12-02T18:11:25-08:00",
+      "scope": "frontend",
+      "message": "El aviso de nueva versión es más compacto: cambios por módulo con panel de detalle.",
+      "status": "shipped",
+      "version": "0.0.234",
+      "shippedAt": "2026-12-02T18:14:55-08:00",
+      "module": "platform"
+    },
+    {
+      "id": "20261202-181125-2",
+      "at": "2026-12-02T18:11:25-08:00",
+      "scope": "frontend",
+      "message": "En iPad y celular los modales ya no tapan la hora ni la barra de estado.",
+      "status": "shipped",
+      "version": "0.0.234",
+      "shippedAt": "2026-12-02T18:14:55-08:00",
+      "module": "platform"
+    },
+    {
+      "id": "20261202-181125-3",
+      "at": "2026-12-02T18:11:25-08:00",
+      "scope": "frontend",
+      "message": "El calendario de Logística abre en vista Mes y el detalle de viaje sale centrado.",
+      "status": "shipped",
+      "version": "0.0.234",
+      "shippedAt": "2026-12-02T18:14:55-08:00",
+      "module": "logistics"
     }
   ]
 }
