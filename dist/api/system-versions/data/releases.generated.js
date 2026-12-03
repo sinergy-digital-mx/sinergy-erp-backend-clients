@@ -3,128 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "full:0.0.83:0.0.83-1793472852652",
-        "version": "0.0.83",
-        "buildId": "0.0.83-1793472852652",
-        "channel": "full",
-        "title": "Versión 0.0.83",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Listado de empleados: se aplicó la columna work_schedule que faltaba y tiraba 500",
-                "module": "employees",
-                "moduleLabel": "Empleados"
-            },
-            {
-                "scope": "backend",
-                "message": "El PDF de la factura de OV no imprimía el IVA: el parser leía Impuestos del concepto en vez del comprobante; PDFs viejos se regeneran con ?regenerate=true",
-                "module": "billing",
-                "moduleLabel": "Facturación"
-            }
-        ],
-        "releasedAt": "2026-10-31T18:54:12.652Z"
-    },
-    {
-        "releaseKey": "full:0.0.85:0.0.85-1793643560713",
-        "version": "0.0.85",
-        "buildId": "0.0.85-1793643560713",
-        "channel": "full",
-        "title": "Versión 0.0.85",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En la venta, si el producto o servicio no tiene unidad de medida, el mismo cuadro avisa y abre su ficha para asignarla. Al guardar un almacén de sucursal sin dirección válida, indica qué falta y permite usar la de la sucursal, en lugar de u",
-                "module": "products",
-                "moduleLabel": "Productos"
-            },
-            {
-                "scope": "frontend",
-                "message": "En caja, transferencia pide nombre o razón social, y tarjeta o cheque piden nombre y teléfono.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "El crédito de cada razón social queda en pesos o dólares, y una venta en la otra moneda se convierte con el tipo de cambio de esa orden.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "En caja, efectivo y mixto se cobran en pesos, en dólares o en las dos monedas.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "Si IEPS está apagado en la razón social, ya no aparece en el producto, en órdenes de compra y venta, en el detalle, en PDF, Excel ni en la factura.",
-                "module": "purchase-orders",
-                "moduleLabel": "Órdenes de compra"
-            },
-            {
-                "scope": "frontend",
-                "message": "Cobranza POS: en la línea del reporte, un cobro mixto de caja muestra las formas usadas (efectivo + tarjeta, tarjeta + cheque, etc.) y el Excel usa el mismo texto.",
-                "module": "accounting",
-                "moduleLabel": "Contabilidad"
-            },
-            {
-                "scope": "frontend",
-                "message": "En el corte parcial, el campo de cantidad de billetes en dólares se recortaba; ahora se ve completo.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "En CRM, cada actividad muestra siempre el vendedor: el autor de la nota, o si no hay el vendedor del cliente, o quien lo registró.",
-                "module": "customers",
-                "moduleLabel": "Clientes"
-            },
-            {
-                "scope": "frontend",
-                "message": "En Cobranza, la sucursal queda en la URL de todos los reportes de contabilidad para que al recargar siga seleccionada.",
-                "module": "accounting",
-                "moduleLabel": "Contabilidad"
-            },
-            {
-                "scope": "frontend",
-                "message": "En Cobranza POS, un cobro con importe muestra un ojo para ver el ticket, y vendedor y cajero ya no muestran el código.",
-                "module": "accounting",
-                "moduleLabel": "Contabilidad"
-            },
-            {
-                "scope": "frontend",
-                "message": "Se quitó el campo Nombre; el identificador queda en nombre de empresa en ficha, listados, compras, cuentas por pagar y Excel.",
-                "module": "vendors",
-                "moduleLabel": "Proveedores"
-            },
-            {
-                "scope": "frontend",
-                "message": "En caja, el cheque también se puede cobrar en dólares, con el tipo de cambio del corte.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "Permiso ViewStats en inventario, órdenes de compra y órdenes de venta para ver las tarjetas de arriba; sin ese permiso no se muestran ni se entregan esos totales. Clientes ya lo tenía.",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            },
-            {
-                "scope": "frontend",
-                "message": "Pedimento en órdenes de compra: solo se guarda con el formato del SAT (15 dígitos) y el campo tiene máscara para capturarlo.",
-                "module": "purchase-orders",
-                "moduleLabel": "Órdenes de compra"
-            },
-            {
-                "scope": "frontend",
-                "message": "En el punto de venta las cartas del catálogo quedan más grandes: máximo tres por fila en monitor, y en pantallas angostas bajan a dos o una. El texto de stock y unidad queda centrado en las badges, sin pegarse arriba ni entre sí.",
-                "module": "settings",
-                "moduleLabel": "Configuración"
-            }
-        ],
-        "releasedAt": "2026-11-02T18:19:20.713Z"
-    },
-    {
         "releaseKey": "full:0.0.86:0.0.86-1793645539596",
         "version": "0.0.86",
         "buildId": "0.0.86-1793645539596",
@@ -5303,6 +5181,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-03T18:11:46.798Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.273:0.0.273-1796321747987",
+        "version": "0.0.273",
+        "buildId": "0.0.273-1796321747987",
+        "channel": "frontend",
+        "title": "Versión 0.0.273",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "En iPhone con la app instalada ya no se corta lo de abajo: el paginador y las últimas tarjetas quedan arriba de la barra de inicio.",
+                "module": "platform",
+                "moduleLabel": "Plataforma"
+            }
+        ],
+        "releasedAt": "2026-12-03T18:15:47.987Z"
+    },
+    {
+        "releaseKey": "backend:0.0.244:0.0.244-backend-1796321783268",
+        "version": "0.0.244",
+        "buildId": "0.0.244-backend-1796321783268",
+        "channel": "backend",
+        "title": "Versión 0.0.244",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-03T18:16:23.268Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

@@ -101,6 +101,7 @@ No hay solicitudes pendientes de deploy.
 - POS Ventas · El código de vendedor se pide directo sobre el catálogo, sin pantalla ni ventana aparte.
 - Plataforma · "Limpiar filtros" es un botón de ícono con tooltip en todas las vistas.
 - Órdenes de compra · En celular las tarjetas de órdenes de compra muestran el proveedor.
+- Plataforma · En iPhone con la app instalada ya no se corta lo de abajo: el paginador y las últimas tarjetas quedan arriba de la barra de inicio.
 
 #### Versión 0.0.241 · 1 dic
 

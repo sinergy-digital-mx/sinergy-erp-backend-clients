@@ -4584,6 +4584,16 @@
       "version": "0.0.243",
       "shippedAt": "2026-12-03T10:12:22-08:00",
       "module": "platform"
+    },
+    {
+      "id": "20261203-101524",
+      "at": "2026-12-03T10:15:24-08:00",
+      "scope": "frontend",
+      "message": "En iPhone con la app instalada ya no se corta lo de abajo: el paginador y las últimas tarjetas quedan arriba de la barra de inicio.",
+      "status": "shipped",
+      "version": "0.0.244",
+      "shippedAt": "2026-12-03T10:16:47-08:00",
+      "module": "platform"
     }
   ]
 }
