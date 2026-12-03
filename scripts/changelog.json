@@ -4704,6 +4704,16 @@
       "version": "0.0.249",
       "shippedAt": "2026-12-03T13:52:23-08:00",
       "module": "settings"
+    },
+    {
+      "id": "20261203-141607",
+      "at": "2026-12-03T14:16:07-08:00",
+      "scope": "frontend",
+      "message": "El menú avisa si falta instalar la impresora de tickets (QZ Tray) y la descarga desde Pólux; en caja, los anticipos también tienen el ojo para ver la cotización.",
+      "status": "shipped",
+      "version": "0.0.250",
+      "shippedAt": "2026-12-03T14:23:57-08:00",
+      "module": "pos"
     }
   ]
 }

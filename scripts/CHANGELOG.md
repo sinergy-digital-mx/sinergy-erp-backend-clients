@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.250 · 3 dic
+
+- POS Ventas · El menú avisa si falta instalar la impresora de tickets (QZ Tray) y la descarga desde Pólux; en caja, los anticipos también tienen el ojo para ver la cotización.
+
 #### Versión 0.0.249 · 3 dic
 
 - Configuración · Usuarios queda igual que Clientes: header pegado a los bordes y filtros compactos.
