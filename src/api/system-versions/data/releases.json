@@ -5290,5 +5290,53 @@
       }
     ],
     "releasedAt": "2026-12-03T02:14:30.301Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.264:0.0.264-1796265698510",
+    "version": "0.0.264",
+    "buildId": "0.0.264-1796265698510",
+    "channel": "frontend",
+    "title": "Versión 0.0.264",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Detalle de viaje rediseñado: resumen claro, itinerario en línea de tiempo y botones de estado.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      },
+      {
+        "scope": "frontend",
+        "message": "Flota y Choferes tienen nuevo diseño: números arriba, tabla más clara, acciones con íconos y tarjetas en iPad y celular.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      },
+      {
+        "scope": "frontend",
+        "message": "Rastreo GPS rediseñado: números por estado, búsqueda y lista de unidades junto al mapa, también en iPad y celular.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      },
+      {
+        "scope": "frontend",
+        "message": "Rutas e Instrucciones de Logística tienen un diseño nuevo, más claro y cómodo en iPad y celular.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-03T02:41:38.510Z"
+  },
+  {
+    "releaseKey": "backend:0.0.235:0.0.235-backend-1796265744956",
+    "version": "0.0.235",
+    "buildId": "0.0.235-backend-1796265744956",
+    "channel": "backend",
+    "title": "Versión 0.0.235",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-03T02:42:24.956Z"
   }
 ]

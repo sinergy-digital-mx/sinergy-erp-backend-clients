@@ -124,6 +124,10 @@ No hay solicitudes pendientes de deploy.
 - Contratos · En la pestaña Pagos el calendario y los totales quedan en el mismo panel, sin quitar acciones.
 - Contratos · En la pestaña Enganche los abonos y los totales quedan en el mismo panel, sin quitar acciones.
 - Contratos · En la pestaña HOA el calendario y los totales quedan en el mismo panel, sin quitar acciones.
+- Logística · Detalle de viaje rediseñado: resumen claro, itinerario en línea de tiempo y botones de estado.
+- Logística · Flota y Choferes tienen nuevo diseño: números arriba, tabla más clara, acciones con íconos y tarjetas en iPad y celular.
+- Logística · Rastreo GPS rediseñado: números por estado, búsqueda y lista de unidades junto al mapa, también en iPad y celular.
+- Logística · Rutas e Instrucciones de Logística tienen un diseño nuevo, más claro y cómodo en iPad y celular.
 
 #### Versión 0.0.234 · 1 dic
 

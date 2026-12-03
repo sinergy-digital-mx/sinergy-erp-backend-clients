@@ -4404,6 +4404,46 @@
       "version": "0.0.234",
       "shippedAt": "2026-12-02T18:14:55-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261202-182658",
+      "at": "2026-12-02T18:26:58-08:00",
+      "scope": "frontend",
+      "message": "Detalle de viaje rediseñado: resumen claro, itinerario en línea de tiempo y botones de estado.",
+      "status": "shipped",
+      "version": "0.0.235",
+      "shippedAt": "2026-12-02T18:42:57-08:00",
+      "module": "logistics"
+    },
+    {
+      "id": "20261202-183306",
+      "at": "2026-12-02T18:33:06-08:00",
+      "scope": "frontend",
+      "message": "Flota y Choferes tienen nuevo diseño: números arriba, tabla más clara, acciones con íconos y tarjetas en iPad y celular.",
+      "status": "shipped",
+      "version": "0.0.235",
+      "shippedAt": "2026-12-02T18:42:57-08:00",
+      "module": "logistics"
+    },
+    {
+      "id": "20261202-183523",
+      "at": "2026-12-02T18:35:23-08:00",
+      "scope": "frontend",
+      "message": "Rastreo GPS rediseñado: números por estado, búsqueda y lista de unidades junto al mapa, también en iPad y celular.",
+      "status": "shipped",
+      "version": "0.0.235",
+      "shippedAt": "2026-12-02T18:42:57-08:00",
+      "module": "logistics"
+    },
+    {
+      "id": "20261202-183622",
+      "at": "2026-12-02T18:36:22-08:00",
+      "scope": "frontend",
+      "message": "Rutas e Instrucciones de Logística tienen un diseño nuevo, más claro y cómodo en iPad y celular.",
+      "status": "shipped",
+      "version": "0.0.235",
+      "shippedAt": "2026-12-02T18:42:57-08:00",
+      "module": "logistics"
     }
   ]
 }
