@@ -4784,6 +4784,16 @@
       "version": "0.0.252",
       "shippedAt": "2026-12-03T15:16:05-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261203-152518",
+      "at": "2026-12-03T15:25:18-08:00",
+      "scope": "frontend",
+      "message": "El folio que tienes abierto en el carrito ya no se pierde al salir de la vista, recargar o actualizar, y caja vuelve a abrir la venta que estabas cobrando.",
+      "status": "shipped",
+      "version": "0.0.253",
+      "shippedAt": "2026-12-03T15:37:17-08:00",
+      "module": "pos"
     }
   ]
 }

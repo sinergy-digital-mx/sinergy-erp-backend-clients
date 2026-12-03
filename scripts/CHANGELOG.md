@@ -85,6 +85,7 @@ No hay solicitudes pendientes de deploy.
 - Configuración · Configuración renovada: menú principal, envío de correo, tipo de cambio, metas y versiones.
 - Órdenes de venta · Crear orden de venta, cotización u orden de compra en una sola pantalla; en celular, productos en tarjetas.
 - Clientes · Crear cliente y crear o editar lead con el formulario nuevo; en celular a pantalla completa.
+- POS Ventas · El folio que tienes abierto en el carrito ya no se pierde al salir de la vista, recargar o actualizar, y caja vuelve a abrir la venta que estabas cobrando.
 
 #### Versión 0.0.252 · 2 dic
 

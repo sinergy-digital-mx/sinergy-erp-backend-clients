@@ -9,62 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.103:0.0.103-1793815638310",
-    "version": "0.0.103",
-    "buildId": "0.0.103-1793815638310",
-    "channel": "full",
-    "title": "Versión 0.0.103",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "El interés moratorio del estado de cuenta quedó en cada mensualidad, además del total de la cabecera. Si la cuota no tiene interés, sale un guion.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Se pidió quitar el cuadro blanco de los filtros de Productos; quedaron en fila como Clientes y Proveedores, y en móvil el tipo se abre con el botón Filtros.",
-        "module": "customers",
-        "moduleLabel": "Clientes"
-      }
-    ],
-    "releasedAt": "2026-11-04T18:07:18.310Z"
-  },
-  {
-    "releaseKey": "full:0.0.105:0.0.105-1793821174326",
-    "version": "0.0.105",
-    "buildId": "0.0.105-1793821174326",
-    "channel": "full",
-    "title": "Versión 0.0.105",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En crear orden de venta, la búsqueda queda bajo las pestañas y al elegir el producto entra a la misma lista para editarlo ahí, sin una segunda fila de confirmar.",
-        "module": "products",
-        "moduleLabel": "Productos"
-      },
-      {
-        "scope": "backend",
-        "message": "Se activó Cobranza/Contabilidad y Empleados (RH) para el rol Admin de la verdulería. La maderería ya los tenía.",
-        "module": "employees",
-        "moduleLabel": "Empleados"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cuentas por pagar no cargaba: faltaban columnas de domicilio del proveedor y ya quedaron en la base. La lista vuelve a mostrar la razón social, con Mes y Rango para recortar por fecha, y al abrir sigue el saldo completo.",
-        "module": "vendors",
-        "moduleLabel": "Proveedores"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el detalle del cliente, Listas de precio recibía el id como texto y el componente lo espera numérico; ya usa el id de la ruta.",
-        "module": "customers",
-        "moduleLabel": "Clientes"
-      }
-    ],
-    "releasedAt": "2026-11-04T19:39:34.326Z"
-  },
-  {
     "releaseKey": "full:0.0.106:0.0.106-1794011075740",
     "version": "0.0.106",
     "buildId": "0.0.106-1794011075740",
@@ -5115,5 +5059,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-03T23:15:46.529Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.282:0.0.282-1796340966777",
+    "version": "0.0.282",
+    "buildId": "0.0.282-1796340966777",
+    "channel": "frontend",
+    "title": "Versión 0.0.282",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "El folio que tienes abierto en el carrito ya no se pierde al salir de la vista, recargar o actualizar, y caja vuelve a abrir la venta que estabas cobrando.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-03T23:36:06.777Z"
+  },
+  {
+    "releaseKey": "backend:0.0.253:0.0.253-backend-1796341009110",
+    "version": "0.0.253",
+    "buildId": "0.0.253-backend-1796341009110",
+    "channel": "backend",
+    "title": "Versión 0.0.253",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-03T23:36:49.110Z"
   }
 ];
