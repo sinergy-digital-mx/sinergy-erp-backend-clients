@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.243 · 3 dic
+
+- Plataforma · En iPhone con la app instalada la barra verde de arriba ya no se desplaza con la página, y el paginador en celular es más simple: dos botones iguales y la página al centro.
+
 #### Versión 0.0.242 · 3 dic
 
 - Configuración · El historial de versiones muestra una sola entrada por actualización: ya no se intercalan versiones del servidor sin cambios.

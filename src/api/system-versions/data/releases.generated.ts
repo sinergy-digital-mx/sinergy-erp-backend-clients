@@ -9,44 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.81:0.0.81-1793299813714",
-    "version": "0.0.81",
-    "buildId": "0.0.81-1793299813714",
-    "channel": "full",
-    "title": "Versión 0.0.81",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Importar lotes: se quita la columna ubicacion; el grupo de cada fila es la ubicación",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Portal de empleado: horario laboral semanal (lun-dom) que el empleado y RH pueden guardar",
-        "module": "employees",
-        "moduleLabel": "Empleados"
-      }
-    ],
-    "releasedAt": "2026-10-29T18:50:13.714Z"
-  },
-  {
-    "releaseKey": "full:0.0.82:0.0.82-1793300882385",
-    "version": "0.0.82",
-    "buildId": "0.0.82-1793300882385",
-    "channel": "full",
-    "title": "Versión 0.0.82",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Horario laboral en Editar usuario (tab Empleado) y botón Editar en el expediente para el admin",
-        "module": "employees",
-        "moduleLabel": "Empleados"
-      }
-    ],
-    "releasedAt": "2026-10-29T19:08:02.385Z"
-  },
-  {
     "releaseKey": "full:0.0.83:0.0.83-1793472852652",
     "version": "0.0.83",
     "buildId": "0.0.83-1793472852652",
@@ -5317,5 +5279,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-03T08:58:33.163Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.272:0.0.272-1796321459974",
+    "version": "0.0.272",
+    "buildId": "0.0.272-1796321459974",
+    "channel": "frontend",
+    "title": "Versión 0.0.272",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "En iPhone con la app instalada la barra verde de arriba ya no se desplaza con la página, y el paginador en celular es más simple: dos botones iguales y la página al centro.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      }
+    ],
+    "releasedAt": "2026-12-03T18:10:59.974Z"
+  },
+  {
+    "releaseKey": "backend:0.0.243:0.0.243-backend-1796321506798",
+    "version": "0.0.243",
+    "buildId": "0.0.243-backend-1796321506798",
+    "channel": "backend",
+    "title": "Versión 0.0.243",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-03T18:11:46.798Z"
   }
 ];

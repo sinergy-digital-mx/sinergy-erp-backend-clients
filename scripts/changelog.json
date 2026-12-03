@@ -4574,6 +4574,16 @@
       "version": "0.0.242",
       "shippedAt": "2026-12-03T00:59:00-08:00",
       "module": "settings"
+    },
+    {
+      "id": "20261203-012224",
+      "at": "2026-12-03T01:22:24-08:00",
+      "scope": "frontend",
+      "message": "En iPhone con la app instalada la barra verde de arriba ya no se desplaza con la página, y el paginador en celular es más simple: dos botones iguales y la página al centro.",
+      "status": "shipped",
+      "version": "0.0.243",
+      "shippedAt": "2026-12-03T10:12:22-08:00",
+      "module": "platform"
     }
   ]
 }
