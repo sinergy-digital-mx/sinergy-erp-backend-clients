@@ -5383,6 +5383,42 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-03T03:04:34.818Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.266:0.0.266-1796269842654",
+        "version": "0.0.266",
+        "buildId": "0.0.266-1796269842654",
+        "channel": "frontend",
+        "title": "Versión 0.0.266",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "En iPad y celular los PDF (tickets, órdenes, recibos) se ven ajustados a la pantalla, con zoom.",
+                "module": "platform",
+                "moduleLabel": "Plataforma"
+            },
+            {
+                "scope": "frontend",
+                "message": "En celular la barra del catálogo ya no se aprieta: la sucursal pasó a Filtros.",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-03T03:50:42.654Z"
+    },
+    {
+        "releaseKey": "backend:0.0.237:0.0.237-backend-1796269882076",
+        "version": "0.0.237",
+        "buildId": "0.0.237-backend-1796269882076",
+        "channel": "backend",
+        "title": "Versión 0.0.237",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-03T03:51:22.076Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

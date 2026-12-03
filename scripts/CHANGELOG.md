@@ -110,6 +110,8 @@ No hay solicitudes pendientes de deploy.
 - Contratos · En Estado de cuenta la descarga del PDF y eliminar el contrato quedan en dos paneles.
 - Contratos · La lista principal muestra avance de pago, siguiente pago y estado en una sola tabla. El detalle no cambia.
 - Contratos · El detalle del contrato muestra la ruta, Imprimir, Exportar y el resumen plano de las fotos. Pagos, enganche y HOA dejan conteo y monto.
+- Plataforma · En iPad y celular los PDF (tickets, órdenes, recibos) se ven ajustados a la pantalla, con zoom.
+- POS Ventas · En celular la barra del catálogo ya no se aprieta: la sucursal pasó a Filtros.
 
 #### Versión 0.0.235 · 1 dic
 

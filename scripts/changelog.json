@@ -4474,6 +4474,26 @@
       "version": "0.0.236",
       "shippedAt": "2026-12-02T19:05:01-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261202-194629",
+      "at": "2026-12-02T19:46:29-08:00",
+      "scope": "frontend",
+      "message": "En iPad y celular los PDF (tickets, órdenes, recibos) se ven ajustados a la pantalla, con zoom.",
+      "status": "shipped",
+      "version": "0.0.237",
+      "shippedAt": "2026-12-02T19:51:50-08:00",
+      "module": "platform"
+    },
+    {
+      "id": "20261202-194629-2",
+      "at": "2026-12-02T19:46:29-08:00",
+      "scope": "frontend",
+      "message": "En celular la barra del catálogo ya no se aprieta: la sucursal pasó a Filtros.",
+      "status": "shipped",
+      "version": "0.0.237",
+      "shippedAt": "2026-12-02T19:51:50-08:00",
+      "module": "pos"
     }
   ]
 }
