@@ -4444,6 +4444,36 @@
       "version": "0.0.235",
       "shippedAt": "2026-12-02T18:42:57-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261202-185600",
+      "at": "2026-12-02T18:56:00-08:00",
+      "scope": "frontend",
+      "message": "Logística sin menú lateral: secciones como pestañas arriba.",
+      "status": "shipped",
+      "version": "0.0.236",
+      "shippedAt": "2026-12-02T19:05:01-08:00",
+      "module": "logistics"
+    },
+    {
+      "id": "20261202-185600-2",
+      "at": "2026-12-02T18:56:00-08:00",
+      "scope": "frontend",
+      "message": "En el mapa del viaje, la transferencia muestra una tarjeta con sus productos y destino.",
+      "status": "shipped",
+      "version": "0.0.236",
+      "shippedAt": "2026-12-02T19:05:01-08:00",
+      "module": "logistics"
+    },
+    {
+      "id": "20261202-185600-3",
+      "at": "2026-12-02T18:56:00-08:00",
+      "scope": "frontend",
+      "message": "La barra de avance de la transferencia llega completa al recibirse.",
+      "status": "shipped",
+      "version": "0.0.236",
+      "shippedAt": "2026-12-02T19:05:01-08:00",
+      "module": "inventory"
     }
   ]
 }

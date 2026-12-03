@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.236 · 2 dic
+
+- Logística · Logística sin menú lateral: secciones como pestañas arriba.
+- Logística · En el mapa del viaje, la transferencia muestra una tarjeta con sus productos y destino.
+- Inventario · La barra de avance de la transferencia llega completa al recibirse.
+
 #### Versión 0.0.260 · 2 dic
 
 - Clientes · Detalle de cliente en celular tipo app: barra superior, editar como ícono y botones Llamar, WhatsApp y Correo.

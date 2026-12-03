@@ -5338,5 +5338,47 @@
       }
     ],
     "releasedAt": "2026-12-03T02:42:24.956Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.265:0.0.265-1796267031497",
+    "version": "0.0.265",
+    "buildId": "0.0.265-1796267031497",
+    "channel": "frontend",
+    "title": "Versión 0.0.265",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Logística sin menú lateral: secciones como pestañas arriba.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      },
+      {
+        "scope": "frontend",
+        "message": "En el mapa del viaje, la transferencia muestra una tarjeta con sus productos y destino.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      },
+      {
+        "scope": "frontend",
+        "message": "La barra de avance de la transferencia llega completa al recibirse.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      }
+    ],
+    "releasedAt": "2026-12-03T03:03:51.497Z"
+  },
+  {
+    "releaseKey": "backend:0.0.236:0.0.236-backend-1796267074818",
+    "version": "0.0.236",
+    "buildId": "0.0.236-backend-1796267074818",
+    "channel": "backend",
+    "title": "Versión 0.0.236",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-03T03:04:34.818Z"
   }
 ]
