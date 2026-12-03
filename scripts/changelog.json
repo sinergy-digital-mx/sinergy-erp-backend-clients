@@ -4694,6 +4694,16 @@
       "version": "0.0.248",
       "shippedAt": "2026-12-03T13:34:45-08:00",
       "module": "settings"
+    },
+    {
+      "id": "20261203-134952",
+      "at": "2026-12-03T13:49:52-08:00",
+      "scope": "frontend",
+      "message": "Usuarios queda igual que Clientes: header pegado a los bordes y filtros compactos.",
+      "status": "shipped",
+      "version": "0.0.249",
+      "shippedAt": "2026-12-03T13:52:23-08:00",
+      "module": "settings"
     }
   ]
 }

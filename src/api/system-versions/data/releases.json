@@ -1,43 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.95:0.0.95-1793737062762",
-    "version": "0.0.95",
-    "buildId": "0.0.95-1793737062762",
-    "channel": "full",
-    "title": "Versión 0.0.95",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En inventario totalizado el margen muestra precio y costo: cada lote usa su compra o, si no tiene, el costo configurado, y el producto es el promedio de esos lotes. El detalle del lote y el producto explican de donde sale.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "En Cobranza se agregó la pestaña Facturas globales: por mes y razón social lista las órdenes de clientes sin facturar, con folio, fecha, totales y forma de pago, y timbra una sola factura; se puede consultar y cancelar.",
-        "module": "customers",
-        "moduleLabel": "Clientes"
-      }
-    ],
-    "releasedAt": "2026-11-03T20:17:42.762Z"
-  },
-  {
-    "releaseKey": "full:0.0.96:0.0.96-1793738537943",
-    "version": "0.0.96",
-    "buildId": "0.0.96-1793738537943",
-    "channel": "full",
-    "title": "Versión 0.0.96",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En Facturas globales, un texto indica que la lista son las órdenes que el cliente no facturó y que la factura global se emite con todas.",
-        "module": "customers",
-        "moduleLabel": "Clientes"
-      }
-    ],
-    "releasedAt": "2026-11-03T20:42:17.943Z"
-  },
-  {
     "releaseKey": "full:0.0.97:0.0.97-1793744479062",
     "version": "0.0.97",
     "buildId": "0.0.97-1793744479062",
@@ -5220,5 +5182,35 @@
       }
     ],
     "releasedAt": "2026-12-03T21:34:22.381Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.278:0.0.278-1796334666895",
+    "version": "0.0.278",
+    "buildId": "0.0.278-1796334666895",
+    "channel": "frontend",
+    "title": "Versión 0.0.278",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Usuarios queda igual que Clientes: header pegado a los bordes y filtros compactos.",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      }
+    ],
+    "releasedAt": "2026-12-03T21:51:06.895Z"
+  },
+  {
+    "releaseKey": "backend:0.0.249:0.0.249-backend-1796334706648",
+    "version": "0.0.249",
+    "buildId": "0.0.249-backend-1796334706648",
+    "channel": "backend",
+    "title": "Versión 0.0.249",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-03T21:51:46.648Z"
   }
 ]

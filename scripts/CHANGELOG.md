@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.249 · 3 dic
+
+- Configuración · Usuarios queda igual que Clientes: header pegado a los bordes y filtros compactos.
+
 #### Versión 0.0.248 · 3 dic
 
 - Configuración · Usuarios tiene el header nuevo: flecha a Configuración, título con subtítulo y botón Nuevo usuario.
