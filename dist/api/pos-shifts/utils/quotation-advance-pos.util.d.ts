@@ -4,6 +4,7 @@ export declare function getQuotationReturnToSalesBlockedReason(input: {
     advanceRequestedTotal?: number | null;
     posStage?: string | null;
     hasVigenteAdvance?: boolean;
+    hasConvertedSale?: boolean;
 }): string | null;
 export declare function getQuotationSendToCajaBlockedReason(input: {
     generalStatus?: string | null;

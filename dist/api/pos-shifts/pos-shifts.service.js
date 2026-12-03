@@ -1570,10 +1570,12 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
             advanceRequestedTotal: quotation.advance_requested_total,
             posStage: quotation.pos_stage,
             hasVigenteAdvance: Boolean(vigente),
+            hasConvertedSale: Boolean(quotation.converted_to_sales_order_id),
         });
         if (blocked) {
             throw new common_1.BadRequestException(blocked);
         }
+        await this.releaseConvertedAdvanceSale(quotation, tenantId, terminalUserId);
         quotation.pos_stage = sales_order_pos_stage_enum_1.SalesOrderPosStage.Ventas;
         quotation.updated_by = terminalUserId;
         await this.quotationRepo.save(quotation);
@@ -1650,10 +1652,12 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
             advanceRequestedTotal: quotation.advance_requested_total,
             posStage: quotation.pos_stage,
             hasVigenteAdvance: Boolean(vigente),
+            hasConvertedSale: Boolean(quotation.converted_to_sales_order_id),
         });
         if (blocked) {
             throw new common_1.BadRequestException(blocked);
         }
+        await this.releaseConvertedAdvanceSale(quotation, tenantId, terminalUserId);
         const cajaWasOpen = this.cajaHasItOpen(quotation.pos_caja_opened_at);
         quotation.pos_stage = sales_order_pos_stage_enum_1.SalesOrderPosStage.Ventas;
         quotation.pos_caja_opened_at = null;
@@ -2058,6 +2062,14 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
             sales_order: this.mapPosTicketSummary(order),
         };
     }
+    async releaseConvertedAdvanceSale(quotation, tenantId, userId) {
+        if (quotation.general_status !== 'Convertida' || !quotation.converted_to_sales_order_id) {
+            return;
+        }
+        await this.salesOrderService.cancel(quotation.converted_to_sales_order_id, tenantId, userId);
+        quotation.general_status = 'Creada';
+        quotation.converted_to_sales_order_id = null;
+    }
     async sendQuotationToCaja(tenantId, terminalUserId, quotationId, dto = {}, actor) {
         const terminalUser = await this.requireVentasTerminal(tenantId, terminalUserId);
         const quotation = await this.quotationRepo.findOne({
@@ -2102,6 +2114,9 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
         }
         else {
             throw new common_1.BadRequestException('El anticipo debe ser mayor a 0 para enviarlo otra vez a caja');
+        }
+        if (quotation.advance_case === 'products') {
+            await this.quotationService.convert(quotation.id, { send_to_pos_caja: true, hold_available: true }, tenantId, terminalUserId);
         }
         const updated = await this.quotationRepo.findOne({
             where: { id: quotation.id, tenant_id: tenantId },

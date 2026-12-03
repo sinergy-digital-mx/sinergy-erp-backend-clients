@@ -81,6 +81,12 @@ export class QuotationAdvanceInvoiceService {
     };
   }
 
+  /** Ya hay factura de anticipo vigente (el anticipo se cobró y timbró). */
+  async hasVigenteAdvance(quotation: Pick<Quotation, 'tenant_id' | 'id'>): Promise<boolean> {
+    const advance = await this.advanceCfdi.findVigenteAdvance(quotation.tenant_id, 'quotations', quotation.id);
+    return Boolean(advance);
+  }
+
   async describe(quotation: Quotation) {
     const enabled = Boolean(
       quotation.fiscal_configuration?.advance_invoicing_enabled,

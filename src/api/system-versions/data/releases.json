@@ -1,151 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.99:0.0.99-1793754822955",
-    "version": "0.0.99",
-    "buildId": "0.0.99-1793754822955",
-    "channel": "full",
-    "title": "Versión 0.0.99",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Facturas globales: la lista y Generar facturas quedan por sucursal y mes. Una vigente por sucursal, con el código postal de esa sucursal.",
-        "module": "billing",
-        "moduleLabel": "Facturación"
-      },
-      {
-        "scope": "frontend",
-        "message": "En Cobranza la pestaña se llama Factura público en general, igual que los avisos y la cancelación.",
-        "module": "billing",
-        "moduleLabel": "Facturación"
-      },
-      {
-        "scope": "frontend",
-        "message": "Al registrar venta faltaba la nota de observaciones: el modal ya la pide y se guarda en la orden para imprimirla en el ticket.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cobranza POS vuelve a listar todas las ventas cobradas con su forma de pago, y de crédito solo los abonos ya pagados, con las tarjetas de totales sin permiso extra.",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cobranza POS vuelve a mostrar los totales por forma de pago: transferencias, efectivo, tarjetas, cheques y crédito, con ventas, monto y ticket.",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cobranza POS agrega en la fila de filtros Envío, Efectivo, Tarjeta y el resto de formas, cada uno con conteo y monto.",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      },
-      {
-        "scope": "backend",
-        "message": "El anticipo ya no descuenta crédito: en Cobranza POS su total es lo que falta por cobrar, y solo la orden a crédito usa el disponible.",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cuentas por cobrar: el periodo solo muestra Mes y rango; se quitaron Hoy y Semana.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "backend",
-        "message": "El flujo de deuda solo cuenta órdenes a crédito y deja fuera el anticipo: el cargo es la parte a crédito y el abono de anticipo no entra.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "El build del punto de venta vuelve a compilar: el anticipo se lee solo cuando la confirmación es de cotización.",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones"
-      },
-      {
-        "scope": "frontend",
-        "message": "Se pidió un módulo Reportes solo para Madería con existencias por proveedor y cuánto comprar; quedó la hoja por sucursal, con mínimos, máximos, utilidad y cantidad editable.",
-        "module": "vendors",
-        "moduleLabel": "Proveedores"
-      },
-      {
-        "scope": "frontend",
-        "message": "La orden de compra impresa ahora muestra la unidad (pie lineal), las notas y la factura del proveedor; al guardar notas o factura se regenera el documento.",
-        "module": "vendors",
-        "moduleLabel": "Proveedores"
-      }
-    ],
-    "releasedAt": "2026-11-04T01:13:42.955Z"
-  },
-  {
-    "releaseKey": "full:0.0.100:0.0.100-1793759402107",
-    "version": "0.0.100",
-    "buildId": "0.0.100-1793759402107",
-    "channel": "full",
-    "title": "Versión 0.0.100",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Factura público en general dejaba de cargar: faltaba la columna de sucursal en la factura global y ya quedó aplicada.",
-        "module": "billing",
-        "moduleLabel": "Facturación"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cobranza POS abre en el mes actual y, bajo el folio, indica si la venta es anticipo, crédito o contado.",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cobranza: Flujo de deuda y Rep. Vent. Cost. Prom. leen la sucursal de billing_branch_id, la misma URL que el resto de pestañas.",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      },
-      {
-        "scope": "frontend",
-        "message": "En Flujo de deuda los filtros quedan sueltos como en las otras pestañas de Cobranza, y Descargar Excel queda junto al periodo.",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el selector de periodo, al picar Mes se cierra el calendario del rango que se había quedado abierto.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Se pidió que el menú y la URL dejen de llamarse Reportes; quedó Reporte de requerimiento en /reporte-requerimiento, en la pantalla y en el API.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Se pidió achicar el reporte de requerimiento, ocultar los CEDIS y bajarlo a Excel; quedó más compacto, con engrane para elegir sucursales y botón Excel de lo que se ve.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Se pidió juntar código y nombre en el reporte de requerimiento y explicar los badges; quedaron en la columna Producto, y chips, estados y tarjetas dicen al pasar el mouse qué son y cómo se calculan.",
-        "module": "products",
-        "moduleLabel": "Productos"
-      },
-      {
-        "scope": "frontend",
-        "message": "En la alta de orden de venta y cotización, el producto se captura en una barra fija abajo: búsqueda por código o nombre, y al elegirlo se confirman unidad, lista, cantidad, precio, descuento e IVA 0/8/16 sin abrir otro modal.",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-11-04T02:30:02.107Z"
-  },
-  {
     "releaseKey": "full:0.0.101:0.0.101-1793810449359",
     "version": "0.0.101",
     "buildId": "0.0.101-1793810449359",
@@ -5204,5 +5058,67 @@
       }
     ],
     "releasedAt": "2026-12-03T22:23:34.395Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.280:0.0.280-1796339083788",
+    "version": "0.0.280",
+    "buildId": "0.0.280-1796339083788",
+    "channel": "frontend",
+    "title": "Versión 0.0.280",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "En Ventas en caja, el detalle de una venta tiene el botón Volver a la lista y la ventana siempre se puede cerrar.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "En Editar cliente, la razón social ya solo está en Información fiscal (antes salía repetida).",
+        "module": "customers",
+        "moduleLabel": "Clientes"
+      },
+      {
+        "scope": "frontend",
+        "message": "Al continuar un folio en el punto de venta, el carrito muestra el cliente real de ese documento; Editar ya abre al mismo cliente que se ve.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Un anticipo con productos que aún no se cobra ya se puede regresar a ventas: se cancela su venta y se libera la mercancía; al reenviarlo a caja se vuelve a crear la venta.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "La impresión de tickets va firmada por Pólux: QZ Tray deja marcar Recordar + Permitir una sola vez por computadora y ya no pregunta en cada ticket.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-03T23:04:43.788Z"
+  },
+  {
+    "releaseKey": "backend:0.0.251:0.0.251-backend-1796339124594",
+    "version": "0.0.251",
+    "buildId": "0.0.251-backend-1796339124594",
+    "channel": "backend",
+    "title": "Versión 0.0.251",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en cotizaciones"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en qz"
+      }
+    ],
+    "releasedAt": "2026-12-03T23:05:24.594Z"
   }
 ]

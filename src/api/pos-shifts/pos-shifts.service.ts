@@ -1991,10 +1991,12 @@ export class PosShiftsService {
       advanceRequestedTotal: quotation.advance_requested_total,
       posStage: quotation.pos_stage,
       hasVigenteAdvance: Boolean(vigente),
+      hasConvertedSale: Boolean(quotation.converted_to_sales_order_id),
     });
     if (blocked) {
       throw new BadRequestException(blocked);
     }
+    await this.releaseConvertedAdvanceSale(quotation, tenantId, terminalUserId);
     quotation.pos_stage = SalesOrderPosStage.Ventas;
     quotation.updated_by = terminalUserId;
     await this.quotationRepo.save(quotation);
@@ -2083,10 +2085,12 @@ export class PosShiftsService {
       advanceRequestedTotal: quotation.advance_requested_total,
       posStage: quotation.pos_stage,
       hasVigenteAdvance: Boolean(vigente),
+      hasConvertedSale: Boolean(quotation.converted_to_sales_order_id),
     });
     if (blocked) {
       throw new BadRequestException(blocked);
     }
+    await this.releaseConvertedAdvanceSale(quotation, tenantId, terminalUserId);
     const cajaWasOpen = this.cajaHasItOpen(quotation.pos_caja_opened_at);
     quotation.pos_stage = SalesOrderPosStage.Ventas;
     quotation.pos_caja_opened_at = null;
@@ -2579,6 +2583,21 @@ export class PosShiftsService {
     };
   }
 
+  /**
+   * Anticipo con productos sin cobrar: la venta se creó al guardar la cotización. Para
+   * regresarlo a ventas se cancela esa venta (libera lo apartado por FIFO) y la cotización
+   * vuelve a Creada. Si la venta ya tiene cobros, cancel() lo impide (eso es cancelación).
+   */
+  private async releaseConvertedAdvanceSale(quotation: Quotation, tenantId: string, userId: string) {
+    if (quotation.general_status !== 'Convertida' || !quotation.converted_to_sales_order_id) {
+      return;
+    }
+    await this.salesOrderService.cancel(quotation.converted_to_sales_order_id, tenantId, userId);
+    // cancel() ya regresó la cotización a Creada en la base; se refleja aquí para no pisarlo al guardar.
+    quotation.general_status = 'Creada';
+    quotation.converted_to_sales_order_id = null;
+  }
+
   async sendQuotationToCaja(
     tenantId: string,
     terminalUserId: string,
@@ -2630,6 +2649,15 @@ export class PosShiftsService {
     }
     else {
       throw new BadRequestException('El anticipo debe ser mayor a 0 para enviarlo otra vez a caja');
+    }
+    if (quotation.advance_case === 'products') {
+      // Igual que al guardar: la venta se abre con los productos y aparta existencia.
+      await this.quotationService.convert(
+        quotation.id,
+        { send_to_pos_caja: true, hold_available: true },
+        tenantId,
+        terminalUserId,
+      );
     }
     const updated = await this.quotationRepo.findOne({
       where: { id: quotation.id, tenant_id: tenantId },

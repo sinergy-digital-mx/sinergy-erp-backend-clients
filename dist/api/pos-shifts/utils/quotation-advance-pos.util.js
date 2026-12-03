@@ -12,7 +12,8 @@ function isQuotationAdvanceInCaja(posStage, advanceRequestedTotal) {
     return posStage !== sales_order_pos_stage_enum_1.SalesOrderPosStage.Ventas;
 }
 function getQuotationReturnToSalesBlockedReason(input) {
-    if (input.generalStatus !== 'Creada') {
+    const convertedWithSale = input.generalStatus === 'Convertida' && input.hasConvertedSale;
+    if (input.generalStatus !== 'Creada' && !convertedWithSale) {
         return 'La cotización ya no está pendiente de anticipo';
     }
     if (Number(input.advanceRequestedTotal ?? 0) <= 0) {

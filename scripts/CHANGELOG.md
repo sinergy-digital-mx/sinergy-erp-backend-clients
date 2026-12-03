@@ -96,6 +96,11 @@ No hay solicitudes pendientes de deploy.
 - Plataforma · La app ya no hace zoom al tocar campos ni con pellizco (los PDF sí). En Android se puede instalar desde el menú.
 - POS Ventas · POS en celular: carrito como panel lateral desde la barra de arriba, lista por defecto y sin botón de pantalla completa.
 - Clientes · Detalle de cliente en celular: la información de arriba en tarjetas que se deslizan.
+- POS Ventas · En Ventas en caja, el detalle de una venta tiene el botón Volver a la lista y la ventana siempre se puede cerrar.
+- Clientes · En Editar cliente, la razón social ya solo está en Información fiscal (antes salía repetida).
+- POS Ventas · Al continuar un folio en el punto de venta, el carrito muestra el cliente real de ese documento; Editar ya abre al mismo cliente que se ve.
+- POS Ventas · Un anticipo con productos que aún no se cobra ya se puede regresar a ventas: se cancela su venta y se libera la mercancía; al reenviarlo a caja se vuelve a crear la venta.
+- POS Ventas · La impresión de tickets va firmada por Pólux: QZ Tray deja marcar Recordar + Permitir una sola vez por computadora y ya no pregunta en cada ticket.
 
 #### Versión 0.0.246 · 2 dic
 

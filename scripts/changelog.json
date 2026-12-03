@@ -4714,6 +4714,56 @@
       "version": "0.0.250",
       "shippedAt": "2026-12-03T14:23:57-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261203-142620",
+      "at": "2026-12-03T14:26:20-08:00",
+      "scope": "frontend",
+      "message": "En Ventas en caja, el detalle de una venta tiene el botón Volver a la lista y la ventana siempre se puede cerrar.",
+      "status": "shipped",
+      "version": "0.0.251",
+      "shippedAt": "2026-12-03T15:05:49-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261203-143949",
+      "at": "2026-12-03T14:39:49-08:00",
+      "scope": "frontend",
+      "message": "En Editar cliente, la razón social ya solo está en Información fiscal (antes salía repetida).",
+      "status": "shipped",
+      "version": "0.0.251",
+      "shippedAt": "2026-12-03T15:05:49-08:00",
+      "module": "customers"
+    },
+    {
+      "id": "20261203-144213",
+      "at": "2026-12-03T14:42:13-08:00",
+      "scope": "frontend",
+      "message": "Al continuar un folio en el punto de venta, el carrito muestra el cliente real de ese documento; Editar ya abre al mismo cliente que se ve.",
+      "status": "shipped",
+      "version": "0.0.251",
+      "shippedAt": "2026-12-03T15:05:49-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261203-145236",
+      "at": "2026-12-03T14:52:36-08:00",
+      "scope": "backend",
+      "message": "Un anticipo con productos que aún no se cobra ya se puede regresar a ventas: se cancela su venta y se libera la mercancía; al reenviarlo a caja se vuelve a crear la venta.",
+      "status": "shipped",
+      "version": "0.0.251",
+      "shippedAt": "2026-12-03T15:05:49-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261203-150042",
+      "at": "2026-12-03T15:00:42-08:00",
+      "scope": "both",
+      "message": "La impresión de tickets va firmada por Pólux: QZ Tray deja marcar Recordar + Permitir una sola vez por computadora y ya no pregunta en cada ticket.",
+      "status": "shipped",
+      "version": "0.0.251",
+      "shippedAt": "2026-12-03T15:05:49-08:00",
+      "module": "pos"
     }
   ]
 }

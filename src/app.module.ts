@@ -50,6 +50,7 @@ import { ServiceSubscriptionsModule } from './api/service-subscriptions/service-
 import { WhatsappModule } from './api/whatsapp/whatsapp.module';
 import { NotificationsModule } from './api/notifications/notifications.module';
 import { SystemVersionsModule } from './api/system-versions/system-versions.module';
+import { QzModule } from './api/qz/qz.module';
 import { PriceUpdatesModule } from './api/price-updates/price-updates.module';
 import { PermissionVersionGuard } from './api/auth/guards/permission-version.guard';
 
@@ -104,6 +105,7 @@ import { PermissionVersionGuard } from './api/auth/guards/permission-version.gua
     WhatsappModule,
     NotificationsModule,
     SystemVersionsModule,
+    QzModule,
     PriceUpdatesModule,
   ],
   providers: [],

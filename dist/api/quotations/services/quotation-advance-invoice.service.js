@@ -67,6 +67,10 @@ let QuotationAdvanceInvoiceService = class QuotationAdvanceInvoiceService {
                 : null,
         };
     }
+    async hasVigenteAdvance(quotation) {
+        const advance = await this.advanceCfdi.findVigenteAdvance(quotation.tenant_id, 'quotations', quotation.id);
+        return Boolean(advance);
+    }
     async describe(quotation) {
         const enabled = Boolean(quotation.fiscal_configuration?.advance_invoicing_enabled);
         const advance = await this.advanceCfdi.findVigenteAdvance(quotation.tenant_id, 'quotations', quotation.id);

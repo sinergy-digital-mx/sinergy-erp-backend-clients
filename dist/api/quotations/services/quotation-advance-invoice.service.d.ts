@@ -30,6 +30,7 @@ export declare class QuotationAdvanceInvoiceService {
             shift_date: string;
         } | null;
     }>;
+    hasVigenteAdvance(quotation: Pick<Quotation, 'tenant_id' | 'id'>): Promise<boolean>;
     describe(quotation: Quotation): Promise<{
         enabled: boolean;
         summary: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;

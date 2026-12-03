@@ -16,8 +16,11 @@ export function getQuotationReturnToSalesBlockedReason(input: {
   advanceRequestedTotal?: number | null;
   posStage?: string | null;
   hasVigenteAdvance?: boolean;
+  /** Caso con productos: la venta se creó al guardar y se puede cancelar para regresarla. */
+  hasConvertedSale?: boolean;
 }): string | null {
-  if (input.generalStatus !== 'Creada') {
+  const convertedWithSale = input.generalStatus === 'Convertida' && input.hasConvertedSale;
+  if (input.generalStatus !== 'Creada' && !convertedWithSale) {
     return 'La cotización ya no está pendiente de anticipo';
   }
   if (Number(input.advanceRequestedTotal ?? 0) <= 0) {

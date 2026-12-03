@@ -1785,6 +1785,7 @@ export declare class PosShiftsService {
             } | null;
         };
     }>;
+    private releaseConvertedAdvanceSale;
     sendQuotationToCaja(tenantId: string, terminalUserId: string, quotationId: string, dto?: SendQuotationToCajaDto, actor?: JwtPermissionUser): Promise<{
         message: string;
         quotation: {

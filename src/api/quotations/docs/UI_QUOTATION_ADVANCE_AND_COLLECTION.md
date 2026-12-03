@@ -1,5 +1,14 @@
 # UI — Anticipo, cobro al convertir y reversas
 
+## 2026-12-03 — Regresar a ventas un anticipo con productos sin cobrar
+
+Regla acordada: **anticipo sin cobrar → se puede regresar a ventas; ya cobrado → es cancelación.**
+
+- Caso con productos: al guardar se sigue convirtiendo en venta (aparta por FIFO y la factura va en la venta). Si su anticipo no se ha cobrado, "Regresar a ventas" (caja) y "jalar" desde ventas ahora sí funcionan: se cancela la venta relacionada (libera lo apartado) y la cotización vuelve a `Creada` con `pos_stage` ventas. Regla: `getQuotationReturnToSalesBlockedReason` con `hasConvertedSale`; helper `releaseConvertedAdvanceSale` en `pos-shifts.service.ts`.
+- Si la venta ya tiene cobros o pagos, `SalesOrderService.cancel` lo impide; si el anticipo ya se timbró, sigue bloqueado ("Ese anticipo ya fue cobrado y timbrado").
+- Al reenviar a caja (`POST /pos/quotations/:id/send-to-caja`) una cotización con `advance_case = products`, se vuelve a convertir con `send_to_pos_caja` y `hold_available`, igual que al guardar.
+- Caso sin productos: sin cambios (nunca se convierte hasta generar la venta).
+
 ## 2026-12-03 — Anticipos cobrados salen de la lista del POS
 
 La lista Folios → Anticipos (`has_advance=true` en las cotizaciones de folios) ya no muestra cotizaciones cuya venta (`converted_to_sales_order_id`) está en `payment_status = Pagado`: ya no hay nada que continuar. Las que tienen venta pendiente de cobro siguen apareciendo. Antes COT-000399 (venta OSV-000838 pagada) seguía en la lista.
