@@ -183,6 +183,8 @@ let DivinoDashboardService = class DivinoDashboardService {
         let closeTotal = 0;
         let cashCount = 0;
         let financedCount = 0;
+        let cashSingleCount = 0;
+        let cashInstallmentsCount = 0;
         let downSum = 0;
         let downCount = 0;
         let monthlySum = 0;
@@ -215,6 +217,15 @@ let DivinoDashboardService = class DivinoDashboardService {
             }
             else {
                 cashCount += 1;
+                if ((0, contract_sale_type_util_1.resolveContractSaleKind)({
+                    sale_type: row.sale_type,
+                    down_payment_financed: row.down_payment_financed,
+                }) === 'cash_installments') {
+                    cashInstallmentsCount += 1;
+                }
+                else {
+                    cashSingleCount += 1;
+                }
             }
         }
         const avgList = count > 0 ? listTotal / count : 0;
@@ -235,6 +246,12 @@ let DivinoDashboardService = class DivinoDashboardService {
             financed_pct: count > 0 ? this.round((financedCount / count) * 100) : 0,
             cash_count: cashCount,
             financed_count: financedCount,
+            cash_single_count: cashSingleCount,
+            cash_installments_count: cashInstallmentsCount,
+            financing_count: financedCount,
+            cash_single_pct: count > 0 ? this.round((cashSingleCount / count) * 100) : 0,
+            cash_installments_pct: count > 0 ? this.round((cashInstallmentsCount / count) * 100) : 0,
+            financing_pct: count > 0 ? this.round((financedCount / count) * 100) : 0,
             avg_down_payment: downCount > 0 ? this.round(downSum / downCount) : 0,
             avg_monthly_payment: monthlyCount > 0 ? this.round(monthlySum / monthlyCount) : 0,
         };
@@ -255,7 +272,8 @@ let DivinoDashboardService = class DivinoDashboardService {
                 total_price: this.round(Number(row.total_price) || 0),
                 currency: (row.currency || 'USD').toString().trim().toUpperCase() || 'USD',
                 sale_type: cash ? 'cash' : 'financed',
-                down_payment_financed: !cash && sale.down_payment_financed,
+                down_payment_financed: sale.down_payment_financed,
+                sale_kind: (0, contract_sale_type_util_1.resolveContractSaleKind)(sale),
                 sale_label: (0, contract_sale_type_util_1.contractSaleTypeLabel)(sale),
                 sale_hint: (0, contract_sale_type_util_1.contractSaleTypeHint)(sale),
                 down_payment: this.round(Number(row.down_payment) || 0),

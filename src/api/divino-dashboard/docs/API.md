@@ -1,5 +1,9 @@
 # Divino Dashboard — API
 
+## 2026-12-02 — Tres tipos de venta
+
+KPIs nuevos (se conservan `cash_*` y `financed_*`): `cash_single_count`, `cash_installments_count`, `financing_count` y sus `*_pct` (Pago de contado / Contado en parcialidades / Financiamiento). `sale_mix[]` trae `sale_kind` y `down_payment_financed` real también en contado; `sale_label` usa los nuevos nombres.
+
 ## Historial
 
 - 2026-11-19: Contado vs financiado usa `sale_type` del contrato (no los meses de pago). `GET /summary` incluye `sale_mix[]` con los contratos del periodo para el detalle.
@@ -31,7 +35,7 @@
 
 KPIs: `avg_price_per_m2`, `total_sold_amount`, `total_sold_m2`, `lots_sold`, `avg_list_price`, `avg_close_price`, `list_vs_close_diff_amount`, `list_vs_close_diff_pct`, `max/min_price_per_m2`, `cash_pct`, `financed_pct`, `cash_count`, `financed_count`, `avg_down_payment`, `avg_monthly_payment`.
 
-`cash_pct` / `financed_pct` salen de `contracts.sale_type`: `cash` es Contado aunque tenga abonos de enganche o `payment_months` en 0. Financiado con `down_payment_financed` es E + F; si no, es F. La mensualidad promedio solo cuenta financiados.
+`cash_pct` / `financed_pct` salen de `contracts.sale_type`: `cash` es Contado aunque tenga abonos de enganche o `payment_months` en 0. Tres tipos: `cash` sin enganche en pagos = Pago de contado, `cash` con enganche en pagos = Contado en parcialidades, `financed` = Financiamiento. La mensualidad promedio solo cuenta financiados.
 
 `sale_mix[]` son los mismos contratos del filtro, del más reciente al más antiguo:
 
@@ -42,8 +46,9 @@ KPIs: `avg_price_per_m2`, `total_sold_amount`, `total_sold_m2`, `lots_sold`, `av
 | `contract_date` | Fecha de inicio |
 | `total_price` / `currency` | Precio de cierre |
 | `sale_type` | `cash` \| `financed` |
-| `down_payment_financed` | true solo en E + F |
-| `sale_label` / `sale_hint` | Contado, Financiado (E + F) o Financiado (F), y el texto del hover |
+| `down_payment_financed` | valor real (también en contado) |
+| `sale_kind` | `cash` \| `cash_installments` \| `financing` |
+| `sale_label` / `sale_hint` | Pago de contado, Contado en parcialidades o Financiamiento, y el texto del hover |
 | `monthly_payment` / `payment_months` | 0 en contado |
 
 ### `GET /sellers`

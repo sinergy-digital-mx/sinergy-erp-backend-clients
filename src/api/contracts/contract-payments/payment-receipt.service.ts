@@ -572,6 +572,46 @@ export class PaymentReceiptService {
     );
   }
 
+  /**
+   * Razón social, RFC y logo (data URI) con la misma prioridad que el recibo:
+   * la del contrato, la de la plantilla, la marcada como logo del sistema o la primera.
+   * Lo usan los recordatorios de pago (módulo Notificaciones).
+   */
+  async branding(
+    organizationId: string,
+    contractFiscalId?: string | null,
+  ): Promise<{ organization_name: string; organization_rfc: string; logo_data: string }> {
+    const fiscal = await this.resolveFiscal(organizationId, contractFiscalId);
+    const organization = fiscal?.razon_social
+      ? null
+      : await this.tenantRepo.findOne({ where: { id: organizationId } });
+    return {
+      organization_name: fiscal?.razon_social || organization?.name || '',
+      organization_rfc: fiscal?.rfc || '',
+      logo_data: await this.loadLogo(fiscal?.logo),
+    };
+  }
+
+  /** Envío por la configuración de correo activa (Resend). Errores en español. */
+  sendEmail(
+    organizationId: string,
+    payload: {
+      toEmail: string;
+      cc?: string[];
+      subject: string;
+      html: string;
+      attachments?: Array<{ filename: string; content: string; content_id?: string }>;
+    },
+  ): Promise<void> {
+    return this.sendViaResend(organizationId, {
+      toEmail: payload.toEmail,
+      cc: payload.cc ?? [],
+      subject: payload.subject,
+      html: payload.html,
+      attachments: payload.attachments ?? [],
+    });
+  }
+
   private async resolveFiscal(
     organizationId: string,
     contractFiscalId?: string | null,
@@ -617,7 +657,7 @@ export class PaymentReceiptService {
       cc: string[];
       subject: string;
       html: string;
-      attachments: Array<{ filename: string; content: string }>;
+      attachments: Array<{ filename: string; content: string; content_id?: string }>;
     },
   ): Promise<void> {
     let config;

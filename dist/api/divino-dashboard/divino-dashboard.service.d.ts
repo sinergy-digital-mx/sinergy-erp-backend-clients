@@ -118,6 +118,12 @@ export declare class DivinoDashboardService {
         financed_pct: number;
         cash_count: number;
         financed_count: number;
+        cash_single_count: number;
+        cash_installments_count: number;
+        financing_count: number;
+        cash_single_pct: number;
+        cash_installments_pct: number;
+        financing_pct: number;
         avg_down_payment: number;
         avg_monthly_payment: number;
     };
@@ -131,6 +137,7 @@ export declare class DivinoDashboardService {
         currency: string;
         sale_type: string;
         down_payment_financed: boolean;
+        sale_kind: import("../contracts/utils/contract-sale-type.util").ContractSaleKind;
         sale_label: string;
         sale_hint: string;
         down_payment: number;

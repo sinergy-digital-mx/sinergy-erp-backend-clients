@@ -132,6 +132,14 @@ No hay solicitudes pendientes de deploy.
 #### Versión 0.0.233 · 1 dic
 
 - Órdenes de venta · En órdenes en cola cada orden es una tarjeta: cliente aparte y los botones al pie.
+- Contratos · Contratos ya no carga dos veces al abrir la lista.
+- Plataforma · En iPad el menú ya no tapa el usuario ni el botón de salir.
+- Contratos · En pagos, enganche y HOA cada acción tiene su propio ícono y nombre; revertir, cancelar y eliminar piden confirmación.
+- Logística · Logística en una sola vista: lista y calendario (semana/mes), menú más angosto en iPad y fecha del nuevo viaje sin encimarse
+- Plataforma · La primera tarjeta de indicadores ya no tiene la barra de color pegada al menú.
+- Contratos · Los contratos se clasifican en Pago de contado, Contado en parcialidades y Financiamiento en todo el sistema.
+- Configuración · Nuevo módulo Notificaciones: recordatorios de pago vencidos por WhatsApp y correo, programables o manuales.
+- Contratos · Botón para enviar recordatorio de pago en cuotas vencidas.
 
 #### Versión 0.0.232 · 1 dic
 

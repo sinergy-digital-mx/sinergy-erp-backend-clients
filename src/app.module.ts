@@ -48,6 +48,7 @@ import { MadereriaInventoryImportModule } from './api/madereria-inventory-import
 import { SelfInvoiceModule } from './api/self-invoice/self-invoice.module';
 import { ServiceSubscriptionsModule } from './api/service-subscriptions/service-subscriptions.module';
 import { WhatsappModule } from './api/whatsapp/whatsapp.module';
+import { NotificationsModule } from './api/notifications/notifications.module';
 import { SystemVersionsModule } from './api/system-versions/system-versions.module';
 import { PriceUpdatesModule } from './api/price-updates/price-updates.module';
 import { PermissionVersionGuard } from './api/auth/guards/permission-version.guard';
@@ -101,6 +102,7 @@ import { PermissionVersionGuard } from './api/auth/guards/permission-version.gua
     SelfInvoiceModule,
     ServiceSubscriptionsModule,
     WhatsappModule,
+    NotificationsModule,
     SystemVersionsModule,
     PriceUpdatesModule,
   ],

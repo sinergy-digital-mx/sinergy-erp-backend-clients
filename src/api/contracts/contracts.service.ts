@@ -178,7 +178,12 @@ export class ContractsService {
     };
   }
 
-  /** Contado: sin enganche financiado, sin meses y sin mensualidad fija. */
+  /**
+   * Contado: sin meses y sin mensualidad fija.
+   * - Pago de contado: `down_payment_financed` false.
+   * - Contado en parcialidades: `down_payment_financed` true; la meta de enganche es el precio
+   *   total y los pagos se registran en Enganche en pagos.
+   */
   private async createCashContract(
     tenantId: string,
     dto: CreateContractDto,
@@ -186,14 +191,17 @@ export class ContractsService {
     listPrice: number,
     currency: string,
   ): Promise<Contract> {
-    if (dto.down_payment_financed) {
+    const total = Math.round(Number(dto.total_price) * 100) / 100;
+    const installments = !!dto.down_payment_financed;
+    if (installments && dto.cash_paid_in_full) {
       throw new BadRequestException(
-        'Un contrato de contado no lleva enganche financiado ni mensualidades',
+        'Un contado en parcialidades no puede crearse como ya pagado',
       );
     }
-
-    const total = Math.round(Number(dto.total_price) * 100) / 100;
-    const paidInFull = !!dto.cash_paid_in_full;
+    const paidInFull = !installments && !!dto.cash_paid_in_full;
+    const downPaymentConfig = installments
+      ? this.buildDownPaymentConfig(dto)
+      : null;
 
     const contract = this.contractRepo.create({
       customer_id: dto.customer_id,
@@ -207,12 +215,12 @@ export class ContractsService {
       total_price: total,
       list_price: listPrice,
       down_payment: paidInFull ? total : 0,
-      down_payment_target: null,
-      down_payment_financed: false,
-      down_payment_months: null,
+      down_payment_target: installments ? total : null,
+      down_payment_financed: installments,
+      down_payment_months: downPaymentConfig?.down_payment_months ?? null,
       down_payment_monthly_amount: null,
-      down_payment_first_payment_date: null,
-      down_payment_payment_day: null,
+      down_payment_first_payment_date: downPaymentConfig?.down_payment_first_payment_date ?? null,
+      down_payment_payment_day: downPaymentConfig?.down_payment_payment_day ?? null,
       remaining_balance: paidInFull ? 0 : total,
       payment_months: 0,
       monthly_payment: 0,
@@ -755,18 +763,18 @@ export class ContractsService {
     }
 
     if (contract.sale_type === 'cash') {
-      if (dto.down_payment_financed) {
-        throw new BadRequestException(
-          'Un contrato de contado no lleva enganche financiado ni mensualidades',
-        );
-      }
+      // Se conserva si es Pago de contado o Contado en parcialidades.
+      const keepInstallments =
+        dto.down_payment_financed !== undefined
+          ? !!dto.down_payment_financed
+          : !!contract.down_payment_financed;
       const total =
         dto.total_price !== undefined ? Number(dto.total_price) : Number(contract.total_price);
       const applied = Number(contract.down_payment) || 0;
       const { down_payment: _down, payment_months: _months, down_payment_financed: _financed, ...rest } = dto;
       Object.assign(contract, rest, {
         sale_type: 'cash',
-        down_payment_financed: false,
+        down_payment_financed: keepInstallments,
         payment_months: 0,
         monthly_payment: 0,
         down_payment: applied,

@@ -448,6 +448,26 @@ let PaymentReceiptService = class PaymentReceiptService {
             logo_url: row.logo ? await this.s3Service.getSignedUrl(row.logo, 900).catch(() => null) : null,
         })));
     }
+    async branding(organizationId, contractFiscalId) {
+        const fiscal = await this.resolveFiscal(organizationId, contractFiscalId);
+        const organization = fiscal?.razon_social
+            ? null
+            : await this.tenantRepo.findOne({ where: { id: organizationId } });
+        return {
+            organization_name: fiscal?.razon_social || organization?.name || '',
+            organization_rfc: fiscal?.rfc || '',
+            logo_data: await this.loadLogo(fiscal?.logo),
+        };
+    }
+    sendEmail(organizationId, payload) {
+        return this.sendViaResend(organizationId, {
+            toEmail: payload.toEmail,
+            cc: payload.cc ?? [],
+            subject: payload.subject,
+            html: payload.html,
+            attachments: payload.attachments ?? [],
+        });
+    }
     async resolveFiscal(organizationId, contractFiscalId) {
         const contractId = (0, payment_receipt_fiscal_util_1.resolveReceiptFiscalId)({ contractFiscalId });
         if (contractId) {

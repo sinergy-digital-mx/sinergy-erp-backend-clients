@@ -25,6 +25,7 @@ const payment_entity_1 = require("../../entities/contracts/payment.entity");
 const contract_downpayment_payment_entity_1 = require("../../entities/contracts/contract-downpayment-payment.entity");
 const contract_currency_util_1 = require("./contract-currency.util");
 const contract_financial_util_1 = require("./contract-financial.util");
+const contract_sale_type_util_1 = require("./utils/contract-sale-type.util");
 const statement_totals_util_1 = require("./utils/statement-totals.util");
 const late_interest_util_1 = require("./utils/late-interest.util");
 const INK = '#1c1917';
@@ -154,11 +155,12 @@ let ContractPdfService = class ContractPdfService {
             : '—';
         return {
             table: {
-                widths: ['*', '*', 90, 80],
+                widths: ['*', '*', 110, 72, 72],
                 body: [
                     [
                         this.fact('Cliente', customer),
                         this.fact('Lote', property),
+                        this.fact('Tipo de venta', (0, contract_sale_type_util_1.contractSaleTypeLabel)(contract)),
                         this.fact('Fecha', this.formatDate(contract.contract_date)),
                         this.fact('Estado', this.statusLabel(contract.status)),
                     ],

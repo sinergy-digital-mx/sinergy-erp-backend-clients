@@ -7,6 +7,7 @@ import { Payment } from '../../entities/contracts/payment.entity';
 import { ContractDownpaymentPayment } from '../../entities/contracts/contract-downpayment-payment.entity';
 import { resolveStoredContractCurrency } from './contract-currency.util';
 import { getDownPaymentTarget } from './contract-financial.util';
+import { contractSaleTypeLabel } from './utils/contract-sale-type.util';
 import { buildStatementTotals, StatementTotals } from './utils/statement-totals.util';
 import { resolveLateInterest, resolveLateInterestConfig } from './utils/late-interest.util';
 
@@ -171,11 +172,13 @@ export class ContractPdfService {
 
     return {
       table: {
-        widths: ['*', '*', 90, 80],
+        widths: ['*', '*', 110, 72, 72],
         body: [
           [
             this.fact('Cliente', customer),
             this.fact('Lote', property),
+            // Pago de contado, Contado en parcialidades o Financiamiento.
+            this.fact('Tipo de venta', contractSaleTypeLabel(contract)),
             this.fact('Fecha', this.formatDate(contract.contract_date)),
             this.fact('Estado', this.statusLabel(contract.status)),
           ],

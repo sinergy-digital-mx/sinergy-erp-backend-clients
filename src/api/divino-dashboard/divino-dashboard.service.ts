@@ -16,6 +16,7 @@ import {
   contractSaleTypeHint,
   contractSaleTypeLabel,
   isCashContract,
+  resolveContractSaleKind,
 } from '../contracts/utils/contract-sale-type.util';
 
 interface SaleRow {
@@ -255,6 +256,9 @@ export class DivinoDashboardService {
     let closeTotal = 0;
     let cashCount = 0;
     let financedCount = 0;
+    // Desglose en tres tipos: Pago de contado / Contado en parcialidades / Financiamiento.
+    let cashSingleCount = 0;
+    let cashInstallmentsCount = 0;
     let downSum = 0;
     let downCount = 0;
     let monthlySum = 0;
@@ -290,6 +294,16 @@ export class DivinoDashboardService {
         }
       } else {
         cashCount += 1;
+        if (
+          resolveContractSaleKind({
+            sale_type: row.sale_type,
+            down_payment_financed: row.down_payment_financed,
+          }) === 'cash_installments'
+        ) {
+          cashInstallmentsCount += 1;
+        } else {
+          cashSingleCount += 1;
+        }
       }
     }
 
@@ -317,6 +331,14 @@ export class DivinoDashboardService {
         count > 0 ? this.round((financedCount / count) * 100) : 0,
       cash_count: cashCount,
       financed_count: financedCount,
+      // Tres tipos (se conservan cash_* / financed_* por compatibilidad).
+      cash_single_count: cashSingleCount,
+      cash_installments_count: cashInstallmentsCount,
+      financing_count: financedCount,
+      cash_single_pct: count > 0 ? this.round((cashSingleCount / count) * 100) : 0,
+      cash_installments_pct:
+        count > 0 ? this.round((cashInstallmentsCount / count) * 100) : 0,
+      financing_pct: count > 0 ? this.round((financedCount / count) * 100) : 0,
       avg_down_payment:
         downCount > 0 ? this.round(downSum / downCount) : 0,
       avg_monthly_payment:
@@ -324,7 +346,7 @@ export class DivinoDashboardService {
     };
   }
 
-  /** Contratos del mismo filtro que los KPIs, para el detalle de contado vs financiado. */
+  /** Contratos del mismo filtro que los KPIs, para el detalle por tipo de venta. */
   mapSaleMix(sales: SaleRow[]) {
     return sales.map((row) => {
       const sale = {
@@ -342,7 +364,8 @@ export class DivinoDashboardService {
         total_price: this.round(Number(row.total_price) || 0),
         currency: (row.currency || 'USD').toString().trim().toUpperCase() || 'USD',
         sale_type: cash ? 'cash' : 'financed',
-        down_payment_financed: !cash && sale.down_payment_financed,
+        down_payment_financed: sale.down_payment_financed,
+        sale_kind: resolveContractSaleKind(sale),
         sale_label: contractSaleTypeLabel(sale),
         sale_hint: contractSaleTypeHint(sale),
         down_payment: this.round(Number(row.down_payment) || 0),

@@ -5165,6 +5165,86 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-03T00:49:09.127Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.262:0.0.262-1796263177309",
+        "version": "0.0.262",
+        "buildId": "0.0.262-1796263177309",
+        "channel": "frontend",
+        "title": "Versión 0.0.262",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Contratos ya no carga dos veces al abrir la lista.",
+                "module": "contracts",
+                "moduleLabel": "Contratos"
+            },
+            {
+                "scope": "frontend",
+                "message": "En iPad el menú ya no tapa el usuario ni el botón de salir.",
+                "module": "platform",
+                "moduleLabel": "Plataforma"
+            },
+            {
+                "scope": "frontend",
+                "message": "En pagos, enganche y HOA cada acción tiene su propio ícono y nombre; revertir, cancelar y eliminar piden confirmación.",
+                "module": "contracts",
+                "moduleLabel": "Contratos"
+            },
+            {
+                "scope": "frontend",
+                "message": "Logística en una sola vista: lista y calendario (semana/mes), menú más angosto en iPad y fecha del nuevo viaje sin encimarse",
+                "module": "logistics",
+                "moduleLabel": "Logística"
+            },
+            {
+                "scope": "frontend",
+                "message": "La primera tarjeta de indicadores ya no tiene la barra de color pegada al menú.",
+                "module": "platform",
+                "moduleLabel": "Plataforma"
+            },
+            {
+                "scope": "frontend",
+                "message": "Los contratos se clasifican en Pago de contado, Contado en parcialidades y Financiamiento en todo el sistema.",
+                "module": "contracts",
+                "moduleLabel": "Contratos"
+            },
+            {
+                "scope": "frontend",
+                "message": "Nuevo módulo Notificaciones: recordatorios de pago vencidos por WhatsApp y correo, programables o manuales.",
+                "module": "settings",
+                "moduleLabel": "Configuración"
+            },
+            {
+                "scope": "frontend",
+                "message": "Botón para enviar recordatorio de pago en cuotas vencidas.",
+                "module": "contracts",
+                "moduleLabel": "Contratos"
+            }
+        ],
+        "releasedAt": "2026-12-03T01:59:37.309Z"
+    },
+    {
+        "releaseKey": "backend:0.0.233:0.0.233-backend-1796263216907",
+        "version": "0.0.233",
+        "buildId": "0.0.233-backend-1796263216907",
+        "channel": "backend",
+        "title": "Versión 0.0.233",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en contratos"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en Divino"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en notifications"
+            }
+        ],
+        "releasedAt": "2026-12-03T02:00:16.907Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

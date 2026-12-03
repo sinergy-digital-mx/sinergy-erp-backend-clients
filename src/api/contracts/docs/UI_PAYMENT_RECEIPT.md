@@ -1,5 +1,9 @@
 # UI — Recibo de pago
 
+## 2026-12-02 — Razón social y correo reutilizables
+
+`PaymentReceiptService` expone `branding(orgId, contractFiscalId)` (razón social, RFC y logo con la misma prioridad que el recibo) y `sendEmail(orgId, payload)` (envío por la configuración activa de Resend; acepta `content_id` para imágenes en línea). Los usa el recordatorio de pago del módulo Notificaciones (`src/api/notifications/docs/API_NOTIFICATIONS.md`). El recibo no cambia.
+
 ## 2026-12-02 — Nombre del archivo del recibo
 
 Antes `recibo-1.pdf`. Ahora `receiptFileName()`: "CONT-2-16 - Pago #1 - Quiara Carranza.pdf" (contrato · Pago/Enganche/Cuota HOA con número · cliente), sin caracteres no válidos. Aplica a descarga, correo y WhatsApp (la imagen usa el mismo nombre en .png). La descarga manda `Content-Disposition` con `filename*` UTF-8 (`attachmentDisposition`) y CORS expone `Content-Disposition` para que el frontend use ese nombre al guardar.

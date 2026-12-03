@@ -1,4 +1,8 @@
-# UI — Contado y financiado
+# UI — Tipo de venta del contrato
+
+## 2026-12-02 — Pago de contado, Contado en parcialidades y Financiamiento
+
+Los contratos se clasifican en tres tipos, sin cambiar datos ni esquema: `resolveContractSaleKind` → `cash` | `cash_installments` | `financing`; `contractSaleTypeLabel` / `contractSaleTypeHint` devuelven los nuevos nombres (lista, Excel "Tipo de venta", estado de cuenta PDF y Divino). El alta acepta `sale_type: cash` + `down_payment_financed: true` (Contado en parcialidades: meta = precio total, sin mensualidad); editar un contado conserva su `down_payment_financed` (antes lo ponía en false). Ya no se usa E + F / F.
 
 ## Historial
 
@@ -6,13 +10,13 @@
 
 ## Tipo
 
-| `sale_type` | Badge | Marca | Hover |
-|-------------|---------|--------|--------|
-| `cash` | Contado | — | Contado, sin mensualidad |
-| `financed` + `down_payment_financed: true` | Financiado | E + F | Enganche más financiamiento |
-| `financed` + `down_payment_financed: false` | Financiado | F | Financiamiento |
+| Regla | Nombre | Hover |
+|-------|--------|-------|
+| `cash` + `down_payment_financed: false` | Pago de contado | Una sola exhibición, sin mensualidad |
+| `cash` + `down_payment_financed: true` | Contado en parcialidades | Pagos en Enganche en pagos, sin financiamiento |
+| `financed` (con o sin enganche en pagos) | Financiamiento | Saldo en mensualidades |
 
-La marca va debajo del número, en lista y en el detalle. Ya no se usa Enganche / Contrato para el tipo de venta. El siguiente pago sigue indicando si la cuota próxima es de enganche o de contrato.
+El nombre va debajo del número, en lista y en el detalle. Ya no se usa Enganche / Contrato para el tipo de venta. El siguiente pago sigue indicando si la cuota próxima es de enganche o de contrato.
 
 Un contado puede tener abonos de enganche. Eso no lo vuelve financiado y no le crea pago mensual.
 
@@ -36,9 +40,9 @@ Contado:
 
 - `cash_paid_in_full: true` deja `status: completado`, enganche = precio y saldo 0.
 - `cash_paid_in_full: false` deja `status: activo`, enganche 0 y saldo = precio. Los 2 o 3 abonos se agregan en la pestaña Enganche.
-- No manda `down_payment_financed`. `payment_months` y `monthly_payment` quedan en 0. No hay interés de morosos.
+- Pago de contado no manda `down_payment_financed`; Contado en parcialidades manda `down_payment_financed: true` (y no `cash_paid_in_full`). `payment_months` y `monthly_payment` quedan en 0. No hay interés de morosos.
 
-Financiado: `sale_type: "financed"` y el mismo cuerpo de enganche y meses de siempre. Si `down_payment_financed` es true, la marca es E + F. Si no, es F.
+Financiamiento: `sale_type: "financed"` y el mismo cuerpo de enganche y meses de siempre, con o sin `down_payment_financed`.
 
 ## Existentes
 

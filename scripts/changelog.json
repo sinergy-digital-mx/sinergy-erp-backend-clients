@@ -4284,6 +4284,86 @@
       "version": "0.0.232",
       "shippedAt": "2026-12-02T16:49:30-08:00",
       "module": "platform"
+    },
+    {
+      "id": "20261202-170738",
+      "at": "2026-12-02T17:07:38-08:00",
+      "scope": "frontend",
+      "message": "Contratos ya no carga dos veces al abrir la lista.",
+      "status": "shipped",
+      "version": "0.0.233",
+      "shippedAt": "2026-12-02T18:00:40-08:00",
+      "module": "contracts"
+    },
+    {
+      "id": "20261202-170738-2",
+      "at": "2026-12-02T17:07:38-08:00",
+      "scope": "frontend",
+      "message": "En iPad el menú ya no tapa el usuario ni el botón de salir.",
+      "status": "shipped",
+      "version": "0.0.233",
+      "shippedAt": "2026-12-02T18:00:40-08:00",
+      "module": "platform"
+    },
+    {
+      "id": "20261202-171923",
+      "at": "2026-12-02T17:19:23-08:00",
+      "scope": "frontend",
+      "message": "En pagos, enganche y HOA cada acción tiene su propio ícono y nombre; revertir, cancelar y eliminar piden confirmación.",
+      "status": "shipped",
+      "version": "0.0.233",
+      "shippedAt": "2026-12-02T18:00:40-08:00",
+      "module": "contracts"
+    },
+    {
+      "id": "20261202-171924",
+      "at": "2026-12-02T17:19:24-08:00",
+      "scope": "frontend",
+      "message": "Logística en una sola vista: lista y calendario (semana/mes), menú más angosto en iPad y fecha del nuevo viaje sin encimarse",
+      "status": "shipped",
+      "version": "0.0.233",
+      "shippedAt": "2026-12-02T18:00:40-08:00",
+      "module": "logistics"
+    },
+    {
+      "id": "20261202-172908",
+      "at": "2026-12-02T17:29:08-08:00",
+      "scope": "frontend",
+      "message": "La primera tarjeta de indicadores ya no tiene la barra de color pegada al menú.",
+      "status": "shipped",
+      "version": "0.0.233",
+      "shippedAt": "2026-12-02T18:00:40-08:00",
+      "module": "platform"
+    },
+    {
+      "id": "20261202-173141",
+      "at": "2026-12-02T17:31:41-08:00",
+      "scope": "both",
+      "message": "Los contratos se clasifican en Pago de contado, Contado en parcialidades y Financiamiento en todo el sistema.",
+      "status": "shipped",
+      "version": "0.0.233",
+      "shippedAt": "2026-12-02T18:00:40-08:00",
+      "module": "contracts"
+    },
+    {
+      "id": "20261202-175006",
+      "at": "2026-12-02T17:50:06-08:00",
+      "scope": "both",
+      "message": "Nuevo módulo Notificaciones: recordatorios de pago vencidos por WhatsApp y correo, programables o manuales.",
+      "status": "shipped",
+      "version": "0.0.233",
+      "shippedAt": "2026-12-02T18:00:40-08:00",
+      "module": "settings"
+    },
+    {
+      "id": "20261202-175006-2",
+      "at": "2026-12-02T17:50:06-08:00",
+      "scope": "both",
+      "message": "Botón para enviar recordatorio de pago en cuotas vencidas.",
+      "status": "shipped",
+      "version": "0.0.233",
+      "shippedAt": "2026-12-02T18:00:40-08:00",
+      "module": "contracts"
     }
   ]
 }

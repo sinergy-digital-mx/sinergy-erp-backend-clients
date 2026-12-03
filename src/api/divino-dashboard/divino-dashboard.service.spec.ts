@@ -45,10 +45,14 @@ describe('DivinoDashboardService sale mix', () => {
     expect(kpis.cash_count).toBe(1);
     expect(kpis.financed_count).toBe(2);
     expect(kpis.cash_pct).toBe(33.33);
+    expect(kpis.cash_single_count).toBe(0);
+    expect(kpis.cash_installments_count).toBe(1);
+    expect(kpis.financing_count).toBe(2);
+    expect(kpis.financing_pct).toBe(66.67);
     expect(kpis.avg_monthly_payment).toBe(150);
   });
 
-  it('arma el detalle con etiqueta E + F o F', () => {
+  it('arma el detalle con los tres tipos de venta', () => {
     const rows = service.mapSaleMix([
       sale({ sale_type: 'cash', contract_number: 'C-1' }),
       sale({
@@ -57,11 +61,39 @@ describe('DivinoDashboardService sale mix', () => {
         contract_number: 'F-1',
         contract_id: '2',
       }),
+      sale({
+        sale_type: 'cash',
+        down_payment_financed: 1,
+        contract_number: 'P-1',
+        contract_id: '3',
+      }),
     ] as never);
 
-    expect(rows[0].sale_label).toBe('Contado');
+    expect(rows[0].sale_label).toBe('Pago de contado');
+    expect(rows[0].sale_kind).toBe('cash');
     expect(rows[0].monthly_payment).toBe(0);
-    expect(rows[1].sale_label).toBe('Financiado (E + F)');
+    expect(rows[1].sale_label).toBe('Financiamiento');
+    expect(rows[1].sale_kind).toBe('financing');
     expect(rows[1].down_payment_financed).toBe(true);
+    expect(rows[2].sale_label).toBe('Contado en parcialidades');
+    expect(rows[2].sale_kind).toBe('cash_installments');
+    expect(rows[2].sale_type).toBe('cash');
+    expect(rows[2].down_payment_financed).toBe(true);
+  });
+
+  it('cuenta los tres tipos en los KPIs', () => {
+    const kpis = service.computeKpisFromSales([
+      sale({ sale_type: 'cash', down_payment_financed: 0 }),
+      sale({ sale_type: 'cash', down_payment_financed: 0, contract_id: '2' }),
+      sale({ sale_type: 'cash', down_payment_financed: 1, contract_id: '3' }),
+      sale({ sale_type: 'financed', contract_id: '4' }),
+    ] as never);
+
+    expect(kpis.cash_single_count).toBe(2);
+    expect(kpis.cash_installments_count).toBe(1);
+    expect(kpis.financing_count).toBe(1);
+    expect(kpis.cash_single_pct).toBe(50);
+    expect(kpis.cash_installments_pct).toBe(25);
+    expect(kpis.financing_pct).toBe(25);
   });
 });

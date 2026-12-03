@@ -3,7 +3,7 @@ import {
   contractSaleTypeHint,
   contractSaleTypeLabel,
   isCashContract,
-  resolveContractSaleMark,
+  resolveContractSaleKind,
 } from './contract-sale-type.util';
 
 describe('contract sale type', () => {
@@ -13,27 +13,36 @@ describe('contract sale type', () => {
     expect(isCashContract({})).toBe(false);
   });
 
-  it('separa enganche más financiamiento de solo financiamiento', () => {
-    expect(
-      resolveContractSaleMark({ sale_type: 'financed', down_payment_financed: true }),
-    ).toBe('down_payment_and_financing');
-    expect(
-      resolveContractSaleMark({ sale_type: 'financed', down_payment_financed: false }),
-    ).toBe('financing');
-    expect(resolveContractSaleMark({ sale_type: 'cash', down_payment_financed: true })).toBe(
-      'cash',
+  it('clasifica en Pago de contado, Contado en parcialidades y Financiamiento', () => {
+    expect(resolveContractSaleKind({ sale_type: 'cash', down_payment_financed: false })).toBe('cash');
+    expect(resolveContractSaleKind({ sale_type: 'cash' })).toBe('cash');
+    expect(resolveContractSaleKind({ sale_type: 'cash', down_payment_financed: true })).toBe(
+      'cash_installments',
     );
+    expect(resolveContractSaleKind({ sale_type: 'cash', down_payment_financed: 1 })).toBe(
+      'cash_installments',
+    );
+    expect(
+      resolveContractSaleKind({ sale_type: 'financed', down_payment_financed: true }),
+    ).toBe('financing');
+    expect(
+      resolveContractSaleKind({ sale_type: 'financed', down_payment_financed: false }),
+    ).toBe('financing');
+    expect(resolveContractSaleKind({})).toBe('financing');
   });
 
-  it('etiqueta Contado, E + F y F', () => {
-    expect(contractSaleTypeLabel({ sale_type: 'cash' })).toBe('Contado');
+  it('etiqueta con los tres nombres', () => {
+    expect(contractSaleTypeLabel({ sale_type: 'cash' })).toBe('Pago de contado');
+    expect(contractSaleTypeLabel({ sale_type: 'cash', down_payment_financed: true })).toBe(
+      'Contado en parcialidades',
+    );
     expect(
       contractSaleTypeLabel({ sale_type: 'financed', down_payment_financed: true }),
-    ).toBe('Financiado (E + F)');
-    expect(contractSaleTypeHint({ sale_type: 'financed', down_payment_financed: true })).toBe(
-      'Enganche más financiamiento',
+    ).toBe('Financiamiento');
+    expect(contractSaleTypeLabel({ sale_type: 'financed' })).toBe('Financiamiento');
+    expect(contractSaleTypeHint({ sale_type: 'cash', down_payment_financed: true })).toContain(
+      'Enganche en pagos',
     );
-    expect(contractSaleTypeLabel({ sale_type: 'financed' })).toBe('Financiado (F)');
   });
 
   it('un contado no calcula mensualidad aunque tenga meses guardados', () => {

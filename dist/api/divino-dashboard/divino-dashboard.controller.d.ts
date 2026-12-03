@@ -24,6 +24,12 @@ export declare class DivinoDashboardController {
             financed_pct: number;
             cash_count: number;
             financed_count: number;
+            cash_single_count: number;
+            cash_installments_count: number;
+            financing_count: number;
+            cash_single_pct: number;
+            cash_installments_pct: number;
+            financing_pct: number;
             avg_down_payment: number;
             avg_monthly_payment: number;
         } & {

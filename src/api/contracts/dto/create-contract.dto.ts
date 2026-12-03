@@ -51,7 +51,7 @@ export class CreateContractDto {
   @IsNumber()
   total_price: number;
 
-  /** cash = contado. financed = mensualidades. Si se omite, queda financiado. */
+  /** cash = contado (con down_payment_financed: Contado en parcialidades). financed = Financiamiento. Si se omite, queda financiado. */
   @IsOptional()
   @IsIn(['cash', 'financed'])
   sale_type?: 'cash' | 'financed';

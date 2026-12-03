@@ -332,6 +332,22 @@ export declare class PaymentReceiptService {
         sample_html: string;
     }>;
     private fiscalOptions;
+    branding(organizationId: string, contractFiscalId?: string | null): Promise<{
+        organization_name: string;
+        organization_rfc: string;
+        logo_data: string;
+    }>;
+    sendEmail(organizationId: string, payload: {
+        toEmail: string;
+        cc?: string[];
+        subject: string;
+        html: string;
+        attachments?: Array<{
+            filename: string;
+            content: string;
+            content_id?: string;
+        }>;
+    }): Promise<void>;
     private resolveFiscal;
     private loadLogo;
     private sendViaResend;
