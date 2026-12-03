@@ -13,6 +13,7 @@ exports.typeOrmOptions = {
     migrationsRun: false,
     logging: process.env.TYPEORM_LOGGING === 'true',
     timezone: 'local',
+    charset: 'utf8mb4_unicode_ci',
     dateStrings: true,
     entities: [__dirname + '/../entities/**/*.entity.ts', __dirname + '/../entities/**/*.entity.js'],
     migrations: [__dirname + '/migrations/*.{ts,js}'],

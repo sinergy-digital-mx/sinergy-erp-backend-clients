@@ -1,5 +1,9 @@
 # API — WhatsApp (`/api/tenant/whatsapp`)
 
+## 2026-12-02 — Emojis en mensajes (conexión utf8mb4)
+
+El recibo por WhatsApp tronaba con 500 al guardar el mensaje: la conexión de TypeORM usaba el charset por defecto (utf8 de 3 bytes) y el 👋 del saludo daba "Incorrect string value" aunque la columna es utf8mb4. Se fijó `charset: 'utf8mb4_unicode_ci'` en `src/database/typeorm.options.ts` (aplica a toda la app). Comprobado con un INSERT de prueba dentro de una transacción revertida: con utf8 falla, con utf8mb4 pasa.
+
 Envío de mensajes por WhatsApp desde el ERP. Hay **un solo servidor [WAHA](https://waha.devlike.pro/)** compartido y **una sesión por organización**: cada empresa escanea su propio QR y envía con su número. La API key de WAHA vive solo en el backend; el navegador nunca la ve.
 
 ## 2026-12-02 — Recibos de contratos por WhatsApp
