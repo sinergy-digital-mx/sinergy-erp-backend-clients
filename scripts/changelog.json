@@ -4824,6 +4824,16 @@
       "version": "0.0.256",
       "shippedAt": "2026-12-04T11:48:53-08:00",
       "module": "platform"
+    },
+    {
+      "id": "20261204-115232",
+      "at": "2026-12-04T11:52:32-08:00",
+      "scope": "frontend",
+      "message": "Reporte de requerimiento: ya se puede elegir el proveedor y la vista se rediseñó para ver rápido cuánto comprar (tengo, vendí, necesito, compro)",
+      "status": "shipped",
+      "version": "0.0.257",
+      "shippedAt": "2026-12-04T12:23:00-08:00",
+      "module": "inventory"
     }
   ]
 }
