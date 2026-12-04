@@ -9,50 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.108:0.0.108-1794220961444",
-    "version": "0.0.108",
-    "buildId": "0.0.108-1794220961444",
-    "channel": "full",
-    "title": "Versión 0.0.108",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "El botón Información de factura a público en general abre un modal chico, y se cierra con la X, el fondo o Escape.",
-        "module": "billing",
-        "moduleLabel": "Facturación"
-      },
-      {
-        "scope": "frontend",
-        "message": "En factura a público en general, la fila de la orden abre el modal de esa orden de venta. La casilla no lo abre.",
-        "module": "billing",
-        "moduleLabel": "Facturación"
-      },
-      {
-        "scope": "frontend",
-        "message": "En Cuentas por cobrar, el clic en cualquier columna de la fila abre las órdenes de esa razón social.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      }
-    ],
-    "releasedAt": "2026-11-09T10:42:41.444Z"
-  },
-  {
-    "releaseKey": "full:0.0.109:0.0.109-1794246598206",
-    "version": "0.0.109",
-    "buildId": "0.0.109-1794246598206",
-    "channel": "full",
-    "title": "Versión 0.0.109",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Se documentó, a nivel negocio, cómo están hechos cuentas por pagar, cuentas por cobrar y flujo de deuda para replicarlos en otro proyecto.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      }
-    ],
-    "releasedAt": "2026-11-09T17:49:58.206Z"
-  },
-  {
     "releaseKey": "full:0.0.110:0.0.110-1794339186485",
     "version": "0.0.110",
     "buildId": "0.0.110-1794339186485",
@@ -5069,5 +5025,39 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-04T00:45:39.977Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.284:0.0.284-1796356942495",
+    "version": "0.0.284",
+    "buildId": "0.0.284-1796356942495",
+    "channel": "frontend",
+    "title": "Versión 0.0.284",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Anticipo por el total ya no se rechaza: el total de la cotización calcula el IVA sobre la base de cada línea (antes se desviaba centavos con cantidades grandes)",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-04T04:02:22.495Z"
+  },
+  {
+    "releaseKey": "backend:0.0.255:0.0.255-backend-1796356984500",
+    "version": "0.0.255",
+    "buildId": "0.0.255-backend-1796356984500",
+    "channel": "backend",
+    "title": "Versión 0.0.255",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en cotizaciones"
+      }
+    ],
+    "releasedAt": "2026-12-04T04:03:04.500Z"
   }
 ];

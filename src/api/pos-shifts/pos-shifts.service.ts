@@ -689,6 +689,8 @@ export class PosShiftsService {
       discount_unit?: number | string | null;
       iva_unit?: number | string | null;
       ieps_unit?: number | string | null;
+      iva_percentage?: number | string | null;
+      ieps_percentage?: number | string | null;
       custom_description?: string | null;
       product?: { name?: string | null; sku?: string | null } | null;
       product_uom?: { uom?: { name?: string | null } | null } | null;
@@ -698,10 +700,12 @@ export class PosShiftsService {
     return (lines ?? []).map((line) => {
       const quantity = Number(line.quantity) || 0;
       const unitPrice = Number(line.unit_price) || 0;
-      const unitNet = unitPrice
-        - (Number(line.discount_unit) || 0)
-        + (Number(line.iva_unit) || 0)
-        + (Number(line.ieps_unit) || 0);
+      const unitTaxable = unitPrice - (Number(line.discount_unit) || 0);
+      // Con el porcentaje se calcula sobre la base (iva_unit tiene 2 decimales y desvía centavos).
+      const hasRates = line.iva_percentage != null || line.ieps_percentage != null;
+      const unitNet = hasRates
+        ? unitTaxable * (1 + ((Number(line.iva_percentage) || 0) + (Number(line.ieps_percentage) || 0)) / 100)
+        : unitTaxable + (Number(line.iva_unit) || 0) + (Number(line.ieps_unit) || 0);
       return {
         product_name: line.custom_description?.trim() || line.product?.name || 'Producto',
         product_sku: line.product?.sku || '',

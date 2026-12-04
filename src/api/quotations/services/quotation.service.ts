@@ -1455,10 +1455,14 @@ export class QuotationService {
       const qty = Number(detail.quantity);
       const line_subtotal = qty * Number(detail.unit_price);
       const line_discount = qty * Number(detail.discount_unit || 0);
+      const taxable_subtotal = Math.max(line_subtotal - line_discount, 0);
       subtotal += line_subtotal;
       discount_total += line_discount;
-      iva_total += qty * Number(detail.iva_unit || 0);
-      ieps_total += qty * Number(detail.ieps_unit || 0);
+      // IVA/IEPS desde la base de la línea (igual que la orden de venta y el carrito del POS).
+      // iva_unit se guarda con 2 decimales: cantidad × iva_unit se desviaba centavos y el
+      // anticipo "por el total" quedaba arriba del total (p. ej. 20 pies tabla: 403.20 vs 403.27).
+      iva_total += (taxable_subtotal * Number(detail.iva_percentage || 0)) / 100;
+      ieps_total += (taxable_subtotal * Number(detail.ieps_percentage || 0)) / 100;
     }
 
     const globalDiscountAmounts = await this.resolveGlobalDiscountAmounts(

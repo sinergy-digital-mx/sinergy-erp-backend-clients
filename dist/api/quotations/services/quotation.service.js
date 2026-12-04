@@ -983,10 +983,11 @@ let QuotationService = class QuotationService {
             const qty = Number(detail.quantity);
             const line_subtotal = qty * Number(detail.unit_price);
             const line_discount = qty * Number(detail.discount_unit || 0);
+            const taxable_subtotal = Math.max(line_subtotal - line_discount, 0);
             subtotal += line_subtotal;
             discount_total += line_discount;
-            iva_total += qty * Number(detail.iva_unit || 0);
-            ieps_total += qty * Number(detail.ieps_unit || 0);
+            iva_total += (taxable_subtotal * Number(detail.iva_percentage || 0)) / 100;
+            ieps_total += (taxable_subtotal * Number(detail.ieps_percentage || 0)) / 100;
         }
         const globalDiscountAmounts = await this.resolveGlobalDiscountAmounts(tenantId, globalDiscountId, subtotal - discount_total);
         quotation.subtotal = Number(subtotal.toFixed(2));

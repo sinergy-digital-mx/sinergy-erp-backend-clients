@@ -1,5 +1,9 @@
 # UI — Anticipo, cobro al convertir y reversas
 
+## 2026-12-03 — Total de la cotización sin desvío de centavos
+
+`recomputeTotals` sumaba IVA/IEPS como cantidad × `iva_unit`, y `iva_unit` se guarda con 2 decimales. Con cantidades grandes el total quedaba centavos abajo del carrito (20 pies tabla a $18.67 con IVA 8%: 403.20 vs 403.27) y el anticipo "por el total" se rechazaba. No dependía de la existencia. Ahora el impuesto sale de la base de la línea × porcentaje, igual que la orden de venta y el POS. Las líneas que muestra caja (`mapCajaLines`) usan el mismo cálculo. Las cotizaciones ya guardadas conservan su total.
+
 ## 2026-12-03 — Mensaje del monto de anticipo con cifras
 
 `applyAdvanceRequest` separa los dos errores: "El anticipo debe ser mayor a 0" y "El anticipo ($X) no puede pasar el total de la cotización ($Y)". En el segundo deja en el log del servidor subtotal, IVA y descuento para ver de dónde sale la diferencia (reportado al pedir anticipo con material sin existencia).

@@ -71,6 +71,7 @@ No hay solicitudes pendientes de deploy.
 #### Versión 0.0.255 · 2 dic
 
 - Contratos · Los contratos nuevos inician en dólares y toman la moneda del lote.
+- POS Ventas · Anticipo por el total ya no se rechaza: el total de la cotización calcula el IVA sobre la base de cada línea (antes se desviaba centavos con cantidades grandes)
 
 #### Versión 0.0.254 · 2 dic
 

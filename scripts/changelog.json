@@ -4804,6 +4804,16 @@
       "version": "0.0.254",
       "shippedAt": "2026-12-03T16:46:05-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261203-192719",
+      "at": "2026-12-03T19:27:19-08:00",
+      "scope": "backend",
+      "message": "Anticipo por el total ya no se rechaza: el total de la cotización calcula el IVA sobre la base de cada línea (antes se desviaba centavos con cantidades grandes)",
+      "status": "shipped",
+      "version": "0.0.255",
+      "shippedAt": "2026-12-03T20:03:29-08:00",
+      "module": "pos"
     }
   ]
 }
