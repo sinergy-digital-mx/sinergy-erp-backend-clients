@@ -61,6 +61,7 @@ No hay solicitudes pendientes de deploy.
 #### Versión 0.0.259 · 2 dic
 
 - POS Ventas · En la lista del POS se agrega el producto tocando la tarjeta, sin botón.
+- POS Caja · Cajeros y vendedores de terminal ya ven el botón para instalar la impresora (QZ Tray) en el menú
 
 #### Versión 0.0.258 · 2 dic
 

@@ -4844,6 +4844,16 @@
       "version": "0.0.258",
       "shippedAt": "2026-12-04T12:55:41-08:00",
       "module": "platform"
+    },
+    {
+      "id": "20261204-135109",
+      "at": "2026-12-04T13:51:09-08:00",
+      "scope": "frontend",
+      "message": "Cajeros y vendedores de terminal ya ven el botón para instalar la impresora (QZ Tray) en el menú",
+      "status": "shipped",
+      "version": "0.0.259",
+      "shippedAt": "2026-12-04T14:01:11-08:00",
+      "module": "pos-cash"
     }
   ]
 }

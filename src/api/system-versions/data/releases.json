@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.116:0.0.116-1794422223070",
-    "version": "0.0.116",
-    "buildId": "0.0.116-1794422223070",
-    "channel": "full",
-    "title": "Versión 0.0.116",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Órdenes de venta y de compra aceptan una nota por producto: se ve debajo del nombre y sale en el PDF.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-11-11T18:37:03.070Z"
-  },
-  {
-    "releaseKey": "full:0.0.117:0.0.117-1794461758914",
-    "version": "0.0.117",
-    "buildId": "0.0.117-1794461758914",
-    "channel": "full",
-    "title": "Versión 0.0.117",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-11-12T05:35:58.914Z"
-  },
-  {
     "releaseKey": "full:0.0.118:0.0.118-1794523986293",
     "version": "0.0.118",
     "buildId": "0.0.118-1794523986293",
@@ -5004,5 +4974,35 @@
       }
     ],
     "releasedAt": "2026-12-04T20:53:57.362Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.288:0.0.288-1796421478454",
+    "version": "0.0.288",
+    "buildId": "0.0.288-1796421478454",
+    "channel": "frontend",
+    "title": "Versión 0.0.288",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Cajeros y vendedores de terminal ya ven el botón para instalar la impresora (QZ Tray) en el menú",
+        "module": "pos-cash",
+        "moduleLabel": "POS Caja"
+      }
+    ],
+    "releasedAt": "2026-12-04T21:57:58.454Z"
+  },
+  {
+    "releaseKey": "backend:0.0.259:0.0.259-backend-1796421551913",
+    "version": "0.0.259",
+    "buildId": "0.0.259-backend-1796421551913",
+    "channel": "backend",
+    "title": "Versión 0.0.259",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-04T21:59:11.913Z"
   }
 ]
