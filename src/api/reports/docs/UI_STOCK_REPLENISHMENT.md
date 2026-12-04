@@ -4,6 +4,11 @@
 
 Módulo de requerimiento de compra. Solo está habilitado para Madereria Zona Norte. El menú se llama **Reporte de requerimiento** y abre las existencias por proveedor, con mínimos y máximos calculados desde las ventas.
 
+## 2026-12-04 — Razón social y proveedor opcional
+
+- Nuevo `GET /api/tenant/reporte-requerimiento/companies`: razones sociales de la organización.
+- `GET /api/tenant/reporte-requerimiento` recibe `fiscal_configuration_id` (sucursales de esa razón social, existencia de sus almacenes y ventas con esa razón social) y `vendor_id` ahora es opcional: sin proveedor entran todos los productos con costo de proveedor, sin los que no tienen existencia ni venta. Cada fila trae `vendor_name`; la respuesta trae `company` y `vendor` puede ser null.
+
 ---
 
 ## 1. Menú

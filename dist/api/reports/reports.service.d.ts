@@ -8,6 +8,11 @@ export interface StockReplenishmentVendorOption {
     rfc: string | null;
     product_count: number;
 }
+export interface StockReplenishmentCompanyOption {
+    id: string;
+    razon_social: string;
+    rfc: string | null;
+}
 export interface StockReplenishmentBranchColumn {
     id: string;
     name: string;
@@ -24,6 +29,7 @@ export interface StockReplenishmentRow {
     external_sku: string | null;
     name: string;
     uom_name: string | null;
+    vendor_name: string | null;
     branches: StockReplenishmentBranchCell[];
     on_hand: number;
     sold_qty: number;
@@ -50,7 +56,8 @@ export interface StockReplenishmentReport {
         id: string;
         legal_name: string;
         rfc: string | null;
-    };
+    } | null;
+    company: StockReplenishmentCompanyOption | null;
     period_days: number;
     cover_days: number;
     safety_days: number;
@@ -72,10 +79,14 @@ export declare class ReportsService {
     private readonly dataSource;
     private readonly exchangeRateService;
     constructor(dataSource: DataSource, exchangeRateService: ExchangeRateService);
+    listCompanies(tenantId: string): Promise<{
+        companies: StockReplenishmentCompanyOption[];
+    }>;
     listVendors(tenantId: string): Promise<{
         vendors: StockReplenishmentVendorOption[];
     }>;
     getStockReplenishment(tenantId: string, query: QueryStockReplenishmentDto): Promise<StockReplenishmentReport>;
+    private findCompany;
     private findVendor;
     private loadVendorProducts;
     private loadStock;

@@ -14,6 +14,13 @@ import { ReportsService } from './reports.service';
 export class ReportsController {
   constructor(private readonly reportsService: ReportsService) {}
 
+  @Get('companies')
+  @RequirePermission(REPORTS_ENTITY_CODE, 'Read')
+  @ApiOperation({ summary: 'Razones sociales de la organización para el reporte' })
+  listCompanies(@Req() req: { user: { tenant_id: string } }) {
+    return this.reportsService.listCompanies(req.user.tenant_id);
+  }
+
   @Get('vendors')
   @RequirePermission(REPORTS_ENTITY_CODE, 'Read')
   @ApiOperation({

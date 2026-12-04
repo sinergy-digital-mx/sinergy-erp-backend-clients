@@ -4864,6 +4864,16 @@
       "version": "0.0.260",
       "shippedAt": "2026-12-04T14:18:47-08:00",
       "module": "pos-cash"
+    },
+    {
+      "id": "20261204-144958",
+      "at": "2026-12-04T14:49:58-08:00",
+      "scope": "both",
+      "message": "Reporte de requerimiento por razón social: eliges la empresa, el proveedor es opcional (todos por defecto) y los filtros quedan compactos en una línea",
+      "status": "shipped",
+      "version": "0.0.261",
+      "shippedAt": "2026-12-04T14:58:03-08:00",
+      "module": "inventory"
     }
   ]
 }

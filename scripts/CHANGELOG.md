@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.261 · 4 dic
+
+- Inventario · Reporte de requerimiento por razón social: eliges la empresa, el proveedor es opcional (todos por defecto) y los filtros quedan compactos en una línea
+
 #### Versión 0.0.257 · 4 dic
 
 - Inventario · Reporte de requerimiento: ya se puede elegir el proveedor y la vista se rediseñó para ver rápido cuánto comprar (tengo, vendí, necesito, compro)

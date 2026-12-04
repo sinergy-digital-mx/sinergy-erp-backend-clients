@@ -5,8 +5,15 @@ export const STOCK_PERIOD_DAY_OPTIONS = [30, 60, 90] as const;
 export const STOCK_COVER_DAY_OPTIONS = [15, 30, 45, 60] as const;
 
 export class QueryStockReplenishmentDto {
+  /** Razón social que compra (nuestra empresa): limita sucursales, existencias y ventas. */
+  @IsOptional()
   @IsUUID()
-  vendor_id: string;
+  fiscal_configuration_id?: string;
+
+  /** Proveedor opcional. Sin proveedor entran todos los productos con costo de proveedor. */
+  @IsOptional()
+  @IsUUID()
+  vendor_id?: string;
 
   @IsOptional()
   @Type(() => Number)

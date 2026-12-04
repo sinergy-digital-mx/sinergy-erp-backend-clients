@@ -23,6 +23,12 @@ export interface StockReplenishmentVendorOption {
   product_count: number;
 }
 
+export interface StockReplenishmentCompanyOption {
+  id: string;
+  razon_social: string;
+  rfc: string | null;
+}
+
 export interface StockReplenishmentBranchColumn {
   id: string;
   name: string;
@@ -41,6 +47,7 @@ export interface StockReplenishmentRow {
   external_sku: string | null;
   name: string;
   uom_name: string | null;
+  vendor_name: string | null;
   branches: StockReplenishmentBranchCell[];
   on_hand: number;
   sold_qty: number;
@@ -64,7 +71,8 @@ export interface StockReplenishmentRow {
 }
 
 export interface StockReplenishmentReport {
-  vendor: { id: string; legal_name: string; rfc: string | null };
+  vendor: { id: string; legal_name: string; rfc: string | null } | null;
+  company: StockReplenishmentCompanyOption | null;
   period_days: number;
   cover_days: number;
   safety_days: number;
@@ -100,6 +108,7 @@ type VendorProductRow = {
   currency: string | null;
   is_base: boolean | number | string | null;
   uom_name: string | null;
+  vendor_name: string | null;
   updated_at: Date | string | null;
 };
 
@@ -111,6 +120,7 @@ type VendorProduct = {
   cost: number | null;
   currency: string | null;
   uom_name: string | null;
+  vendor_name: string | null;
 };
 
 type StockRow = {
@@ -151,12 +161,29 @@ type SalesWindow = {
   prevFrom: Date;
 };
 
-const VENDOR_PRODUCTS_SQL = `
-  SELECT DISTINCT pvc.product_id
-  FROM product_vendor_costs pvc
-  INNER JOIN products p ON p.id = pvc.product_id
-  WHERE pvc.vendor_id = ? AND p.tenant_id = ? AND p.is_active = 1
-`;
+/** Productos del reporte: los de un proveedor o, sin proveedor, todos los que tienen costo de proveedor. */
+function productScope(tenantId: string, vendorId: string | null): { sql: string; params: string[] } {
+  return vendorId
+    ? {
+        sql: `SELECT DISTINCT pvc.product_id FROM product_vendor_costs pvc
+               INNER JOIN products p ON p.id = pvc.product_id
+               WHERE pvc.vendor_id = ? AND p.tenant_id = ? AND p.is_active = 1`,
+        params: [vendorId, tenantId],
+      }
+    : {
+        sql: `SELECT DISTINCT pvc.product_id FROM product_vendor_costs pvc
+               INNER JOIN products p ON p.id = pvc.product_id
+               WHERE p.tenant_id = ? AND p.is_active = 1`,
+        params: [tenantId],
+      };
+}
+
+const VENDOR_NAME_SQL = `COALESCE(
+  NULLIF(TRIM(v.razon_social), ''),
+  NULLIF(TRIM(v.legal_name), ''),
+  NULLIF(TRIM(v.company_name), ''),
+  v.name
+)`;
 
 const SOLD_QTY_SQL = `
   CASE
@@ -186,6 +213,23 @@ export class ReportsService {
     private readonly dataSource: DataSource,
     private readonly exchangeRateService: ExchangeRateService,
   ) {}
+
+  /** Razones sociales de la organización (quién compra). */
+  async listCompanies(tenantId: string): Promise<{ companies: StockReplenishmentCompanyOption[] }> {
+    const rows: Array<{ id: string; razon_social: string | null; rfc: string | null; status: string | null }> =
+      await this.dataSource.query(
+        `SELECT id, razon_social, rfc, status FROM fiscal_configurations WHERE tenant_id = ? ORDER BY razon_social ASC`,
+        [tenantId],
+      );
+    const active = rows.filter((row) => (row.status ?? 'active') === 'active');
+    return {
+      companies: (active.length ? active : rows).map((row) => ({
+        id: row.id,
+        razon_social: row.razon_social?.trim() || 'Sin razón social',
+        rfc: row.rfc,
+      })),
+    };
+  }
 
   async listVendors(tenantId: string): Promise<{ vendors: StockReplenishmentVendorOption[] }> {
     const rows: VendorRow[] = await this.dataSource.query(
@@ -227,16 +271,21 @@ export class ReportsService {
     const periodDays = query.period_days ?? 30;
     const coverDays = query.cover_days ?? 30;
     const safetyDays = safetyDaysFor(coverDays);
-    const vendor = await this.findVendor(tenantId, query.vendor_id);
+    const vendor = query.vendor_id ? await this.findVendor(tenantId, query.vendor_id) : null;
+    const company = query.fiscal_configuration_id
+      ? await this.findCompany(tenantId, query.fiscal_configuration_id)
+      : null;
+    const vendorId = vendor?.id ?? null;
+    const companyId = company?.id ?? null;
     const window = resolveWindows(periodDays);
     const exchangeRate = await this.readExchangeRate(tenantId);
 
     const [costRows, stockRows, saleRows, priceRows, branchRows] = await Promise.all([
-      this.loadVendorProducts(tenantId, vendor.id),
-      this.loadStock(tenantId, vendor.id),
-      this.loadSales(tenantId, vendor.id, window),
-      this.loadListPrices(tenantId, vendor.id),
-      this.loadBranches(tenantId),
+      this.loadVendorProducts(tenantId, vendorId),
+      this.loadStock(tenantId, vendorId, companyId),
+      this.loadSales(tenantId, vendorId, companyId, window),
+      this.loadListPrices(tenantId, vendorId),
+      this.loadBranches(tenantId, companyId),
     ]);
 
     const products = pickVendorProducts(costRows);
@@ -295,6 +344,7 @@ export class ReportsService {
         external_sku: product.external_sku,
         name: product.name,
         uom_name: product.uom_name,
+        vendor_name: product.vendor_name,
         branches: cells,
         on_hand: roundMoney(onHand, 3),
         sold_qty: roundMoney(soldQty, 3),
@@ -323,6 +373,14 @@ export class ReportsService {
       };
     });
 
+    // Sin proveedor (todos): fuera lo que no tiene existencia ni venta en esta razón social.
+    if (!vendor) {
+      for (let i = rows.length - 1; i >= 0; i--) {
+        const row = rows[i];
+        if (row.on_hand === 0 && row.sold_qty === 0 && row.previous_sold_qty === 0) rows.splice(i, 1);
+      }
+    }
+
     rows.sort((a, b) => {
       const rank = STATUS_RANK[a.status] - STATUS_RANK[b.status];
       if (rank !== 0) {
@@ -332,11 +390,8 @@ export class ReportsService {
     });
 
     return {
-      vendor: {
-        id: vendor.id,
-        legal_name: vendor.legal_name,
-        rfc: vendor.rfc,
-      },
+      vendor: vendor ? { id: vendor.id, legal_name: vendor.legal_name, rfc: vendor.rfc } : null,
+      company,
       period_days: periodDays,
       cover_days: coverDays,
       safety_days: safetyDays,
@@ -354,6 +409,21 @@ export class ReportsService {
         no_movement_count: rows.filter((row) => row.status === 'no_movement').length,
       },
     };
+  }
+
+  private async findCompany(
+    tenantId: string,
+    companyId: string,
+  ): Promise<StockReplenishmentCompanyOption> {
+    const rows: Array<{ id: string; razon_social: string | null; rfc: string | null }> = await this.dataSource.query(
+      `SELECT id, razon_social, rfc FROM fiscal_configurations WHERE id = ? AND tenant_id = ? LIMIT 1`,
+      [companyId, tenantId],
+    );
+    const row = rows[0];
+    if (!row) {
+      throw new NotFoundException('Razón social no encontrada.');
+    }
+    return { id: row.id, razon_social: row.razon_social?.trim() || 'Sin razón social', rfc: row.rfc };
   }
 
   private async findVendor(
@@ -390,7 +460,7 @@ export class ReportsService {
     };
   }
 
-  private loadVendorProducts(tenantId: string, vendorId: string): Promise<VendorProductRow[]> {
+  private loadVendorProducts(tenantId: string, vendorId: string | null): Promise<VendorProductRow[]> {
     return this.dataSource.query(
       `
         SELECT
@@ -402,18 +472,22 @@ export class ReportsService {
           pvc.currency AS currency,
           pu.is_base AS is_base,
           u.name AS uom_name,
+          ${VENDOR_NAME_SQL} AS vendor_name,
           pvc.updated_at AS updated_at
         FROM products p
-        INNER JOIN product_vendor_costs pvc ON pvc.product_id = p.id AND pvc.vendor_id = ?
+        INNER JOIN product_vendor_costs pvc ON pvc.product_id = p.id
+        LEFT JOIN vendors v ON v.id = pvc.vendor_id
         LEFT JOIN product_uoms pu ON pu.id = pvc.product_uom_id
         LEFT JOIN uom_catalog u ON u.id = pu.uom_catalog_id
         WHERE p.tenant_id = ? AND p.is_active = 1
+          ${vendorId ? 'AND pvc.vendor_id = ?' : ''}
       `,
-      [vendorId, tenantId],
+      vendorId ? [tenantId, vendorId] : [tenantId],
     );
   }
 
-  private loadStock(tenantId: string, vendorId: string): Promise<StockRow[]> {
+  private loadStock(tenantId: string, vendorId: string | null, companyId: string | null): Promise<StockRow[]> {
+    const scope = productScope(tenantId, vendorId);
     return this.dataSource.query(
       `
         SELECT
@@ -423,18 +497,21 @@ export class ReportsService {
         FROM inv_s_batches b
         INNER JOIN warehouses w ON w.id = b.warehouse_id
         WHERE b.tenant_id = ?
-          AND b.product_id IN (${VENDOR_PRODUCTS_SQL})
+          AND b.product_id IN (${scope.sql})
+          ${companyId ? 'AND w.billing_branch_id IN (SELECT bb.id FROM billing_branches bb WHERE bb.fiscal_configuration_id = ?)' : ''}
         GROUP BY b.product_id, COALESCE(w.billing_branch_id, 'none')
       `,
-      [tenantId, vendorId, tenantId],
+      [tenantId, ...scope.params, ...(companyId ? [companyId] : [])],
     );
   }
 
   private loadSales(
     tenantId: string,
-    vendorId: string,
+    vendorId: string | null,
+    companyId: string | null,
     window: SalesWindow,
   ): Promise<SaleRow[]> {
+    const scope = productScope(tenantId, vendorId);
     return this.dataSource.query(
       `
         SELECT
@@ -450,7 +527,8 @@ export class ReportsService {
           AND so.general_status = 'Surtida'
           AND so.created_at >= ?
           AND so.created_at <= ?
-          AND d.product_id IN (${VENDOR_PRODUCTS_SQL})
+          AND d.product_id IN (${scope.sql})
+          ${companyId ? 'AND so.fiscal_configuration_id = ?' : ''}
         GROUP BY d.product_id, ${SALE_BRANCH_SQL}
       `,
       [
@@ -463,35 +541,37 @@ export class ReportsService {
         tenantId,
         window.prevFrom,
         window.dateTo,
-        vendorId,
-        tenantId,
+        ...scope.params,
+        ...(companyId ? [companyId] : []),
       ],
     );
   }
 
-  private loadListPrices(tenantId: string, vendorId: string): Promise<ListPriceRow[]> {
+  private loadListPrices(tenantId: string, vendorId: string | null): Promise<ListPriceRow[]> {
+    const scope = productScope(tenantId, vendorId);
     return this.dataSource.query(
       `
         SELECT pp.product_id AS product_id, AVG(pp.price) AS price
         FROM product_prices pp
         INNER JOIN product_uoms pu ON pu.id = pp.product_uom_id AND pu.is_base = 1
-        WHERE pp.product_id IN (${VENDOR_PRODUCTS_SQL})
+        WHERE pp.product_id IN (${scope.sql})
         GROUP BY pp.product_id
       `,
-      [vendorId, tenantId],
+      scope.params,
     );
   }
 
-  private loadBranches(tenantId: string): Promise<BranchRow[]> {
+  private loadBranches(tenantId: string, companyId: string | null): Promise<BranchRow[]> {
     return this.dataSource.query(
       `
         SELECT bb.id AS id, bb.code AS code, bb.status AS status
         FROM billing_branches bb
         INNER JOIN fiscal_configurations fc ON fc.id = bb.fiscal_configuration_id
         WHERE fc.tenant_id = ?
+          ${companyId ? 'AND fc.id = ?' : ''}
         ORDER BY bb.code ASC
       `,
-      [tenantId],
+      companyId ? [tenantId, companyId] : [tenantId],
     );
   }
 
@@ -539,6 +619,7 @@ function pickVendorProducts(rows: VendorProductRow[]): VendorProduct[] {
       cost: chosen.cost == null ? null : toNumber(chosen.cost),
       currency: chosen.currency,
       uom_name: chosen.uom_name,
+      vendor_name: chosen.vendor_name ?? null,
     });
   }
   return products;

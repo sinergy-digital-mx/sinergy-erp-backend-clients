@@ -15,12 +15,19 @@ const class_validator_1 = require("class-validator");
 exports.STOCK_PERIOD_DAY_OPTIONS = [30, 60, 90];
 exports.STOCK_COVER_DAY_OPTIONS = [15, 30, 45, 60];
 class QueryStockReplenishmentDto {
+    fiscal_configuration_id;
     vendor_id;
     period_days;
     cover_days;
 }
 exports.QueryStockReplenishmentDto = QueryStockReplenishmentDto;
 __decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], QueryStockReplenishmentDto.prototype, "fiscal_configuration_id", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], QueryStockReplenishmentDto.prototype, "vendor_id", void 0);

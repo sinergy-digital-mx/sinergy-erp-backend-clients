@@ -26,6 +26,9 @@ let ReportsController = class ReportsController {
     constructor(reportsService) {
         this.reportsService = reportsService;
     }
+    listCompanies(req) {
+        return this.reportsService.listCompanies(req.user.tenant_id);
+    }
     listVendors(req) {
         return this.reportsService.listVendors(req.user.tenant_id);
     }
@@ -34,6 +37,15 @@ let ReportsController = class ReportsController {
     }
 };
 exports.ReportsController = ReportsController;
+__decorate([
+    (0, common_1.Get)('companies'),
+    (0, require_permissions_decorator_1.RequirePermission)(reports_constants_1.REPORTS_ENTITY_CODE, 'Read'),
+    (0, swagger_1.ApiOperation)({ summary: 'Razones sociales de la organización para el reporte' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], ReportsController.prototype, "listCompanies", null);
 __decorate([
     (0, common_1.Get)('vendors'),
     (0, require_permissions_decorator_1.RequirePermission)(reports_constants_1.REPORTS_ENTITY_CODE, 'Read'),

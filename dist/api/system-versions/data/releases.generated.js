@@ -3,72 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "full:0.0.125:0.0.125-1795143276051",
-        "version": "0.0.125",
-        "buildId": "0.0.125-1795143276051",
-        "channel": "full",
-        "title": "Versión 0.0.125",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Se configuró el punto de venta de verdulería en la sucursal TIJ-1: terminal de ventas, terminal de caja y vendedor de prueba con código 1001, con el rol de madería.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "Rutas de reparto por organización, apagadas hasta activarlas. La orden hereda la ruta del cliente, pide fecha tentativa solo si requiere envío, y lo mismo aplica en el alta admin, POS Ventas y POS Caja.",
-                "module": "pos-cash",
-                "moduleLabel": "POS Caja"
-            },
-            {
-                "scope": "frontend",
-                "message": "En la configuración del alta de órdenes, el valor por defecto de la fecha solo ofrecía Hoy y se cortaba si había un día fijo. Quedó la opción Fecha fija y se muestra el día guardado.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "Etiqueta Contado o Financiado (E+F o F). Los que no tienen pagos de contrato quedan de contado, sin mensualidad. El alta va por pasos y, en contado, no pide enganche ni calendario; los abonos siguen en Enganche.",
-                "module": "contracts",
-                "moduleLabel": "Contratos"
-            },
-            {
-                "scope": "frontend",
-                "message": "Dashboard Divino: Contado vs financiado usa el tipo de venta y al clic abre los contratos del periodo.",
-                "module": "contracts",
-                "moduleLabel": "Contratos"
-            },
-            {
-                "scope": "frontend",
-                "message": "Pantalla de métricas por mes. Muestra lo que deberían entrar las mensualidades, lo ya cobrado, lo que falta y, aparte, los atrasos de meses anteriores.",
-                "module": "contracts",
-                "moduleLabel": "Contratos"
-            },
-            {
-                "scope": "frontend",
-                "message": "Build de contratos: el saldo de contado se deshabilita con el tipo que espera el input, y se cerró la función de logística en la orden de venta.",
-                "module": "contracts",
-                "moduleLabel": "Contratos"
-            }
-        ],
-        "releasedAt": "2026-11-20T02:54:36.051Z"
-    },
-    {
-        "releaseKey": "full:0.0.126:0.0.126-1795143362226",
-        "version": "0.0.126",
-        "buildId": "0.0.126-1795143362226",
-        "channel": "full",
-        "title": "Versión 0.0.126",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-11-20T02:56:02.226Z"
-    },
-    {
         "releaseKey": "full:0.0.127:0.0.127-1795144067327",
         "version": "0.0.127",
         "buildId": "0.0.127-1795144067327",
@@ -4979,6 +4913,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-04T22:18:18.971Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.290:0.0.290-1796425019338",
+        "version": "0.0.290",
+        "buildId": "0.0.290-1796425019338",
+        "channel": "frontend",
+        "title": "Versión 0.0.290",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Reporte de requerimiento por razón social: eliges la empresa, el proveedor es opcional (todos por defecto) y los filtros quedan compactos en una línea",
+                "module": "inventory",
+                "moduleLabel": "Inventario"
+            }
+        ],
+        "releasedAt": "2026-12-04T22:56:59.338Z"
+    },
+    {
+        "releaseKey": "backend:0.0.261:0.0.261-backend-1796425057339",
+        "version": "0.0.261",
+        "buildId": "0.0.261-backend-1796425057339",
+        "channel": "backend",
+        "title": "Versión 0.0.261",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en reports"
+            }
+        ],
+        "releasedAt": "2026-12-04T22:57:37.339Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
