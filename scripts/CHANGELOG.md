@@ -57,6 +57,7 @@ No hay solicitudes pendientes de deploy.
 
 - Clientes · Detalle de cliente en celular tipo app: barra superior, editar como ícono y botones Llamar, WhatsApp y Correo.
 - WhatsApp · Se corrigió el error al enviar recibos por WhatsApp.
+- POS Caja · Al imprimir sin impresora configurada, la caja la elige sola si hay una o abre el selector, en vez de solo mostrar el aviso
 
 #### Versión 0.0.259 · 2 dic
 

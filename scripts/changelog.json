@@ -4854,6 +4854,16 @@
       "version": "0.0.259",
       "shippedAt": "2026-12-04T14:01:11-08:00",
       "module": "pos-cash"
+    },
+    {
+      "id": "20261204-141348",
+      "at": "2026-12-04T14:13:48-08:00",
+      "scope": "frontend",
+      "message": "Al imprimir sin impresora configurada, la caja la elige sola si hay una o abre el selector, en vez de solo mostrar el aviso",
+      "status": "shipped",
+      "version": "0.0.260",
+      "shippedAt": "2026-12-04T14:18:47-08:00",
+      "module": "pos-cash"
     }
   ]
 }

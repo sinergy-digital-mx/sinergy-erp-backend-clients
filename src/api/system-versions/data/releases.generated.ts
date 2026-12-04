@@ -9,64 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.118:0.0.118-1794523986293",
-    "version": "0.0.118",
-    "buildId": "0.0.118-1794523986293",
-    "channel": "full",
-    "title": "Versión 0.0.118",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cambios en accesos y permisos"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en ventas"
-      }
-    ],
-    "releasedAt": "2026-11-12T22:53:06.293Z"
-  },
-  {
-    "releaseKey": "full:0.0.119:0.0.119-1794526556835",
-    "version": "0.0.119",
-    "buildId": "0.0.119-1794526556835",
-    "channel": "full",
-    "title": "Versión 0.0.119",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Configuración del alta de órdenes de venta por organización: visibilidad, obligatoriedad y valores por defecto. Sucursal oculta o única se asigna sola. El modal mantiene altura fija y mesa de control y envío pasan a interruptores.",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      },
-      {
-        "scope": "backend",
-        "message": "El guardado de la configuración de alta de órdenes no compilaba: el permiso se validaba con un solo argumento. Quedó la llamada con entidad sales_orders y acción Update.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Se pidió que CEDIS Ensenada Alfredo Pérez y CEDIS Tijuana Rene Rangel vean choferes al crear envíos; el rol CEDIS no lista usuarios, y el alta ahora carga los choferes con el permiso de envíos.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      },
-      {
-        "scope": "frontend",
-        "message": "Importaciones Omar Moreno de Maderería no veía proveedores aunque tenía Ver proveedores: el menú acepta ese permiso y vendor/vendors cuentan como la misma entidad.",
-        "module": "vendors",
-        "moduleLabel": "Proveedores"
-      },
-      {
-        "scope": "frontend",
-        "message": "Al deshabilitar un producto repetido desde el tab Detalles se avisa si tiene inventario y se da de baja; el catálogo se puede filtrar por activos o deshabilitados.",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      }
-    ],
-    "releasedAt": "2026-11-12T23:35:56.835Z"
-  },
-  {
     "releaseKey": "full:0.0.125:0.0.125-1795143276051",
     "version": "0.0.125",
     "buildId": "0.0.125-1795143276051",
@@ -5013,5 +4955,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-04T21:59:11.913Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.289:0.0.289-1796422656050",
+    "version": "0.0.289",
+    "buildId": "0.0.289-1796422656050",
+    "channel": "frontend",
+    "title": "Versión 0.0.289",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Al imprimir sin impresora configurada, la caja la elige sola si hay una o abre el selector, en vez de solo mostrar el aviso",
+        "module": "pos-cash",
+        "moduleLabel": "POS Caja"
+      }
+    ],
+    "releasedAt": "2026-12-04T22:17:36.050Z"
+  },
+  {
+    "releaseKey": "backend:0.0.260:0.0.260-backend-1796422698971",
+    "version": "0.0.260",
+    "buildId": "0.0.260-backend-1796422698971",
+    "channel": "backend",
+    "title": "Versión 0.0.260",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-04T22:18:18.971Z"
   }
 ];
