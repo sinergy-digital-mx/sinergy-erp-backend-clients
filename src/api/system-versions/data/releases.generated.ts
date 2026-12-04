@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.127:0.0.127-1795144067327",
-    "version": "0.0.127",
-    "buildId": "0.0.127-1795144067327",
-    "channel": "full",
-    "title": "Versión 0.0.127",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Métricas de contratos: el ingreso del mes ya no falla por la collation, y el listado solo tiene el enlace Métricas, sin repetir Contratos.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      }
-    ],
-    "releasedAt": "2026-11-20T03:07:47.327Z"
-  },
-  {
-    "releaseKey": "frontend:0.0.128:0.0.128-1795145033907",
-    "version": "0.0.128",
-    "buildId": "0.0.128-1795145033907",
-    "channel": "frontend",
-    "title": "Versión 0.0.128",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cambios en contratos"
-      }
-    ],
-    "releasedAt": "2026-11-20T03:23:53.907Z"
-  },
-  {
     "releaseKey": "full:0.0.129:0.0.129-1795145462568",
     "version": "0.0.129",
     "buildId": "0.0.129-1795145462568",
@@ -4949,5 +4919,41 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-04T22:57:37.339Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.291:0.0.291-1796426524049",
+    "version": "0.0.291",
+    "buildId": "0.0.291-1796426524049",
+    "channel": "frontend",
+    "title": "Versión 0.0.291",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "La ventana de Impresoras de caja ya sale centrada",
+        "module": "pos-cash",
+        "moduleLabel": "POS Caja"
+      },
+      {
+        "scope": "frontend",
+        "message": "Ventana de impresoras rediseñada: lista grande con buscador, asignar Ticket/Factura por fila, etiquetas térmica/virtual, impresión de prueba y pasos de soporte si QZ no responde.",
+        "module": "pos-cash",
+        "moduleLabel": "POS Caja"
+      }
+    ],
+    "releasedAt": "2026-12-04T23:22:04.049Z"
+  },
+  {
+    "releaseKey": "backend:0.0.262:0.0.262-backend-1796426557836",
+    "version": "0.0.262",
+    "buildId": "0.0.262-backend-1796426557836",
+    "channel": "backend",
+    "title": "Versión 0.0.262",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-04T23:22:37.836Z"
   }
 ];

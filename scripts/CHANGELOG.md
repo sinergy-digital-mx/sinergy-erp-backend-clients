@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.262 · 4 dic
+
+- POS Caja · La ventana de Impresoras de caja ya sale centrada
+- POS Caja · Ventana de impresoras rediseñada: lista grande con buscador, asignar Ticket/Factura por fila, etiquetas térmica/virtual, impresión de prueba y pasos de soporte si QZ no responde.
+
 #### Versión 0.0.261 · 4 dic
 
 - Inventario · Reporte de requerimiento por razón social: eliges la empresa, el proveedor es opcional (todos por defecto) y los filtros quedan compactos en una línea
