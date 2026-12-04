@@ -66,6 +66,7 @@ No hay solicitudes pendientes de deploy.
 
 - Plataforma · El inicio de sesión en celular ya no brinca ni se traba al tocar el correo.
 - Órdenes de venta · Encabezado del detalle de orden de venta más limpio en celular y botón Agregar compacto.
+- Plataforma · IPhone con iOS 26 (app instalada): la pantalla ya llega hasta abajo, sin la franja gris
 
 #### Versión 0.0.256 · 2 dic
 

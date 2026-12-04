@@ -1,67 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.114:0.0.114-1794348994737",
-    "version": "0.0.114",
-    "buildId": "0.0.114-1794348994737",
-    "channel": "full",
-    "title": "Versión 0.0.114",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Órdenes de venta, compras y cotizaciones también abren con la sucursal principal del usuario seleccionada.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "En transferencias de inventario el listado solo muestra Ver detalle; recibir, cancelar, crear envío y PDF quedan dentro del detalle.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-11-10T22:16:34.737Z"
-  },
-  {
-    "releaseKey": "full:0.0.115:0.0.115-1794361057391",
-    "version": "0.0.115",
-    "buildId": "0.0.115-1794361057391",
-    "channel": "full",
-    "title": "Versión 0.0.115",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "El buscador de inventario filtra al escribir con una pausa de 300 ms y también al pulsar Enter.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "El detalle de transferencia muestra el aviso de posición más chico, el estado como pastilla y la fecha en palabras.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "El lote avisa si tiene un cambio de posición o una transferencia pendiente y abre el detalle para recibirlo.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "En contratos, el contador de filtros ya no se pinta como texto: los atributos quedaron en el componente.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      },
-      {
-        "scope": "frontend",
-        "message": "Lotes filtra por manzana: dropdown exacto que también aplica a las tarjetas.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      }
-    ],
-    "releasedAt": "2026-11-11T01:37:37.391Z"
-  },
-  {
     "releaseKey": "full:0.0.116:0.0.116-1794422223070",
     "version": "0.0.116",
     "buildId": "0.0.116-1794422223070",
@@ -5036,5 +4974,35 @@
       }
     ],
     "releasedAt": "2026-12-04T20:22:35.544Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.287:0.0.287-1796417591381",
+    "version": "0.0.287",
+    "buildId": "0.0.287-1796417591381",
+    "channel": "frontend",
+    "title": "Versión 0.0.287",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "IPhone con iOS 26 (app instalada): la pantalla ya llega hasta abajo, sin la franja gris",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      }
+    ],
+    "releasedAt": "2026-12-04T20:53:11.381Z"
+  },
+  {
+    "releaseKey": "backend:0.0.258:0.0.258-backend-1796417637362",
+    "version": "0.0.258",
+    "buildId": "0.0.258-backend-1796417637362",
+    "channel": "backend",
+    "title": "Versión 0.0.258",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-04T20:53:57.362Z"
   }
 ]

@@ -4834,6 +4834,16 @@
       "version": "0.0.257",
       "shippedAt": "2026-12-04T12:23:00-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261204-125217",
+      "at": "2026-12-04T12:52:17-08:00",
+      "scope": "frontend",
+      "message": "iPhone con iOS 26 (app instalada): la pantalla ya llega hasta abajo, sin la franja gris",
+      "status": "shipped",
+      "version": "0.0.258",
+      "shippedAt": "2026-12-04T12:55:41-08:00",
+      "module": "platform"
     }
   ]
 }
