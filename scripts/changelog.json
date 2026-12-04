@@ -4814,6 +4814,16 @@
       "version": "0.0.255",
       "shippedAt": "2026-12-03T20:03:29-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261204-002356",
+      "at": "2026-12-04T00:23:56-08:00",
+      "scope": "frontend",
+      "message": "iPhone con la app instalada: las vistas y el menú ya llegan hasta abajo, sin la franja gris",
+      "status": "shipped",
+      "version": "0.0.256",
+      "shippedAt": "2026-12-04T11:48:53-08:00",
+      "module": "platform"
     }
   ]
 }

@@ -1,41 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.110:0.0.110-1794339186485",
-    "version": "0.0.110",
-    "buildId": "0.0.110-1794339186485",
-    "channel": "full",
-    "title": "Versión 0.0.110",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cambios en contabilidad"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en contratos"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en proveedores"
-      }
-    ],
-    "releasedAt": "2026-11-10T19:33:06.485Z"
-  },
-  {
-    "releaseKey": "full:0.0.111:0.0.111-1794345062804",
-    "version": "0.0.111",
-    "buildId": "0.0.111-1794345062804",
-    "channel": "full",
-    "title": "Versión 0.0.111",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-11-10T21:11:02.804Z"
-  },
-  {
     "releaseKey": "full:0.0.112:0.0.112-1794348271959",
     "version": "0.0.112",
     "buildId": "0.0.112-1794348271959",
@@ -5050,5 +5014,35 @@
       }
     ],
     "releasedAt": "2026-12-04T04:03:04.500Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.285:0.0.285-1796413537418",
+    "version": "0.0.285",
+    "buildId": "0.0.285-1796413537418",
+    "channel": "frontend",
+    "title": "Versión 0.0.285",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "IPhone con la app instalada: las vistas y el menú ya llegan hasta abajo, sin la franja gris",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      }
+    ],
+    "releasedAt": "2026-12-04T19:45:37.418Z"
+  },
+  {
+    "releaseKey": "backend:0.0.256:0.0.256-backend-1796413624563",
+    "version": "0.0.256",
+    "buildId": "0.0.256-backend-1796413624563",
+    "channel": "backend",
+    "title": "Versión 0.0.256",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-04T19:47:04.563Z"
   }
 ]

@@ -67,6 +67,7 @@ No hay solicitudes pendientes de deploy.
 
 - WhatsApp · El recibo por WhatsApp llega con imagen, saludo al cliente y la razón social, y después el PDF.
 - Contratos · Métricas de contratos: lista completa con scroll y totales siempre visibles; el envío de recibo por correo ya no parpadea.
+- Plataforma · IPhone con la app instalada: las vistas y el menú ya llegan hasta abajo, sin la franja gris
 
 #### Versión 0.0.255 · 2 dic
 
