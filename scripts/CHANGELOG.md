@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.263 · 4 dic
+
+- POS Caja · Instalador de impresora para Windows: un solo archivo instala QZ Tray y el certificado de Pólux, para que QZ deje recordar Allow y no vuelva a preguntar.
+
 #### Versión 0.0.262 · 4 dic
 
 - POS Caja · La ventana de Impresoras de caja ya sale centrada

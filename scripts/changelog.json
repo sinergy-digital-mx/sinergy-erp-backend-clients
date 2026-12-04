@@ -4894,6 +4894,16 @@
       "version": "0.0.262",
       "shippedAt": "2026-12-04T15:23:02-08:00",
       "module": "pos-cash"
+    },
+    {
+      "id": "20261204-155013",
+      "at": "2026-12-04T15:50:13-08:00",
+      "scope": "frontend",
+      "message": "Instalador de impresora para Windows: un solo archivo instala QZ Tray y el certificado de Pólux, para que QZ deje recordar Allow y no vuelva a preguntar.",
+      "status": "shipped",
+      "version": "0.0.263",
+      "shippedAt": "2026-12-04T15:54:42-08:00",
+      "module": "pos-cash"
     }
   ]
 }

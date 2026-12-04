@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "full:0.0.129:0.0.129-1795145462568",
-        "version": "0.0.129",
-        "buildId": "0.0.129-1795145462568",
-        "channel": "full",
-        "title": "Versión 0.0.129",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Métricas de contratos: el monto del mes baja de tamaño y las tarjetas se acomodan al ancho disponible.",
-                "module": "contracts",
-                "moduleLabel": "Contratos"
-            }
-        ],
-        "releasedAt": "2026-11-20T03:31:02.568Z"
-    },
-    {
-        "releaseKey": "frontend:0.0.130:0.0.130-1795146888092",
-        "version": "0.0.130",
-        "buildId": "0.0.130-1795146888092",
-        "channel": "frontend",
-        "title": "Versión 0.0.130",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Cambios en contratos"
-            }
-        ],
-        "releasedAt": "2026-11-20T03:54:48.092Z"
-    },
-    {
         "releaseKey": "frontend:0.0.131:0.0.131-1795146952543",
         "version": "0.0.131",
         "buildId": "0.0.131-1795146952543",
@@ -4949,6 +4919,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-04T23:22:37.836Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.292:0.0.292-1796428405752",
+        "version": "0.0.292",
+        "buildId": "0.0.292-1796428405752",
+        "channel": "frontend",
+        "title": "Versión 0.0.292",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Instalador de impresora para Windows: un solo archivo instala QZ Tray y el certificado de Pólux, para que QZ deje recordar Allow y no vuelva a preguntar.",
+                "module": "pos-cash",
+                "moduleLabel": "POS Caja"
+            }
+        ],
+        "releasedAt": "2026-12-04T23:53:25.752Z"
+    },
+    {
+        "releaseKey": "backend:0.0.263:0.0.263-backend-1796428451465",
+        "version": "0.0.263",
+        "buildId": "0.0.263-backend-1796428451465",
+        "channel": "backend",
+        "title": "Versión 0.0.263",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-04T23:54:11.465Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
