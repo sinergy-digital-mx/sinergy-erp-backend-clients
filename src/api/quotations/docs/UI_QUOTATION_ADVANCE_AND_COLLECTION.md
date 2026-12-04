@@ -1,5 +1,9 @@
 # UI — Anticipo, cobro al convertir y reversas
 
+## 2026-12-03 — Mensaje del monto de anticipo con cifras
+
+`applyAdvanceRequest` separa los dos errores: "El anticipo debe ser mayor a 0" y "El anticipo ($X) no puede pasar el total de la cotización ($Y)". En el segundo deja en el log del servidor subtotal, IVA y descuento para ver de dónde sale la diferencia (reportado al pedir anticipo con material sin existencia).
+
 ## 2026-12-03 — Cotizar en POS con otra sucursal elegida
 
 Al guardar una cotización POS, la validación del almacén usa la sucursal elegida en el POS (`location.billingBranchId`), igual que la venta. Antes usaba la sucursal principal del usuario y fallaba con "El almacén \"Bodega\" no pertenece a la sucursal seleccionada" cuando el vendedor trabajaba en otra sucursal (p. ej. CENTRO — Tijuana).

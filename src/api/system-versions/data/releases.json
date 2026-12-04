@@ -1,55 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.106:0.0.106-1794011075740",
-    "version": "0.0.106",
-    "buildId": "0.0.106-1794011075740",
-    "channel": "full",
-    "title": "Versión 0.0.106",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Listas de precio con número y margen, y hoja de actualización de precio (últimas compras, promedio y precios por unidad) solo para la verdulería.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "En Flota y remolques, cada unidad muestra un badge de Disponible o En uso con el folio del envío activo.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-11-07T00:24:35.740Z"
-  },
-  {
-    "releaseKey": "full:0.0.107:0.0.107-1794213006723",
-    "version": "0.0.107",
-    "buildId": "0.0.107-1794213006723",
-    "channel": "full",
-    "title": "Versión 0.0.107",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "El menú vuelve a mostrar Polux | ERP. La estrella queda solo en el favicon.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "En factura a público en general quedó el botón Información, y en cada razón social la zona horaria, la hora de cierre, el timbrado automático del último día del mes y el bloqueo para no facturar la orden por separado después de esa hora. El",
-        "module": "billing",
-        "moduleLabel": "Facturación"
-      },
-      {
-        "scope": "backend",
-        "message": "Se corrigió la migración de factura a público en general para que compilara y se aplicó en la base.",
-        "module": "billing",
-        "moduleLabel": "Facturación"
-      }
-    ],
-    "releasedAt": "2026-11-09T08:30:06.723Z"
-  },
-  {
     "releaseKey": "full:0.0.108:0.0.108-1794220961444",
     "version": "0.0.108",
     "buildId": "0.0.108-1794220961444",
@@ -5080,5 +5030,35 @@
       }
     ],
     "releasedAt": "2026-12-03T23:36:49.110Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.283:0.0.283-1796345100432",
+    "version": "0.0.283",
+    "buildId": "0.0.283-1796345100432",
+    "channel": "frontend",
+    "title": "Versión 0.0.283",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Si el anticipo no cuadra con el total de la cotización, el aviso muestra los dos montos.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-04T00:45:00.432Z"
+  },
+  {
+    "releaseKey": "backend:0.0.254:0.0.254-backend-1796345139977",
+    "version": "0.0.254",
+    "buildId": "0.0.254-backend-1796345139977",
+    "channel": "backend",
+    "title": "Versión 0.0.254",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en cotizaciones"
+      }
+    ],
+    "releasedAt": "2026-12-04T00:45:39.977Z"
   }
 ]

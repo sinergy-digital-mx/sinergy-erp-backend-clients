@@ -77,6 +77,7 @@ No hay solicitudes pendientes de deploy.
 - WhatsApp · Recibos de pago y de enganche por WhatsApp desde el contrato, si hay conexión activa.
 - WhatsApp · Configuración de WhatsApp renovada: estado de la conexión, código QR más claro y últimos mensajes.
 - Contratos · La vista previa del recibo se ve completa al enviarlo por correo.
+- POS Ventas · Si el anticipo no cuadra con el total de la cotización, el aviso muestra los dos montos.
 
 #### Versión 0.0.253 · 2 dic
 

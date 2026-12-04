@@ -4794,6 +4794,16 @@
       "version": "0.0.253",
       "shippedAt": "2026-12-03T15:37:17-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261203-164133",
+      "at": "2026-12-03T16:41:33-08:00",
+      "scope": "backend",
+      "message": "Si el anticipo no cuadra con el total de la cotización, el aviso muestra los dos montos.",
+      "status": "shipped",
+      "version": "0.0.254",
+      "shippedAt": "2026-12-03T16:46:05-08:00",
+      "module": "pos"
     }
   ]
 }

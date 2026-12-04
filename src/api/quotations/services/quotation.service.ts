@@ -1345,9 +1345,18 @@ export class QuotationService {
     }
     const requested = Number(amount.toFixed(2));
     const total = Number(quotation.total || 0);
-    if (requested <= 0 || requested - total > 0.01) {
+    if (!(requested > 0)) {
+      throw new BadRequestException('El anticipo debe ser mayor a 0');
+    }
+    if (requested - total > 0.01) {
+      // Con los dos montos se ve de dónde sale la diferencia (líneas sin precio, IVA, descuentos).
+      this.logger.warn(
+        `[Anticipo] ${quotation.folio || quotation.id}: pedido ${requested.toFixed(2)} > total ${total.toFixed(2)} ` +
+          `(subtotal ${Number(quotation.subtotal || 0).toFixed(2)}, IVA ${Number(quotation.iva_total || 0).toFixed(2)}, ` +
+          `descuento ${Number(quotation.discount_total || 0).toFixed(2)})`,
+      );
       throw new BadRequestException(
-        'El anticipo debe ser mayor a 0 y no puede pasar el total de la cotización',
+        `El anticipo ($${requested.toFixed(2)}) no puede pasar el total de la cotización ($${total.toFixed(2)})`,
       );
     }
     const fiscal = await qr.manager.findOne(FiscalConfiguration, {
