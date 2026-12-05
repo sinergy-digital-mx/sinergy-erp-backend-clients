@@ -9,48 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.135:0.0.135-1795150832370",
-    "version": "0.0.135",
-    "buildId": "0.0.135-1795150832370",
-    "channel": "frontend",
-    "title": "Versión 0.0.135",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cambios en Divino"
-      }
-    ],
-    "releasedAt": "2026-11-20T05:00:32.370Z"
-  },
-  {
-    "releaseKey": "full:0.0.136:0.0.136-1795195016186",
-    "version": "0.0.136",
-    "buildId": "0.0.136-1795195016186",
-    "channel": "full",
-    "title": "Versión 0.0.136",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "El modal de Contado vs financiado en el dashboard ya tiene margen, tarjetas con fondo y la lista dentro de un recuadro.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "En inventario totalizado la unidad queda pegada a la derecha de la cantidad, y precio y costo pasan a columnas propias para que el margen no estire la fila.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "En inventario totalizado los encabezados y los montos quedan con el mismo estilo del listado de órdenes de compra.",
-        "module": "purchase-orders",
-        "moduleLabel": "Órdenes de compra"
-      }
-    ],
-    "releasedAt": "2026-11-20T17:16:56.186Z"
-  },
-  {
     "releaseKey": "full:0.0.137:0.0.137-1795196064436",
     "version": "0.0.137",
     "buildId": "0.0.137-1795196064436",
@@ -4979,5 +4937,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-05T06:22:15.413Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.295:0.0.295-1796465270300",
+    "version": "0.0.295",
+    "buildId": "0.0.295-1796465270300",
+    "channel": "frontend",
+    "title": "Versión 0.0.295",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Crear OV: la nota de cada renglón se abre con un botón + Nota en lugar de estar siempre visible",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-05T10:07:50.300Z"
+  },
+  {
+    "releaseKey": "backend:0.0.266:0.0.266-backend-1796465317522",
+    "version": "0.0.266",
+    "buildId": "0.0.266-backend-1796465317522",
+    "channel": "backend",
+    "title": "Versión 0.0.266",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-05T10:08:37.522Z"
   }
 ];

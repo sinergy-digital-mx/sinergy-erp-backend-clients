@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.266 · 5 dic
+
+- Órdenes de venta · Crear OV: la nota de cada renglón se abre con un botón + Nota en lugar de estar siempre visible
+
 #### Versión 0.0.265 · 4 dic
 
 - POS Caja · Código de caja en celular: tarjeta compacta arriba en lugar de pantalla completa, código grande tipo PIN
