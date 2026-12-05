@@ -4974,6 +4974,16 @@
       "version": "0.0.267",
       "shippedAt": "2026-12-05T02:53:02-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261205-045027",
+      "at": "2026-12-05T04:50:27-08:00",
+      "scope": "frontend",
+      "message": "Crear orden/cotización en móvil: tarjeta compacta (cantidad, precio e importe en una fila; detalles plegables) y pie con número de productos y total grande",
+      "status": "shipped",
+      "version": "0.0.268",
+      "shippedAt": "2026-12-05T14:37:03-08:00",
+      "module": "sales-orders"
     }
   ]
 }

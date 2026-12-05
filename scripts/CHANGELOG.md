@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.268 · 5 dic
+
+- Órdenes de venta · Crear orden/cotización en móvil: tarjeta compacta (cantidad, precio e importe en una fila; detalles plegables) y pie con número de productos y total grande
+
 #### Versión 0.0.267 · 5 dic
 
 - Órdenes de venta · Crear OV: pestañas Datos y Productos; la lista de productos sale hasta que empiezas a escribir

@@ -9,64 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.139:0.0.139-1795197399042",
-    "version": "0.0.139",
-    "buildId": "0.0.139-1795197399042",
-    "channel": "full",
-    "title": "Versión 0.0.139",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En inventario totalizado la cantidad de lotes abre el detalle, el origen del margen queda en un ícono al pasar el mouse y los tabs quedan pegados a la línea.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "En los lotes de inventario totalizado la fecha queda corta, 18/08/2026, y más chica.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "La fecha del lote en inventario totalizado queda humana y corta: Ago 18 26, en 11px.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-11-20T17:56:39.042Z"
-  },
-  {
-    "releaseKey": "full:0.0.140:0.0.140-1795471376213",
-    "version": "0.0.140",
-    "buildId": "0.0.140-1795471376213",
-    "channel": "full",
-    "title": "Versión 0.0.140",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cambios en inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en productos"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-11-23T22:02:56.213Z"
-  },
-  {
     "releaseKey": "full:0.0.141:0.0.141-1795471771755",
     "version": "0.0.141",
     "buildId": "0.0.141-1795471771755",
@@ -4965,5 +4907,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-05T10:52:43.198Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.297:0.0.297-1796510154694",
+    "version": "0.0.297",
+    "buildId": "0.0.297-1796510154694",
+    "channel": "frontend",
+    "title": "Versión 0.0.297",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Crear orden/cotización en móvil: tarjeta compacta (cantidad, precio e importe en una fila; detalles plegables) y pie con número de productos y total grande",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-05T22:35:54.694Z"
+  },
+  {
+    "releaseKey": "backend:0.0.268:0.0.268-backend-1796510199139",
+    "version": "0.0.268",
+    "buildId": "0.0.268-backend-1796510199139",
+    "channel": "backend",
+    "title": "Versión 0.0.268",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-05T22:36:39.139Z"
   }
 ];
