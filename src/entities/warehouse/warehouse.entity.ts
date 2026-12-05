@@ -61,6 +61,10 @@ export class Warehouse {
   @Column({ type: 'decimal', precision: 10, scale: 6, nullable: true })
   longitude: number | null;
 
+  /** Mesa de Control: `cold` (frío) o `dry` (seco). Null = se deduce del nombre. */
+  @Column({ type: 'varchar', length: 10, nullable: true })
+  storage_kind: string | null;
+
   // Status
   @Column({
     type: 'enum',

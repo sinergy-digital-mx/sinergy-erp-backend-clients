@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.264 · 4 dic
+
+- Logística · Mesa de Control por envío (Verdulería): envíos planeados en el Planificador, iniciar armado por orden, subir a la unidad o guardar en resguardo, almacenes frío/seco, posiciones de resguardo, configuración en Ajustes y actualización en tiemp
+- Logística · Planificador por sucursal: semana y envíos planeados filtrados por la sucursal elegida; un envío solo acepta órdenes de su sucursal
+
 #### Versión 0.0.263 · 4 dic
 
 - POS Caja · Instalador de impresora para Windows: un solo archivo instala QZ Tray y el certificado de Pólux, para que QZ deje recordar Allow y no vuelva a preguntar.

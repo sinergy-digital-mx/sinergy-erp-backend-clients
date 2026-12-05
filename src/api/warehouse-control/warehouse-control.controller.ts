@@ -16,6 +16,11 @@ import { TenantModuleValidationGuard } from '../auth/tenant-module-validation.gu
 import { PermissionGuard } from '../rbac/guards/permission.guard';
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
 import { WarehouseControlService } from './warehouse-control.service';
+import {
+  DispatchControlDeskJobDto,
+  UpdateControlDeskSettingsDto,
+  UpdateWarehouseStorageKindDto,
+} from './dto/control-desk-process.dto';
 import { QueryControlDeskBoardDto } from './dto/query-control-desk-board.dto';
 import { AssignPositionDto } from './dto/assign-position.dto';
 import { CompletePickTaskDto } from './dto/complete-pick-task.dto';
@@ -75,6 +80,38 @@ export class WarehouseControlController {
   @ApiOperation({ summary: 'Eliminar posición de piso' })
   deletePosition(@Param('positionId') positionId: string, @Req() req: any) {
     return this.service.deletePosition(positionId, req.user.tenant_id);
+  }
+
+  @Get('settings')
+  @RequirePermissions({ entityType: 'WarehouseControl', action: 'Read' })
+  @ApiOperation({ summary: 'Interruptores del proceso de Mesa de Control' })
+  getSettings(@Req() req: any) {
+    return this.service.getSettings(req.user.tenant_id);
+  }
+
+  @Put('settings')
+  @RequirePermissions({ entityType: 'WarehouseControl', action: 'Create' })
+  @ApiOperation({ summary: 'Guardar interruptores del proceso de Mesa de Control' })
+  updateSettings(@Body() dto: UpdateControlDeskSettingsDto, @Req() req: any) {
+    return this.service.updateSettings(req.user.tenant_id, dto);
+  }
+
+  @Get('warehouses')
+  @RequirePermissions({ entityType: 'WarehouseControl', action: 'Read' })
+  @ApiOperation({ summary: 'Almacenes con tipo frío/seco' })
+  listWarehouses(@Query('billing_branch_id') billingBranchId: string, @Req() req: any) {
+    return this.service.listWarehouses(req.user.tenant_id, billingBranchId || undefined);
+  }
+
+  @Put('warehouses/:warehouseId')
+  @RequirePermissions({ entityType: 'WarehouseControl', action: 'Create' })
+  @ApiOperation({ summary: 'Marcar almacén como frío o seco' })
+  updateWarehouseKind(
+    @Param('warehouseId') warehouseId: string,
+    @Body() dto: UpdateWarehouseStorageKindDto,
+    @Req() req: any,
+  ) {
+    return this.service.updateWarehouseKind(req.user.tenant_id, warehouseId, dto);
   }
 
   @Get(':jobId')
@@ -157,6 +194,17 @@ export class WarehouseControlController {
       req.user.tenant_id,
       this.actor(req),
     );
+  }
+
+  @Post(':jobId/dispatch')
+  @RequirePermissions({ entityType: 'WarehouseControl', action: 'Update' })
+  @ApiOperation({ summary: 'Pedido armado: subir a la unidad del envío o guardar en resguardo' })
+  dispatch(
+    @Param('jobId') jobId: string,
+    @Body() dto: DispatchControlDeskJobDto,
+    @Req() req: any,
+  ) {
+    return this.service.dispatch(jobId, dto, req.user.tenant_id, this.actor(req));
   }
 
   private actor(req: any) {

@@ -43,6 +43,7 @@ import { ShippingsModule } from './api/shippings/shippings.module';
 import { GpsTrackingModule } from './api/gps-tracking/gps-tracking.module';
 import { WarehouseControlModule } from './api/warehouse-control/warehouse-control.module';
 import { PlannerModule } from './api/planner/planner.module';
+import { RealtimeModule } from './api/realtime/realtime.module';
 import { LogisticsRoutesModule } from './api/logistics-routes/logistics-routes.module';
 import { MadereriaInventoryImportModule } from './api/madereria-inventory-import/madereria-inventory-import.module';
 import { SelfInvoiceModule } from './api/self-invoice/self-invoice.module';
@@ -98,6 +99,7 @@ import { PermissionVersionGuard } from './api/auth/guards/permission-version.gua
     GpsTrackingModule,
     WarehouseControlModule,
     PlannerModule,
+    RealtimeModule,
     LogisticsRoutesModule,
     MadereriaInventoryImportModule,
     SelfInvoiceModule,

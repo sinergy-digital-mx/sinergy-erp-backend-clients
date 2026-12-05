@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import { IsBoolean, IsInt, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { IsIn } from 'class-validator';
 
 export class UpdateControlDeskPositionDto {
   @IsOptional()
@@ -33,4 +34,9 @@ export class UpdateControlDeskPositionDto {
   @IsOptional()
   @IsBoolean()
   is_active?: boolean;
+
+  /** `assembly` = tarima de armado; `storage` = resguardo de pedidos armados. */
+  @IsOptional()
+  @IsIn(['assembly', 'storage'])
+  kind?: 'assembly' | 'storage';
 }

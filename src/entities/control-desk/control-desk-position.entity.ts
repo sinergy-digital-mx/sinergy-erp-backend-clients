@@ -10,6 +10,7 @@ import {
 } from 'typeorm';
 import { RBACTenant } from '../rbac/tenant.entity';
 import { BillingBranch } from '../billing/billing-branch.entity';
+import type { ControlDeskPositionKind } from './control-desk.constants';
 
 @Entity('control_desk_positions')
 @Index('idx_cd_positions_tenant', ['tenant_id'])
@@ -52,6 +53,10 @@ export class ControlDeskPosition {
 
   @Column({ type: 'tinyint', default: 1 })
   is_active: boolean;
+
+  /** `assembly` = tarima de armado; `storage` = resguardo de pedidos armados que esperan envío. */
+  @Column({ type: 'varchar', length: 16, default: 'assembly' })
+  kind: ControlDeskPositionKind;
 
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Date;

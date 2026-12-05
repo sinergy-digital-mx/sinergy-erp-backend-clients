@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateControlDeskPositionDto = void 0;
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
+const class_validator_2 = require("class-validator");
 class UpdateControlDeskPositionDto {
     code;
     name;
@@ -19,6 +20,7 @@ class UpdateControlDeskPositionDto {
     col;
     sort_order;
     is_active;
+    kind;
 }
 exports.UpdateControlDeskPositionDto = UpdateControlDeskPositionDto;
 __decorate([
@@ -59,4 +61,9 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], UpdateControlDeskPositionDto.prototype, "is_active", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_2.IsIn)(['assembly', 'storage']),
+    __metadata("design:type", String)
+], UpdateControlDeskPositionDto.prototype, "kind", void 0);
 //# sourceMappingURL=update-control-desk-position.dto.js.map

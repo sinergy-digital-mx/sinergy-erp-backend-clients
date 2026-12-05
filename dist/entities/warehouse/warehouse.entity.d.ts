@@ -15,6 +15,7 @@ export declare class Warehouse {
     country: string;
     latitude: number | null;
     longitude: number | null;
+    storage_kind: string | null;
     status: string;
     billing_branch: BillingBranch | null;
     billing_branch_id: string;

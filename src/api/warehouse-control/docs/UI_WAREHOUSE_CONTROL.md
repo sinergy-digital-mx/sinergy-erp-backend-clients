@@ -1,5 +1,17 @@
 # UI — Mesa de Control
 
+## 2026-12-04 — Proceso por envío (Verdulería)
+
+Interruptores por organización en `control_desk_settings` (apagados en todas, prendidos en Verdulería): `planner_shipments`, `confirm_assembly_start`, `storage_positions`, `realtime`.
+- **Iniciar armado:** asignar tarima guarda `assembly_started_at`. Con `confirm_assembly_start`, el jefe de almacén solo ve órdenes con tarima y no puede iniciar surtido antes.
+- **Frío/seco:** `warehouses.storage_kind` (`cold`/`dry`), editable en `PUT /warehouses/:id`.
+- **Posiciones:** `kind` = `assembly` (tarima) o `storage` (resguardo). "Siguiente libre" solo toma tarimas de armado.
+- **Al terminar:** `POST /:jobId/dispatch` `{ action: 'load' }` sube la orden a la unidad de su envío planeado (crea el envío logístico con la primera orden o agrega parada); `{ action: 'store', position_id? }` la guarda en resguardo.
+- **Posiciones libres:** al cargar a una unidad (crear envío o agregar paradas) la posición se libera; el tablero también suelta las de órdenes que ya salieron. Antes nunca se liberaban.
+- **Tiempo real:** gateway Socket.IO `/api/socket.io` (JWT en `auth.token`, cuarto por organización). Evento `control-desk:changed` en cada movimiento de Mesa y del Planificador.
+- Tablero: agrega `settings` y `planned_shipments`; cada job trae `planned_shipment_id`, `assembly_started_at`, `stored_at`, `position.kind`, `warehouse.storage_kind`.
+- Migración `1798300000000-control-desk-process`.
+
 ## 2026-12-01 — Cola y armado
 
 En Órdenes en cola el total va junto al cliente, y el número es el mismo 1, 2, 3 de la columna de ese día en el planificador. **Siguiente libre** y **Asignar** miden 26px y quedan a la derecha de la tarjeta. En el armado se quitó la franja de faltantes. Frío y Seco van en tarjetas separadas, con espacio entre ellas.

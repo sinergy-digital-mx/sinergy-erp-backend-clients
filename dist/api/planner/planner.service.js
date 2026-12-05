@@ -9,24 +9,155 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.PlannerService = void 0;
+exports.SHIPMENT_SQL = exports.PlannerService = void 0;
+exports.toPlannerShipment = toPlannerShipment;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("typeorm");
+const control_desk_settings_service_1 = require("../realtime/control-desk-settings.service");
+const realtime_gateway_1 = require("../realtime/realtime.gateway");
 const planner_week_util_1 = require("./planner-week.util");
 let PlannerService = class PlannerService {
     dataSource;
-    constructor(dataSource) {
+    settings;
+    realtime;
+    constructor(dataSource, settings, realtime) {
         this.dataSource = dataSource;
+        this.settings = settings;
+        this.realtime = realtime;
     }
-    async getWeek(tenantId, from) {
+    async getWeek(tenantId, from, billingBranchId) {
         const anchor = this.anchorDate(from);
         const days = (0, planner_week_util_1.weekDaysFrom)(anchor);
+        const branch = billingBranchId || null;
         const rows = await this.dataSource.query(WEEK_SQL, [
             tenantId,
             days[0],
             days[6],
+            branch,
+            branch,
         ]);
-        return (0, planner_week_util_1.bucketPlannerWeek)(rows.map((row) => this.toCard(row)), days);
+        const bucket = (0, planner_week_util_1.bucketPlannerWeek)(rows.map((row) => this.toCard(row)), days);
+        const { planner_shipments } = await this.settings.get(tenantId);
+        bucket.shipments_enabled = planner_shipments;
+        if (planner_shipments) {
+            const shipments = await this.listShipments(this.dataSource.manager, tenantId, days[0], days[6], branch);
+            for (const day of bucket.days) {
+                day.shipments = shipments.filter((item) => item.planned_date === day.date);
+            }
+        }
+        return bucket;
+    }
+    async createShipment(tenantId, userId, dto) {
+        await this.assertShipmentsEnabled(tenantId);
+        if (!(0, planner_week_util_1.isRealIsoDate)(dto.planned_date)) {
+            throw new common_1.BadRequestException('La fecha del envío no es válida.');
+        }
+        await this.assertCrew(tenantId, dto.truck_id, dto.driver_id);
+        const [{ next }] = await this.dataSource.query(`SELECT COALESCE(MAX(sort_order), -1) + 1 AS next FROM planner_shipments WHERE tenant_id = ? AND planned_date = ? AND billing_branch_id <=> ?`, [tenantId, dto.planned_date, dto.billing_branch_id ?? null]);
+        const id = (await this.dataSource.query(`SELECT UUID() AS id`))[0].id;
+        await this.dataSource.query(`
+      INSERT INTO planner_shipments (
+        id, tenant_id, billing_branch_id, planned_date, name, truck_id, driver_id,
+        sort_order, created_by, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+      `, [
+            id,
+            tenantId,
+            dto.billing_branch_id ?? null,
+            dto.planned_date,
+            dto.name?.trim() || null,
+            dto.truck_id ?? null,
+            dto.driver_id ?? null,
+            Number(next) || 0,
+            userId,
+        ]);
+        this.notify(tenantId);
+        return this.getShipmentOrFail(this.dataSource.manager, tenantId, id);
+    }
+    async updateShipment(tenantId, id, dto) {
+        const current = await this.getShipmentOrFail(this.dataSource.manager, tenantId, id);
+        if (dto.planned_date !== undefined) {
+            if (!(0, planner_week_util_1.isRealIsoDate)(dto.planned_date)) {
+                throw new common_1.BadRequestException('La fecha del envío no es válida.');
+            }
+            if (current.shipping_id && dto.planned_date !== current.planned_date) {
+                throw new common_1.BadRequestException('El envío ya salió a logística; cambia la fecha desde Envíos.');
+            }
+        }
+        await this.assertCrew(tenantId, dto.truck_id, dto.driver_id);
+        const sets = [];
+        const params = [];
+        if (dto.planned_date !== undefined) {
+            sets.push('planned_date = ?');
+            params.push(dto.planned_date);
+        }
+        if (dto.name !== undefined) {
+            sets.push('name = ?');
+            params.push(dto.name?.trim() || null);
+        }
+        if (dto.truck_id !== undefined) {
+            sets.push('truck_id = ?');
+            params.push(dto.truck_id || null);
+        }
+        if (dto.driver_id !== undefined) {
+            sets.push('driver_id = ?');
+            params.push(dto.driver_id || null);
+        }
+        if (sets.length) {
+            await this.dataSource.transaction(async (manager) => {
+                await manager.query(`UPDATE planner_shipments SET ${sets.join(', ')}, updated_at = NOW() WHERE id = ? AND tenant_id = ?`, [...params, id, tenantId]);
+                if (dto.planned_date !== undefined) {
+                    await manager.query(`UPDATE planner_placements SET planned_date = ? WHERE tenant_id = ? AND planner_shipment_id = ?`, [dto.planned_date, tenantId, id]);
+                }
+            });
+            this.notify(tenantId);
+        }
+        return this.getShipmentOrFail(this.dataSource.manager, tenantId, id);
+    }
+    async deleteShipment(tenantId, id) {
+        const current = await this.getShipmentOrFail(this.dataSource.manager, tenantId, id);
+        if (current.shipping_id) {
+            throw new common_1.BadRequestException('El envío ya tiene órdenes en la unidad; no se puede borrar aquí.');
+        }
+        await this.dataSource.transaction(async (manager) => {
+            await manager.query(`UPDATE planner_placements SET planner_shipment_id = NULL WHERE tenant_id = ? AND planner_shipment_id = ?`, [tenantId, id]);
+            await manager.query(`DELETE FROM planner_shipments WHERE id = ? AND tenant_id = ?`, [id, tenantId]);
+        });
+        this.notify(tenantId);
+        return { deleted: true };
+    }
+    async listShipments(manager, tenantId, from, to, billingBranchId = null) {
+        const rows = await manager.query(`${exports.SHIPMENT_SQL} WHERE ps.tenant_id = ? AND ps.planned_date BETWEEN ? AND ?
+         AND (? IS NULL OR ps.billing_branch_id IS NULL OR ps.billing_branch_id = ?)
+       ORDER BY ps.planned_date, ps.sort_order, ps.created_at`, [tenantId, from, to, billingBranchId, billingBranchId]);
+        return rows.map((row) => toPlannerShipment(row));
+    }
+    async getShipmentOrFail(manager, tenantId, id) {
+        const rows = await manager.query(`${exports.SHIPMENT_SQL} WHERE ps.tenant_id = ? AND ps.id = ? LIMIT 1`, [tenantId, id]);
+        if (!rows.length)
+            throw new common_1.NotFoundException('No encontramos el envío planeado.');
+        return toPlannerShipment(rows[0]);
+    }
+    async assertShipmentsEnabled(tenantId) {
+        const { planner_shipments } = await this.settings.get(tenantId);
+        if (!planner_shipments) {
+            throw new common_1.BadRequestException('Los envíos del planificador no están activos en esta organización.');
+        }
+    }
+    async assertCrew(tenantId, truckId, driverId) {
+        if (truckId) {
+            const rows = await this.dataSource.query(`SELECT id FROM trucks WHERE id = ? AND tenant_id = ? LIMIT 1`, [truckId, tenantId]);
+            if (!rows.length)
+                throw new common_1.BadRequestException('La unidad no existe.');
+        }
+        if (driverId) {
+            const rows = await this.dataSource.query(`SELECT id FROM users WHERE id = ? AND tenant_id = ? LIMIT 1`, [driverId, tenantId]);
+            if (!rows.length)
+                throw new common_1.BadRequestException('El chofer no existe.');
+        }
+    }
+    notify(tenantId) {
+        this.realtime.emitToTenant(tenantId, 'control-desk:changed', { source: 'planner' });
     }
     async savePlacements(tenantId, dto) {
         const ids = dto.placements.map((item) => item.sales_order_id);
@@ -36,7 +167,7 @@ let PlannerService = class PlannerService {
         const placeholders = ids.map(() => '?').join(', ');
         await this.dataSource.transaction(async (manager) => {
             const orders = await manager.query(`
-          SELECT id, for_shipping, general_status
+          SELECT id, for_shipping, general_status, billing_branch_id
           FROM inv_s_sales_orders
           WHERE tenant_id = ? AND id IN (${placeholders})
           `, [tenantId, ...ids]);
@@ -55,18 +186,56 @@ let PlannerService = class PlannerService {
                     throw new common_1.BadRequestException('La fecha del día no es válida.');
                 }
             }
+            const shipmentIds = [
+                ...new Set(dto.placements
+                    .map((item) => item.planner_shipment_id)
+                    .filter((id) => !!id)),
+            ];
+            const shipmentDates = new Map();
+            if (shipmentIds.length) {
+                const rows = await manager.query(`SELECT id, planned_date, billing_branch_id FROM planner_shipments WHERE tenant_id = ? AND id IN (${shipmentIds.map(() => '?').join(', ')})`, [tenantId, ...shipmentIds]);
+                const shipmentBranch = new Map();
+                for (const row of rows) {
+                    shipmentDates.set(row.id, asIsoDate(row.planned_date) ?? '');
+                    shipmentBranch.set(row.id, row.billing_branch_id);
+                }
+                if (shipmentDates.size !== shipmentIds.length) {
+                    throw new common_1.BadRequestException('No encontramos el envío planeado.');
+                }
+                for (const item of dto.placements) {
+                    if (!item.planner_shipment_id)
+                        continue;
+                    const shipBranch = shipmentBranch.get(item.planner_shipment_id);
+                    const orderBranch = byId.get(item.sales_order_id)?.billing_branch_id ?? null;
+                    if (shipBranch && orderBranch && shipBranch !== orderBranch) {
+                        throw new common_1.BadRequestException('La orden es de otra sucursal que el envío.');
+                    }
+                }
+            }
             for (const item of dto.placements) {
+                const shipmentId = item.planner_shipment_id || null;
+                const plannedDate = shipmentId
+                    ? shipmentDates.get(shipmentId) ?? null
+                    : item.planned_date ?? null;
                 await manager.query(`
           INSERT INTO planner_placements (
-            id, tenant_id, sales_order_id, planned_date, sort_order, created_at, updated_at
-          ) VALUES (UUID(), ?, ?, ?, ?, NOW(), NOW())
+            id, tenant_id, sales_order_id, planned_date, sort_order, planner_shipment_id, created_at, updated_at
+          ) VALUES (UUID(), ?, ?, ?, ?, ?, NOW(), NOW())
           ON DUPLICATE KEY UPDATE
             planned_date = VALUES(planned_date),
             sort_order = VALUES(sort_order),
+            planner_shipment_id = VALUES(planner_shipment_id),
             updated_at = NOW()
-          `, [tenantId, item.sales_order_id, item.planned_date ?? null, item.sort_order]);
+          `, [
+                    tenantId,
+                    item.sales_order_id,
+                    plannedDate,
+                    item.sort_order,
+                    plannedDate ? shipmentId : null,
+                ]);
             }
         });
+        this.notify(tenantId);
         return { updated: dto.placements.length };
     }
     anchorDate(from) {
@@ -91,13 +260,16 @@ let PlannerService = class PlannerService {
             sort_order: row.sort_order == null || row.sort_order === '' ? null : Number(row.sort_order),
             planned_date: asIsoDate(row.planned_date),
             has_placement: Number(row.has_placement) === 1 || row.has_placement === true,
+            planner_shipment_id: row.planner_shipment_id ?? null,
         };
     }
 };
 exports.PlannerService = PlannerService;
 exports.PlannerService = PlannerService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [typeorm_1.DataSource])
+    __metadata("design:paramtypes", [typeorm_1.DataSource,
+        control_desk_settings_service_1.ControlDeskSettingsService,
+        realtime_gateway_1.RealtimeGateway])
 ], PlannerService);
 function blankToNull(value) {
     const text = value?.trim();
@@ -153,6 +325,7 @@ const WEEK_SQL = `
     DATE_FORMAT(COALESCE(so.estimated_delivery_date, so.expected_delivery_date), '%Y-%m-%d') AS tentative_date,
     DATE_FORMAT(pp.planned_date, '%Y-%m-%d') AS planned_date,
     pp.sort_order,
+    pp.planner_shipment_id,
     (pp.id IS NOT NULL) AS has_placement,
     lr.code AS route_code,
     lr.name AS route_name
@@ -170,5 +343,39 @@ const WEEK_SQL = `
       OR pp.planned_date IS NULL
       OR pp.planned_date BETWEEN ? AND ?
     )
+    AND (? IS NULL OR so.billing_branch_id = ?)
+`;
+function toPlannerShipment(row) {
+    return {
+        id: row.id,
+        planned_date: asIsoDate(row.planned_date) ?? '',
+        name: blankToNull(row.name),
+        sort_order: Number(row.sort_order) || 0,
+        billing_branch_id: row.billing_branch_id,
+        truck_id: row.truck_id,
+        truck_name: blankToNull(row.truck_name),
+        driver_id: row.driver_id,
+        driver_name: blankToNull(row.driver_name),
+        shipping_id: row.shipping_id,
+        shipping_status: row.shipping_status,
+    };
+}
+exports.SHIPMENT_SQL = `
+  SELECT
+    ps.id,
+    DATE_FORMAT(ps.planned_date, '%Y-%m-%d') AS planned_date,
+    ps.name,
+    ps.sort_order,
+    ps.billing_branch_id,
+    ps.truck_id,
+    COALESCE(NULLIF(TRIM(CONCAT_WS(' ', t.name, NULLIF(t.placa, ''))), ''), t.code) AS truck_name,
+    ps.driver_id,
+    NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), '') AS driver_name,
+    ps.shipping_id,
+    sh.status AS shipping_status
+  FROM planner_shipments ps
+  LEFT JOIN trucks t ON t.id = ps.truck_id
+  LEFT JOIN users u ON u.id = ps.driver_id
+  LEFT JOIN shippings sh ON sh.id = ps.shipping_id
 `;
 //# sourceMappingURL=planner.service.js.map

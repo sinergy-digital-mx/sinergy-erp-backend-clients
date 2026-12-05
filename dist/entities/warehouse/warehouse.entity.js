@@ -28,6 +28,7 @@ let Warehouse = class Warehouse {
     country;
     latitude;
     longitude;
+    storage_kind;
     status;
     billing_branch;
     billing_branch_id;
@@ -93,6 +94,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'decimal', precision: 10, scale: 6, nullable: true }),
     __metadata("design:type", Object)
 ], Warehouse.prototype, "longitude", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 10, nullable: true }),
+    __metadata("design:type", Object)
+], Warehouse.prototype, "storage_kind", void 0);
 __decorate([
     (0, typeorm_1.Column)({
         type: 'enum',

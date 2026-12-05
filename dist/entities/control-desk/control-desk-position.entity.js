@@ -25,6 +25,7 @@ let ControlDeskPosition = class ControlDeskPosition {
     col;
     sort_order;
     is_active;
+    kind;
     created_at;
     updated_at;
 };
@@ -75,6 +76,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'tinyint', default: 1 }),
     __metadata("design:type", Boolean)
 ], ControlDeskPosition.prototype, "is_active", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 16, default: 'assembly' }),
+    __metadata("design:type", String)
+], ControlDeskPosition.prototype, "kind", void 0);
 __decorate([
     (0, typeorm_1.CreateDateColumn)({ type: 'timestamp' }),
     __metadata("design:type", Date)

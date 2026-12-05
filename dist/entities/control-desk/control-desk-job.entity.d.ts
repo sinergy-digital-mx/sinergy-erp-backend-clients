@@ -16,6 +16,9 @@ export declare class ControlDeskJob {
     position_id: string | null;
     status: ControlDeskJobStatus;
     has_shortage: boolean;
+    assembly_started_at: Date | null;
+    assembly_started_by: string | null;
+    stored_at: Date | null;
     created_by: string;
     created_at: Date;
     updated_by: string;

@@ -25,6 +25,8 @@ const sales_order_fulfillment_service_1 = require("../sales-orders/services/sale
 const warehouse_control_controller_1 = require("./warehouse-control.controller");
 const warehouse_control_service_1 = require("./warehouse-control.service");
 const control_desk_lifecycle_service_1 = require("./control-desk-lifecycle.service");
+const shippings_module_1 = require("../shippings/shippings.module");
+const planner_module_1 = require("../planner/planner.module");
 let WarehouseControlModule = class WarehouseControlModule {
 };
 exports.WarehouseControlModule = WarehouseControlModule;
@@ -49,6 +51,8 @@ exports.WarehouseControlModule = WarehouseControlModule = __decorate([
             auth_module_1.AuthModule,
             rbac_module_1.RBACModule,
             inventory_stock_ledger_module_1.InventoryStockLedgerModule,
+            shippings_module_1.ShippingsModule,
+            planner_module_1.PlannerModule,
         ],
         controllers: [warehouse_control_controller_1.WarehouseControlController],
         providers: [

@@ -20,6 +20,7 @@ const tenant_module_validation_guard_1 = require("../auth/tenant-module-validati
 const permission_guard_1 = require("../rbac/guards/permission.guard");
 const require_permissions_decorator_1 = require("../rbac/decorators/require-permissions.decorator");
 const warehouse_control_service_1 = require("./warehouse-control.service");
+const control_desk_process_dto_1 = require("./dto/control-desk-process.dto");
 const query_control_desk_board_dto_1 = require("./dto/query-control-desk-board.dto");
 const assign_position_dto_1 = require("./dto/assign-position.dto");
 const complete_pick_task_dto_1 = require("./dto/complete-pick-task.dto");
@@ -50,6 +51,18 @@ let WarehouseControlController = class WarehouseControlController {
     deletePosition(positionId, req) {
         return this.service.deletePosition(positionId, req.user.tenant_id);
     }
+    getSettings(req) {
+        return this.service.getSettings(req.user.tenant_id);
+    }
+    updateSettings(dto, req) {
+        return this.service.updateSettings(req.user.tenant_id, dto);
+    }
+    listWarehouses(billingBranchId, req) {
+        return this.service.listWarehouses(req.user.tenant_id, billingBranchId || undefined);
+    }
+    updateWarehouseKind(warehouseId, dto, req) {
+        return this.service.updateWarehouseKind(req.user.tenant_id, warehouseId, dto);
+    }
     findOne(jobId, req) {
         return this.service.findOneJob(jobId, req.user.tenant_id, this.actor(req));
     }
@@ -70,6 +83,9 @@ let WarehouseControlController = class WarehouseControlController {
     }
     corroborate(jobId, dto, req) {
         return this.service.corroborate(jobId, dto, req.user.tenant_id, this.actor(req));
+    }
+    dispatch(jobId, dto, req) {
+        return this.service.dispatch(jobId, dto, req.user.tenant_id, this.actor(req));
     }
     actor(req) {
         return {
@@ -140,6 +156,46 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], WarehouseControlController.prototype, "deletePosition", null);
+__decorate([
+    (0, common_1.Get)('settings'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'WarehouseControl', action: 'Read' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Interruptores del proceso de Mesa de Control' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], WarehouseControlController.prototype, "getSettings", null);
+__decorate([
+    (0, common_1.Put)('settings'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'WarehouseControl', action: 'Create' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Guardar interruptores del proceso de Mesa de Control' }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [control_desk_process_dto_1.UpdateControlDeskSettingsDto, Object]),
+    __metadata("design:returntype", void 0)
+], WarehouseControlController.prototype, "updateSettings", null);
+__decorate([
+    (0, common_1.Get)('warehouses'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'WarehouseControl', action: 'Read' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Almacenes con tipo frío/seco' }),
+    __param(0, (0, common_1.Query)('billing_branch_id')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], WarehouseControlController.prototype, "listWarehouses", null);
+__decorate([
+    (0, common_1.Put)('warehouses/:warehouseId'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'WarehouseControl', action: 'Create' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Marcar almacén como frío o seco' }),
+    __param(0, (0, common_1.Param)('warehouseId')),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, control_desk_process_dto_1.UpdateWarehouseStorageKindDto, Object]),
+    __metadata("design:returntype", void 0)
+], WarehouseControlController.prototype, "updateWarehouseKind", null);
 __decorate([
     (0, common_1.Get)(':jobId'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'WarehouseControl', action: 'Read' }),
@@ -215,6 +271,17 @@ __decorate([
     __metadata("design:paramtypes", [String, corroborate_sales_order_dto_1.CorroborateSalesOrderDto, Object]),
     __metadata("design:returntype", void 0)
 ], WarehouseControlController.prototype, "corroborate", null);
+__decorate([
+    (0, common_1.Post)(':jobId/dispatch'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'WarehouseControl', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Pedido armado: subir a la unidad del envío o guardar en resguardo' }),
+    __param(0, (0, common_1.Param)('jobId')),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, control_desk_process_dto_1.DispatchControlDeskJobDto, Object]),
+    __metadata("design:returntype", void 0)
+], WarehouseControlController.prototype, "dispatch", null);
 exports.WarehouseControlController = WarehouseControlController = __decorate([
     (0, swagger_1.ApiTags)('Mesa de Control'),
     (0, common_1.Controller)('tenant/warehouse-control'),

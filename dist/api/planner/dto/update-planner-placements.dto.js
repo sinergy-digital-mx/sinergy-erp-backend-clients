@@ -16,6 +16,7 @@ class PlannerPlacementItemDto {
     sales_order_id;
     planned_date;
     sort_order;
+    planner_shipment_id;
 }
 exports.PlannerPlacementItemDto = PlannerPlacementItemDto;
 __decorate([
@@ -32,6 +33,11 @@ __decorate([
     (0, class_validator_1.Min)(0),
     __metadata("design:type", Number)
 ], PlannerPlacementItemDto.prototype, "sort_order", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", Object)
+], PlannerPlacementItemDto.prototype, "planner_shipment_id", void 0);
 class UpdatePlannerPlacementsDto {
     placements;
 }

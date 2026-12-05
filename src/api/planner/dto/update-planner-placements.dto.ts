@@ -23,6 +23,11 @@ export class PlannerPlacementItemDto {
   @IsInt()
   @Min(0)
   sort_order: number;
+
+  /** Envío planeado del día. Null = suelta en el día. Si viene, el día es el del envío. */
+  @IsOptional()
+  @IsUUID()
+  planner_shipment_id?: string | null;
 }
 
 export class UpdatePlannerPlacementsDto {

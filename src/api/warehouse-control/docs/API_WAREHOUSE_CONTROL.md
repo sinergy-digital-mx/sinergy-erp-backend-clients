@@ -2,6 +2,18 @@
 
 Picking por almacén y armado de OV en **En Selección**. Mensajes al cliente hablan de **organización**, nunca de tenant.
 
+## 2026-12-04 — Proceso por envío
+
+| Método | Ruta | Permiso | Qué hace |
+|--------|------|---------|----------|
+| GET | `/settings` | Read | Interruptores del proceso |
+| PUT | `/settings` | Create | Guardar interruptores |
+| GET | `/warehouses?billing_branch_id=` | Read | Almacenes con `storage_kind` |
+| PUT | `/warehouses/:id` | Create | `{ storage_kind: 'cold' \| 'dry' \| null }` |
+| POST | `/:jobId/dispatch` | Update | `{ action: 'load' \| 'store', position_id?, truck_id?, driver_id? }` |
+
+Posiciones aceptan `kind` (`assembly` / `storage`). Ver `UI_WAREHOUSE_CONTROL.md`.
+
 ## Permisos
 
 | Acción | Permiso |

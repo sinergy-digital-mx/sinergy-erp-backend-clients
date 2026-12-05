@@ -1,41 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.131:0.0.131-1795146952543",
-    "version": "0.0.131",
-    "buildId": "0.0.131-1795146952543",
-    "channel": "frontend",
-    "title": "Versión 0.0.131",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cambios en contratos"
-      }
-    ],
-    "releasedAt": "2026-11-20T03:55:52.543Z"
-  },
-  {
-    "releaseKey": "full:0.0.132:0.0.132-1795147364364",
-    "version": "0.0.132",
-    "buildId": "0.0.132-1795147364364",
-    "channel": "full",
-    "title": "Versión 0.0.132",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Métricas del mes: los conteos abren la lista filtrada y numerada. Se explica qué es una cuota y se quitó la cartera activa.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Listado de contratos: el alta dice Crear, Métricas es un texto junto al título y el título ya no va tan grande.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      }
-    ],
-    "releasedAt": "2026-11-20T04:02:44.364Z"
-  },
-  {
     "releaseKey": "frontend:0.0.133:0.0.133-1795150161246",
     "version": "0.0.133",
     "buildId": "0.0.133-1795150161246",
@@ -4946,5 +4910,53 @@
       }
     ],
     "releasedAt": "2026-12-04T23:54:11.465Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.293:0.0.293-1796449944217",
+    "version": "0.0.293",
+    "buildId": "0.0.293-1796449944217",
+    "channel": "frontend",
+    "title": "Versión 0.0.293",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Mesa de Control por envío (Verdulería): envíos planeados en el Planificador, iniciar armado por orden, subir a la unidad o guardar en resguardo, almacenes frío/seco, posiciones de resguardo, configuración en Ajustes y actualización en tiemp",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      },
+      {
+        "scope": "frontend",
+        "message": "Planificador por sucursal: semana y envíos planeados filtrados por la sucursal elegida; un envío solo acepta órdenes de su sucursal",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-05T05:52:24.217Z"
+  },
+  {
+    "releaseKey": "backend:0.0.264:0.0.264-backend-1796449978676",
+    "version": "0.0.264",
+    "buildId": "0.0.264-backend-1796449978676",
+    "channel": "backend",
+    "title": "Versión 0.0.264",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en planner"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en logística"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en realtime"
+      }
+    ],
+    "releasedAt": "2026-12-05T05:52:58.676Z"
   }
 ]

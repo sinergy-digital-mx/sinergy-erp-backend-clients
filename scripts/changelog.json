@@ -4904,6 +4904,26 @@
       "version": "0.0.263",
       "shippedAt": "2026-12-04T15:54:42-08:00",
       "module": "pos-cash"
+    },
+    {
+      "id": "20261204-213334",
+      "at": "2026-12-04T21:33:34-08:00",
+      "scope": "both",
+      "message": "Mesa de Control por envío (Verdulería): envíos planeados en el Planificador, iniciar armado por orden, subir a la unidad o guardar en resguardo, almacenes frío/seco, posiciones de resguardo, configuración en Ajustes y actualización en tiemp",
+      "status": "shipped",
+      "version": "0.0.264",
+      "shippedAt": "2026-12-04T21:53:17-08:00",
+      "module": "logistics"
+    },
+    {
+      "id": "20261204-213905",
+      "at": "2026-12-04T21:39:05-08:00",
+      "scope": "both",
+      "message": "Planificador por sucursal: semana y envíos planeados filtrados por la sucursal elegida; un envío solo acepta órdenes de su sucursal",
+      "status": "shipped",
+      "version": "0.0.264",
+      "shippedAt": "2026-12-04T21:53:17-08:00",
+      "module": "logistics"
     }
   ]
 }

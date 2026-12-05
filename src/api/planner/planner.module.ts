@@ -16,5 +16,6 @@ import { PlannerService } from './planner.service';
   ],
   controllers: [PlannerController],
   providers: [PlannerService, TenantModuleValidationGuard],
+  exports: [PlannerService],
 })
 export class PlannerModule {}

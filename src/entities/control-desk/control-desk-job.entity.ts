@@ -60,6 +60,17 @@ export class ControlDeskJob {
   @Column({ type: 'tinyint', default: 0 })
   has_shortage: boolean;
 
+  /** Inicio de armado confirmado en Mesa de Control (libera el surtido a los almacenes). */
+  @Column({ type: 'timestamp', nullable: true })
+  assembly_started_at: Date | null;
+
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  assembly_started_by: string | null;
+
+  /** Armada y guardada en una posición de resguardo esperando envío. */
+  @Column({ type: 'timestamp', nullable: true })
+  stored_at: Date | null;
+
   @Column()
   created_by: string;
 

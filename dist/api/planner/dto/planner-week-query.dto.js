@@ -13,6 +13,7 @@ exports.PlannerWeekQueryDto = void 0;
 const class_validator_1 = require("class-validator");
 class PlannerWeekQueryDto {
     from;
+    billing_branch_id;
 }
 exports.PlannerWeekQueryDto = PlannerWeekQueryDto;
 __decorate([
@@ -20,4 +21,9 @@ __decorate([
     (0, class_validator_1.Matches)(/^\d{4}-\d{2}-\d{2}$/),
     __metadata("design:type", String)
 ], PlannerWeekQueryDto.prototype, "from", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], PlannerWeekQueryDto.prototype, "billing_branch_id", void 0);
 //# sourceMappingURL=planner-week-query.dto.js.map

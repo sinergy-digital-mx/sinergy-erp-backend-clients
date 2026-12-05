@@ -8,6 +8,7 @@ export declare class PlannerPlacement {
     sales_order_id: string;
     planned_date: string | null;
     sort_order: number;
+    planner_shipment_id: string | null;
     created_at: Date;
     updated_at: Date;
 }

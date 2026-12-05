@@ -230,6 +230,9 @@ export declare class SalesOrderController {
                     expected_delivery_date: Date;
                     status: "cancelled" | "released" | "picking" | "waiting_assembly" | "assembling" | "assembled";
                     has_shortage: boolean;
+                    assembly_started_at: Date | null;
+                    stored_at: Date | null;
+                    planned_shipment_id: string | null;
                     created_at: Date;
                     updated_at: Date;
                     sales_order: {
@@ -261,6 +264,7 @@ export declare class SalesOrderController {
                         name: string | null;
                         row: number;
                         col: number;
+                        kind: "assembly" | "storage";
                     } | null;
                     progress: {
                         warehouses_done: number;
@@ -273,6 +277,7 @@ export declare class SalesOrderController {
                             id: string;
                             name: string;
                             code: string;
+                            storage_kind: string | null;
                         } | null;
                         started_at: Date | null;
                         completed_at: Date | null;
@@ -314,6 +319,7 @@ export declare class SalesOrderController {
                             id: string;
                             name: string;
                             code: string;
+                            storage_kind: string | null;
                         } | null;
                         started_at: Date | null;
                         completed_at: Date | null;
@@ -727,6 +733,9 @@ export declare class SalesOrderController {
                     expected_delivery_date: Date;
                     status: "cancelled" | "released" | "picking" | "waiting_assembly" | "assembling" | "assembled";
                     has_shortage: boolean;
+                    assembly_started_at: Date | null;
+                    stored_at: Date | null;
+                    planned_shipment_id: string | null;
                     created_at: Date;
                     updated_at: Date;
                     sales_order: {
@@ -758,6 +767,7 @@ export declare class SalesOrderController {
                         name: string | null;
                         row: number;
                         col: number;
+                        kind: "assembly" | "storage";
                     } | null;
                     progress: {
                         warehouses_done: number;
@@ -770,6 +780,7 @@ export declare class SalesOrderController {
                             id: string;
                             name: string;
                             code: string;
+                            storage_kind: string | null;
                         } | null;
                         started_at: Date | null;
                         completed_at: Date | null;
@@ -811,6 +822,7 @@ export declare class SalesOrderController {
                             id: string;
                             name: string;
                             code: string;
+                            storage_kind: string | null;
                         } | null;
                         started_at: Date | null;
                         completed_at: Date | null;
@@ -1224,6 +1236,9 @@ export declare class SalesOrderController {
                     expected_delivery_date: Date;
                     status: "cancelled" | "released" | "picking" | "waiting_assembly" | "assembling" | "assembled";
                     has_shortage: boolean;
+                    assembly_started_at: Date | null;
+                    stored_at: Date | null;
+                    planned_shipment_id: string | null;
                     created_at: Date;
                     updated_at: Date;
                     sales_order: {
@@ -1255,6 +1270,7 @@ export declare class SalesOrderController {
                         name: string | null;
                         row: number;
                         col: number;
+                        kind: "assembly" | "storage";
                     } | null;
                     progress: {
                         warehouses_done: number;
@@ -1267,6 +1283,7 @@ export declare class SalesOrderController {
                             id: string;
                             name: string;
                             code: string;
+                            storage_kind: string | null;
                         } | null;
                         started_at: Date | null;
                         completed_at: Date | null;
@@ -1308,6 +1325,7 @@ export declare class SalesOrderController {
                             id: string;
                             name: string;
                             code: string;
+                            storage_kind: string | null;
                         } | null;
                         started_at: Date | null;
                         completed_at: Date | null;
@@ -1723,6 +1741,9 @@ export declare class SalesOrderController {
                     expected_delivery_date: Date;
                     status: "cancelled" | "released" | "picking" | "waiting_assembly" | "assembling" | "assembled";
                     has_shortage: boolean;
+                    assembly_started_at: Date | null;
+                    stored_at: Date | null;
+                    planned_shipment_id: string | null;
                     created_at: Date;
                     updated_at: Date;
                     sales_order: {
@@ -1754,6 +1775,7 @@ export declare class SalesOrderController {
                         name: string | null;
                         row: number;
                         col: number;
+                        kind: "assembly" | "storage";
                     } | null;
                     progress: {
                         warehouses_done: number;
@@ -1766,6 +1788,7 @@ export declare class SalesOrderController {
                             id: string;
                             name: string;
                             code: string;
+                            storage_kind: string | null;
                         } | null;
                         started_at: Date | null;
                         completed_at: Date | null;
@@ -1807,6 +1830,7 @@ export declare class SalesOrderController {
                             id: string;
                             name: string;
                             code: string;
+                            storage_kind: string | null;
                         } | null;
                         started_at: Date | null;
                         completed_at: Date | null;
@@ -2220,6 +2244,9 @@ export declare class SalesOrderController {
                     expected_delivery_date: Date;
                     status: "cancelled" | "released" | "picking" | "waiting_assembly" | "assembling" | "assembled";
                     has_shortage: boolean;
+                    assembly_started_at: Date | null;
+                    stored_at: Date | null;
+                    planned_shipment_id: string | null;
                     created_at: Date;
                     updated_at: Date;
                     sales_order: {
@@ -2251,6 +2278,7 @@ export declare class SalesOrderController {
                         name: string | null;
                         row: number;
                         col: number;
+                        kind: "assembly" | "storage";
                     } | null;
                     progress: {
                         warehouses_done: number;
@@ -2263,6 +2291,7 @@ export declare class SalesOrderController {
                             id: string;
                             name: string;
                             code: string;
+                            storage_kind: string | null;
                         } | null;
                         started_at: Date | null;
                         completed_at: Date | null;
@@ -2304,6 +2333,7 @@ export declare class SalesOrderController {
                             id: string;
                             name: string;
                             code: string;
+                            storage_kind: string | null;
                         } | null;
                         started_at: Date | null;
                         completed_at: Date | null;
@@ -3287,6 +3317,9 @@ export declare class SalesOrderController {
                     expected_delivery_date: Date;
                     status: "cancelled" | "released" | "picking" | "waiting_assembly" | "assembling" | "assembled";
                     has_shortage: boolean;
+                    assembly_started_at: Date | null;
+                    stored_at: Date | null;
+                    planned_shipment_id: string | null;
                     created_at: Date;
                     updated_at: Date;
                     sales_order: {
@@ -3318,6 +3351,7 @@ export declare class SalesOrderController {
                         name: string | null;
                         row: number;
                         col: number;
+                        kind: "assembly" | "storage";
                     } | null;
                     progress: {
                         warehouses_done: number;
@@ -3330,6 +3364,7 @@ export declare class SalesOrderController {
                             id: string;
                             name: string;
                             code: string;
+                            storage_kind: string | null;
                         } | null;
                         started_at: Date | null;
                         completed_at: Date | null;
@@ -3371,6 +3406,7 @@ export declare class SalesOrderController {
                             id: string;
                             name: string;
                             code: string;
+                            storage_kind: string | null;
                         } | null;
                         started_at: Date | null;
                         completed_at: Date | null;

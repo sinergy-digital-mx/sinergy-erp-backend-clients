@@ -241,6 +241,11 @@ export class ShippingsService {
           { id: r.sales_order.id, tenant_id: tenantId },
           { general_status: statusWhenLoaded(r.sales_order) },
         );
+        // Mesa de Control: la orden ya va en la unidad, su posición (tarima o resguardo) queda libre.
+        await qr.manager.query(
+          `UPDATE control_desk_jobs SET position_id = NULL, stored_at = NULL WHERE tenant_id = ? AND sales_order_id = ?`,
+          [tenantId, r.sales_order.id],
+        );
       }
 
       await qr.commitTransaction();
@@ -622,6 +627,11 @@ export class ShippingsService {
           SalesOrder,
           { id: r.sales_order.id, tenant_id: tenantId },
           { general_status: statusWhenLoaded(r.sales_order) },
+        );
+        // Mesa de Control: la orden ya va en la unidad, su posición (tarima o resguardo) queda libre.
+        await qr.manager.query(
+          `UPDATE control_desk_jobs SET position_id = NULL, stored_at = NULL WHERE tenant_id = ? AND sales_order_id = ?`,
+          [tenantId, r.sales_order.id],
         );
       }
 

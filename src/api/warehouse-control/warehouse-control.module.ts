@@ -22,6 +22,8 @@ import { SalesOrderFulfillmentService } from '../sales-orders/services/sales-ord
 import { WarehouseControlController } from './warehouse-control.controller';
 import { WarehouseControlService } from './warehouse-control.service';
 import { ControlDeskLifecycleService } from './control-desk-lifecycle.service';
+import { ShippingsModule } from '../shippings/shippings.module';
+import { PlannerModule } from '../planner/planner.module';
 
 @Module({
   imports: [
@@ -43,6 +45,8 @@ import { ControlDeskLifecycleService } from './control-desk-lifecycle.service';
     AuthModule,
     RBACModule,
     InventoryStockLedgerModule,
+    ShippingsModule,
+    PlannerModule,
   ],
   controllers: [WarehouseControlController],
   providers: [

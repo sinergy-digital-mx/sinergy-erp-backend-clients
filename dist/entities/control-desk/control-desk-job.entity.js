@@ -28,6 +28,9 @@ let ControlDeskJob = class ControlDeskJob {
     position_id;
     status;
     has_shortage;
+    assembly_started_at;
+    assembly_started_by;
+    stored_at;
     created_by;
     created_at;
     updated_by;
@@ -83,6 +86,18 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'tinyint', default: 0 }),
     __metadata("design:type", Boolean)
 ], ControlDeskJob.prototype, "has_shortage", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
+    __metadata("design:type", Object)
+], ControlDeskJob.prototype, "assembly_started_at", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], ControlDeskJob.prototype, "assembly_started_by", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
+    __metadata("design:type", Object)
+], ControlDeskJob.prototype, "stored_at", void 0);
 __decorate([
     (0, typeorm_1.Column)(),
     __metadata("design:type", String)

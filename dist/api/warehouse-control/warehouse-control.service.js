@@ -31,6 +31,11 @@ const control_desk_constants_1 = require("../../entities/control-desk/control-de
 const sales_order_fulfillment_service_1 = require("../sales-orders/services/sales-order-fulfillment.service");
 const control_desk_lifecycle_service_1 = require("./control-desk-lifecycle.service");
 const planner_week_util_1 = require("../planner/planner-week.util");
+const control_desk_settings_service_1 = require("../realtime/control-desk-settings.service");
+const realtime_gateway_1 = require("../realtime/realtime.gateway");
+const shippings_service_1 = require("../shippings/shippings.service");
+const planner_service_1 = require("../planner/planner.service");
+const planner_week_util_2 = require("../planner/planner-week.util");
 const pos_sale_collection_mapper_1 = require("../pos-shifts/mappers/pos-sale-collection.mapper");
 const sales_order_desk_status_1 = require("../sales-orders/sales-order-desk-status");
 let WarehouseControlService = WarehouseControlService_1 = class WarehouseControlService {
@@ -44,8 +49,12 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
     fulfillmentService;
     lifecycle;
     dataSource;
+    settingsService;
+    realtime;
+    shippings;
+    planner;
     logger = new common_1.Logger(WarehouseControlService_1.name);
-    constructor(soRepo, jobRepo, taskRepo, positionRepo, assignmentRepo, branchRepo, warehouseRepo, fulfillmentService, lifecycle, dataSource) {
+    constructor(soRepo, jobRepo, taskRepo, positionRepo, assignmentRepo, branchRepo, warehouseRepo, fulfillmentService, lifecycle, dataSource, settingsService, realtime, shippings, planner) {
         this.soRepo = soRepo;
         this.jobRepo = jobRepo;
         this.taskRepo = taskRepo;
@@ -56,11 +65,130 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
         this.fulfillmentService = fulfillmentService;
         this.lifecycle = lifecycle;
         this.dataSource = dataSource;
+        this.settingsService = settingsService;
+        this.realtime = realtime;
+        this.shippings = shippings;
+        this.planner = planner;
+    }
+    getSettings(tenantId) {
+        return this.settingsService.get(tenantId);
+    }
+    async updateSettings(tenantId, dto) {
+        const next = await this.settingsService.update(tenantId, dto);
+        this.notify(tenantId, null, 'settings');
+        return next;
+    }
+    async listWarehouses(tenantId, billingBranchId) {
+        const rows = await this.warehouseRepo.find({
+            where: {
+                tenant_id: tenantId,
+                ...(billingBranchId ? { billing_branch_id: billingBranchId } : {}),
+            },
+            order: { name: 'ASC' },
+        });
+        return rows.map((row) => ({
+            id: row.id,
+            name: row.name,
+            code: row.code,
+            billing_branch_id: row.billing_branch_id,
+            storage_kind: row.storage_kind ?? null,
+        }));
+    }
+    async updateWarehouseKind(tenantId, id, dto) {
+        const row = await this.warehouseRepo.findOne({ where: { id, tenant_id: tenantId } });
+        if (!row)
+            throw new common_1.NotFoundException('Almacén no encontrado');
+        row.storage_kind = dto.storage_kind ?? null;
+        await this.warehouseRepo.save(row);
+        this.notify(tenantId, null, 'warehouse');
+        return { id: row.id, name: row.name, code: row.code, storage_kind: row.storage_kind };
+    }
+    async dispatch(jobId, dto, tenantId, actor) {
+        this.assertAdminOrUnscoped(actor, await this.getAssignedWarehouses(tenantId, actor.userId));
+        const job = await this.loadJobOrFail(jobId, tenantId);
+        const so = job.sales_order;
+        if (!so || !(0, sales_order_desk_status_1.isReadyToShipStatus)(so.general_status)) {
+            throw new common_1.BadRequestException('Primero marca la orden como armada (Lista para envío).');
+        }
+        if (dto.action === 'store') {
+            const settings = await this.settingsService.get(tenantId);
+            if (!settings.storage_positions) {
+                throw new common_1.BadRequestException('Las posiciones de resguardo no están activas.');
+            }
+            await this.dataSource.transaction(async (manager) => {
+                const position = dto.position_id
+                    ? await this.requirePosition(manager, tenantId, dto.position_id, job.billing_branch_id, 'storage')
+                    : await this.nextFreePosition(manager, tenantId, job.billing_branch_id, job.id, 'storage');
+                if (!position) {
+                    throw new common_1.BadRequestException('No hay posiciones de resguardo libres. Créalas en Configurar.');
+                }
+                const occupant = await manager.findOne(control_desk_job_entity_1.ControlDeskJob, { where: { position_id: position.id } });
+                if (occupant && occupant.id !== job.id && occupant.status !== 'cancelled') {
+                    throw new common_1.BadRequestException(`La posición ${position.code} ya está ocupada`);
+                }
+                if (occupant && occupant.id !== job.id) {
+                    await manager.update(control_desk_job_entity_1.ControlDeskJob, { id: occupant.id }, { position_id: null });
+                }
+                await manager.update(control_desk_job_entity_1.ControlDeskJob, { id: job.id }, { position_id: position.id, stored_at: new Date(), updated_by: actor.userId });
+            });
+            this.notify(tenantId, job, 'store');
+            return this.findOneJob(job.id, tenantId, actor);
+        }
+        const [placement] = await this.dataSource.query(`SELECT planner_shipment_id FROM planner_placements WHERE tenant_id = ? AND sales_order_id = ? LIMIT 1`, [tenantId, so.id]);
+        if (!placement?.planner_shipment_id) {
+            throw new common_1.BadRequestException('La orden no tiene envío planeado. Acomódala en un envío del Planificador o usa "Agregar a un viaje".');
+        }
+        const manager = this.dataSource.manager;
+        let shipment = await this.planner.getShipmentOrFail(manager, tenantId, placement.planner_shipment_id);
+        if ((dto.truck_id && dto.truck_id !== shipment.truck_id) || (dto.driver_id && dto.driver_id !== shipment.driver_id)) {
+            if (shipment.shipping_id) {
+                throw new common_1.BadRequestException('El envío ya salió a logística; cambia la unidad desde Envíos.');
+            }
+            shipment = await this.planner.updateShipment(tenantId, shipment.id, {
+                ...(dto.truck_id ? { truck_id: dto.truck_id } : {}),
+                ...(dto.driver_id ? { driver_id: dto.driver_id } : {}),
+            });
+        }
+        if (shipment.shipping_id) {
+            if (shipment.shipping_status !== 'Creado') {
+                throw new common_1.BadRequestException(`La unidad de este envío ya está ${shipment.shipping_status ?? 'cerrada'}. Usa "Agregar a un viaje".`);
+            }
+            const current = await this.shippings.findOne(shipment.shipping_id, tenantId);
+            const nextSeq = (current.stops?.length ?? 0) + 1;
+            await this.shippings.addStops(shipment.shipping_id, { orders: [{ sales_order_id: so.id, stop_sequence: nextSeq }] }, tenantId);
+        }
+        else {
+            if (!shipment.truck_id || !shipment.driver_id) {
+                throw new common_1.BadRequestException('Elige la unidad y el chofer del envío para subir la orden.');
+            }
+            const created = await this.shippings.create({
+                shipping_date: shipment.planned_date,
+                truck_id: shipment.truck_id,
+                driver_id: shipment.driver_id,
+                billing_branch_id: shipment.billing_branch_id || job.billing_branch_id,
+                notes: shipment.name ? `Envío planeado: ${shipment.name}` : undefined,
+                orders: [{ sales_order_id: so.id, stop_sequence: 1 }],
+            }, tenantId, actor.userId);
+            await this.dataSource.query(`UPDATE planner_shipments SET shipping_id = ?, updated_at = NOW() WHERE id = ? AND tenant_id = ?`, [created.id, shipment.id, tenantId]);
+        }
+        this.notify(tenantId, job, 'load');
+        return this.findOneJob(job.id, tenantId, actor);
+    }
+    notify(tenantId, job, action) {
+        this.realtime.emitToTenant(tenantId, 'control-desk:changed', {
+            source: 'warehouse-control',
+            action,
+            job_id: job?.id ?? null,
+            warehouse_ids: [
+                ...new Set((job?.tasks ?? []).map((task) => task.warehouse_id).filter(Boolean)),
+            ],
+        });
     }
     async getBoard(tenantId, actor, filters) {
         await this.releaseStaleOpenPositions(tenantId, actor.userId);
         await this.ensureJobsForOpenOrders(tenantId, actor.userId);
         const scope = await this.resolveScope(tenantId, actor, filters);
+        const settings = await this.settingsService.get(tenantId);
         const { search, status, stage, page = 1, limit = 50 } = filters;
         const qb = this.jobRepo
             .createQueryBuilder('job')
@@ -92,6 +220,9 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             AND scoped.warehouse_id IN (:...warehouseIds)
             AND scoped.status != 'cancelled'
         )`, { warehouseIds: scope.warehouseIds });
+            if (settings.confirm_assembly_start) {
+                qb.andWhere('job.position_id IS NOT NULL');
+            }
         }
         if (search) {
             qb.andWhere(`(so.folio LIKE :s
@@ -104,6 +235,9 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
         const mappedJobs = jobs.map((job) => this.mapJob(job, scope.warehouseIds));
         await this.attachDeskDates(tenantId, mappedJobs);
         await this.attachPlannerSeq(tenantId, mappedJobs);
+        const plannedShipments = settings.planner_shipments
+            ? await this.attachPlannedShipments(tenantId, mappedJobs)
+            : [];
         const floorJobs = mappedJobs.filter((job) => !!job.position);
         const listed = this.filterJobsByStage(mappedJobs, stage || status);
         const queue = mappedJobs.filter((job) => !job.position && this.isWaitingPallet(job.sales_order?.general_status));
@@ -120,6 +254,8 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             assigned_warehouses: scope.assignedWarehouses,
             billing_branches: scope.billingBranches,
             billing_branch_id: scope.billingBranchId,
+            settings,
+            planned_shipments: plannedShipments,
             stats,
             positions,
             queue,
@@ -166,8 +302,8 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                 throw new common_1.BadRequestException('El pedido de Mesa de Control está cancelado');
             }
             const position = dto.position_id
-                ? await this.requirePosition(qr.manager, tenantId, dto.position_id, job.billing_branch_id)
-                : await this.nextFreePosition(qr.manager, tenantId, job.billing_branch_id, job.id);
+                ? await this.requirePosition(qr.manager, tenantId, dto.position_id, job.billing_branch_id, 'assembly')
+                : await this.nextFreePosition(qr.manager, tenantId, job.billing_branch_id, job.id, 'assembly');
             if (!position) {
                 throw new common_1.BadRequestException('No hay posiciones libres en esta sucursal');
             }
@@ -189,7 +325,12 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             if (orderStatus === sales_order_desk_status_1.SALES_ORDER_STATUS_CREATED) {
                 throw new common_1.BadRequestException('Falta seleccionar el inventario de la orden');
             }
-            await qr.manager.update(control_desk_job_entity_1.ControlDeskJob, { id: job.id }, { position_id: position.id, updated_by: actor.userId });
+            await qr.manager.update(control_desk_job_entity_1.ControlDeskJob, { id: job.id }, {
+                position_id: position.id,
+                assembly_started_at: job.assembly_started_at ?? new Date(),
+                assembly_started_by: job.assembly_started_by ?? actor.userId,
+                updated_by: actor.userId,
+            });
             if (job.sales_order &&
                 (orderStatus === sales_order_desk_status_1.SALES_ORDER_STATUS_CREATED_PEPS ||
                     orderStatus === sales_order_desk_status_1.SALES_ORDER_STATUS_SELECTING)) {
@@ -197,6 +338,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             }
             await this.lifecycle.refreshJobProgress(qr.manager, job.id, actor.userId);
             await qr.commitTransaction();
+            this.notify(tenantId, job, 'start-assembly');
             return this.findOneJob(job.id, tenantId, actor);
         }
         catch (err) {
@@ -225,12 +367,18 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             if (started) {
                 throw new common_1.BadRequestException('Ya empezó el surtido. No se puede quitar de la tarima');
             }
-            await qr.manager.update(control_desk_job_entity_1.ControlDeskJob, { id: job.id }, { position_id: null, updated_by: actor.userId });
+            await qr.manager.update(control_desk_job_entity_1.ControlDeskJob, { id: job.id }, {
+                position_id: null,
+                assembly_started_at: null,
+                assembly_started_by: null,
+                updated_by: actor.userId,
+            });
             if (job.sales_order && orderStatus === sales_order_desk_status_1.SALES_ORDER_STATUS_SELECTING) {
                 await qr.manager.update(sales_order_entity_1.SalesOrder, { id: job.sales_order.id, tenant_id: tenantId }, { general_status: sales_order_desk_status_1.SALES_ORDER_STATUS_CREATED_PEPS, updated_by: actor.userId });
             }
             await this.lifecycle.refreshJobProgress(qr.manager, job.id, actor.userId);
             await qr.commitTransaction();
+            this.notify(tenantId, job, 'clear-position');
             return this.findOneJob(job.id, tenantId, actor);
         }
         catch (err) {
@@ -252,6 +400,9 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             if (task.status !== 'pending' && task.status !== 'in_progress') {
                 throw new common_1.BadRequestException(`La tarea del almacén ya está en estado ${task.status}`);
             }
+            if (!job.position_id && (await this.settingsService.get(tenantId)).confirm_assembly_start) {
+                throw new common_1.BadRequestException('Mesa de Control todavía no inicia el armado de esta orden.');
+            }
             if (task.status === 'pending') {
                 await qr.manager.update(control_desk_pick_task_entity_1.ControlDeskPickTask, { id: task.id }, {
                     status: 'in_progress',
@@ -261,6 +412,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             }
             await this.lifecycle.refreshJobProgress(qr.manager, job.id, actor.userId);
             await qr.commitTransaction();
+            this.notify(tenantId, job, 'task-start');
             return this.findOneJob(job.id, tenantId, actor);
         }
         catch (err) {
@@ -333,6 +485,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             await this.lifecycle.refreshJobProgress(qr.manager, job.id, actor.userId);
             await qr.commitTransaction();
             this.logger.log(`Tarea ${task.id} cerrada (${hasShort ? 'short' : 'picked'}) por ${actor.userId}`);
+            this.notify(tenantId, job, 'task-complete');
             return this.findOneJob(job.id, tenantId, actor);
         }
         catch (err) {
@@ -366,6 +519,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                 : 'assembling';
             await qr.manager.update(control_desk_job_entity_1.ControlDeskJob, { id: job.id }, { status: nextStatus, updated_by: actor.userId });
             await qr.commitTransaction();
+            this.notify(tenantId, job, 'assemble');
             return this.findOneJob(job.id, tenantId, actor);
         }
         catch (err) {
@@ -417,6 +571,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             });
             await qr.commitTransaction();
             this.logger.log(`OV ${so.folio} corroborada en Mesa de Control por ${actor.userId}`);
+            this.notify(tenantId, job, 'corroborate');
             return this.findOneJob(job.id, tenantId, actor);
         }
         catch (err) {
@@ -470,6 +625,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             col: dto.col ?? 0,
             sort_order: dto.sort_order ?? 0,
             is_active: dto.is_active ?? true,
+            kind: dto.kind ?? 'assembly',
         });
         return this.positionRepo.save(position);
     }
@@ -507,6 +663,9 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
         }
         if (dto.is_active !== undefined) {
             position.is_active = dto.is_active;
+        }
+        if (dto.kind !== undefined) {
+            position.kind = dto.kind;
         }
         return this.positionRepo.save(position);
     }
@@ -804,11 +963,20 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             col: position.col,
             sort_order: position.sort_order,
             is_active: Boolean(position.is_active),
+            kind: position.kind ?? 'assembly',
             occupied: byPosition.has(position.id),
             job: byPosition.get(position.id) ?? null,
         }));
     }
     async releaseStaleOpenPositions(tenantId, userId) {
+        await this.dataSource.query(`
+      UPDATE control_desk_jobs job
+      INNER JOIN inv_s_sales_orders so ON so.id = job.sales_order_id
+      SET job.position_id = NULL, job.stored_at = NULL
+      WHERE job.tenant_id = ?
+        AND job.position_id IS NOT NULL
+        AND so.general_status NOT IN (?)
+      `, [tenantId, [sales_order_desk_status_1.SALES_ORDER_STATUS_CREATED_PEPS, sales_order_desk_status_1.SALES_ORDER_STATUS_SELECTING, sales_order_desk_status_1.SALES_ORDER_STATUS_READY_TO_SHIP, 'Lista para entrega']]);
         const today = (0, planner_week_util_1.todayInTimeZone)(new Date());
         const jobs = await this.jobRepo
             .createQueryBuilder('job')
@@ -905,6 +1073,18 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             job.planner_seq = job.sales_order_id ? seq.get(job.sales_order_id) ?? null : null;
         }
     }
+    async attachPlannedShipments(tenantId, jobs) {
+        const ids = [...new Set(jobs.map((job) => job.sales_order_id).filter((id) => !!id))];
+        if (ids.length) {
+            const rows = await this.dataSource.query(`SELECT sales_order_id, planner_shipment_id FROM planner_placements WHERE tenant_id = ? AND sales_order_id IN (?)`, [tenantId, ids]);
+            const byOrder = new Map(rows.map((row) => [row.sales_order_id, row.planner_shipment_id]));
+            for (const job of jobs) {
+                job.planned_shipment_id = job.sales_order_id ? byOrder.get(job.sales_order_id) ?? null : null;
+            }
+        }
+        const today = (0, planner_week_util_1.todayInTimeZone)(new Date());
+        return this.planner.listShipments(this.dataSource.manager, tenantId, (0, planner_week_util_2.addIsoDays)(today, -14), (0, planner_week_util_2.addIsoDays)(today, 30));
+    }
     resolveDeskDay(row) {
         const planned = String(row.planned_date || '').slice(0, 10);
         if (/^\d{4}-\d{2}-\d{2}$/.test(planned))
@@ -994,6 +1174,9 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             expected_delivery_date: so?.expected_delivery_date ?? null,
             status: job.status,
             has_shortage: Boolean(job.has_shortage),
+            assembly_started_at: job.assembly_started_at ?? null,
+            stored_at: job.stored_at ?? null,
+            planned_shipment_id: null,
             created_at: job.created_at,
             updated_at: job.updated_at,
             sales_order: so
@@ -1034,6 +1217,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                     name: job.position.name,
                     row: job.position.row,
                     col: job.position.col,
+                    kind: job.position.kind ?? 'assembly',
                 }
                 : null,
             progress: {
@@ -1079,6 +1263,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                     id: task.warehouse.id,
                     name: task.warehouse.name,
                     code: task.warehouse.code,
+                    storage_kind: task.warehouse.storage_kind ?? null,
                 }
                 : null,
             started_at: task.started_at,
@@ -1168,7 +1353,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
         }
         throw new common_1.ForbiddenException('Solo un supervisor de Mesa de Control puede armar o corroborar');
     }
-    async requirePosition(manager, tenantId, positionId, billingBranchId) {
+    async requirePosition(manager, tenantId, positionId, billingBranchId, kind) {
         const position = await manager.findOne(control_desk_position_entity_1.ControlDeskPosition, {
             where: { id: positionId, tenant_id: tenantId },
         });
@@ -1178,11 +1363,16 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
         if (position.billing_branch_id !== billingBranchId) {
             throw new common_1.BadRequestException('La posición no pertenece a la sucursal de la orden');
         }
+        if (kind && (position.kind ?? 'assembly') !== kind) {
+            throw new common_1.BadRequestException(kind === 'storage'
+                ? `La posición ${position.code} es de armado, no de resguardo`
+                : `La posición ${position.code} es de resguardo, no de armado`);
+        }
         return position;
     }
-    async nextFreePosition(manager, tenantId, billingBranchId, jobId) {
+    async nextFreePosition(manager, tenantId, billingBranchId, jobId, kind = 'assembly') {
         const positions = await manager.find(control_desk_position_entity_1.ControlDeskPosition, {
-            where: { tenant_id: tenantId, billing_branch_id: billingBranchId, is_active: true },
+            where: { tenant_id: tenantId, billing_branch_id: billingBranchId, is_active: true, kind },
             order: { sort_order: 'ASC', row: 'ASC', col: 'ASC', code: 'ASC' },
         });
         for (const position of positions) {
@@ -1227,6 +1417,10 @@ exports.WarehouseControlService = WarehouseControlService = WarehouseControlServ
         typeorm_2.Repository,
         sales_order_fulfillment_service_1.SalesOrderFulfillmentService,
         control_desk_lifecycle_service_1.ControlDeskLifecycleService,
-        typeorm_2.DataSource])
+        typeorm_2.DataSource,
+        control_desk_settings_service_1.ControlDeskSettingsService,
+        realtime_gateway_1.RealtimeGateway,
+        shippings_service_1.ShippingsService,
+        planner_service_1.PlannerService])
 ], WarehouseControlService);
 //# sourceMappingURL=warehouse-control.service.js.map

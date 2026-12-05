@@ -1,5 +1,19 @@
 # UI — Planificador
 
+## 2026-12-04 — Planificador por sucursal
+
+- `GET /week?billing_branch_id=` filtra órdenes (`so.billing_branch_id`) y envíos de esa sucursal (los envíos sin sucursal se siguen viendo).
+- `POST /shipments` guarda `billing_branch_id`; el consecutivo es por día y sucursal.
+- `PATCH /placements` rechaza meter una orden en un envío de otra sucursal.
+
+## 2026-12-04 — Envíos planeados
+
+Con `planner_shipments` (Configuración → Proceso de Mesa de Control) cada día agrupa sus órdenes en envíos planeados (`planner_shipments`: día, nombre, unidad y chofer opcionales).
+- `POST /tenant/planner/shipments`, `PATCH /tenant/planner/shipments/:id` (cambiar el día mueve sus órdenes), `DELETE /tenant/planner/shipments/:id` (las órdenes quedan en el día; no se borra si ya salió a logística).
+- `PATCH /placements` acepta `planner_shipment_id`; el día de la orden es el del envío.
+- `GET /week` agrega `shipments_enabled`, `days[].shipments` y `planner_shipment_id` por orden.
+- El envío logístico (`shippings`) se crea cuando Mesa sube la primera orden armada (`planner_shipments.shipping_id`).
+
 ## 2026-11-29
 
 Módulo opcional. Nace apagado. La migración lo prende solo en Verdulería (`tenant_modules.is_enabled`). Otro cliente se prende en ese mismo registro, sin código nuevo.

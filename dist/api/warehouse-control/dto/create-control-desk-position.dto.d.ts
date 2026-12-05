@@ -6,4 +6,5 @@ export declare class CreateControlDeskPositionDto {
     col?: number;
     sort_order?: number;
     is_active?: boolean;
+    kind?: 'assembly' | 'storage';
 }

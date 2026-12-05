@@ -25,6 +25,23 @@ export interface PlannerCard {
   planned_date: string | null;
   /** Fila en planner_placements. Si no hay, la fecha tentativa acomoda el día. */
   has_placement: boolean;
+  /** Envío planeado del día donde va la orden. */
+  planner_shipment_id: string | null;
+}
+
+/** Envío planeado: agrupa órdenes de un día; al subir la primera orden se crea el envío logístico. */
+export interface PlannerShipmentCard {
+  id: string;
+  planned_date: string;
+  name: string | null;
+  sort_order: number;
+  billing_branch_id: string | null;
+  truck_id: string | null;
+  truck_name: string | null;
+  driver_id: string | null;
+  driver_name: string | null;
+  shipping_id: string | null;
+  shipping_status: string | null;
 }
 
 export interface PlannerWeekBucket {
@@ -32,7 +49,9 @@ export interface PlannerWeekBucket {
   week_end: string;
   outside_count: number;
   unscheduled: PlannerCard[];
-  days: { date: string; items: PlannerCard[] }[];
+  days: { date: string; items: PlannerCard[]; shipments?: PlannerShipmentCard[] }[];
+  /** Interruptor `planner_shipments` de la organización. */
+  shipments_enabled?: boolean;
 }
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;

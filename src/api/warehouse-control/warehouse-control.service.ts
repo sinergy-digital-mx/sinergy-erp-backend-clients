@@ -29,6 +29,19 @@ import { CreateControlDeskPositionDto } from './dto/create-control-desk-position
 import { UpdateControlDeskPositionDto } from './dto/update-control-desk-position.dto';
 import { QueryControlDeskPositionsDto } from './dto/query-control-desk-positions.dto';
 import {
+  DispatchControlDeskJobDto,
+  UpdateControlDeskSettingsDto,
+  UpdateWarehouseStorageKindDto,
+} from './dto/control-desk-process.dto';
+import {
+  ControlDeskSettings,
+  ControlDeskSettingsService,
+} from '../realtime/control-desk-settings.service';
+import { RealtimeGateway } from '../realtime/realtime.gateway';
+import { ShippingsService } from '../shippings/shippings.service';
+import { PlannerService } from '../planner/planner.service';
+import { addIsoDays } from '../planner/planner-week.util';
+import {
   formatCustomerDisplayName,
   mapPosUser,
 } from '../pos-shifts/mappers/pos-sale-collection.mapper';
@@ -71,7 +84,169 @@ export class WarehouseControlService {
     private readonly fulfillmentService: SalesOrderFulfillmentService,
     private readonly lifecycle: ControlDeskLifecycleService,
     private readonly dataSource: DataSource,
+    private readonly settingsService: ControlDeskSettingsService,
+    private readonly realtime: RealtimeGateway,
+    private readonly shippings: ShippingsService,
+    private readonly planner: PlannerService,
   ) {}
+
+  // ── Proceso de Mesa de Control (configuración, almacenes, envíos) ──────────
+
+  getSettings(tenantId: string): Promise<ControlDeskSettings> {
+    return this.settingsService.get(tenantId);
+  }
+
+  async updateSettings(tenantId: string, dto: UpdateControlDeskSettingsDto) {
+    const next = await this.settingsService.update(tenantId, dto);
+    this.notify(tenantId, null, 'settings');
+    return next;
+  }
+
+  /** Almacenes de la sucursal con su tipo frío/seco (para Configurar). */
+  async listWarehouses(tenantId: string, billingBranchId?: string) {
+    const rows = await this.warehouseRepo.find({
+      where: {
+        tenant_id: tenantId,
+        ...(billingBranchId ? { billing_branch_id: billingBranchId } : {}),
+      },
+      order: { name: 'ASC' },
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      code: row.code,
+      billing_branch_id: row.billing_branch_id,
+      storage_kind: row.storage_kind ?? null,
+    }));
+  }
+
+  async updateWarehouseKind(tenantId: string, id: string, dto: UpdateWarehouseStorageKindDto) {
+    const row = await this.warehouseRepo.findOne({ where: { id, tenant_id: tenantId } });
+    if (!row) throw new NotFoundException('Almacén no encontrado');
+    row.storage_kind = dto.storage_kind ?? null;
+    await this.warehouseRepo.save(row);
+    this.notify(tenantId, null, 'warehouse');
+    return { id: row.id, name: row.name, code: row.code, storage_kind: row.storage_kind };
+  }
+
+  /**
+   * Pedido armado y corroborado (Lista para envío):
+   * - `load`: lo sube a la unidad de su envío planeado (crea el envío logístico con la primera orden).
+   * - `store`: lo guarda en una posición de resguardo hasta que salga.
+   */
+  async dispatch(jobId: string, dto: DispatchControlDeskJobDto, tenantId: string, actor: Actor) {
+    this.assertAdminOrUnscoped(actor, await this.getAssignedWarehouses(tenantId, actor.userId));
+    const job = await this.loadJobOrFail(jobId, tenantId);
+    const so = job.sales_order;
+    if (!so || !isReadyToShipStatus(so.general_status)) {
+      throw new BadRequestException('Primero marca la orden como armada (Lista para envío).');
+    }
+
+    if (dto.action === 'store') {
+      const settings = await this.settingsService.get(tenantId);
+      if (!settings.storage_positions) {
+        throw new BadRequestException('Las posiciones de resguardo no están activas.');
+      }
+      await this.dataSource.transaction(async (manager) => {
+        const position = dto.position_id
+          ? await this.requirePosition(manager, tenantId, dto.position_id, job.billing_branch_id, 'storage')
+          : await this.nextFreePosition(manager, tenantId, job.billing_branch_id, job.id, 'storage');
+        if (!position) {
+          throw new BadRequestException('No hay posiciones de resguardo libres. Créalas en Configurar.');
+        }
+        const occupant = await manager.findOne(ControlDeskJob, { where: { position_id: position.id } });
+        if (occupant && occupant.id !== job.id && occupant.status !== 'cancelled') {
+          throw new BadRequestException(`La posición ${position.code} ya está ocupada`);
+        }
+        if (occupant && occupant.id !== job.id) {
+          await manager.update(ControlDeskJob, { id: occupant.id }, { position_id: null });
+        }
+        await manager.update(
+          ControlDeskJob,
+          { id: job.id },
+          { position_id: position.id, stored_at: new Date(), updated_by: actor.userId },
+        );
+      });
+      this.notify(tenantId, job, 'store');
+      return this.findOneJob(job.id, tenantId, actor);
+    }
+
+    // load: necesita envío planeado con unidad y chofer.
+    const [placement]: { planner_shipment_id: string | null }[] = await this.dataSource.query(
+      `SELECT planner_shipment_id FROM planner_placements WHERE tenant_id = ? AND sales_order_id = ? LIMIT 1`,
+      [tenantId, so.id],
+    );
+    if (!placement?.planner_shipment_id) {
+      throw new BadRequestException(
+        'La orden no tiene envío planeado. Acomódala en un envío del Planificador o usa "Agregar a un viaje".',
+      );
+    }
+    const manager = this.dataSource.manager;
+    let shipment = await this.planner.getShipmentOrFail(manager, tenantId, placement.planner_shipment_id);
+    if ((dto.truck_id && dto.truck_id !== shipment.truck_id) || (dto.driver_id && dto.driver_id !== shipment.driver_id)) {
+      if (shipment.shipping_id) {
+        throw new BadRequestException('El envío ya salió a logística; cambia la unidad desde Envíos.');
+      }
+      shipment = await this.planner.updateShipment(tenantId, shipment.id, {
+        ...(dto.truck_id ? { truck_id: dto.truck_id } : {}),
+        ...(dto.driver_id ? { driver_id: dto.driver_id } : {}),
+      });
+    }
+
+    if (shipment.shipping_id) {
+      if (shipment.shipping_status !== 'Creado') {
+        throw new BadRequestException(
+          `La unidad de este envío ya está ${shipment.shipping_status ?? 'cerrada'}. Usa "Agregar a un viaje".`,
+        );
+      }
+      const current = await this.shippings.findOne(shipment.shipping_id, tenantId);
+      const nextSeq = (current.stops?.length ?? 0) + 1;
+      await this.shippings.addStops(
+        shipment.shipping_id,
+        { orders: [{ sales_order_id: so.id, stop_sequence: nextSeq }] },
+        tenantId,
+      );
+    } else {
+      if (!shipment.truck_id || !shipment.driver_id) {
+        throw new BadRequestException('Elige la unidad y el chofer del envío para subir la orden.');
+      }
+      const created = await this.shippings.create(
+        {
+          shipping_date: shipment.planned_date,
+          truck_id: shipment.truck_id,
+          driver_id: shipment.driver_id,
+          billing_branch_id: shipment.billing_branch_id || job.billing_branch_id,
+          notes: shipment.name ? `Envío planeado: ${shipment.name}` : undefined,
+          orders: [{ sales_order_id: so.id, stop_sequence: 1 }],
+        },
+        tenantId,
+        actor.userId,
+      );
+      await this.dataSource.query(
+        `UPDATE planner_shipments SET shipping_id = ?, updated_at = NOW() WHERE id = ? AND tenant_id = ?`,
+        [(created as { id: string }).id, shipment.id, tenantId],
+      );
+    }
+    // ShippingsService ya libera la posición al cargar la orden.
+    this.notify(tenantId, job, 'load');
+    return this.findOneJob(job.id, tenantId, actor);
+  }
+
+  /** Aviso en vivo a la mesa y a los almacenes de la orden. */
+  private notify(
+    tenantId: string,
+    job: { id: string; tasks?: { warehouse_id?: string | null }[] } | null,
+    action: string,
+  ): void {
+    this.realtime.emitToTenant(tenantId, 'control-desk:changed', {
+      source: 'warehouse-control',
+      action,
+      job_id: job?.id ?? null,
+      warehouse_ids: [
+        ...new Set((job?.tasks ?? []).map((task) => task.warehouse_id).filter(Boolean)),
+      ],
+    });
+  }
 
   async getBoard(
     tenantId: string,
@@ -82,6 +257,7 @@ export class WarehouseControlService {
     await this.ensureJobsForOpenOrders(tenantId, actor.userId);
 
     const scope = await this.resolveScope(tenantId, actor, filters);
+    const settings = await this.settingsService.get(tenantId);
     const { search, status, stage, page = 1, limit = 50 } = filters;
 
     const qb = this.jobRepo
@@ -119,6 +295,10 @@ export class WarehouseControlService {
         )`,
         { warehouseIds: scope.warehouseIds },
       );
+      // Con "Iniciar armado": el almacén solo ve órdenes que Mesa ya mandó (con tarima).
+      if (settings.confirm_assembly_start) {
+        qb.andWhere('job.position_id IS NOT NULL');
+      }
     }
 
     if (search) {
@@ -137,6 +317,9 @@ export class WarehouseControlService {
     const mappedJobs = jobs.map((job) => this.mapJob(job, scope.warehouseIds));
     await this.attachDeskDates(tenantId, mappedJobs);
     await this.attachPlannerSeq(tenantId, mappedJobs);
+    const plannedShipments = settings.planner_shipments
+      ? await this.attachPlannedShipments(tenantId, mappedJobs)
+      : [];
     const floorJobs = mappedJobs.filter((job) => !!job.position);
     const listed = this.filterJobsByStage(mappedJobs, stage || status);
     const queue = mappedJobs.filter(
@@ -157,6 +340,8 @@ export class WarehouseControlService {
       assigned_warehouses: scope.assignedWarehouses,
       billing_branches: scope.billingBranches,
       billing_branch_id: scope.billingBranchId,
+      settings,
+      planned_shipments: plannedShipments,
       stats,
       positions,
       queue,
@@ -215,8 +400,8 @@ export class WarehouseControlService {
       }
 
       const position = dto.position_id
-        ? await this.requirePosition(qr.manager, tenantId, dto.position_id, job.billing_branch_id)
-        : await this.nextFreePosition(qr.manager, tenantId, job.billing_branch_id, job.id);
+        ? await this.requirePosition(qr.manager, tenantId, dto.position_id, job.billing_branch_id, 'assembly')
+        : await this.nextFreePosition(qr.manager, tenantId, job.billing_branch_id, job.id, 'assembly');
 
       if (!position) {
         throw new BadRequestException(
@@ -249,10 +434,16 @@ export class WarehouseControlService {
         throw new BadRequestException('Falta seleccionar el inventario de la orden');
       }
 
+      // Asignar tarima = iniciar armado: el surtido llega a los almacenes.
       await qr.manager.update(
         ControlDeskJob,
         { id: job.id },
-        { position_id: position.id, updated_by: actor.userId },
+        {
+          position_id: position.id,
+          assembly_started_at: job.assembly_started_at ?? new Date(),
+          assembly_started_by: job.assembly_started_by ?? actor.userId,
+          updated_by: actor.userId,
+        },
       );
       if (
         job.sales_order &&
@@ -267,6 +458,7 @@ export class WarehouseControlService {
       }
       await this.lifecycle.refreshJobProgress(qr.manager, job.id, actor.userId);
       await qr.commitTransaction();
+      this.notify(tenantId, job, 'start-assembly');
       return this.findOneJob(job.id, tenantId, actor);
     } catch (err) {
       await qr.rollbackTransaction();
@@ -301,7 +493,12 @@ export class WarehouseControlService {
       await qr.manager.update(
         ControlDeskJob,
         { id: job.id },
-        { position_id: null, updated_by: actor.userId },
+        {
+          position_id: null,
+          assembly_started_at: null,
+          assembly_started_by: null,
+          updated_by: actor.userId,
+        },
       );
       if (job.sales_order && orderStatus === SALES_ORDER_STATUS_SELECTING) {
         await qr.manager.update(
@@ -312,6 +509,7 @@ export class WarehouseControlService {
       }
       await this.lifecycle.refreshJobProgress(qr.manager, job.id, actor.userId);
       await qr.commitTransaction();
+      this.notify(tenantId, job, 'clear-position');
       return this.findOneJob(job.id, tenantId, actor);
     } catch (err) {
       await qr.rollbackTransaction();
@@ -340,6 +538,9 @@ export class WarehouseControlService {
           `La tarea del almacén ya está en estado ${task.status}`,
         );
       }
+      if (!job.position_id && (await this.settingsService.get(tenantId)).confirm_assembly_start) {
+        throw new BadRequestException('Mesa de Control todavía no inicia el armado de esta orden.');
+      }
 
       if (task.status === 'pending') {
         await qr.manager.update(
@@ -355,6 +556,7 @@ export class WarehouseControlService {
 
       await this.lifecycle.refreshJobProgress(qr.manager, job.id, actor.userId);
       await qr.commitTransaction();
+      this.notify(tenantId, job, 'task-start');
       return this.findOneJob(job.id, tenantId, actor);
     } catch (err) {
       await qr.rollbackTransaction();
@@ -460,6 +662,7 @@ export class WarehouseControlService {
       this.logger.log(
         `Tarea ${task.id} cerrada (${hasShort ? 'short' : 'picked'}) por ${actor.userId}`,
       );
+      this.notify(tenantId, job, 'task-complete');
       return this.findOneJob(job.id, tenantId, actor);
     } catch (err) {
       await qr.rollbackTransaction();
@@ -506,6 +709,7 @@ export class WarehouseControlService {
         { status: nextStatus, updated_by: actor.userId },
       );
       await qr.commitTransaction();
+      this.notify(tenantId, job, 'assemble');
       return this.findOneJob(job.id, tenantId, actor);
     } catch (err) {
       await qr.rollbackTransaction();
@@ -586,6 +790,7 @@ export class WarehouseControlService {
       this.logger.log(
         `OV ${so.folio} corroborada en Mesa de Control por ${actor.userId}`,
       );
+      this.notify(tenantId, job, 'corroborate');
       return this.findOneJob(job.id, tenantId, actor);
     } catch (err) {
       await qr.rollbackTransaction();
@@ -647,6 +852,7 @@ export class WarehouseControlService {
       col: dto.col ?? 0,
       sort_order: dto.sort_order ?? 0,
       is_active: dto.is_active ?? true,
+      kind: dto.kind ?? 'assembly',
     });
     return this.positionRepo.save(position);
   }
@@ -691,6 +897,9 @@ export class WarehouseControlService {
     }
     if (dto.is_active !== undefined) {
       position.is_active = dto.is_active;
+    }
+    if (dto.kind !== undefined) {
+      position.kind = dto.kind;
     }
     return this.positionRepo.save(position);
   }
@@ -1047,6 +1256,7 @@ export class WarehouseControlService {
       col: position.col,
       sort_order: position.sort_order,
       is_active: Boolean(position.is_active),
+      kind: position.kind ?? 'assembly',
       occupied: byPosition.has(position.id),
       job: byPosition.get(position.id) ?? null,
     }));
@@ -1054,6 +1264,18 @@ export class WarehouseControlService {
 
   /** Suelta tarimas de días anteriores que no llegaron a armarse. La orden vuelve a la cola. */
   private async releaseStaleOpenPositions(tenantId: string, userId: string) {
+    // Órdenes que ya no están en Mesa (en camión, entregadas, canceladas): la posición queda libre.
+    await this.dataSource.query(
+      `
+      UPDATE control_desk_jobs job
+      INNER JOIN inv_s_sales_orders so ON so.id = job.sales_order_id
+      SET job.position_id = NULL, job.stored_at = NULL
+      WHERE job.tenant_id = ?
+        AND job.position_id IS NOT NULL
+        AND so.general_status NOT IN (?)
+      `,
+      [tenantId, [SALES_ORDER_STATUS_CREATED_PEPS, SALES_ORDER_STATUS_SELECTING, SALES_ORDER_STATUS_READY_TO_SHIP, 'Lista para entrega']],
+    );
     const today = todayInTimeZone(new Date());
     const jobs = await this.jobRepo
       .createQueryBuilder('job')
@@ -1183,6 +1405,32 @@ export class WarehouseControlService {
     }
   }
 
+  /** Liga cada orden con su envío planeado y regresa los envíos de los días cercanos. */
+  private async attachPlannedShipments(
+    tenantId: string,
+    jobs: Array<{ sales_order_id?: string | null; planned_shipment_id: string | null }>,
+  ) {
+    const ids = [...new Set(jobs.map((job) => job.sales_order_id).filter((id): id is string => !!id))];
+    if (ids.length) {
+      const rows: { sales_order_id: string; planner_shipment_id: string | null }[] =
+        await this.dataSource.query(
+          `SELECT sales_order_id, planner_shipment_id FROM planner_placements WHERE tenant_id = ? AND sales_order_id IN (?)`,
+          [tenantId, ids],
+        );
+      const byOrder = new Map(rows.map((row) => [row.sales_order_id, row.planner_shipment_id]));
+      for (const job of jobs) {
+        job.planned_shipment_id = job.sales_order_id ? byOrder.get(job.sales_order_id) ?? null : null;
+      }
+    }
+    const today = todayInTimeZone(new Date());
+    return this.planner.listShipments(
+      this.dataSource.manager,
+      tenantId,
+      addIsoDays(today, -14),
+      addIsoDays(today, 30),
+    );
+  }
+
   private resolveDeskDay(row: {
     planned_date?: string | null;
     has_placement?: number | string;
@@ -1296,6 +1544,10 @@ export class WarehouseControlService {
       expected_delivery_date: so?.expected_delivery_date ?? null,
       status: job.status,
       has_shortage: Boolean(job.has_shortage),
+      assembly_started_at: job.assembly_started_at ?? null,
+      stored_at: job.stored_at ?? null,
+      /** Envío planeado (Planificador) al que va la orden. Lo llena attachPlannedShipments. */
+      planned_shipment_id: null as string | null,
       created_at: job.created_at,
       updated_at: job.updated_at,
       sales_order: so
@@ -1336,6 +1588,7 @@ export class WarehouseControlService {
             name: job.position.name,
             row: job.position.row,
             col: job.position.col,
+            kind: job.position.kind ?? 'assembly',
           }
         : null,
       progress: {
@@ -1384,6 +1637,7 @@ export class WarehouseControlService {
             id: task.warehouse.id,
             name: task.warehouse.name,
             code: task.warehouse.code,
+            storage_kind: task.warehouse.storage_kind ?? null,
           }
         : null,
       started_at: task.started_at,
@@ -1507,6 +1761,7 @@ export class WarehouseControlService {
     tenantId: string,
     positionId: string,
     billingBranchId: string,
+    kind?: 'assembly' | 'storage',
   ) {
     const position = await manager.findOne(ControlDeskPosition, {
       where: { id: positionId, tenant_id: tenantId },
@@ -1519,6 +1774,13 @@ export class WarehouseControlService {
         'La posición no pertenece a la sucursal de la orden',
       );
     }
+    if (kind && (position.kind ?? 'assembly') !== kind) {
+      throw new BadRequestException(
+        kind === 'storage'
+          ? `La posición ${position.code} es de armado, no de resguardo`
+          : `La posición ${position.code} es de resguardo, no de armado`,
+      );
+    }
     return position;
   }
 
@@ -1527,9 +1789,10 @@ export class WarehouseControlService {
     tenantId: string,
     billingBranchId: string,
     jobId: string,
+    kind: 'assembly' | 'storage' = 'assembly',
   ) {
     const positions = await manager.find(ControlDeskPosition, {
-      where: { tenant_id: tenantId, billing_branch_id: billingBranchId, is_active: true },
+      where: { tenant_id: tenantId, billing_branch_id: billingBranchId, is_active: true, kind },
       order: { sort_order: 'ASC', row: 'ASC', col: 'ASC', code: 'ASC' },
     });
     for (const position of positions) {

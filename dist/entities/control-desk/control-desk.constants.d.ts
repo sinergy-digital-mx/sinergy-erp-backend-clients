@@ -4,4 +4,8 @@ export declare const CONTROL_DESK_TASK_STATUSES: readonly ["pending", "in_progre
 export type ControlDeskTaskStatus = (typeof CONTROL_DESK_TASK_STATUSES)[number];
 export declare const CONTROL_DESK_LINE_STATUSES: readonly ["pending", "picked", "short", "cancelled"];
 export type ControlDeskLineStatus = (typeof CONTROL_DESK_LINE_STATUSES)[number];
+export declare const CONTROL_DESK_POSITION_KINDS: readonly ["assembly", "storage"];
+export type ControlDeskPositionKind = (typeof CONTROL_DESK_POSITION_KINDS)[number];
+export declare const WAREHOUSE_STORAGE_KINDS: readonly ["cold", "dry"];
+export type WarehouseStorageKind = (typeof WAREHOUSE_STORAGE_KINDS)[number];
 export declare const CONTROL_DESK_TERMINAL_TASK_STATUSES: ControlDeskTaskStatus[];

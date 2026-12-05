@@ -127,6 +127,7 @@ let ShippingsService = class ShippingsService {
                     distance_from_previous_km: dist,
                 }));
                 await qr.manager.update(sales_order_entity_1.SalesOrder, { id: r.sales_order.id, tenant_id: tenantId }, { general_status: (0, sales_order_desk_status_1.statusWhenLoaded)(r.sales_order) });
+                await qr.manager.query(`UPDATE control_desk_jobs SET position_id = NULL, stored_at = NULL WHERE tenant_id = ? AND sales_order_id = ?`, [tenantId, r.sales_order.id]);
             }
             await qr.commitTransaction();
             return this.findOne(saved.id, tenantId);
@@ -433,6 +434,7 @@ let ShippingsService = class ShippingsService {
                     distance_from_previous_km: distances.byOrderId.get(r.sales_order.id) ?? null,
                 }));
                 await qr.manager.update(sales_order_entity_1.SalesOrder, { id: r.sales_order.id, tenant_id: tenantId }, { general_status: (0, sales_order_desk_status_1.statusWhenLoaded)(r.sales_order) });
+                await qr.manager.query(`UPDATE control_desk_jobs SET position_id = NULL, stored_at = NULL WHERE tenant_id = ? AND sales_order_id = ?`, [tenantId, r.sales_order.id]);
             }
             for (const stop of existingStops) {
                 await qr.manager.update(shipping_stop_entity_1.ShippingStop, { id: stop.id }, {

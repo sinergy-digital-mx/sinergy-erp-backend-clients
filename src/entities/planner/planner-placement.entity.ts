@@ -40,6 +40,10 @@ export class PlannerPlacement {
   @Column({ type: 'int', default: 0 })
   sort_order: number;
 
+  /** Envío planeado del día donde va la orden (null = suelta en el día). */
+  @Column({ type: 'char', length: 36, nullable: true })
+  planner_shipment_id: string | null;
+
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Date;
 

@@ -28,6 +28,7 @@ exports.PlannerModule = PlannerModule = __decorate([
         ],
         controllers: [planner_controller_1.PlannerController],
         providers: [planner_service_1.PlannerService, tenant_module_validation_guard_1.TenantModuleValidationGuard],
+        exports: [planner_service_1.PlannerService],
     })
 ], PlannerModule);
 //# sourceMappingURL=planner.module.js.map

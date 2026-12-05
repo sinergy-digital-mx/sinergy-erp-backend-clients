@@ -22,16 +22,26 @@ const permission_guard_1 = require("../rbac/guards/permission.guard");
 const planner_week_query_dto_1 = require("./dto/planner-week-query.dto");
 const update_planner_placements_dto_1 = require("./dto/update-planner-placements.dto");
 const planner_service_1 = require("./planner.service");
+const planner_shipment_dto_1 = require("./dto/planner-shipment.dto");
 let PlannerController = class PlannerController {
     planner;
     constructor(planner) {
         this.planner = planner;
     }
     week(query, req) {
-        return this.planner.getWeek(req.user.tenant_id, query.from);
+        return this.planner.getWeek(req.user.tenant_id, query.from, query.billing_branch_id);
     }
     save(dto, req) {
         return this.planner.savePlacements(req.user.tenant_id, dto);
+    }
+    createShipment(dto, req) {
+        return this.planner.createShipment(req.user.tenant_id, req.user.id, dto);
+    }
+    updateShipment(id, dto, req) {
+        return this.planner.updateShipment(req.user.tenant_id, id, dto);
+    }
+    deleteShipment(id, req) {
+        return this.planner.deleteShipment(req.user.tenant_id, id);
     }
 };
 exports.PlannerController = PlannerController;
@@ -55,6 +65,37 @@ __decorate([
     __metadata("design:paramtypes", [update_planner_placements_dto_1.UpdatePlannerPlacementsDto, Object]),
     __metadata("design:returntype", void 0)
 ], PlannerController.prototype, "save", null);
+__decorate([
+    (0, common_1.Post)('shipments'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Planner', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Crear envío planeado en un día' }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [planner_shipment_dto_1.CreatePlannerShipmentDto, Object]),
+    __metadata("design:returntype", void 0)
+], PlannerController.prototype, "createShipment", null);
+__decorate([
+    (0, common_1.Patch)('shipments/:id'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Planner', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Editar envío planeado (día, nombre, unidad, chofer)' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, planner_shipment_dto_1.UpdatePlannerShipmentDto, Object]),
+    __metadata("design:returntype", void 0)
+], PlannerController.prototype, "updateShipment", null);
+__decorate([
+    (0, common_1.Delete)('shipments/:id'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Planner', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Borrar envío planeado (las órdenes quedan en el día)' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], PlannerController.prototype, "deleteShipment", null);
 exports.PlannerController = PlannerController = __decorate([
     (0, swagger_1.ApiTags)('Planificador'),
     (0, common_1.Controller)('tenant/planner'),

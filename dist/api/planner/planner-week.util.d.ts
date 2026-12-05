@@ -13,6 +13,20 @@ export interface PlannerCard {
     sort_order: number | null;
     planned_date: string | null;
     has_placement: boolean;
+    planner_shipment_id: string | null;
+}
+export interface PlannerShipmentCard {
+    id: string;
+    planned_date: string;
+    name: string | null;
+    sort_order: number;
+    billing_branch_id: string | null;
+    truck_id: string | null;
+    truck_name: string | null;
+    driver_id: string | null;
+    driver_name: string | null;
+    shipping_id: string | null;
+    shipping_status: string | null;
 }
 export interface PlannerWeekBucket {
     week_start: string;
@@ -22,7 +36,9 @@ export interface PlannerWeekBucket {
     days: {
         date: string;
         items: PlannerCard[];
+        shipments?: PlannerShipmentCard[];
     }[];
+    shipments_enabled?: boolean;
 }
 export declare function isRealIsoDate(value: string): boolean;
 export declare function addIsoDays(iso: string, days: number): string;

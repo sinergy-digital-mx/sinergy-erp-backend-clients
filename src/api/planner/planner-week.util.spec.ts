@@ -13,6 +13,7 @@ function card(partial: Partial<PlannerCard> & Pick<PlannerCard, 'sales_order_id'
     sort_order: null,
     planned_date: null,
     has_placement: false,
+    planner_shipment_id: null,
     ...partial,
   };
 }

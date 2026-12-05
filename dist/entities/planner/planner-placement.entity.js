@@ -21,6 +21,7 @@ let PlannerPlacement = class PlannerPlacement {
     sales_order_id;
     planned_date;
     sort_order;
+    planner_shipment_id;
     created_at;
     updated_at;
 };
@@ -55,6 +56,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'int', default: 0 }),
     __metadata("design:type", Number)
 ], PlannerPlacement.prototype, "sort_order", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'char', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], PlannerPlacement.prototype, "planner_shipment_id", void 0);
 __decorate([
     (0, typeorm_1.CreateDateColumn)({ type: 'timestamp' }),
     __metadata("design:type", Date)
