@@ -3,38 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "full:0.0.137:0.0.137-1795196064436",
-        "version": "0.0.137",
-        "buildId": "0.0.137-1795196064436",
-        "channel": "full",
-        "title": "Versión 0.0.137",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "El recibo de pago ya no llama proyecto al nombre del lote: solo dice manzana y número de lote, sin el código.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            }
-        ],
-        "releasedAt": "2026-11-20T17:34:24.436Z"
-    },
-    {
-        "releaseKey": "full:0.0.138:0.0.138-1795197004230",
-        "version": "0.0.138",
-        "buildId": "0.0.138-1795197004230",
-        "channel": "full",
-        "title": "Versión 0.0.138",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En inventario totalizado el nombre, la sucursal, la razón social, la unidad y la pastilla de margen quedan más chicos.",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            }
-        ],
-        "releasedAt": "2026-11-20T17:50:04.230Z"
-    },
-    {
         "releaseKey": "full:0.0.139:0.0.139-1795197399042",
         "version": "0.0.139",
         "buildId": "0.0.139-1795197399042",
@@ -4961,6 +4929,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-05T10:08:37.522Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.296:0.0.296-1796467933313",
+        "version": "0.0.296",
+        "buildId": "0.0.296-1796467933313",
+        "channel": "frontend",
+        "title": "Versión 0.0.296",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Crear OV: pestañas Datos y Productos; la lista de productos sale hasta que empiezas a escribir",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            }
+        ],
+        "releasedAt": "2026-12-05T10:52:13.313Z"
+    },
+    {
+        "releaseKey": "backend:0.0.267:0.0.267-backend-1796467963198",
+        "version": "0.0.267",
+        "buildId": "0.0.267-backend-1796467963198",
+        "channel": "backend",
+        "title": "Versión 0.0.267",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-05T10:52:43.198Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

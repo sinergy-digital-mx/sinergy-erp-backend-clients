@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.267 · 5 dic
+
+- Órdenes de venta · Crear OV: pestañas Datos y Productos; la lista de productos sale hasta que empiezas a escribir
+
 #### Versión 0.0.266 · 5 dic
 
 - Órdenes de venta · Crear OV: la nota de cada renglón se abre con un botón + Nota en lugar de estar siempre visible
