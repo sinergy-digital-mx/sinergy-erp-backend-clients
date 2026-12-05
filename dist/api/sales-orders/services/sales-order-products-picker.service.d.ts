@@ -6,7 +6,12 @@ export declare class SalesOrderProductsPickerService {
     private readonly inventoryService;
     private readonly productService;
     constructor(inventoryService: InventoryService, productService: ProductService);
-    getSummary(tenantId: string, query: QuerySalesOrderProductsSummaryDto): Promise<PosSessionInventorySummaryResponseDto>;
+    getSummary(tenantId: string, query: QuerySalesOrderProductsSummaryDto, options?: {
+        includeOutOfStock?: boolean;
+    }): Promise<PosSessionInventorySummaryResponseDto>;
+    private appendCatalogGoods;
+    private getStockSummary;
     private getCombinedSummary;
+    private emptySummary;
     private tagGoods;
 }

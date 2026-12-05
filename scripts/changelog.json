@@ -4994,6 +4994,16 @@
       "version": "0.0.269",
       "shippedAt": "2026-12-05T14:43:16-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261205-144602",
+      "at": "2026-12-05T14:46:02-08:00",
+      "scope": "both",
+      "message": "Cotizaciones: la búsqueda de productos incluye los que no tienen stock (antes solo con existencia) y se pueden agregar",
+      "status": "shipped",
+      "version": "0.0.270",
+      "shippedAt": "2026-12-05T15:00:24-08:00",
+      "module": "quotations"
     }
   ]
 }

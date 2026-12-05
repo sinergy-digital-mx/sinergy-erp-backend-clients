@@ -71,7 +71,7 @@ let QuotationController = class QuotationController {
         return this.quotationService.findAll(req.user.tenant_id, access.userId, access.canViewAll, access.canViewAllBranches, query);
     }
     getProductsSummary(query, req) {
-        return this.productsPicker.getSummary(req.user.tenant_id, query);
+        return this.productsPicker.getSummary(req.user.tenant_id, query, { includeOutOfStock: true });
     }
     listSellers(req) {
         return this.quotationService.listSellers(req.user.tenant_id, this.sellerAccess(req).canViewAll);

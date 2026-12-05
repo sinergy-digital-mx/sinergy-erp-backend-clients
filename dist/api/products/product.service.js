@@ -243,6 +243,9 @@ let ProductService = class ProductService {
         return this.toResponseWithPhotoUrl(saved);
     }
     async findServiceCatalogSummary(tenantId, query) {
+        return this.findCatalogSummary(tenantId, query, product_item_kind_enum_1.ProductItemKind.Service);
+    }
+    async findCatalogSummary(tenantId, query, itemKind) {
         let page = Number(query.page) || 1;
         let limit = Number(query.limit) || 40;
         if (page < 1)
@@ -256,7 +259,10 @@ let ProductService = class ProductService {
             .createQueryBuilder('product')
             .where('product.tenant_id = :tenantId', { tenantId })
             .andWhere('product.is_active = :isActive', { isActive: true })
-            .andWhere('product.item_kind = :itemKind', { itemKind: product_item_kind_enum_1.ProductItemKind.Service });
+            .andWhere('product.item_kind = :itemKind', { itemKind });
+        if (query.exclude_product_ids?.length) {
+            qb.andWhere('product.id NOT IN (:...excludeIds)', { excludeIds: query.exclude_product_ids });
+        }
         (0, product_search_rank_util_1.applyProductSearchFilter)(qb, query.search);
         const ranked = (0, product_search_rank_util_1.applyProductSearchOrder)(qb, query.search, false);
         if (!ranked) {
@@ -285,7 +291,7 @@ let ProductService = class ProductService {
                 product_description: product.description ?? null,
                 sat_clave: product.sat_clave ?? null,
                 product_photo: product.photo,
-                item_kind: product_item_kind_enum_1.ProductItemKind.Service,
+                item_kind: itemKind,
                 uom_id: uomCatalogId,
                 uom_name: baseUom?.uom?.name ?? '',
                 warehouse_ids: [],
@@ -297,8 +303,8 @@ let ProductService = class ProductService {
                 product_uom_id: productUomId,
                 has_applicable_discounts: applicableDiscounts.length > 0,
                 applicable_discounts: applicableDiscounts,
-                total_available_quantity: null,
-                total_initial_quantity: null,
+                total_available_quantity: itemKind === product_item_kind_enum_1.ProductItemKind.Goods ? '0' : null,
+                total_initial_quantity: itemKind === product_item_kind_enum_1.ProductItemKind.Goods ? '0' : null,
                 total_batches: 0,
                 measure_totals: [],
                 batches: [],

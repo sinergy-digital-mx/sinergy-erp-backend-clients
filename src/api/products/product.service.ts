@@ -305,6 +305,25 @@ export class ProductService {
       fiscal_configuration_id?: string;
     },
   ) {
+    return this.findCatalogSummary(tenantId, query, ProductItemKind.Service);
+  }
+
+  /**
+   * Catálogo activo (sin depender de inventario) con UOM base, precios y descuentos.
+   * Cotizaciones lo usan para ofrecer mercancía sin stock en la sucursal.
+   */
+  async findCatalogSummary(
+    tenantId: string,
+    query: {
+      search?: string;
+      page?: number;
+      limit?: number;
+      billing_branch_id?: string;
+      fiscal_configuration_id?: string;
+      exclude_product_ids?: string[];
+    },
+    itemKind: ProductItemKind,
+  ) {
     let page = Number(query.page) || 1;
     let limit = Number(query.limit) || 40;
     if (page < 1) page = 1;
@@ -316,7 +335,10 @@ export class ProductService {
       .createQueryBuilder('product')
       .where('product.tenant_id = :tenantId', { tenantId })
       .andWhere('product.is_active = :isActive', { isActive: true })
-      .andWhere('product.item_kind = :itemKind', { itemKind: ProductItemKind.Service });
+      .andWhere('product.item_kind = :itemKind', { itemKind });
+    if (query.exclude_product_ids?.length) {
+      qb.andWhere('product.id NOT IN (:...excludeIds)', { excludeIds: query.exclude_product_ids });
+    }
 
     applyProductSearchFilter(qb, query.search);
     const ranked = applyProductSearchOrder(qb, query.search, false);
@@ -349,7 +371,7 @@ export class ProductService {
         product_description: product.description ?? null,
         sat_clave: product.sat_clave ?? null,
         product_photo: product.photo,
-        item_kind: ProductItemKind.Service,
+        item_kind: itemKind,
         uom_id: uomCatalogId,
         uom_name: baseUom?.uom?.name ?? '',
         warehouse_ids: [] as string[],
@@ -361,8 +383,8 @@ export class ProductService {
         product_uom_id: productUomId,
         has_applicable_discounts: applicableDiscounts.length > 0,
         applicable_discounts: applicableDiscounts,
-        total_available_quantity: null,
-        total_initial_quantity: null,
+        total_available_quantity: itemKind === ProductItemKind.Goods ? '0' : null,
+        total_initial_quantity: itemKind === ProductItemKind.Goods ? '0' : null,
         total_batches: 0,
         measure_totals: [],
         batches: [],

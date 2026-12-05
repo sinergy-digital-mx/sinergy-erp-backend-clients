@@ -13,9 +13,56 @@ export class SalesOrderProductsPickerService {
     private readonly productService: ProductService,
   ) {}
 
+  /**
+   * `includeOutOfStock`: cotizaciones ofrecen también mercancía sin stock (o que nunca ha
+   * entrado a la sucursal). Primero lo que tiene existencia y después el resto del catálogo.
+   */
   async getSummary(
     tenantId: string,
     query: QuerySalesOrderProductsSummaryDto,
+    options?: { includeOutOfStock?: boolean },
+  ): Promise<PosSessionInventorySummaryResponseDto> {
+    const summary = await this.getStockSummary(tenantId, query, options);
+    if (!options?.includeOutOfStock) return summary;
+    const saleScope = query.sale_scope ?? SalesOrderSaleScope.Inventory;
+    if (saleScope === SalesOrderSaleScope.Services) return summary;
+    return this.appendCatalogGoods(tenantId, query, summary);
+  }
+
+  private async appendCatalogGoods(
+    tenantId: string,
+    query: QuerySalesOrderProductsSummaryDto,
+    summary: PosSessionInventorySummaryResponseDto,
+  ): Promise<PosSessionInventorySummaryResponseDto> {
+    const limit = Math.min(query.limit && query.limit > 0 ? query.limit : 40, 100);
+    const remaining = limit - (summary.data?.length ?? 0);
+    if (remaining <= 0) return summary;
+    const seenIds = Array.from(new Set((summary.data ?? []).map((row) => row.product_id)));
+    const catalog = await this.productService.findCatalogSummary(
+      tenantId,
+      {
+        search: query.search,
+        page: 1,
+        limit: remaining,
+        billing_branch_id: query.billing_branch_id,
+        fiscal_configuration_id: query.fiscal_configuration_id,
+        exclude_product_ids: seenIds,
+      },
+      ProductItemKind.Goods,
+    );
+    const data = [...(summary.data ?? []), ...(catalog.data as any[])];
+    return {
+      ...summary,
+      data,
+      total: Math.max(summary.total ?? 0, data.length),
+      totalPages: Math.max(summary.totalPages ?? 0, data.length ? 1 : 0),
+    };
+  }
+
+  private async getStockSummary(
+    tenantId: string,
+    query: QuerySalesOrderProductsSummaryDto,
+    options?: { includeOutOfStock?: boolean },
   ): Promise<PosSessionInventorySummaryResponseDto> {
     const saleScope = query.sale_scope ?? SalesOrderSaleScope.Inventory;
 
@@ -26,18 +73,26 @@ export class SalesOrderProductsPickerService {
     }
 
     if (saleScope === SalesOrderSaleScope.Inventory) {
-      const goods = await this.inventoryService.getBranchInventorySummary(
-        tenantId,
-        query.billing_branch_id,
-        {
-          fiscal_configuration_id: query.fiscal_configuration_id,
-          search: query.search,
-          only_available: true,
-          page: query.page ?? 1,
-          limit: query.limit ?? 40,
-        },
-      );
-      return this.tagGoods(goods);
+      try {
+        const goods = await this.inventoryService.getBranchInventorySummary(
+          tenantId,
+          query.billing_branch_id,
+          {
+            fiscal_configuration_id: query.fiscal_configuration_id,
+            search: query.search,
+            only_available: true,
+            page: query.page ?? 1,
+            limit: query.limit ?? 40,
+          },
+        );
+        return this.tagGoods(goods);
+      } catch (error) {
+        // Sucursal sin almacenes: la cotización aún puede ofrecer el catálogo.
+        if (options?.includeOutOfStock && error instanceof NotFoundException) {
+          return this.emptySummary(query, query.limit ?? 40);
+        }
+        throw error;
+      }
     }
 
     return this.getCombinedSummary(tenantId, query);
@@ -72,17 +127,7 @@ export class SalesOrderProductsPickerService {
         .then((summary) => this.tagGoods(summary))
         .catch((error) => {
           if (error instanceof NotFoundException) {
-            return {
-              billing_branch_id: query.billing_branch_id,
-              fiscal_configuration_id: query.fiscal_configuration_id,
-              warehouses: [],
-              applied_warehouse_id: null,
-              data: [],
-              total: 0,
-              page: 1,
-              limit: fetchLimit,
-              totalPages: 0,
-            } as PosSessionInventorySummaryResponseDto;
+            return this.emptySummary(query, fetchLimit);
           }
           throw error;
         }),
@@ -112,6 +157,23 @@ export class SalesOrderProductsPickerService {
       limit,
       totalPages: Math.ceil(total / limit) || 0,
     };
+  }
+
+  private emptySummary(
+    query: QuerySalesOrderProductsSummaryDto,
+    limit: number,
+  ): PosSessionInventorySummaryResponseDto {
+    return {
+      billing_branch_id: query.billing_branch_id,
+      fiscal_configuration_id: query.fiscal_configuration_id,
+      warehouses: [],
+      applied_warehouse_id: null,
+      data: [],
+      total: 0,
+      page: 1,
+      limit,
+      totalPages: 0,
+    } as PosSessionInventorySummaryResponseDto;
   }
 
   private tagGoods(

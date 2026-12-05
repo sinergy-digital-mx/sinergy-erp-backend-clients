@@ -1,5 +1,13 @@
 # UI — Cotizaciones
 
+## 2026-12-05 — Productos sin stock en cotización
+
+`GET /tenant/quotations/products-summary` pedía solo mercancía con existencia (`only_available`) y solo la que tiene lotes en la sucursal; ~1,000 productos activos de Maderería no se podían cotizar.
+- Ahora regresa primero lo que tiene stock y completa con el catálogo activo sin stock (`total_available_quantity: '0'`, sin almacenes).
+- Si la sucursal no tiene almacenes, la cotización igual ofrece el catálogo.
+- Órdenes de venta no cambian: siguen pidiendo stock.
+- Código: `SalesOrderProductsPickerService.getSummary(..., { includeOutOfStock })` y `ProductService.findCatalogSummary`.
+
 ## 2026-11-27
 El PDF de la cotización, el del anticipo y los documentos se abren en el visor del sistema. En documentos quedó el ojo para ver y el botón para descargar.
 

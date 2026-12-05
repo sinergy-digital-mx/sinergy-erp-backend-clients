@@ -22,20 +22,59 @@ let SalesOrderProductsPickerService = class SalesOrderProductsPickerService {
         this.inventoryService = inventoryService;
         this.productService = productService;
     }
-    async getSummary(tenantId, query) {
+    async getSummary(tenantId, query, options) {
+        const summary = await this.getStockSummary(tenantId, query, options);
+        if (!options?.includeOutOfStock)
+            return summary;
+        const saleScope = query.sale_scope ?? sales_order_sale_scope_enum_1.SalesOrderSaleScope.Inventory;
+        if (saleScope === sales_order_sale_scope_enum_1.SalesOrderSaleScope.Services)
+            return summary;
+        return this.appendCatalogGoods(tenantId, query, summary);
+    }
+    async appendCatalogGoods(tenantId, query, summary) {
+        const limit = Math.min(query.limit && query.limit > 0 ? query.limit : 40, 100);
+        const remaining = limit - (summary.data?.length ?? 0);
+        if (remaining <= 0)
+            return summary;
+        const seenIds = Array.from(new Set((summary.data ?? []).map((row) => row.product_id)));
+        const catalog = await this.productService.findCatalogSummary(tenantId, {
+            search: query.search,
+            page: 1,
+            limit: remaining,
+            billing_branch_id: query.billing_branch_id,
+            fiscal_configuration_id: query.fiscal_configuration_id,
+            exclude_product_ids: seenIds,
+        }, product_item_kind_enum_1.ProductItemKind.Goods);
+        const data = [...(summary.data ?? []), ...catalog.data];
+        return {
+            ...summary,
+            data,
+            total: Math.max(summary.total ?? 0, data.length),
+            totalPages: Math.max(summary.totalPages ?? 0, data.length ? 1 : 0),
+        };
+    }
+    async getStockSummary(tenantId, query, options) {
         const saleScope = query.sale_scope ?? sales_order_sale_scope_enum_1.SalesOrderSaleScope.Inventory;
         if (saleScope === sales_order_sale_scope_enum_1.SalesOrderSaleScope.Services) {
             return this.productService.findServiceCatalogSummary(tenantId, query);
         }
         if (saleScope === sales_order_sale_scope_enum_1.SalesOrderSaleScope.Inventory) {
-            const goods = await this.inventoryService.getBranchInventorySummary(tenantId, query.billing_branch_id, {
-                fiscal_configuration_id: query.fiscal_configuration_id,
-                search: query.search,
-                only_available: true,
-                page: query.page ?? 1,
-                limit: query.limit ?? 40,
-            });
-            return this.tagGoods(goods);
+            try {
+                const goods = await this.inventoryService.getBranchInventorySummary(tenantId, query.billing_branch_id, {
+                    fiscal_configuration_id: query.fiscal_configuration_id,
+                    search: query.search,
+                    only_available: true,
+                    page: query.page ?? 1,
+                    limit: query.limit ?? 40,
+                });
+                return this.tagGoods(goods);
+            }
+            catch (error) {
+                if (options?.includeOutOfStock && error instanceof common_1.NotFoundException) {
+                    return this.emptySummary(query, query.limit ?? 40);
+                }
+                throw error;
+            }
         }
         return this.getCombinedSummary(tenantId, query);
     }
@@ -60,17 +99,7 @@ let SalesOrderProductsPickerService = class SalesOrderProductsPickerService {
                 .then((summary) => this.tagGoods(summary))
                 .catch((error) => {
                 if (error instanceof common_1.NotFoundException) {
-                    return {
-                        billing_branch_id: query.billing_branch_id,
-                        fiscal_configuration_id: query.fiscal_configuration_id,
-                        warehouses: [],
-                        applied_warehouse_id: null,
-                        data: [],
-                        total: 0,
-                        page: 1,
-                        limit: fetchLimit,
-                        totalPages: 0,
-                    };
+                    return this.emptySummary(query, fetchLimit);
                 }
                 throw error;
             }),
@@ -96,6 +125,19 @@ let SalesOrderProductsPickerService = class SalesOrderProductsPickerService {
             page,
             limit,
             totalPages: Math.ceil(total / limit) || 0,
+        };
+    }
+    emptySummary(query, limit) {
+        return {
+            billing_branch_id: query.billing_branch_id,
+            fiscal_configuration_id: query.fiscal_configuration_id,
+            warehouses: [],
+            applied_warehouse_id: null,
+            data: [],
+            total: 0,
+            page: 1,
+            limit,
+            totalPages: 0,
         };
     }
     tagGoods(summary) {

@@ -198,7 +198,7 @@ export class QuotationController {
     @Query() query: QueryQuotationProductsSummaryDto,
     @Req() req: any,
   ) {
-    return this.productsPicker.getSummary(req.user.tenant_id, query);
+    return this.productsPicker.getSummary(req.user.tenant_id, query, { includeOutOfStock: true });
   }
 
   @Get('sellers')
