@@ -4924,6 +4924,36 @@
       "version": "0.0.264",
       "shippedAt": "2026-12-04T21:53:17-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261204-221455",
+      "at": "2026-12-04T22:14:55-08:00",
+      "scope": "frontend",
+      "message": "Código de caja en celular: tarjeta compacta arriba en lugar de pantalla completa, código grande tipo PIN",
+      "status": "shipped",
+      "version": "0.0.265",
+      "shippedAt": "2026-12-04T22:22:39-08:00",
+      "module": "pos-cash"
+    },
+    {
+      "id": "20261204-221555",
+      "at": "2026-12-04T22:15:55-08:00",
+      "scope": "frontend",
+      "message": "POS Caja en celular: filtros de Por cobrar acomodados (tipo a lo ancho, vendedor y actualizar abajo)",
+      "status": "shipped",
+      "version": "0.0.265",
+      "shippedAt": "2026-12-04T22:22:39-08:00",
+      "module": "pos-cash"
+    },
+    {
+      "id": "20261204-221804",
+      "at": "2026-12-04T22:18:04-08:00",
+      "scope": "frontend",
+      "message": "Viajes en celular: filtros compactos y calendario que abre la semana del día tocado para ver todos sus viajes",
+      "status": "shipped",
+      "version": "0.0.265",
+      "shippedAt": "2026-12-04T22:22:39-08:00",
+      "module": "logistics"
     }
   ]
 }

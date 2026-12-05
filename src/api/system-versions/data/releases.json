@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.133:0.0.133-1795150161246",
-    "version": "0.0.133",
-    "buildId": "0.0.133-1795150161246",
-    "channel": "frontend",
-    "title": "Versión 0.0.133",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cambios en contratos"
-      }
-    ],
-    "releasedAt": "2026-11-20T04:49:21.246Z"
-  },
-  {
-    "releaseKey": "full:0.0.134:0.0.134-1795150242339",
-    "version": "0.0.134",
-    "buildId": "0.0.134-1795150242339",
-    "channel": "full",
-    "title": "Versión 0.0.134",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Métricas: cada filtro de la lista explica al pasar el cursor qué incluye, y el texto de meses anteriores ya se lee completo.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      }
-    ],
-    "releasedAt": "2026-11-20T04:50:42.339Z"
-  },
-  {
     "releaseKey": "frontend:0.0.135:0.0.135-1795150832370",
     "version": "0.0.135",
     "buildId": "0.0.135-1795150832370",
@@ -4958,5 +4928,47 @@
       }
     ],
     "releasedAt": "2026-12-05T05:52:58.676Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.294:0.0.294-1796451701041",
+    "version": "0.0.294",
+    "buildId": "0.0.294-1796451701041",
+    "channel": "frontend",
+    "title": "Versión 0.0.294",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Código de caja en celular: tarjeta compacta arriba en lugar de pantalla completa, código grande tipo PIN",
+        "module": "pos-cash",
+        "moduleLabel": "POS Caja"
+      },
+      {
+        "scope": "frontend",
+        "message": "POS Caja en celular: filtros de Por cobrar acomodados (tipo a lo ancho, vendedor y actualizar abajo)",
+        "module": "pos-cash",
+        "moduleLabel": "POS Caja"
+      },
+      {
+        "scope": "frontend",
+        "message": "Viajes en celular: filtros compactos y calendario que abre la semana del día tocado para ver todos sus viajes",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-05T06:21:41.041Z"
+  },
+  {
+    "releaseKey": "backend:0.0.265:0.0.265-backend-1796451735413",
+    "version": "0.0.265",
+    "buildId": "0.0.265-backend-1796451735413",
+    "channel": "backend",
+    "title": "Versión 0.0.265",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-05T06:22:15.413Z"
   }
 ]

@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.265 · 4 dic
+
+- POS Caja · Código de caja en celular: tarjeta compacta arriba en lugar de pantalla completa, código grande tipo PIN
+- POS Caja · POS Caja en celular: filtros de Por cobrar acomodados (tipo a lo ancho, vendedor y actualizar abajo)
+- Logística · Viajes en celular: filtros compactos y calendario que abre la semana del día tocado para ver todos sus viajes
+
 #### Versión 0.0.264 · 4 dic
 
 - Logística · Mesa de Control por envío (Verdulería): envíos planeados en el Planificador, iniciar armado por orden, subir a la unidad o guardar en resguardo, almacenes frío/seco, posiciones de resguardo, configuración en Ajustes y actualización en tiemp
