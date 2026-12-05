@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.269 · 5 dic
+
+- Órdenes de venta · Crear orden/cotización: el buscador de clientes busca en el servidor (antes solo los primeros 100) y coincide por palabras
+
 #### Versión 0.0.268 · 5 dic
 
 - Órdenes de venta · Crear orden/cotización en móvil: tarjeta compacta (cantidad, precio e importe en una fila; detalles plegables) y pie con número de productos y total grande

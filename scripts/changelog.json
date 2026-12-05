@@ -4984,6 +4984,16 @@
       "version": "0.0.268",
       "shippedAt": "2026-12-05T14:37:03-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261205-144014",
+      "at": "2026-12-05T14:40:14-08:00",
+      "scope": "frontend",
+      "message": "Crear orden/cotización: el buscador de clientes busca en el servidor (antes solo los primeros 100) y coincide por palabras",
+      "status": "shipped",
+      "version": "0.0.269",
+      "shippedAt": "2026-12-05T14:43:16-08:00",
+      "module": "sales-orders"
     }
   ]
 }

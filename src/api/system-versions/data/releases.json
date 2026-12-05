@@ -1,91 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.141:0.0.141-1795471771755",
-    "version": "0.0.141",
-    "buildId": "0.0.141-1795471771755",
-    "channel": "full",
-    "title": "Versión 0.0.141",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "El ícono de margen en inventario totalizado muestra el origen con el tooltip del sistema al pasar el mouse.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "El menú cerrado ya no dibuja dos líneas por sección y la P del logo no queda cortada.",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "Se puede marcar una lista de precios como predeterminada de márgenes. Inventario y el margen del producto usan ese precio; si no hay, siguen con la lista activa más antigua. Ventas no cambian.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "backend",
-        "message": "PDF del proceso de factura de anticipo para la madereria: desde la cotizacion en POS, el cobro en caja y la aplicacion al entregar la madera.",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones"
-      },
-      {
-        "scope": "backend",
-        "message": "El PDF de anticipo de la maderería ahora explica que la diferencia se cobra en POS Caja, sobre la orden, después de convertir.",
-        "module": "pos-cash",
-        "moduleLabel": "POS Caja"
-      },
-      {
-        "scope": "backend",
-        "message": "El PDF de factura de anticipo de la maderería quedó en lenguaje de usuario: habla de productos, no de líneas ni de solo madera.",
-        "module": "products",
-        "moduleLabel": "Productos"
-      },
-      {
-        "scope": "backend",
-        "message": "El PDF de anticipo ahora trae los clics de caja para cobrar la diferencia: Por cobrar, Ya pagado y Confirmar cobro.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Atajos F1 cliente y tecleo de producto, F5 para regresar lo que está en caja (si caja la tiene abierta se le quita y le avisa), título POS con ayuda, vista tarjetas o lista guardada, y consulta de otra sucursal sin vender. POS C",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Se corrigió el build: el margen del producto volvía a usar el mapa de precios tipado, así que price y price_list_name compilan.",
-        "module": "products",
-        "moduleLabel": "Productos"
-      }
-    ],
-    "releasedAt": "2026-11-23T22:09:31.755Z"
-  },
-  {
-    "releaseKey": "full:0.0.142:0.0.142-1795477530331",
-    "version": "0.0.142",
-    "buildId": "0.0.142-1795477530331",
-    "channel": "full",
-    "title": "Versión 0.0.142",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En el POS, al buscar se marca el primer producto: las flechas lo mueven y Enter agrega ese. F1 abre el cliente. La lista tiene columnas y el precio ya no parece un botón.",
-        "module": "customers",
-        "moduleLabel": "Clientes"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el POS, el producto marcado de la búsqueda se pinta en violeta y los iconos de tarjetas y lista quedan centrados, con el activo resaltado.",
-        "module": "products",
-        "moduleLabel": "Productos"
-      }
-    ],
-    "releasedAt": "2026-11-23T23:45:30.331Z"
-  },
-  {
     "releaseKey": "full:0.0.143:0.0.143-1795478235488",
     "version": "0.0.143",
     "buildId": "0.0.143-1795478235488",
@@ -4928,5 +4842,35 @@
       }
     ],
     "releasedAt": "2026-12-05T22:36:39.139Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.298:0.0.298-1796510516270",
+    "version": "0.0.298",
+    "buildId": "0.0.298-1796510516270",
+    "channel": "frontend",
+    "title": "Versión 0.0.298",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Crear orden/cotización: el buscador de clientes busca en el servidor (antes solo los primeros 100) y coincide por palabras",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-05T22:41:56.270Z"
+  },
+  {
+    "releaseKey": "backend:0.0.269:0.0.269-backend-1796510569472",
+    "version": "0.0.269",
+    "buildId": "0.0.269-backend-1796510569472",
+    "channel": "backend",
+    "title": "Versión 0.0.269",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-05T22:42:49.472Z"
   }
 ]
