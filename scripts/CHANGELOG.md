@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.273 · 6 dic
+
+- Productos · Actualización de precio: hoja más compacta, con una columna por lista para que quepan hasta 7 listas. Editor de precio sin crecer y hover en toda la hoja.
+
 #### Versión 0.0.272 · 6 dic
 
 - Productos · Actualización de precio ahora trabaja por versiones semanales con todas las listas: borrador, publicar, costo vigente/C1/C2, engrane para ver o modificar listas, descarga PDF/Excel y envío por correo a clientes. Incluye guía «Cómo funciona»

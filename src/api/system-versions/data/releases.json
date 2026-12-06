@@ -1,73 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.149:0.0.149-1795485090678",
-    "version": "0.0.149",
-    "buildId": "0.0.149-1795485090678",
-    "channel": "full",
-    "title": "Versión 0.0.149",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cobranza: la pestaña, la búsqueda y los filtros quedan en la URL al recargar, y cada vista tiene un botón de actualizar junto al periodo.",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      }
-    ],
-    "releasedAt": "2026-11-24T01:51:30.678Z"
-  },
-  {
-    "releaseKey": "full:0.0.150:0.0.150-1795488153325",
-    "version": "0.0.150",
-    "buildId": "0.0.150-1795488153325",
-    "channel": "full",
-    "title": "Versión 0.0.150",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "La búsqueda y los filtros quedan en la URL al recargar, y al guardar precio o costo desde un lote se recarga esa página.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "Expediente de empleado más compacto: botones chicos y la incapacidad deja de ser un banner grande.",
-        "module": "employees",
-        "moduleLabel": "Empleados"
-      },
-      {
-        "scope": "frontend",
-        "message": "En editar cliente el RFC pasa a mayúsculas al escribir, y el modal de nueva dirección ya no se corta por la derecha.",
-        "module": "customers",
-        "moduleLabel": "Clientes"
-      },
-      {
-        "scope": "frontend",
-        "message": "En la razón social, junto al logo del sistema, se eligen los tres colores del degradado del menú; se guardan en la base y el navegador los aplica al entrar, incluido el fondo del celular.",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "El logo del menú queda más grande, sin el cuadro blanco, y si el PNG trae fondo blanco pegado al borde se recorta para asentarse en la barra.",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "Órdenes de venta y de compra usan la franja de resumen de clientes, con el mismo alto y skeleton, en web y móvil. En ventas, las bolitas de la gráfica quedan a la derecha de la búsqueda.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cotizaciones usa la misma franja de resumen que clientes, con el mismo alto y skeleton, en web y móvil.",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-11-24T02:42:33.325Z"
-  },
-  {
     "releaseKey": "full:0.0.151:0.0.151-1795489194119",
     "version": "0.0.151",
     "buildId": "0.0.151-1795489194119",
@@ -4854,5 +4786,35 @@
       }
     ],
     "releasedAt": "2026-12-06T20:55:41.612Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.302:0.0.302-1796598107001",
+    "version": "0.0.302",
+    "buildId": "0.0.302-1796598107001",
+    "channel": "frontend",
+    "title": "Versión 0.0.302",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de precio: hoja más compacta, con una columna por lista para que quepan hasta 7 listas. Editor de precio sin crecer y hover en toda la hoja.",
+        "module": "products",
+        "moduleLabel": "Productos"
+      }
+    ],
+    "releasedAt": "2026-12-06T23:01:47.001Z"
+  },
+  {
+    "releaseKey": "backend:0.0.273:0.0.273-backend-1796598160724",
+    "version": "0.0.273",
+    "buildId": "0.0.273-backend-1796598160724",
+    "channel": "backend",
+    "title": "Versión 0.0.273",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-06T23:02:40.724Z"
   }
 ]

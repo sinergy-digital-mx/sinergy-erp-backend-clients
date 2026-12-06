@@ -5034,6 +5034,16 @@
       "version": "0.0.272",
       "shippedAt": "2026-12-06T12:56:01-08:00",
       "module": "customers"
+    },
+    {
+      "id": "20261206-140312",
+      "at": "2026-12-06T14:03:12-08:00",
+      "scope": "frontend",
+      "message": "Actualización de precio: hoja más compacta, con una columna por lista para que quepan hasta 7 listas. Editor de precio sin crecer y hover en toda la hoja.",
+      "status": "shipped",
+      "version": "0.0.273",
+      "shippedAt": "2026-12-06T15:03:10-08:00",
+      "module": "products"
     }
   ]
 }
