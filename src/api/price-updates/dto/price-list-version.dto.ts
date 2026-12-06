@@ -1,0 +1,228 @@
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsDateString,
+  IsEmail,
+  IsIn,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
+
+export const VERSION_SHEET_FILTERS = [
+  'all',
+  'cost_changed',
+  'price_changed',
+  'no_purchase',
+  'no_price',
+] as const;
+export type VersionSheetFilter = (typeof VERSION_SHEET_FILTERS)[number];
+
+export class QueryPriceListVersionsDto {
+  @IsOptional()
+  @IsIn(['draft', 'published', 'superseded'])
+  status?: 'draft' | 'published' | 'superseded';
+}
+
+export class CreatePriceListVersionDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  name?: string;
+
+  @IsOptional()
+  @IsDateString()
+  valid_from?: string;
+
+  @IsOptional()
+  @IsDateString()
+  valid_to?: string;
+
+  /** Listas que se van a modificar en el borrador. Vacío = todas. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @IsUUID('all', { each: true })
+  editable_list_ids?: string[];
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  notes?: string;
+}
+
+export class UpdatePriceListVersionDto {
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(120)
+  name?: string;
+
+  @IsOptional()
+  @IsDateString()
+  valid_from?: string | null;
+
+  @IsOptional()
+  @IsDateString()
+  valid_to?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @IsUUID('all', { each: true })
+  editable_list_ids?: string[];
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  notes?: string | null;
+}
+
+export class QueryVersionSheetDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  search?: string;
+
+  @IsOptional()
+  @IsIn(VERSION_SHEET_FILTERS as unknown as string[])
+  filter?: VersionSheetFilter;
+}
+
+export class VersionPriceDto {
+  @IsUUID()
+  price_list_id: string;
+
+  @IsUUID()
+  product_uom_id: string;
+
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  price: number;
+}
+
+export class UpdateVersionRowDto {
+  /** Nuevo PC. `null` regresa al promedio de C1 y C2. */
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  average_cost?: number | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  cost_1?: number | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  cost_2?: number | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(60)
+  @ValidateNested({ each: true })
+  @Type(() => VersionPriceDto)
+  prices?: VersionPriceDto[];
+}
+
+export class ApplyMarginsDto {
+  /** Listas a recalcular. Vacío = todas las editables con margen. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @IsUUID('all', { each: true })
+  list_ids?: string[];
+
+  /** Si es true, también pisa precios capturados a mano. */
+  @IsOptional()
+  overwrite_manual?: boolean;
+}
+
+export class PublishPriceListVersionDto {
+  @IsDateString()
+  valid_from: string;
+
+  @IsOptional()
+  @IsDateString()
+  valid_to?: string | null;
+}
+
+export class ExportPriceListDto {
+  @IsUUID()
+  list_id: string;
+
+  @IsIn(['pdf', 'xlsx'])
+  format: 'pdf' | 'xlsx';
+}
+
+export class QueryRecipientsDto {
+  @IsUUID()
+  list_id: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  search?: string;
+}
+
+export class SendRecipientDto {
+  @IsOptional()
+  @IsUUID()
+  customer_id?: string;
+
+  @IsEmail()
+  @MaxLength(255)
+  email: string;
+}
+
+export class SendPriceListDto {
+  @IsUUID()
+  list_id: string;
+
+  @IsArray()
+  @ArrayMaxSize(4)
+  @IsIn(['pdf', 'xlsx'], { each: true })
+  formats: Array<'pdf' | 'xlsx'>;
+
+  @IsArray()
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => SendRecipientDto)
+  recipients: SendRecipientDto[];
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  subject?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  message?: string;
+}

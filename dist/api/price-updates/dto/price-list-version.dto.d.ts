@@ -1,0 +1,63 @@
+export declare const VERSION_SHEET_FILTERS: readonly ["all", "cost_changed", "price_changed", "no_purchase", "no_price"];
+export type VersionSheetFilter = (typeof VERSION_SHEET_FILTERS)[number];
+export declare class QueryPriceListVersionsDto {
+    status?: 'draft' | 'published' | 'superseded';
+}
+export declare class CreatePriceListVersionDto {
+    name?: string;
+    valid_from?: string;
+    valid_to?: string;
+    editable_list_ids?: string[];
+    notes?: string;
+}
+export declare class UpdatePriceListVersionDto {
+    name?: string;
+    valid_from?: string | null;
+    valid_to?: string | null;
+    editable_list_ids?: string[];
+    notes?: string | null;
+}
+export declare class QueryVersionSheetDto {
+    page?: number;
+    limit?: number;
+    search?: string;
+    filter?: VersionSheetFilter;
+}
+export declare class VersionPriceDto {
+    price_list_id: string;
+    product_uom_id: string;
+    price: number;
+}
+export declare class UpdateVersionRowDto {
+    average_cost?: number | null;
+    cost_1?: number | null;
+    cost_2?: number | null;
+    prices?: VersionPriceDto[];
+}
+export declare class ApplyMarginsDto {
+    list_ids?: string[];
+    overwrite_manual?: boolean;
+}
+export declare class PublishPriceListVersionDto {
+    valid_from: string;
+    valid_to?: string | null;
+}
+export declare class ExportPriceListDto {
+    list_id: string;
+    format: 'pdf' | 'xlsx';
+}
+export declare class QueryRecipientsDto {
+    list_id: string;
+    search?: string;
+}
+export declare class SendRecipientDto {
+    customer_id?: string;
+    email: string;
+}
+export declare class SendPriceListDto {
+    list_id: string;
+    formats: Array<'pdf' | 'xlsx'>;
+    recipients: SendRecipientDto[];
+    subject?: string;
+    message?: string;
+}

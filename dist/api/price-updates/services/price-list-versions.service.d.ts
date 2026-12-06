@@ -1,0 +1,144 @@
+import { DataSource } from 'typeorm';
+import { ApplyMarginsDto, CreatePriceListVersionDto, PublishPriceListVersionDto, QueryPriceListVersionsDto, QueryVersionSheetDto, UpdatePriceListVersionDto, UpdateVersionRowDto } from '../dto/price-list-version.dto';
+import { PriceListView, PriceUpdateDataService, ProductUomView } from './price-update-data.service';
+export type VersionStatus = 'draft' | 'published' | 'superseded';
+export type VersionDisplayStatus = 'draft' | 'active' | 'expired' | 'superseded';
+export interface VersionSummary {
+    id: string;
+    number: number;
+    name: string;
+    status: VersionStatus;
+    display_status: VersionDisplayStatus;
+    valid_from: string | null;
+    valid_to: string | null;
+    notes: string | null;
+    price_list_ids: string[];
+    editable_list_ids: string[];
+    product_count: number;
+    changed_prices: number;
+    changed_products: number;
+    cost_changed: number;
+    send_count: number;
+    customers_sent: number;
+    base_version: {
+        id: string;
+        name: string;
+        number: number;
+    } | null;
+    created_at: string;
+    created_by_name: string | null;
+    published_at: string | null;
+    published_by_name: string | null;
+    superseded_at: string | null;
+}
+export interface VersionListView extends PriceListView {
+    editable: boolean;
+    price_count: number;
+    changed_count: number;
+}
+export interface VersionDetail {
+    version: VersionSummary;
+    lists: VersionListView[];
+    stats: {
+        products: number;
+        cost_changed: number;
+        price_changed: number;
+        no_purchase: number;
+        no_price: number;
+    };
+}
+export interface VersionPriceView {
+    price_list_id: string;
+    product_uom_id: string;
+    price: number;
+    previous_price: number | null;
+}
+export interface VersionRowView {
+    id: string;
+    sku: string;
+    code: string;
+    name: string;
+    is_active: boolean;
+    uoms: ProductUomView[];
+    cost_1: number | null;
+    cost_2: number | null;
+    average_cost: number | null;
+    average_is_manual: boolean;
+    previous_average_cost: number | null;
+    cost_change_pct: number | null;
+    purchase_1: {
+        folio: string;
+        purchased_at: string;
+    } | null;
+    purchase_2: {
+        folio: string;
+        purchased_at: string;
+    } | null;
+    prices: VersionPriceView[];
+}
+type VersionRecord = {
+    id: string;
+    tenant_id: string;
+    number: number;
+    name: string;
+    status: VersionStatus;
+    valid_from: string | null;
+    valid_to: string | null;
+    notes: string | null;
+    price_list_ids: unknown;
+    editable_list_ids: unknown;
+    base_version_id: string | null;
+};
+export declare class PriceListVersionsService {
+    private readonly dataSource;
+    private readonly data;
+    constructor(dataSource: DataSource, data: PriceUpdateDataService);
+    list(tenantId: string, query: QueryPriceListVersionsDto): Promise<{
+        data: VersionSummary[];
+        current_id: string | null;
+        draft_id: string | null;
+        price_lists: PriceListView[];
+    }>;
+    detail(tenantId: string, versionId: string): Promise<VersionDetail>;
+    createDraft(tenantId: string, userId: string | null, dto: CreatePriceListVersionDto): Promise<VersionDetail>;
+    update(tenantId: string, versionId: string, dto: UpdatePriceListVersionDto): Promise<VersionDetail>;
+    discard(tenantId: string, versionId: string): Promise<{
+        deleted: true;
+    }>;
+    refresh(tenantId: string, versionId: string): Promise<{
+        detail: VersionDetail;
+        added_products: number;
+        added_prices: number;
+    }>;
+    sheet(tenantId: string, versionId: string, query: QueryVersionSheetDto): Promise<{
+        data: VersionRowView[];
+        meta: {
+            page: number;
+            limit: number;
+            total: number;
+        };
+    }>;
+    updateRow(tenantId: string, versionId: string, productId: string, dto: UpdateVersionRowDto): Promise<VersionRowView>;
+    applyMargins(tenantId: string, versionId: string, dto: ApplyMarginsDto): Promise<{
+        detail: VersionDetail;
+        updated: number;
+    }>;
+    publish(tenantId: string, versionId: string, userId: string | null, dto: PublishPriceListVersionDto): Promise<VersionDetail>;
+    findVersion(tenantId: string, versionId: string): Promise<VersionRecord>;
+    editableIds(record: VersionRecord): string[];
+    private assertDraft;
+    private summaryQuery;
+    private sheetWhere;
+    private sheetStats;
+    private loadRow;
+    private hydrateRows;
+    private seedProducts;
+    private seedItems;
+    private snapshotCosts;
+    private upsertItems;
+}
+export declare function jsonIds(value: unknown): string[];
+export declare function dateOnly(value: string): string;
+export declare function todayText(): string;
+export declare function defaultVersionName(date: string): string;
+export {};

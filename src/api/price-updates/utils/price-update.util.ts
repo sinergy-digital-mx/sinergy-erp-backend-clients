@@ -25,8 +25,21 @@ export function priceListLabel(listNumber: number | null, name: string): string 
   }
   const trimmed = name.trim();
   if (trimmed.length <= 8) return trimmed;
+  // Sin número: se quitan palabras genéricas ("Precio Mayoreo" → "Mayoreo").
+  const words = trimmed
+    .split(/\s+/)
+    .filter((word) => !LABEL_STOPWORDS.has(word.toLowerCase()));
+  if (words.length === 1 && words[0].length <= 10) return words[0];
+  if (words.length > 1) {
+    return words
+      .slice(0, 4)
+      .map((word) => word[0].toUpperCase())
+      .join('');
+  }
   return `${trimmed.slice(0, 7)}…`;
 }
+
+const LABEL_STOPWORDS = new Set(['precio', 'precios', 'lista', 'listas', 'de', 'del', 'la', 'el', 'los', 'las']);
 
 export function isManualPrice(price: number | null, calculated: number | null): boolean {
   if (price == null || calculated == null) return false;

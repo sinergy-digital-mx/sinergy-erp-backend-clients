@@ -1,0 +1,55 @@
+import { ApplyMarginsDto, CreatePriceListVersionDto, ExportPriceListDto, PublishPriceListVersionDto, QueryPriceListVersionsDto, QueryRecipientsDto, QueryVersionSheetDto, SendPriceListDto, UpdatePriceListVersionDto, UpdateVersionRowDto } from '../dto/price-list-version.dto';
+import { PriceListExportService } from '../services/price-list-export.service';
+import { PriceListSendService } from '../services/price-list-send.service';
+import { PriceListVersionsService } from '../services/price-list-versions.service';
+type AuthRequest = {
+    user: {
+        tenant_id: string;
+        id?: string;
+    };
+};
+export declare class PriceListVersionsController {
+    private readonly versions;
+    private readonly exporter;
+    private readonly sender;
+    constructor(versions: PriceListVersionsService, exporter: PriceListExportService, sender: PriceListSendService);
+    list(query: QueryPriceListVersionsDto, req: AuthRequest): Promise<{
+        data: import("../services/price-list-versions.service").VersionSummary[];
+        current_id: string | null;
+        draft_id: string | null;
+        price_lists: import("../services/price-update-data.service").PriceListView[];
+    }>;
+    create(dto: CreatePriceListVersionDto, req: AuthRequest): Promise<import("../services/price-list-versions.service").VersionDetail>;
+    detail(id: string, req: AuthRequest): Promise<import("../services/price-list-versions.service").VersionDetail>;
+    update(id: string, dto: UpdatePriceListVersionDto, req: AuthRequest): Promise<import("../services/price-list-versions.service").VersionDetail>;
+    discard(id: string, req: AuthRequest): Promise<{
+        deleted: true;
+    }>;
+    sheet(id: string, query: QueryVersionSheetDto, req: AuthRequest): Promise<{
+        data: import("../services/price-list-versions.service").VersionRowView[];
+        meta: {
+            page: number;
+            limit: number;
+            total: number;
+        };
+    }>;
+    updateRow(id: string, productId: string, dto: UpdateVersionRowDto, req: AuthRequest): Promise<import("../services/price-list-versions.service").VersionRowView>;
+    applyMargins(id: string, dto: ApplyMarginsDto, req: AuthRequest): Promise<{
+        detail: import("../services/price-list-versions.service").VersionDetail;
+        updated: number;
+    }>;
+    refresh(id: string, req: AuthRequest): Promise<{
+        detail: import("../services/price-list-versions.service").VersionDetail;
+        added_products: number;
+        added_prices: number;
+    }>;
+    publish(id: string, dto: PublishPriceListVersionDto, req: AuthRequest): Promise<import("../services/price-list-versions.service").VersionDetail>;
+    export(id: string, query: ExportPriceListDto, req: AuthRequest, res: any): Promise<void>;
+    recipients(id: string, query: QueryRecipientsDto, req: AuthRequest): Promise<{
+        assigned: import("../services/price-list-send.service").RecipientView[];
+        results: import("../services/price-list-send.service").RecipientView[];
+    }>;
+    send(id: string, dto: SendPriceListDto, req: AuthRequest): Promise<import("../services/price-list-send.service").SendResult>;
+    sends(id: string, req: AuthRequest): Promise<import("../services/price-list-send.service").SendLogView[]>;
+}
+export {};

@@ -1,5 +1,41 @@
 # UI — Actualización de precio
 
+## 2026-12-06 — Versiones de listas de precio
+
+Se reemplaza la hoja directa por versiones (una "semana" con todas las listas). Solo puede haber un borrador y una versión vigente. Al publicar, la anterior pasa a **Reemplazada**. La migración es `1798400000000-create-price-list-versions`.
+
+### Tablas
+
+- `price_list_versions`: número consecutivo por organización, nombre, estado (`draft` / `published` / `superseded`), vigencia, notas, listas incluidas (`price_list_ids`), listas editables (`editable_list_ids`) y versión base.
+- `price_list_version_costs`: una fila por producto con C1, C2, PC (manual o calculado), el PC anterior y los folios de las 2 últimas compras Recibidas.
+- `price_list_version_items`: el precio por producto, lista y unidad, con `previous_price`.
+- `price_list_version_sends`: bitácora de envíos y descargas.
+
+### Endpoints (`/api/tenant/price-updates/versions`)
+
+| Método | Ruta | Permiso |
+|---|---|---|
+| GET | `/` | Read |
+| POST | `/` (crear borrador) | Update |
+| GET / PATCH / DELETE | `/:id` | Read / Update / Update |
+| GET | `/:id/sheet?filter=all\|cost_changed\|price_changed\|no_purchase\|no_price` | Read |
+| PATCH | `/:id/products/:productId` | Update |
+| POST | `/:id/apply-margins`, `/:id/refresh` | Update |
+| POST | `/:id/publish` | Publish |
+| GET | `/:id/export?list_id&format=pdf\|xlsx` | Read |
+| GET / POST | `/:id/recipients`, `/:id/send` | Send |
+| GET | `/:id/sends` | Read |
+
+### Reglas
+
+- Al crear el borrador se copian los precios vivos de todas las listas activas y se toma una foto de costos.
+- Al cambiar C1, C2 o PC se recalculan solo las listas editables que tienen margen: `precio = PC × (factor / factor base) × (1 + margen/100)`.
+- Al publicar, en una transacción, se escriben en `product_prices` solo los precios que cambiaron (con impuestos recalculados).
+- La exportación incluye solo productos activos con precio > 0. El PDF de un borrador lleva la marca BORRADOR.
+- El envío por correo usa la configuración de correo activa (Resend) y solo funciona con versiones publicadas.
+- Permisos nuevos: `price_updates.Publish` y `price_updates.Send`, otorgados a los roles que ya tenían Update.
+- Se eliminaron el controlador y el servicio anteriores (`/api/tenant/price-updates` y `/products/:productId`).
+
 ## 2026-11-04
 
 Hoja para revisar el costo de las últimas compras y capturar precios de lista. El módulo `price_updates` queda prendido solo para la verdulería, en el rol Admin.

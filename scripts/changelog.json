@@ -5014,6 +5014,26 @@
       "version": "0.0.271",
       "shippedAt": "2026-12-05T16:56:28-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261206-125157",
+      "at": "2026-12-06T12:51:57-08:00",
+      "scope": "both",
+      "message": "Actualización de precio ahora trabaja por versiones semanales con todas las listas: borrador, publicar, costo vigente/C1/C2, engrane para ver o modificar listas, descarga PDF/Excel y envío por correo a clientes. Incluye guía «Cómo funciona»",
+      "status": "shipped",
+      "version": "0.0.272",
+      "shippedAt": "2026-12-06T12:56:01-08:00",
+      "module": "products"
+    },
+    {
+      "id": "20261206-125354",
+      "at": "2026-12-06T12:53:54-08:00",
+      "scope": "frontend",
+      "message": "Ficha de cliente en celular: header compacto en una sola fila (regresar, nombre, estado y editar) con chips chicos de Llamar, WhatsApp y Correo.",
+      "status": "shipped",
+      "version": "0.0.272",
+      "shippedAt": "2026-12-06T12:56:01-08:00",
+      "module": "customers"
     }
   ]
 }

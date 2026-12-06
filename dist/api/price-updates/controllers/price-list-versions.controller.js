@@ -1,0 +1,260 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.PriceListVersionsController = void 0;
+const common_1 = require("@nestjs/common");
+const swagger_1 = require("@nestjs/swagger");
+const jwt_auth_guard_1 = require("../../auth/jwt-auth.guard");
+const require_permissions_decorator_1 = require("../../rbac/decorators/require-permissions.decorator");
+const permission_guard_1 = require("../../rbac/guards/permission.guard");
+const price_list_version_dto_1 = require("../dto/price-list-version.dto");
+const price_updates_constants_1 = require("../price-updates.constants");
+const price_list_export_service_1 = require("../services/price-list-export.service");
+const price_list_send_service_1 = require("../services/price-list-send.service");
+const price_list_versions_service_1 = require("../services/price-list-versions.service");
+const READ = [
+    { entityType: price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, action: 'Read' },
+    { entityType: price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, action: 'ViewMenu' },
+];
+let PriceListVersionsController = class PriceListVersionsController {
+    versions;
+    exporter;
+    sender;
+    constructor(versions, exporter, sender) {
+        this.versions = versions;
+        this.exporter = exporter;
+        this.sender = sender;
+    }
+    list(query, req) {
+        return this.versions.list(req.user.tenant_id, query);
+    }
+    create(dto, req) {
+        return this.versions.createDraft(req.user.tenant_id, req.user.id ?? null, dto);
+    }
+    detail(id, req) {
+        return this.versions.detail(req.user.tenant_id, id);
+    }
+    update(id, dto, req) {
+        return this.versions.update(req.user.tenant_id, id, dto);
+    }
+    discard(id, req) {
+        return this.versions.discard(req.user.tenant_id, id);
+    }
+    sheet(id, query, req) {
+        return this.versions.sheet(req.user.tenant_id, id, query);
+    }
+    updateRow(id, productId, dto, req) {
+        return this.versions.updateRow(req.user.tenant_id, id, productId, dto);
+    }
+    applyMargins(id, dto, req) {
+        return this.versions.applyMargins(req.user.tenant_id, id, dto);
+    }
+    refresh(id, req) {
+        return this.versions.refresh(req.user.tenant_id, id);
+    }
+    publish(id, dto, req) {
+        return this.versions.publish(req.user.tenant_id, id, req.user.id ?? null, dto);
+    }
+    async export(id, query, req, res) {
+        const file = await this.exporter.build(req.user.tenant_id, id, query.list_id, query.format);
+        const record = await this.versions.findVersion(req.user.tenant_id, id);
+        if (record.status !== 'draft') {
+            await this.sender.logDownload(req.user.tenant_id, id, query.list_id, query.format, req.user.id ?? null);
+        }
+        const encoded = encodeURIComponent(file.filename);
+        res.setHeader('Content-Type', file.mime);
+        res.setHeader('Content-Disposition', `attachment; filename="${file.filename}"; filename*=UTF-8''${encoded}`);
+        res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
+        res.end(file.buffer);
+    }
+    recipients(id, query, req) {
+        return this.sender.recipients(req.user.tenant_id, id, query);
+    }
+    send(id, dto, req) {
+        return this.sender.send(req.user.tenant_id, id, req.user.id ?? null, dto);
+    }
+    sends(id, req) {
+        return this.sender.logs(req.user.tenant_id, id);
+    }
+};
+exports.PriceListVersionsController = PriceListVersionsController;
+__decorate([
+    (0, common_1.Get)(),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...READ),
+    (0, swagger_1.ApiOperation)({ summary: 'Versiones de listas de precio (la vigente y el borrador marcados)' }),
+    __param(0, (0, common_1.Query)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [price_list_version_dto_1.QueryPriceListVersionsDto, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "list", null);
+__decorate([
+    (0, common_1.Post)(),
+    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Crear borrador',
+        description: 'Copia los precios en uso de todas las listas activas y toma la foto de costos (C1, C2, PC).',
+    }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [price_list_version_dto_1.CreatePriceListVersionDto, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "create", null);
+__decorate([
+    (0, common_1.Get)(':id'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...READ),
+    (0, swagger_1.ApiOperation)({ summary: 'Detalle: listas incluidas, editables y conteos' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "detail", null);
+__decorate([
+    (0, common_1.Patch)(':id'),
+    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
+    (0, swagger_1.ApiOperation)({ summary: 'Nombre, notas, vigencia y listas que se modifican (borrador)' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, price_list_version_dto_1.UpdatePriceListVersionDto, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "update", null);
+__decorate([
+    (0, common_1.Delete)(':id'),
+    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
+    (0, swagger_1.ApiOperation)({ summary: 'Descartar borrador' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "discard", null);
+__decorate([
+    (0, common_1.Get)(':id/sheet'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...READ),
+    (0, swagger_1.ApiOperation)({ summary: 'Hoja de la versión: costos y precios por lista y unidad' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Query)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, price_list_version_dto_1.QueryVersionSheetDto, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "sheet", null);
+__decorate([
+    (0, common_1.Patch)(':id/products/:productId'),
+    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Guardar costo o precios de un producto en el borrador',
+        description: 'Al cambiar C1, C2 o PC se recalculan las listas editables con margen.',
+    }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Param)('productId', common_1.ParseUUIDPipe)),
+    __param(2, (0, common_1.Body)()),
+    __param(3, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, price_list_version_dto_1.UpdateVersionRowDto, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "updateRow", null);
+__decorate([
+    (0, common_1.Post)(':id/apply-margins'),
+    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
+    (0, swagger_1.ApiOperation)({ summary: 'Recalcular con margen todo el borrador' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, price_list_version_dto_1.ApplyMarginsDto, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "applyMargins", null);
+__decorate([
+    (0, common_1.Post)(':id/refresh'),
+    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
+    (0, swagger_1.ApiOperation)({ summary: 'Actualizar costos de compras y agregar productos nuevos' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "refresh", null);
+__decorate([
+    (0, common_1.Post)(':id/publish'),
+    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Publish'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Publicar',
+        description: 'Escribe los precios cambiados en las listas en uso y reemplaza a la versión vigente.',
+    }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, price_list_version_dto_1.PublishPriceListVersionDto, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "publish", null);
+__decorate([
+    (0, common_1.Get)(':id/export'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...READ),
+    (0, swagger_1.ApiOperation)({ summary: 'Descargar una lista en PDF o Excel' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Query)()),
+    __param(2, (0, common_1.Req)()),
+    __param(3, (0, common_1.Res)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, price_list_version_dto_1.ExportPriceListDto, Object, Object]),
+    __metadata("design:returntype", Promise)
+], PriceListVersionsController.prototype, "export", null);
+__decorate([
+    (0, common_1.Get)(':id/recipients'),
+    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Send'),
+    (0, swagger_1.ApiOperation)({ summary: 'Clientes con la lista asignada y búsqueda de otros clientes' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Query)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, price_list_version_dto_1.QueryRecipientsDto, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "recipients", null);
+__decorate([
+    (0, common_1.Post)(':id/send'),
+    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Send'),
+    (0, swagger_1.ApiOperation)({ summary: 'Enviar una lista por correo (un correo por destinatario)' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, price_list_version_dto_1.SendPriceListDto, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "send", null);
+__decorate([
+    (0, common_1.Get)(':id/sends'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...READ),
+    (0, swagger_1.ApiOperation)({ summary: 'Bitácora de descargas y envíos' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "sends", null);
+exports.PriceListVersionsController = PriceListVersionsController = __decorate([
+    (0, swagger_1.ApiTags)('Actualización de precio · versiones'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.Controller)('tenant/price-updates/versions'),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, permission_guard_1.PermissionGuard),
+    __metadata("design:paramtypes", [price_list_versions_service_1.PriceListVersionsService,
+        price_list_export_service_1.PriceListExportService,
+        price_list_send_service_1.PriceListSendService])
+], PriceListVersionsController);
+//# sourceMappingURL=price-list-versions.controller.js.map

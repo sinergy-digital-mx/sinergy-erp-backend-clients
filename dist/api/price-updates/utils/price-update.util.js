@@ -23,8 +23,20 @@ function priceListLabel(listNumber, name) {
     const trimmed = name.trim();
     if (trimmed.length <= 8)
         return trimmed;
+    const words = trimmed
+        .split(/\s+/)
+        .filter((word) => !LABEL_STOPWORDS.has(word.toLowerCase()));
+    if (words.length === 1 && words[0].length <= 10)
+        return words[0];
+    if (words.length > 1) {
+        return words
+            .slice(0, 4)
+            .map((word) => word[0].toUpperCase())
+            .join('');
+    }
     return `${trimmed.slice(0, 7)}…`;
 }
+const LABEL_STOPWORDS = new Set(['precio', 'precios', 'lista', 'listas', 'de', 'del', 'la', 'el', 'los', 'las']);
 function isManualPrice(price, calculated) {
     if (price == null || calculated == null)
         return false;

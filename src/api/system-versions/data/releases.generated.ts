@@ -9,50 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.147:0.0.147-1795482828830",
-    "version": "0.0.147",
-    "buildId": "0.0.147-1795482828830",
-    "channel": "full",
-    "title": "Versión 0.0.147",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Descuento porcentual al precio en el carrito (5%, 3% u otro), se guarda en la orden y solo se ve con el permiso Aplicar descuento al precio del módulo POS.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-11-24T01:13:48.830Z"
-  },
-  {
-    "releaseKey": "full:0.0.148:0.0.148-1795484043708",
-    "version": "0.0.148",
-    "buildId": "0.0.148-1795484043708",
-    "channel": "full",
-    "title": "Versión 0.0.148",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Las tarjetas de Ventas en caja quedaron en filas compactas para ver varios folios a la vez.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cobranza POS: se quitó el ticket promedio de las tarjetas de forma de pago; quedan ventas y monto.",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      },
-      {
-        "scope": "frontend",
-        "message": "Si Ventas regresa un folio que caja está cobrando, se le quita al momento y sale una ventana con el folio y el vendedor que lo regresó.",
-        "module": "pos-cash",
-        "moduleLabel": "POS Caja"
-      }
-    ],
-    "releasedAt": "2026-11-24T01:34:03.708Z"
-  },
-  {
     "releaseKey": "full:0.0.149:0.0.149-1795485090678",
     "version": "0.0.149",
     "buildId": "0.0.149-1795485090678",
@@ -4871,5 +4827,41 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-06T00:56:03.464Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.301:0.0.301-1796590502071",
+    "version": "0.0.301",
+    "buildId": "0.0.301-1796590502071",
+    "channel": "frontend",
+    "title": "Versión 0.0.301",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de precio ahora trabaja por versiones semanales con todas las listas: borrador, publicar, costo vigente/C1/C2, engrane para ver o modificar listas, descarga PDF/Excel y envío por correo a clientes. Incluye guía «Cómo funciona»",
+        "module": "products",
+        "moduleLabel": "Productos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Ficha de cliente en celular: header compacto en una sola fila (regresar, nombre, estado y editar) con chips chicos de Llamar, WhatsApp y Correo.",
+        "module": "customers",
+        "moduleLabel": "Clientes"
+      }
+    ],
+    "releasedAt": "2026-12-06T20:55:02.071Z"
+  },
+  {
+    "releaseKey": "backend:0.0.272:0.0.272-backend-1796590541612",
+    "version": "0.0.272",
+    "buildId": "0.0.272-backend-1796590541612",
+    "channel": "backend",
+    "title": "Versión 0.0.272",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en price updates"
+      }
+    ],
+    "releasedAt": "2026-12-06T20:55:41.612Z"
   }
 ];

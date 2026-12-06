@@ -1,0 +1,46 @@
+import { Column, Entity, Index, PrimaryColumn, UpdateDateColumn } from 'typeorm';
+
+/** Foto de costos de un producto dentro de una versión (C1, C2, PC y el PC de la vigente). */
+@Entity('price_list_version_costs')
+@Index('price_list_version_cost_unique', ['version_id', 'product_id'], { unique: true })
+export class PriceListVersionCost {
+  @PrimaryColumn({ type: 'varchar', length: 36 })
+  id: string;
+
+  @Column({ type: 'varchar', length: 36 })
+  version_id: string;
+
+  @Column({ type: 'varchar', length: 36 })
+  product_id: string;
+
+  @Column({ type: 'decimal', precision: 16, scale: 4, nullable: true })
+  cost_1: string | null;
+
+  @Column({ type: 'decimal', precision: 16, scale: 4, nullable: true })
+  cost_2: string | null;
+
+  @Column({ type: 'decimal', precision: 16, scale: 4, nullable: true })
+  average_cost: string | null;
+
+  /** PC capturado a mano: "Actualizar costos" ya no lo recalcula. */
+  @Column({ type: 'tinyint', width: 1, default: 0 })
+  average_is_manual: boolean;
+
+  @Column({ type: 'decimal', precision: 16, scale: 4, nullable: true })
+  previous_average_cost: string | null;
+
+  @Column({ type: 'varchar', length: 60, nullable: true })
+  purchase_1_folio: string | null;
+
+  @Column({ type: 'datetime', nullable: true })
+  purchase_1_at: string | null;
+
+  @Column({ type: 'varchar', length: 60, nullable: true })
+  purchase_2_folio: string | null;
+
+  @Column({ type: 'datetime', nullable: true })
+  purchase_2_at: string | null;
+
+  @UpdateDateColumn({ type: 'timestamp' })
+  updated_at: Date;
+}

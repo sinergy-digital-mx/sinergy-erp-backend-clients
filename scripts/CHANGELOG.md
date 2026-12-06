@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.272 · 6 dic
+
+- Productos · Actualización de precio ahora trabaja por versiones semanales con todas las listas: borrador, publicar, costo vigente/C1/C2, engrane para ver o modificar listas, descarga PDF/Excel y envío por correo a clientes. Incluye guía «Cómo funciona»
+- Clientes · Ficha de cliente en celular: header compacto en una sola fila (regresar, nombre, estado y editar) con chips chicos de Llamar, WhatsApp y Correo.
+
 #### Versión 0.0.271 · 5 dic
 
 - Órdenes de venta · El buscador encuentra la orden por el UUID de su factura (directa, anticipo de cotización o global)
