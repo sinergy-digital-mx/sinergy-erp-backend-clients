@@ -5044,6 +5044,16 @@
       "version": "0.0.273",
       "shippedAt": "2026-12-06T15:03:10-08:00",
       "module": "products"
+    },
+    {
+      "id": "20261206-154510",
+      "at": "2026-12-06T15:45:10-08:00",
+      "scope": "frontend",
+      "message": "Actualización de precio: en escritorio, la hoja usa la paginación de tablas (rango, por página y páginas). En celular y iPad se queda la de tarjetas.",
+      "status": "shipped",
+      "version": "0.0.274",
+      "shippedAt": "2026-12-06T15:47:35-08:00",
+      "module": "products"
     }
   ]
 }

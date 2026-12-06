@@ -1,33 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.151:0.0.151-1795489194119",
-    "version": "0.0.151",
-    "buildId": "0.0.151-1795489194119",
-    "channel": "full",
-    "title": "Versión 0.0.151",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-11-24T02:59:54.119Z"
-  },
-  {
-    "releaseKey": "full:0.0.152:0.0.152-1795489277545",
-    "version": "0.0.152",
-    "buildId": "0.0.152-1795489277545",
-    "channel": "full",
-    "title": "Versión 0.0.152",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-11-24T03:01:17.545Z"
-  },
-  {
     "releaseKey": "full:0.0.153:0.0.153-1795490329997",
     "version": "0.0.153",
     "buildId": "0.0.153-1795490329997",
@@ -4816,5 +4788,35 @@
       }
     ],
     "releasedAt": "2026-12-06T23:02:40.724Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.303:0.0.303-1796600776292",
+    "version": "0.0.303",
+    "buildId": "0.0.303-1796600776292",
+    "channel": "frontend",
+    "title": "Versión 0.0.303",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de precio: en escritorio, la hoja usa la paginación de tablas (rango, por página y páginas). En celular y iPad se queda la de tarjetas.",
+        "module": "products",
+        "moduleLabel": "Productos"
+      }
+    ],
+    "releasedAt": "2026-12-06T23:46:16.292Z"
+  },
+  {
+    "releaseKey": "backend:0.0.274:0.0.274-backend-1796600823787",
+    "version": "0.0.274",
+    "buildId": "0.0.274-backend-1796600823787",
+    "channel": "backend",
+    "title": "Versión 0.0.274",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-06T23:47:03.787Z"
   }
 ]

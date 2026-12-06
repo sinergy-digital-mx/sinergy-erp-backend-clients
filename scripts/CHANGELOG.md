@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.274 · 6 dic
+
+- Productos · Actualización de precio: en escritorio, la hoja usa la paginación de tablas (rango, por página y páginas). En celular y iPad se queda la de tarjetas.
+
 #### Versión 0.0.273 · 6 dic
 
 - Productos · Actualización de precio: hoja más compacta, con una columna por lista para que quepan hasta 7 listas. Editor de precio sin crecer y hover en toda la hoja.
