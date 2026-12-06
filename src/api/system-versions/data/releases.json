@@ -1,53 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.145:0.0.145-1795481719448",
-    "version": "0.0.145",
-    "buildId": "0.0.145-1795481719448",
-    "channel": "full",
-    "title": "Versión 0.0.145",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cambios en ventas"
-      }
-    ],
-    "releasedAt": "2026-11-24T00:55:19.448Z"
-  },
-  {
-    "releaseKey": "full:0.0.146:0.0.146-1795481900617",
-    "version": "0.0.146",
-    "buildId": "0.0.146-1795481900617",
-    "channel": "full",
-    "title": "Versión 0.0.146",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Ventas en caja se abre en un modal al centro: cada folio es una tarjeta con cliente, productos, totales y se puede desplegar para regresarla a ventas.",
-        "module": "pos-cash",
-        "moduleLabel": "POS Caja"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el POS, Esc limpia la búsqueda y un segundo Esc sale de pantalla completa.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "En POS Ventas se quitaron las franjas de tickets regresados y de corte; el aviso queda en la barra superior, en Tickets y Corte.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "backend",
-        "message": "El deploy del backend fallaba porque subtotal iba duplicado en las ventas y anticipos de caja. Se dejó una sola vez y el build ya pasa.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      }
-    ],
-    "releasedAt": "2026-11-24T00:58:20.617Z"
-  },
-  {
     "releaseKey": "full:0.0.147:0.0.147-1795482828830",
     "version": "0.0.147",
     "buildId": "0.0.147-1795482828830",
@@ -4880,5 +4832,35 @@
       }
     ],
     "releasedAt": "2026-12-05T22:59:59.438Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.300:0.0.300-1796518520563",
+    "version": "0.0.300",
+    "buildId": "0.0.300-1796518520563",
+    "channel": "frontend",
+    "title": "Versión 0.0.300",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "El buscador encuentra la orden por el UUID de su factura (directa, anticipo de cotización o global)",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-06T00:55:20.563Z"
+  },
+  {
+    "releaseKey": "backend:0.0.271:0.0.271-backend-1796518563464",
+    "version": "0.0.271",
+    "buildId": "0.0.271-backend-1796518563464",
+    "channel": "backend",
+    "title": "Versión 0.0.271",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-06T00:56:03.464Z"
   }
 ]

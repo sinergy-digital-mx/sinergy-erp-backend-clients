@@ -5004,6 +5004,16 @@
       "version": "0.0.270",
       "shippedAt": "2026-12-05T15:00:24-08:00",
       "module": "quotations"
+    },
+    {
+      "id": "20261205-165501",
+      "at": "2026-12-05T16:55:01-08:00",
+      "scope": "both",
+      "message": "Órdenes de venta: el buscador encuentra la orden por el UUID de su factura (directa, anticipo de cotización o global)",
+      "status": "shipped",
+      "version": "0.0.271",
+      "shippedAt": "2026-12-05T16:56:28-08:00",
+      "module": "sales-orders"
     }
   ]
 }

@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.271 · 5 dic
+
+- Órdenes de venta · El buscador encuentra la orden por el UUID de su factura (directa, anticipo de cotización o global)
+
 #### Versión 0.0.270 · 5 dic
 
 - Cotizaciones · La búsqueda de productos incluye los que no tienen stock (antes solo con existencia) y se pueden agregar

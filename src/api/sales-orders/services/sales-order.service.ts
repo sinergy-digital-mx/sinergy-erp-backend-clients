@@ -1118,8 +1118,26 @@ export class SalesOrderService {
     } = filters;
 
     if (search) {
+      // UUID (folio fiscal) completo o un pedazo: busca en la factura de la orden, la del
+      // anticipo de su cotización y la factura global que la incluye. Solo si parece hex.
+      const uuidTerm = search.trim();
+      const uuidSql = /^[0-9a-f-]{6,36}$/i.test(uuidTerm)
+        ? `
+          OR EXISTS (
+            SELECT 1 FROM electronic_invoices ei
+            WHERE ei.tenant_id = so.tenant_id AND ei.uuid LIKE :uuidLike
+              AND ((ei.source_module = 'sales_orders' AND ei.source_id = so.id)
+                OR (ei.source_module = 'quotations' AND ei.source_id = so.converted_from_quotation_id))
+          )
+          OR EXISTS (
+            SELECT 1 FROM global_invoice_orders gio
+            INNER JOIN global_invoices gi ON gi.id = gio.global_invoice_id
+            INNER JOIN electronic_invoices gei ON gei.id = gi.electronic_invoice_id
+            WHERE gio.sales_order_id = so.id AND gei.uuid LIKE :uuidLike
+          )`
+        : '';
       qb.leftJoin('so.customer', 'customer').andWhere(
-        `(so.folio LIKE :s
+        `(so.folio LIKE :s${uuidSql}
           OR so.walk_in_name LIKE :s
           OR so.walk_in_rfc LIKE :s
           OR so.walk_in_phone LIKE :s
@@ -1133,7 +1151,7 @@ export class SalesOrderService {
           OR customer.additional_name LIKE :s
           OR customer.additional_phone LIKE :s
           OR CONCAT(customer.name, ' ', COALESCE(customer.lastname, '')) LIKE :s)`,
-        { s: `%${search}%` },
+        { s: `%${search}%`, uuidLike: `%${uuidTerm}%` },
       );
     }
     if (general_status?.length) {

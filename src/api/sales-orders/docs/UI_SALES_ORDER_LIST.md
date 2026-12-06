@@ -1,5 +1,13 @@
 # UI — Listado de órdenes de venta (razón social + sucursal)
 
+## 2026-12-05 — Buscar por UUID de la factura
+
+`search` del listado también encuentra la orden por el UUID (folio fiscal), completo o un pedazo de 6+ caracteres hex:
+- factura de la orden (`electronic_invoices.source_module = 'sales_orders'`),
+- factura de anticipo de la cotización de origen (`'quotations'` + `converted_from_quotation_id`),
+- factura global que la incluye (`global_invoice_orders` → `global_invoices.electronic_invoice_id`).
+Solo se agrega cuando el texto parece hex, para no tocar las búsquedas por nombre.
+
 ## 2026-12-02 — Stats: canceladas y entregadas sin cobrar
 
 `stats.by_currency.{MXN,USD}` trae dos cubos más, calculados con la misma consulta (sin SQL nuevo):
