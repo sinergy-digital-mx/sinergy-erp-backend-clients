@@ -3,66 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "full:0.0.161:0.0.161-1795506508815",
-        "version": "0.0.161",
-        "buildId": "0.0.161-1795506508815",
-        "channel": "full",
-        "title": "Versión 0.0.161",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En el POS, la barra y el filtro cerrado muestran solo el nombre de la sucursal. La lista y el modal siguen con la ciudad.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            },
-            {
-                "scope": "frontend",
-                "message": "La card de abiertas y entregadas muestra cada lado con su conteo y su monto, sin recortar el dinero.",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            },
-            {
-                "scope": "frontend",
-                "message": "La fecha corta del cobro POS muestra el mes con mayúscula: Nov 20 26.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "En ventas, Existencias abre la búsqueda y muestra cantidades por sucursal, sin costos.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            },
-            {
-                "scope": "backend",
-                "message": "La consulta de existencias del POS devuelve solo cantidades por sucursal.",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            },
-            {
-                "scope": "frontend",
-                "message": "Un cobro mixto de POS ahora guarda un pago por cada tarjeta o medio, con su referencia, y se separaron los 93 que estaban totalizados.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            }
-        ],
-        "releasedAt": "2026-11-24T07:48:28.815Z"
-    },
-    {
-        "releaseKey": "full:0.0.162:0.0.162-1795506642921",
-        "version": "0.0.162",
-        "buildId": "0.0.162-1795506642921",
-        "channel": "full",
-        "title": "Versión 0.0.162",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-11-24T07:50:42.921Z"
-    },
-    {
         "releaseKey": "full:0.0.165:0.0.165-1795547984596",
         "version": "0.0.165",
         "buildId": "0.0.165-1795547984596",
@@ -4725,6 +4665,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-07T20:12:18.003Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.307:0.0.307-1796674617351",
+        "version": "0.0.307",
+        "buildId": "0.0.307-1796674617351",
+        "channel": "frontend",
+        "title": "Versión 0.0.307",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Si falla imprimir el ticket (QZ cerrado o impresora cambiada), se abre la ventana de Impresoras para elegirla y se reintenta.",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-07T20:16:57.351Z"
+    },
+    {
+        "releaseKey": "backend:0.0.278:0.0.278-backend-1796674655248",
+        "version": "0.0.278",
+        "buildId": "0.0.278-backend-1796674655248",
+        "channel": "backend",
+        "title": "Versión 0.0.278",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-07T20:17:35.248Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
