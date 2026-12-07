@@ -152,7 +152,7 @@ let ModuleService = ModuleService_1 = class ModuleService {
         if (!module) {
             throw new common_1.NotFoundException(`Module with ID ${moduleId} not found`);
         }
-        if (tenantId === divino_dashboard_constants_1.DIVINO_DASHBOARD_ALLOWED_TENANT_ID &&
+        if (divino_dashboard_constants_1.DIVINO_SUITE_TENANT_IDS.includes(tenantId) &&
             DIVINO_EXCLUDED_MODULE_CODES.includes(module.code)) {
             throw new common_1.BadRequestException('Este módulo no aplica a esta organización');
         }

@@ -46,7 +46,7 @@ let DivinoReservationFormatService = class DivinoReservationFormatService {
         const property = await this.getPropertyOrFail(tenantId, dto.property_id);
         const creatorName = await this.resolveUserName(tenantId, userId);
         const fiscal = await this.resolveFiscalConfiguration(tenantId, dto.fiscal_configuration_id);
-        const payableTo = dto.payable_to?.trim() || fiscal?.razon_social || divino_reservation_formats_constants_1.DIVINO_RESERVATION_BRAND.defaultPayableTo;
+        const payableTo = dto.payable_to?.trim() || fiscal?.razon_social || (0, divino_reservation_formats_constants_1.reservationBrandFor)(tenantId).defaultPayableTo;
         const entity = this.repo.create({
             ...dto,
             tenant_id: tenantId,
@@ -218,7 +218,7 @@ let DivinoReservationFormatService = class DivinoReservationFormatService {
         <p>${body}</p>
         <p><strong>Folio:</strong> ${format.folio}</p>
         <p style="margin-top:24px; color:#7F8C8D; font-size:12px;">
-          ${divino_reservation_formats_constants_1.DIVINO_RESERVATION_BRAND.website} · ${divino_reservation_formats_constants_1.DIVINO_RESERVATION_BRAND.facebook} · ${divino_reservation_formats_constants_1.DIVINO_RESERVATION_BRAND.instagram}
+          ${(0, divino_reservation_formats_constants_1.reservationBrandFor)(format.tenant_id).website} · ${(0, divino_reservation_formats_constants_1.reservationBrandFor)(format.tenant_id).facebook} · ${(0, divino_reservation_formats_constants_1.reservationBrandFor)(format.tenant_id).instagram}
         </p>
       </div>
     `;

@@ -83,15 +83,16 @@ let DivinoReservationFormatPdfService = class DivinoReservationFormatPdfService 
     }
     async generate(format) {
         const logoImage = await this.getLogoImage(format);
+        const brand = (0, divino_reservation_formats_constants_1.reservationBrandFor)(format.tenant_id);
         const razonSocial = format.fiscal_configuration?.razon_social ||
             format.payable_to ||
-            divino_reservation_formats_constants_1.DIVINO_RESERVATION_BRAND.defaultPayableTo;
+            brand.defaultPayableTo;
         const docDefinition = {
             pageSize: 'LETTER',
             pageMargins: [42, 36, 42, 44],
             defaultStyle: { font: 'Roboto', fontSize: 9, color: COLORS.text },
             content: [
-                this.buildHeader(logoImage),
+                this.buildHeader(logoImage, brand),
                 this.buildTitle(format),
                 this.buildIntro(format, razonSocial),
                 this.buildPropertySection(format),
@@ -108,7 +109,7 @@ let DivinoReservationFormatPdfService = class DivinoReservationFormatPdfService 
                 this.buildLeadSource(format),
                 this.buildSignatures(format, razonSocial),
             ],
-            footer: () => this.buildFooter(),
+            footer: () => this.buildFooter(brand),
             styles: {
                 sectionTitle: {
                     fontSize: 10,
@@ -128,14 +129,14 @@ let DivinoReservationFormatPdfService = class DivinoReservationFormatPdfService 
             pdfDoc.end();
         });
     }
-    buildHeader(logoImage) {
+    buildHeader(logoImage, brand) {
         const brandStack = [];
         if (logoImage) {
             brandStack.push({ image: logoImage, fit: [140, 62] });
         }
         else {
             brandStack.push({
-                text: divino_reservation_formats_constants_1.DIVINO_RESERVATION_BRAND.projectName.toUpperCase(),
+                text: brand.projectName.toUpperCase(),
                 fontSize: 21,
                 bold: true,
                 color: COLORS.primary,
@@ -148,19 +149,19 @@ let DivinoReservationFormatPdfService = class DivinoReservationFormatPdfService 
                     width: 'auto',
                     stack: [
                         {
-                            text: divino_reservation_formats_constants_1.DIVINO_RESERVATION_BRAND.address,
+                            text: brand.address,
                             fontSize: 8,
                             color: COLORS.muted,
                             alignment: 'right',
                         },
                         {
-                            text: divino_reservation_formats_constants_1.DIVINO_RESERVATION_BRAND.email,
+                            text: brand.email,
                             fontSize: 8,
                             color: COLORS.muted,
                             alignment: 'right',
                         },
                         {
-                            text: divino_reservation_formats_constants_1.DIVINO_RESERVATION_BRAND.phone,
+                            text: brand.phone,
                             fontSize: 8,
                             color: COLORS.muted,
                             alignment: 'right',
@@ -218,7 +219,7 @@ let DivinoReservationFormatPdfService = class DivinoReservationFormatPdfService 
                 this.inlineValue(format.evidenced_by),
                 `, pagadero a `,
                 { text: razonSocial, bold: true },
-                ` por la reservación de la propiedad descrita a continuación, en “${divino_reservation_formats_constants_1.DIVINO_RESERVATION_BRAND.projectName}” ubicado en el ${divino_reservation_formats_constants_1.DIVINO_RESERVATION_BRAND.projectLocation}.`,
+                ` por la reservación de la propiedad descrita a continuación, en “${(0, divino_reservation_formats_constants_1.reservationBrandFor)(format.tenant_id).projectName}” ubicado en el ${(0, divino_reservation_formats_constants_1.reservationBrandFor)(format.tenant_id).projectLocation}.`,
             ],
             fontSize: 9,
             lineHeight: 1.25,
@@ -381,7 +382,7 @@ let DivinoReservationFormatPdfService = class DivinoReservationFormatPdfService 
             ],
         };
     }
-    buildFooter() {
+    buildFooter(brand) {
         return {
             margin: [38, 6, 38, 0],
             stack: [
@@ -401,13 +402,13 @@ let DivinoReservationFormatPdfService = class DivinoReservationFormatPdfService 
                 {
                     columns: [
                         {
-                            text: divino_reservation_formats_constants_1.DIVINO_RESERVATION_BRAND.website,
+                            text: brand.website,
                             fontSize: 8,
                             bold: true,
                             color: COLORS.primary,
                         },
                         {
-                            text: `${divino_reservation_formats_constants_1.DIVINO_RESERVATION_BRAND.facebook}    ${divino_reservation_formats_constants_1.DIVINO_RESERVATION_BRAND.instagram}`,
+                            text: `${brand.facebook}    ${brand.instagram}`,
                             fontSize: 8,
                             color: COLORS.muted,
                             alignment: 'right',

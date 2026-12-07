@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.276 · 7 dic
+
+- Plataforma · Nueva organización Inmobiliaria Demo, copia de Divino con usuarios y proyectos renombrados; dashboard, reservaciones y menú también aplican a ella y muestran 'Arboleda'.
+- Contratos · Plano de lotes: manzana con lotes por estado; al tocar un lote se editan vértices, medidas por lado, colindancias y rumbos, con vista 3D. Incluye un Lote de prueba.
+
 #### Versión 0.0.275 · 6 dic
 
 - Productos · Listas de precio con número automático (L1, L2, L3…). Si cambias el número, las demás se recorren. En Actualización de precio salen como L1, L2… y el nombre aparece al pasar el mouse o al tocar en iPad.

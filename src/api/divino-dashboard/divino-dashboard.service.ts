@@ -11,7 +11,7 @@ import {
   QueryDivinoDashboardDto,
   QueryRevenueSeriesDto,
 } from './dto/query-divino-dashboard.dto';
-import { DIVINO_DASHBOARD_ALLOWED_TENANT_ID } from './divino-dashboard.constants';
+import { DIVINO_SUITE_TENANT_IDS } from './divino-dashboard.constants';
 import {
   contractSaleTypeHint,
   contractSaleTypeLabel,
@@ -54,7 +54,7 @@ export class DivinoDashboardService {
   ) {}
 
   assertTenant(tenantId: string): void {
-    if (tenantId !== DIVINO_DASHBOARD_ALLOWED_TENANT_ID) {
+    if (!DIVINO_SUITE_TENANT_IDS.includes(tenantId)) {
       throw new ForbiddenException(
         'Divino Dashboard is not enabled for this tenant',
       );

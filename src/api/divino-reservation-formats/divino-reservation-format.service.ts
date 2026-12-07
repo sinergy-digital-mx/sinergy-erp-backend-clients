@@ -16,7 +16,7 @@ import { QueryDivinoReservationFormatDto } from './dto/query-divino-reservation-
 import { SendDivinoReservationFormatDto } from './dto/send-divino-reservation-format.dto';
 import { DivinoReservationFormatPdfService } from './divino-reservation-format-pdf.service';
 import { MailerConfigurationService } from '../mailer-configuration/services/mailer-configuration.service';
-import { DIVINO_RESERVATION_BRAND } from './divino-reservation-formats.constants';
+import { reservationBrandFor } from './divino-reservation-formats.constants';
 
 export interface PaginatedDivinoReservationFormatDto {
   data: DivinoReservationFormat[];
@@ -55,7 +55,7 @@ export class DivinoReservationFormatService {
       dto.fiscal_configuration_id,
     );
     const payableTo =
-      dto.payable_to?.trim() || fiscal?.razon_social || DIVINO_RESERVATION_BRAND.defaultPayableTo;
+      dto.payable_to?.trim() || fiscal?.razon_social || reservationBrandFor(tenantId).defaultPayableTo;
 
     const entity = this.repo.create({
       ...dto,
@@ -300,7 +300,7 @@ export class DivinoReservationFormatService {
         <p>${body}</p>
         <p><strong>Folio:</strong> ${format.folio}</p>
         <p style="margin-top:24px; color:#7F8C8D; font-size:12px;">
-          ${DIVINO_RESERVATION_BRAND.website} · ${DIVINO_RESERVATION_BRAND.facebook} · ${DIVINO_RESERVATION_BRAND.instagram}
+          ${reservationBrandFor(format.tenant_id).website} · ${reservationBrandFor(format.tenant_id).facebook} · ${reservationBrandFor(format.tenant_id).instagram}
         </p>
       </div>
     `;

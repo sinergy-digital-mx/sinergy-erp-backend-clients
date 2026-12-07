@@ -25,4 +25,26 @@ export const DIVINO_RESERVATION_BRAND = {
   projectName: 'Divino',
   projectLocation:
     'KM 77 de la carretera escénica Tijuana - Ensenada, Baja California, México',
-} as const;
+};
+
+export type ReservationBrand = { [K in keyof typeof DIVINO_RESERVATION_BRAND]: string };
+
+/** Encabezado y pie para Inmobiliaria Demo (copia de Divino): sin datos de Divino. */
+export const DEMO_RESERVATION_BRAND: ReservationBrand = {
+  address: 'Carretera escénica Km 42, Ensenada, B.C.',
+  email: 'ventas@vallearboleda.mx',
+  phone: '+52 (646) 200 4180',
+  website: 'WWW.VALLEARBOLEDA.MX',
+  facebook: '/ValleArboleda',
+  instagram: '@ValleArboleda',
+  defaultPayableTo: 'Grupo Arboleda SA de CV',
+  projectName: 'Arboleda',
+  projectLocation: 'Km 42 de la carretera escénica Tijuana - Ensenada, Baja California, México',
+};
+
+const DEMO_TENANT_ID = 'd3e0a5c1-7b2f-4c8e-9a61-5f0b2c4d8e17';
+
+/** Marca del formato según la organización. */
+export function reservationBrandFor(tenantId: string | null | undefined): ReservationBrand {
+  return tenantId === DEMO_TENANT_ID ? DEMO_RESERVATION_BRAND : DIVINO_RESERVATION_BRAND;
+}

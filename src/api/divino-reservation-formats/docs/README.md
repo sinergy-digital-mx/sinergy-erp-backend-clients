@@ -7,6 +7,10 @@ Módulo exclusivo del cliente **Divino** (prefijo `divino_`). Genera **cotizacio
 - El **encabezado (razón social + logo)** es dinámico: se selecciona una `FiscalConfiguration` y su logo se renderiza en el PDF.
 - Se guarda quién creó cada formato (`created_by` / `created_by_name`) y quién/cuándo lo envió.
 
+## 2026-12-07 — Marca por organización
+
+`reservationBrandFor(tenantId)` regresa la marca del PDF y del correo. Inmobiliaria Demo usa `DEMO_RESERVATION_BRAND` ("Arboleda", con dirección, teléfono y redes ficticios), para que la copia no muestre datos de Divino.
+
 ## Estructura
 
 ```

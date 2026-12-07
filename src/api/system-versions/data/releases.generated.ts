@@ -9,62 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.156:0.0.156-1795501970360",
-    "version": "0.0.156",
-    "buildId": "0.0.156-1795501970360",
-    "channel": "full",
-    "title": "Versión 0.0.156",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "El logo del menú ya no se reescala al abrir y cerrar la barra: queda a tamaño fijo y el menú solo anima el ancho.",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "El descuento de precio en el carrito de POS quedó en un ícono y una fila del mismo alto que la cantidad.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-11-24T06:32:50.360Z"
-  },
-  {
-    "releaseKey": "full:0.0.157:0.0.157-1795502785771",
-    "version": "0.0.157",
-    "buildId": "0.0.157-1795502785771",
-    "channel": "full",
-    "title": "Versión 0.0.157",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Se quitó la card Surtidas y Órdenes, Creadas, Pagadas y Pendientes ahora suman todo el filtro, no solo la página.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "Las bolitas para cambiar de vista quedaron a la izquierda del botón de recargar.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el detalle de la orden, el cobro POS agrupa cada pago y la fecha queda corta, sin hora (ago 3 26).",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "Regresar a ventas, cargar ticket y descartar orden confirman con el diálogo de la app para no salir de pantalla completa.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-11-24T06:46:25.771Z"
-  },
-  {
     "releaseKey": "full:0.0.158:0.0.158-1795503850372",
     "version": "0.0.158",
     "buildId": "0.0.158-1795503850372",
@@ -4799,5 +4743,45 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-07T02:18:13.151Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.305:0.0.305-1796671969902",
+    "version": "0.0.305",
+    "buildId": "0.0.305-1796671969902",
+    "channel": "frontend",
+    "title": "Versión 0.0.305",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Nueva organización Inmobiliaria Demo, copia de Divino con usuarios y proyectos renombrados; dashboard, reservaciones y menú también aplican a ella y muestran 'Arboleda'.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      },
+      {
+        "scope": "frontend",
+        "message": "Plano de lotes: manzana con lotes por estado; al tocar un lote se editan vértices, medidas por lado, colindancias y rumbos, con vista 3D. Incluye un Lote de prueba.",
+        "module": "contracts",
+        "moduleLabel": "Contratos"
+      }
+    ],
+    "releasedAt": "2026-12-07T19:32:49.902Z"
+  },
+  {
+    "releaseKey": "backend:0.0.276:0.0.276-backend-1796672010915",
+    "version": "0.0.276",
+    "buildId": "0.0.276-backend-1796672010915",
+    "channel": "backend",
+    "title": "Versión 0.0.276",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en Divino"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en accesos y permisos"
+      }
+    ],
+    "releasedAt": "2026-12-07T19:33:30.915Z"
   }
 ];

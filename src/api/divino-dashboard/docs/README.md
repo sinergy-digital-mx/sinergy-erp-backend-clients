@@ -2,6 +2,10 @@
 
 Reporte analítico de ventas de lotes para **Campestre Divino** (solo lectura). Agrega contratos, lotes, leads y usuarios; no tiene tabla propia.
 
+## 2026-12-07 — Inmobiliaria Demo
+
+`DIVINO_SUITE_TENANT_IDS` (en `divino-dashboard.constants.ts`) incluye a Divino y a Inmobiliaria Demo (`d3e0a5c1-…`), una copia de los datos de Divino. El dashboard y los módulos excluidos (`module.service.ts`) aplican a las dos.
+
 ## Qué responde
 
 - Ventas por periodo o histórico (all time)

@@ -3,7 +3,7 @@ import PdfPrinter from 'pdfmake';
 import * as path from 'path';
 import { S3Service } from '../../common/services/s3.service';
 import { DivinoReservationFormat } from '../../entities/divino-reservation-formats/divino-reservation-format.entity';
-import { DIVINO_RESERVATION_BRAND } from './divino-reservation-formats.constants';
+import { ReservationBrand, reservationBrandFor } from './divino-reservation-formats.constants';
 
 const COLORS = {
   primary: '#1F3A2E',
@@ -42,17 +42,18 @@ export class DivinoReservationFormatPdfService {
 
   async generate(format: DivinoReservationFormat): Promise<Buffer> {
     const logoImage = await this.getLogoImage(format);
+    const brand = reservationBrandFor(format.tenant_id);
     const razonSocial =
       format.fiscal_configuration?.razon_social ||
       format.payable_to ||
-      DIVINO_RESERVATION_BRAND.defaultPayableTo;
+      brand.defaultPayableTo;
 
     const docDefinition: any = {
       pageSize: 'LETTER',
       pageMargins: [42, 36, 42, 44],
       defaultStyle: { font: 'Roboto', fontSize: 9, color: COLORS.text },
       content: [
-        this.buildHeader(logoImage),
+        this.buildHeader(logoImage, brand),
         this.buildTitle(format),
         this.buildIntro(format, razonSocial),
         this.buildPropertySection(format),
@@ -69,7 +70,7 @@ export class DivinoReservationFormatPdfService {
         this.buildLeadSource(format),
         this.buildSignatures(format, razonSocial),
       ],
-      footer: () => this.buildFooter(),
+      footer: () => this.buildFooter(brand),
       styles: {
         sectionTitle: {
           fontSize: 10,
@@ -94,13 +95,13 @@ export class DivinoReservationFormatPdfService {
 
   // --- Secciones ---
 
-  private buildHeader(logoImage: string | null): any {
+  private buildHeader(logoImage: string | null, brand: ReservationBrand): any {
     const brandStack: any[] = [];
     if (logoImage) {
       brandStack.push({ image: logoImage, fit: [140, 62] });
     } else {
       brandStack.push({
-        text: DIVINO_RESERVATION_BRAND.projectName.toUpperCase(),
+        text: brand.projectName.toUpperCase(),
         fontSize: 21,
         bold: true,
         color: COLORS.primary,
@@ -114,19 +115,19 @@ export class DivinoReservationFormatPdfService {
           width: 'auto',
           stack: [
             {
-              text: DIVINO_RESERVATION_BRAND.address,
+              text: brand.address,
               fontSize: 8,
               color: COLORS.muted,
               alignment: 'right',
             },
             {
-              text: DIVINO_RESERVATION_BRAND.email,
+              text: brand.email,
               fontSize: 8,
               color: COLORS.muted,
               alignment: 'right',
             },
             {
-              text: DIVINO_RESERVATION_BRAND.phone,
+              text: brand.phone,
               fontSize: 8,
               color: COLORS.muted,
               alignment: 'right',
@@ -189,7 +190,7 @@ export class DivinoReservationFormatPdfService {
         this.inlineValue(format.evidenced_by),
         `, pagadero a `,
         { text: razonSocial, bold: true },
-        ` por la reservación de la propiedad descrita a continuación, en “${DIVINO_RESERVATION_BRAND.projectName}” ubicado en el ${DIVINO_RESERVATION_BRAND.projectLocation}.`,
+        ` por la reservación de la propiedad descrita a continuación, en “${reservationBrandFor(format.tenant_id).projectName}” ubicado en el ${reservationBrandFor(format.tenant_id).projectLocation}.`,
       ],
       fontSize: 9,
       lineHeight: 1.25,
@@ -398,7 +399,7 @@ export class DivinoReservationFormatPdfService {
     };
   }
 
-  private buildFooter(): any {
+  private buildFooter(brand: ReservationBrand): any {
     return {
       margin: [38, 6, 38, 0],
       stack: [
@@ -418,13 +419,13 @@ export class DivinoReservationFormatPdfService {
         {
           columns: [
             {
-              text: DIVINO_RESERVATION_BRAND.website,
+              text: brand.website,
               fontSize: 8,
               bold: true,
               color: COLORS.primary,
             },
             {
-              text: `${DIVINO_RESERVATION_BRAND.facebook}    ${DIVINO_RESERVATION_BRAND.instagram}`,
+              text: `${brand.facebook}    ${brand.instagram}`,
               fontSize: 8,
               color: COLORS.muted,
               alignment: 'right',

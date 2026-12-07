@@ -25,7 +25,7 @@ let DivinoDashboardService = class DivinoDashboardService {
         this.contractRepo = contractRepo;
     }
     assertTenant(tenantId) {
-        if (tenantId !== divino_dashboard_constants_1.DIVINO_DASHBOARD_ALLOWED_TENANT_ID) {
+        if (!divino_dashboard_constants_1.DIVINO_SUITE_TENANT_IDS.includes(tenantId)) {
             throw new common_1.ForbiddenException('Divino Dashboard is not enabled for this tenant');
         }
     }
