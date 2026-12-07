@@ -37,7 +37,7 @@ __decorate([
     __metadata("design:type", String)
 ], CreatePriceListDto.prototype, "name", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ example: 1, description: 'Número libre de la lista. No tiene que ir en orden.', nullable: true }),
+    (0, swagger_1.ApiPropertyOptional)({ example: 1, description: 'Posición de la lista (L1, L2…). Vacío = al final. Al cambiarlo, las demás se recorren.', nullable: true }),
     (0, class_validator_1.IsOptional)(),
     (0, class_transformer_1.Transform)(({ value }) => optionalNumber(value)),
     (0, class_validator_1.ValidateIf)((_, value) => value !== null && value !== undefined),

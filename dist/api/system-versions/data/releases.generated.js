@@ -3,68 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "full:0.0.153:0.0.153-1795490329997",
-        "version": "0.0.153",
-        "buildId": "0.0.153-1795490329997",
-        "channel": "full",
-        "title": "Versión 0.0.153",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "El logo del menú abierto quedó un poco más chico: hasta 92 px de alto, sin el cuadro blanco.",
-                "module": "settings",
-                "moduleLabel": "Configuración"
-            },
-            {
-                "scope": "frontend",
-                "message": "En Logo y color se puede poner una máscara de color al logo del menú: el dibujo queda de un solo color y el blanco se vuelve transparente.",
-                "module": "settings",
-                "moduleLabel": "Configuración"
-            }
-        ],
-        "releasedAt": "2026-11-24T03:18:49.997Z"
-    },
-    {
-        "releaseKey": "full:0.0.155:0.0.155-1795500621723",
-        "version": "0.0.155",
-        "buildId": "0.0.155-1795500621723",
-        "channel": "full",
-        "title": "Versión 0.0.155",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En Información Fiscal del cliente, una i junto a Cargar constancia SAT explica que el PDF se lee y se llenan solos RFC, razón social y domicilio.",
-                "module": "customers",
-                "moduleLabel": "Clientes"
-            },
-            {
-                "scope": "frontend",
-                "message": "En el listado la razón del menú se marca como Template, y POS Ventas y POS Caja pueden guardar cada una el color de su barra.",
-                "module": "settings",
-                "moduleLabel": "Configuración"
-            },
-            {
-                "scope": "frontend",
-                "message": "El modal de Ventas en caja quedó más grande, con cartas apaisadas y los productos en tabla con scroll; En caja, Tickets y Regresar a ventas quedaron en un tamaño intermedio.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            },
-            {
-                "scope": "frontend",
-                "message": "Las cartas de Ventas en caja quedaron del mismo ancho y alto; la que se abre sigue ocupando todo el modal.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            },
-            {
-                "scope": "frontend",
-                "message": "El build fallaba porque el CSS de POS Ventas pasaba 48 kB; el tope de error quedó en 50 kB.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            }
-        ],
-        "releasedAt": "2026-11-24T06:10:21.723Z"
-    },
-    {
         "releaseKey": "full:0.0.156:0.0.156-1795501970360",
         "version": "0.0.156",
         "buildId": "0.0.156-1795501970360",
@@ -4821,6 +4759,40 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-06T23:47:03.787Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.304:0.0.304-1796609816988",
+        "version": "0.0.304",
+        "buildId": "0.0.304-1796609816988",
+        "channel": "frontend",
+        "title": "Versión 0.0.304",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Listas de precio con número automático (L1, L2, L3…). Si cambias el número, las demás se recorren. En Actualización de precio salen como L1, L2… y el nombre aparece al pasar el mouse o al tocar en iPad.",
+                "module": "products",
+                "moduleLabel": "Productos"
+            }
+        ],
+        "releasedAt": "2026-12-07T02:16:56.988Z"
+    },
+    {
+        "releaseKey": "backend:0.0.275:0.0.275-backend-1796609893151",
+        "version": "0.0.275",
+        "buildId": "0.0.275-backend-1796609893151",
+        "channel": "backend",
+        "title": "Versión 0.0.275",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en price updates"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en productos"
+            }
+        ],
+        "releasedAt": "2026-12-07T02:18:13.151Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

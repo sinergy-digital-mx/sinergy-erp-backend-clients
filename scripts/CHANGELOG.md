@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.275 · 6 dic
+
+- Productos · Listas de precio con número automático (L1, L2, L3…). Si cambias el número, las demás se recorren. En Actualización de precio salen como L1, L2… y el nombre aparece al pasar el mouse o al tocar en iPad.
+
 #### Versión 0.0.274 · 6 dic
 
 - Productos · Actualización de precio: en escritorio, la hoja usa la paginación de tablas (rango, por página y páginas). En celular y iPad se queda la de tarjetas.

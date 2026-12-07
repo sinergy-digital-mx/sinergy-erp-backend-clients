@@ -1,5 +1,9 @@
 # UI — Actualización de precio
 
+## 2026-12-06 — Número de lista consecutivo
+
+`PriceListService` mantiene `list_number` consecutivo (1..n) por organización. Al crear sin número se pone al final; con número, entra ahí y se recorren las demás. `PATCH` con `list_number` mueve la lista, y al eliminar se cierran los huecos (`placeAt`, en una transacción). Migración: `1798500000000-number-price-lists`. Con número, `priceListLabel` devuelve `L{n}`.
+
 ## 2026-12-06 — Versiones de listas de precio
 
 Se reemplaza la hoja directa por versiones (una "semana" con todas las listas). Solo puede haber un borrador y una versión vigente. Al publicar, la anterior pasa a **Reemplazada**. La migración es `1798400000000-create-price-list-versions`.

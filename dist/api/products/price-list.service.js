@@ -34,16 +34,17 @@ let PriceListService = class PriceListService {
             if (dto.is_margin_default === true) {
                 await repo.update({ tenant_id: tenantId }, { is_margin_default: false });
             }
-            const priceList = repo.create({
+            const priceList = await repo.save(repo.create({
                 name: dto.name,
                 description: dto.description,
-                list_number: dto.list_number ?? null,
+                list_number: null,
                 margin_percent: dto.margin_percent ?? null,
                 tenant_id: tenantId,
                 is_active: true,
                 is_margin_default: dto.is_margin_default === true,
-            });
-            return this.normalize(await repo.save(priceList));
+            }));
+            await this.placeAt(manager, tenantId, priceList.id, dto.list_number ?? null);
+            return this.normalize(await repo.findOneOrFail({ where: { id: priceList.id } }));
         });
     }
     async findAll(tenantId) {
@@ -81,21 +82,52 @@ let PriceListService = class PriceListService {
             priceList.name = dto.name;
         if (dto.description !== undefined)
             priceList.description = dto.description;
-        if (dto.list_number !== undefined)
-            priceList.list_number = dto.list_number;
         if (dto.margin_percent !== undefined)
             priceList.margin_percent = dto.margin_percent;
         if (dto.is_margin_default !== undefined) {
             priceList.is_margin_default = dto.is_margin_default === true;
         }
-        if (dto.is_margin_default === true) {
-            await this.priceListRepository.manager.transaction(async (manager) => {
-                await manager.update(price_list_entity_1.PriceList, { tenant_id: tenantId }, { is_margin_default: false });
-                await manager.save(priceList);
-            });
-            return this.normalize(priceList);
+        return this.priceListRepository.manager.transaction(async (manager) => {
+            const repo = manager.getRepository(price_list_entity_1.PriceList);
+            if (dto.is_margin_default === true) {
+                await repo.update({ tenant_id: tenantId }, { is_margin_default: false });
+            }
+            const { list_number: _ignored, ...fields } = priceList;
+            await repo.save({ ...fields, id: priceList.id });
+            if (dto.list_number != null && dto.list_number !== priceList.list_number) {
+                await this.placeAt(manager, tenantId, priceList.id, dto.list_number);
+            }
+            return this.normalize(await repo.findOneOrFail({ where: { id: priceList.id } }));
+        });
+    }
+    async placeAt(manager, tenantId, listId, target) {
+        const repo = manager.getRepository(price_list_entity_1.PriceList);
+        const rows = (await repo.find({ where: { tenant_id: tenantId } })).map((row) => this.normalize(row));
+        rows.sort((a, b) => {
+            const aNumber = a.list_number ?? Number.MAX_SAFE_INTEGER;
+            const bNumber = b.list_number ?? Number.MAX_SAFE_INTEGER;
+            if (aNumber !== bNumber)
+                return aNumber - bNumber;
+            const aTime = new Date(a.created_at).getTime() || 0;
+            const bTime = new Date(b.created_at).getTime() || 0;
+            return aTime - bTime || a.name.localeCompare(b.name, 'es');
+        });
+        const ordered = rows.filter((row) => row.id !== listId);
+        const moving = rows.find((row) => row.id === listId);
+        if (moving) {
+            const index = target == null
+                ? moving.list_number == null
+                    ? ordered.length
+                    : Math.min(rows.indexOf(moving), ordered.length)
+                : Math.min(Math.max(target, 1), ordered.length + 1) - 1;
+            ordered.splice(index, 0, moving);
         }
-        return this.normalize(await this.priceListRepository.save(priceList));
+        for (const [index, row] of ordered.entries()) {
+            const number = index + 1;
+            if (row.list_number !== number) {
+                await repo.update({ id: row.id, tenant_id: tenantId }, { list_number: number });
+            }
+        }
     }
     normalize(list) {
         list.list_number = list.list_number == null ? null : Number(list.list_number);
@@ -105,7 +137,10 @@ let PriceListService = class PriceListService {
     }
     async remove(id, tenantId) {
         const priceList = await this.findOne(id, tenantId);
-        await this.priceListRepository.remove(priceList);
+        await this.priceListRepository.manager.transaction(async (manager) => {
+            await manager.getRepository(price_list_entity_1.PriceList).remove(priceList);
+            await this.placeAt(manager, tenantId, null, null);
+        });
     }
 };
 exports.PriceListService = PriceListService;

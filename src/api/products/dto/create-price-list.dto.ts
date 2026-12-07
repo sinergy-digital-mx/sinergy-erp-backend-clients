@@ -27,7 +27,7 @@ export class CreatePriceListDto {
   @Length(1, 255)
   name: string;
 
-  @ApiPropertyOptional({ example: 1, description: 'Número libre de la lista. No tiene que ir en orden.', nullable: true })
+  @ApiPropertyOptional({ example: 1, description: 'Posición de la lista (L1, L2…). Vacío = al final. Al cambiarlo, las demás se recorren.', nullable: true })
   @IsOptional()
   @Transform(({ value }) => optionalNumber(value))
   @ValidateIf((_, value) => value !== null && value !== undefined)

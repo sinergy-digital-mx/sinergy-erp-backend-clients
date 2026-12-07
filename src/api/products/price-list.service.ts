@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Like } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { PriceList } from '../../entities/products/price-list.entity';
 import { CreatePriceListDto } from './dto/create-price-list.dto';
 import { UpdatePriceListDto } from './dto/update-price-list.dto';
@@ -27,17 +27,21 @@ export class PriceListService {
         await repo.update({ tenant_id: tenantId }, { is_margin_default: false });
       }
 
-      const priceList = repo.create({
-        name: dto.name,
-        description: dto.description,
-        list_number: dto.list_number ?? null,
-        margin_percent: dto.margin_percent ?? null,
-        tenant_id: tenantId,
-        is_active: true,
-        is_margin_default: dto.is_margin_default === true,
-      });
+      const priceList = await repo.save(
+        repo.create({
+          name: dto.name,
+          description: dto.description,
+          list_number: null,
+          margin_percent: dto.margin_percent ?? null,
+          tenant_id: tenantId,
+          is_active: true,
+          is_margin_default: dto.is_margin_default === true,
+        }),
+      );
 
-      return this.normalize(await repo.save(priceList));
+      // Número automático: al final (L1, L2…). Si se pidió uno, entra ahí y las demás se recorren.
+      await this.placeAt(manager, tenantId, priceList.id, dto.list_number ?? null);
+      return this.normalize(await repo.findOneOrFail({ where: { id: priceList.id } }));
     });
   }
 
@@ -80,21 +84,66 @@ export class PriceListService {
 
     if (dto.name !== undefined) priceList.name = dto.name;
     if (dto.description !== undefined) priceList.description = dto.description;
-    if (dto.list_number !== undefined) priceList.list_number = dto.list_number;
     if (dto.margin_percent !== undefined) priceList.margin_percent = dto.margin_percent;
     if (dto.is_margin_default !== undefined) {
       priceList.is_margin_default = dto.is_margin_default === true;
     }
 
-    if (dto.is_margin_default === true) {
-      await this.priceListRepository.manager.transaction(async (manager) => {
-        await manager.update(PriceList, { tenant_id: tenantId }, { is_margin_default: false });
-        await manager.save(priceList);
-      });
-      return this.normalize(priceList);
+    return this.priceListRepository.manager.transaction(async (manager) => {
+      const repo = manager.getRepository(PriceList);
+      if (dto.is_margin_default === true) {
+        await repo.update({ tenant_id: tenantId }, { is_margin_default: false });
+      }
+      const { list_number: _ignored, ...fields } = priceList;
+      await repo.save({ ...fields, id: priceList.id });
+
+      // Cambiar el número mueve la lista a esa posición y recorre las demás.
+      if (dto.list_number != null && dto.list_number !== priceList.list_number) {
+        await this.placeAt(manager, tenantId, priceList.id, dto.list_number);
+      }
+      return this.normalize(await repo.findOneOrFail({ where: { id: priceList.id } }));
+    });
+  }
+
+  /**
+   * Deja los números de lista consecutivos (1..n) por organización.
+   * `target` = posición deseada para `listId` (null = al final si no tiene número, o donde está).
+   */
+  private async placeAt(
+    manager: EntityManager,
+    tenantId: string,
+    listId: string | null,
+    target: number | null,
+  ): Promise<void> {
+    const repo = manager.getRepository(PriceList);
+    const rows = (await repo.find({ where: { tenant_id: tenantId } })).map((row) => this.normalize(row));
+    rows.sort((a, b) => {
+      const aNumber = a.list_number ?? Number.MAX_SAFE_INTEGER;
+      const bNumber = b.list_number ?? Number.MAX_SAFE_INTEGER;
+      if (aNumber !== bNumber) return aNumber - bNumber;
+      const aTime = new Date(a.created_at as unknown as string).getTime() || 0;
+      const bTime = new Date(b.created_at as unknown as string).getTime() || 0;
+      return aTime - bTime || a.name.localeCompare(b.name, 'es');
+    });
+
+    const ordered = rows.filter((row) => row.id !== listId);
+    const moving = rows.find((row) => row.id === listId);
+    if (moving) {
+      const index =
+        target == null
+          ? moving.list_number == null
+            ? ordered.length
+            : Math.min(rows.indexOf(moving), ordered.length)
+          : Math.min(Math.max(target, 1), ordered.length + 1) - 1;
+      ordered.splice(index, 0, moving);
     }
 
-    return this.normalize(await this.priceListRepository.save(priceList));
+    for (const [index, row] of ordered.entries()) {
+      const number = index + 1;
+      if (row.list_number !== number) {
+        await repo.update({ id: row.id, tenant_id: tenantId }, { list_number: number });
+      }
+    }
   }
 
   private normalize(list: PriceList): PriceList {
@@ -106,6 +155,10 @@ export class PriceListService {
 
   async remove(id: string, tenantId: string): Promise<void> {
     const priceList = await this.findOne(id, tenantId);
-    await this.priceListRepository.remove(priceList);
+    await this.priceListRepository.manager.transaction(async (manager) => {
+      await manager.getRepository(PriceList).remove(priceList);
+      // Las que seguían bajan un número para no dejar huecos.
+      await this.placeAt(manager, tenantId, null, null);
+    });
   }
 }
