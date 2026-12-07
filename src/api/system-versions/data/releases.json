@@ -1,53 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.167:0.0.167-1795551862758",
-    "version": "0.0.167",
-    "buildId": "0.0.167-1795551862758",
-    "channel": "full",
-    "title": "Versión 0.0.167",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En ventas el carrito queda un poco más angosto. El descuento global solo se muestra si hay uno aplicado, y el descuento en precio usa una pastilla con el porcentaje.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el catálogo, las pestañas del producto (Precios, UOMs y las demás) vuelven a cambiar al hacer clic.",
-        "module": "products",
-        "moduleLabel": "Productos"
-      },
-      {
-        "scope": "frontend",
-        "message": "En inventario por sucursal el buscador ya no lleva lupa, para que el texto no se monte sobre el ícono.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "En inventario por sucursal la ficha agrupa las unidades de cada sucursal y ya no muestra tres guiones cuando hay varias unidades.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-11-24T20:24:22.758Z"
-  },
-  {
-    "releaseKey": "full:0.0.168:0.0.168-1795552487409",
-    "version": "0.0.168",
-    "buildId": "0.0.168-1795552487409",
-    "channel": "full",
-    "title": "Versión 0.0.168",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-11-24T20:34:47.409Z"
-  },
-  {
     "releaseKey": "full:0.0.169:0.0.169-1795554279871",
     "version": "0.0.169",
     "buildId": "0.0.169-1795554279871",
@@ -4614,5 +4566,35 @@
       }
     ],
     "releasedAt": "2026-12-07T22:53:50.980Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.309:0.0.309-1796686906286",
+    "version": "0.0.309",
+    "buildId": "0.0.309-1796686906286",
+    "channel": "frontend",
+    "title": "Versión 0.0.309",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Impresoras: enlace 'Instalar QZ Tray y certificado' dentro del diálogo, para el aviso de permiso o Allow gris",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-07T23:41:46.286Z"
+  },
+  {
+    "releaseKey": "backend:0.0.280:0.0.280-backend-1796686944130",
+    "version": "0.0.280",
+    "buildId": "0.0.280-backend-1796686944130",
+    "channel": "backend",
+    "title": "Versión 0.0.280",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-07T23:42:24.130Z"
   }
 ]

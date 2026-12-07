@@ -5114,6 +5114,16 @@
       "version": "0.0.279",
       "shippedAt": "2026-12-07T14:54:13-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261207-154044",
+      "at": "2026-12-07T15:40:44-08:00",
+      "scope": "frontend",
+      "message": "Impresoras: enlace 'Instalar QZ Tray y certificado' dentro del diálogo, para el aviso de permiso o Allow gris",
+      "status": "shipped",
+      "version": "0.0.280",
+      "shippedAt": "2026-12-07T15:42:53-08:00",
+      "module": "pos"
     }
   ]
 }
