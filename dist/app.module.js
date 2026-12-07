@@ -55,6 +55,7 @@ const realtime_module_1 = require("./api/realtime/realtime.module");
 const logistics_routes_module_1 = require("./api/logistics-routes/logistics-routes.module");
 const madereria_inventory_import_module_1 = require("./api/madereria-inventory-import/madereria-inventory-import.module");
 const self_invoice_module_1 = require("./api/self-invoice/self-invoice.module");
+const public_leads_module_1 = require("./api/public-leads/public-leads.module");
 const service_subscriptions_module_1 = require("./api/service-subscriptions/service-subscriptions.module");
 const whatsapp_module_1 = require("./api/whatsapp/whatsapp.module");
 const notifications_module_1 = require("./api/notifications/notifications.module");
@@ -113,6 +114,7 @@ exports.AppModule = AppModule = __decorate([
             logistics_routes_module_1.LogisticsRoutesModule,
             madereria_inventory_import_module_1.MadereriaInventoryImportModule,
             self_invoice_module_1.SelfInvoiceModule,
+            public_leads_module_1.PublicLeadsModule,
             service_subscriptions_module_1.ServiceSubscriptionsModule,
             whatsapp_module_1.WhatsappModule,
             notifications_module_1.NotificationsModule,

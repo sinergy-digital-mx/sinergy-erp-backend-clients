@@ -47,6 +47,7 @@ import { RealtimeModule } from './api/realtime/realtime.module';
 import { LogisticsRoutesModule } from './api/logistics-routes/logistics-routes.module';
 import { MadereriaInventoryImportModule } from './api/madereria-inventory-import/madereria-inventory-import.module';
 import { SelfInvoiceModule } from './api/self-invoice/self-invoice.module';
+import { PublicLeadsModule } from './api/public-leads/public-leads.module';
 import { ServiceSubscriptionsModule } from './api/service-subscriptions/service-subscriptions.module';
 import { WhatsappModule } from './api/whatsapp/whatsapp.module';
 import { NotificationsModule } from './api/notifications/notifications.module';
@@ -103,6 +104,7 @@ import { PermissionVersionGuard } from './api/auth/guards/permission-version.gua
     LogisticsRoutesModule,
     MadereriaInventoryImportModule,
     SelfInvoiceModule,
+    PublicLeadsModule,
     ServiceSubscriptionsModule,
     WhatsappModule,
     NotificationsModule,

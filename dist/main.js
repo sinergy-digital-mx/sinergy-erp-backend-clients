@@ -5,6 +5,7 @@ const common_1 = require("@nestjs/common");
 const app_module_1 = require("./app.module");
 require("dotenv/config");
 const swagger_setup_1 = require("./config/swagger/swagger.setup");
+const public_leads_config_1 = require("./api/public-leads/public-leads.config");
 async function bootstrap() {
     const app = await core_1.NestFactory.create(app_module_1.AppModule, { rawBody: true });
     const httpServer = app.getHttpAdapter().getInstance();
@@ -49,6 +50,7 @@ async function bootstrap() {
             }
             if (productionOrigins.includes(origin) ||
                 origin === selfInvoicePortalOrigin ||
+                (0, public_leads_config_1.allPublicLeadOrigins)().includes(origin) ||
                 /^https:\/\/([a-z0-9-]+\.)?sinergydigital\.mx$/.test(origin)) {
                 callback(null, true);
                 return;

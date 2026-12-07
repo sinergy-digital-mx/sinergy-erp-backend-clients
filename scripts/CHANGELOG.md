@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.279 · 7 dic
+
+- POS Ventas · Menú: botón fijo 'Configurar impresora' que abre el selector de impresoras (o la guía para instalar QZ), sin cambiar de color
+
 #### Versión 0.0.278 · 7 dic
 
 - POS Ventas · Si falla imprimir el ticket (QZ cerrado o impresora cambiada), se abre la ventana de Impresoras para elegirla y se reintenta.

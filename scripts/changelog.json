@@ -5104,6 +5104,16 @@
       "version": "0.0.278",
       "shippedAt": "2026-12-07T12:17:59-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261207-142122",
+      "at": "2026-12-07T14:21:22-08:00",
+      "scope": "frontend",
+      "message": "Menú: botón fijo 'Configurar impresora' que abre el selector de impresoras (o la guía para instalar QZ), sin cambiar de color",
+      "status": "shipped",
+      "version": "0.0.279",
+      "shippedAt": "2026-12-07T14:54:13-08:00",
+      "module": "pos"
     }
   ]
 }

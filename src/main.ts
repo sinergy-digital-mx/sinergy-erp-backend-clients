@@ -3,6 +3,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 import 'dotenv/config';
 import { setupSwagger } from './config/swagger/swagger.setup';
+import { allPublicLeadOrigins } from './api/public-leads/public-leads.config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { rawBody: true });
@@ -61,6 +62,8 @@ async function bootstrap() {
       if (
         productionOrigins.includes(origin) ||
         origin === selfInvoicePortalOrigin ||
+        // Sitios públicos con formulario de contacto (PUBLIC_LEADS_*_ORIGINS).
+        allPublicLeadOrigins().includes(origin) ||
         /^https:\/\/([a-z0-9-]+\.)?sinergydigital\.mx$/.test(origin)
       ) {
         callback(null, true);
