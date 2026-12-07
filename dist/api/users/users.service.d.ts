@@ -28,6 +28,7 @@ export declare class UsersService {
     private employeesService;
     constructor(userRepo: Repository<User>, tenantRepo: Repository<RBACTenant>, statusRepo: Repository<UserStatus>, branchRepo: Repository<BillingBranch>, branchAssignmentRepo: Repository<UserBillingBranch>, dailyShiftRepo: Repository<PosDailyShift>, managerReportRepo: Repository<UserManagerReport>, warehouseAssignmentRepo: Repository<UserWarehouseAssignment>, warehouseRepo: Repository<Warehouse>, employeesService: EmployeesService);
     create(dto: CreateUserDto, tenantId: string): Promise<User>;
+    private assertEmailAvailable;
     update(id: string, dto: UpdateUserDto, tenantId: string): Promise<User>;
     changePassword(userId: string, dto: ChangePasswordDto, tenantId: string, currentUserId: string, canResetOthers?: boolean): Promise<{
         message: string;

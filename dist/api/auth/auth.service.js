@@ -59,6 +59,7 @@ const permission_service_1 = require("../rbac/services/permission.service");
 const role_service_1 = require("../rbac/services/role.service");
 const user_status_constants_1 = require("../users/user-status.constants");
 const pos_user_type_enum_1 = require("../../entities/users/pos-user-type.enum");
+const user_email_util_1 = require("../users/user-email.util");
 let AuthService = AuthService_1 = class AuthService {
     userRepo;
     branchAssignmentRepo;
@@ -75,32 +76,81 @@ let AuthService = AuthService_1 = class AuthService {
         this.permissionService = permissionService;
         this.roleService = roleService;
     }
-    async login(email, password) {
-        const user = await this.userRepo.findOne({
-            where: { email },
-            relations: ['tenant', 'status', 'billing_branch'],
-        });
-        if (!user) {
-            this.logger.warn(`Login attempt with non-existent email: ${email}`);
+    async login(email, password, organizationId) {
+        const normalizedEmail = (0, user_email_util_1.normalizeLoginEmail)(email);
+        if (!normalizedEmail || !password) {
             throw new common_1.UnauthorizedException('Invalid credentials');
         }
-        const valid = await bcrypt.compare(password, user.password);
-        if (!valid) {
-            this.logger.warn(`Invalid password for user: ${email}`);
+        const candidates = await this.userRepo.find({
+            where: { email: normalizedEmail },
+            relations: ['tenant', 'status', 'billing_branch'],
+        });
+        let user = null;
+        for (const candidate of candidates) {
+            if (await bcrypt.compare(password, candidate.password)) {
+                user = candidate;
+                break;
+            }
+        }
+        if (!user) {
+            this.logger.warn(`Invalid login for email: ${normalizedEmail}`);
             throw new common_1.UnauthorizedException('Invalid credentials');
         }
         if (!(0, user_status_constants_1.isActiveUserStatus)(user.status?.code)) {
-            this.logger.warn(`Login blocked for inactive user: ${email}`);
+            this.logger.warn(`Login blocked for inactive user: ${normalizedEmail}`);
             throw new common_1.UnauthorizedException('Tu cuenta no está activa');
+        }
+        const organizations = await this.loadUserOrganizations(user);
+        let tenantId;
+        if (organizationId) {
+            if (!organizations.some((org) => org.id === organizationId)) {
+                throw new common_1.UnauthorizedException('No tienes acceso a esa organización');
+            }
+            tenantId = organizationId;
+        }
+        else if (organizations.length > 1) {
+            return { requires_organization: true, organizations };
+        }
+        else {
+            tenantId = organizations[0]?.id ?? user.tenant.id.toString();
         }
         user.last_login_at = new Date();
         await this.userRepo.update({ id: user.id }, { last_login_at: user.last_login_at });
+        this.logger.log(`Successful login for user ${normalizedEmail} in tenant ${tenantId}`);
+        return this.buildSession(user, tenantId, organizations);
+    }
+    async refreshToken(userId, tenantId) {
+        const user = await this.userRepo.findOne({
+            where: { id: userId },
+            relations: ['tenant', 'status', 'billing_branch'],
+        });
+        if (!user) {
+            throw new common_1.UnauthorizedException('Invalid user or tenant');
+        }
+        const organizations = await this.loadUserOrganizations(user);
+        if (!organizations.some((org) => org.id === tenantId)) {
+            throw new common_1.UnauthorizedException('Invalid user or tenant');
+        }
+        return this.buildSession(user, tenantId, organizations);
+    }
+    async switchOrganization(userId, organizationId) {
+        return this.refreshToken(userId, organizationId);
+    }
+    async loadUserOrganizations(user) {
+        const rows = await this.userRepo.manager.query(`SELECT t.id, t.name
+               FROM rbac_tenants t
+              WHERE t.is_active = 1
+                AND (t.id = ? OR t.id IN (SELECT ur.tenant_id FROM rbac_user_roles ur WHERE ur.user_id = ?))
+              ORDER BY (t.id = ?) DESC, t.name`, [user.tenant_id, user.id, user.tenant_id]);
+        return rows.map((row) => ({ id: String(row.id), name: row.name }));
+    }
+    async buildSession(user, tenantId, organizations) {
         let userRoles = [];
         let userPermissions = [];
         let permissionsByModule = {};
         try {
-            userRoles = await this.roleService.getUserRoles(user.id, user.tenant.id.toString());
-            userPermissions = await this.permissionService.getUserPermissions(user.id, user.tenant.id.toString());
+            userRoles = await this.roleService.getUserRoles(user.id, tenantId);
+            userPermissions = await this.permissionService.getUserPermissions(user.id, tenantId);
             permissionsByModule = userPermissions.reduce((acc, perm) => {
                 const moduleName = perm.module?.name || 'System';
                 if (!acc[moduleName]) {
@@ -113,7 +163,6 @@ let AuthService = AuthService_1 = class AuthService {
                 });
                 return acc;
             }, {});
-            this.logger.debug(`User ${user.id} has ${userRoles.length} roles and ${userPermissions.length} permissions in tenant ${user.tenant.id}`);
         }
         catch (error) {
             this.logger.error(`Failed to load RBAC data for user ${user.id}: ${error.message}`);
@@ -122,55 +171,7 @@ let AuthService = AuthService_1 = class AuthService {
         const payload = {
             sub: user.id,
             email: user.email,
-            tenant_id: user.tenant.id,
-            status: user.status.code,
-            roles: userRoles.map(role => ({
-                id: role.id,
-                name: role.name,
-                isSystemRole: role.is_system_role,
-            })),
-            permissions: permissionsForJwt,
-            permissions_version: user.permissions_version,
-            hasAdminRole: userRoles.some(role => role.name === 'Admin'),
-            is_crm_admin: Boolean(user.is_crm_admin),
-            permissionCount: userPermissions.length,
-            iat: Math.floor(Date.now() / 1000),
-        };
-        const accessToken = this.jwtService.sign(payload);
-        this.logger.log(`Successful login for user ${email} in tenant ${user.tenant.id}`);
-        return {
-            access_token: accessToken,
-            user: {
-                id: user.id,
-                email: user.email,
-                tenant_id: user.tenant.id,
-                status: user.status.code,
-                roles: userRoles.map(role => role.name),
-                permissions: permissionsByModule,
-                permissions_flat: permissionsForJwt,
-                permissions_version: user.permissions_version,
-                last_login_at: user.last_login_at,
-                ...this.mapPosSessionFields(user),
-                ...(await this.loadSessionBranchFields(user.id, user.tenant.id.toString())),
-                assigned_warehouses: await this.loadAssignedWarehouses(user.id, user.tenant.id.toString()),
-            },
-        };
-    }
-    async refreshToken(userId, tenantId) {
-        const user = await this.userRepo.findOne({
-            where: { id: userId },
-            relations: ['tenant', 'status', 'billing_branch'],
-        });
-        if (!user || user.tenant.id.toString() !== tenantId) {
-            throw new common_1.UnauthorizedException('Invalid user or tenant');
-        }
-        const userRoles = await this.roleService.getUserRoles(userId, tenantId);
-        const userPermissions = await this.permissionService.getUserPermissions(userId, tenantId);
-        const permissionsForJwt = this.permissionsForJwt(userPermissions);
-        const payload = {
-            sub: user.id,
-            email: user.email,
-            tenant_id: user.tenant.id,
+            tenant_id: tenantId,
             status: user.status.code,
             roles: userRoles.map(role => ({
                 id: role.id,
@@ -189,14 +190,17 @@ let AuthService = AuthService_1 = class AuthService {
             user: {
                 id: user.id,
                 email: user.email,
-                tenant_id: user.tenant.id,
+                tenant_id: tenantId,
                 status: user.status.code,
                 roles: userRoles.map(role => role.name),
+                permissions: permissionsByModule,
                 permissions_flat: permissionsForJwt,
                 permissions_version: user.permissions_version,
+                last_login_at: user.last_login_at,
+                organizations,
                 ...this.mapPosSessionFields(user),
-                ...(await this.loadSessionBranchFields(user.id, user.tenant.id.toString())),
-                assigned_warehouses: await this.loadAssignedWarehouses(user.id, user.tenant.id.toString()),
+                ...(await this.loadSessionBranchFields(user.id, tenantId)),
+                assigned_warehouses: await this.loadAssignedWarehouses(user.id, tenantId),
             },
         };
     }

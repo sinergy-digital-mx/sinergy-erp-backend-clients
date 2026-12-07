@@ -47,6 +47,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UsersService = void 0;
 const common_1 = require("@nestjs/common");
+const user_email_util_1 = require("./user-email.util");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const bcrypt = __importStar(require("bcrypt"));
@@ -100,6 +101,7 @@ let UsersService = class UsersService {
         this.validateBranchAssignment(isPosUser, assignment.ids);
         this.validatePosUserType(isPosUser, dto.pos_user_type, dto.is_manager ?? false);
         await this.validatePosFields(tenantId, dto.pos_user_code);
+        dto.email = (await this.assertEmailAvailable(dto.email));
         const hashedPassword = await bcrypt.hash(dto.password, 10);
         const { is_pos_user, pos_user_code, billing_branch_id: _billing_branch_id, billing_branch_ids: _billing_branch_ids, primary_billing_branch_id: _primary_billing_branch_id, pos_user_type, is_employee, employee, is_manager, is_crm_admin, is_driver, driver_license_number, driver_rfc, warehouse_ids, ...userFields } = dto;
         const driverProfile = {
@@ -141,6 +143,17 @@ let UsersService = class UsersService {
         }
         return created;
     }
+    async assertEmailAvailable(email, excludeUserId) {
+        const normalized = (0, user_email_util_1.normalizeLoginEmail)(email);
+        if (!normalized) {
+            return null;
+        }
+        const existing = await this.userRepo.findOne({ where: { email: normalized }, select: ['id'] });
+        if (existing && existing.id !== excludeUserId) {
+            throw new common_1.ConflictException('Ese correo ya está registrado. Usa otro correo para este usuario.');
+        }
+        return normalized;
+    }
     async update(id, dto, tenantId) {
         const user = await this.userRepo.findOneByOrFail({
             id,
@@ -152,6 +165,9 @@ let UsersService = class UsersService {
         }
         if (dto.password) {
             dto.password = await bcrypt.hash(dto.password, 10);
+        }
+        if (dto.email !== undefined) {
+            dto.email = (await this.assertEmailAvailable(dto.email, id)) ?? undefined;
         }
         const nextIsPosUser = dto.is_pos_user ?? user.is_pos_user;
         const assignment = this.resolveBranchAssignmentInput(dto, user.billing_branch_id);

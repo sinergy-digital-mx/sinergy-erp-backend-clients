@@ -30,7 +30,14 @@ let AuthController = class AuthController {
         this.permissionService = permissionService;
     }
     login(dto) {
-        return this.authService.login(dto.email, dto.password);
+        return this.authService.login(dto.email, dto.password, dto.organization_id);
+    }
+    switchOrganization(req, body) {
+        const { userId } = this.resolveAuthContext(req);
+        if (!body?.organization_id) {
+            throw new common_1.UnauthorizedException('organization_id es requerido');
+        }
+        return this.authService.switchOrganization(userId, body.organization_id);
     }
     async refresh(req) {
         const { userId, tenantId } = this.resolveAuthContext(req);
@@ -108,6 +115,17 @@ __decorate([
     __metadata("design:paramtypes", [login_dto_1.LoginDto]),
     __metadata("design:returntype", void 0)
 ], AuthController.prototype, "login", null);
+__decorate([
+    (0, common_1.Post)('switch-organization'),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Cambiar la sesión a otra organización con acceso' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", void 0)
+], AuthController.prototype, "switchOrganization", null);
 __decorate([
     (0, common_1.Post)('refresh'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),

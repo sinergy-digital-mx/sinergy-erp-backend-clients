@@ -46,7 +46,22 @@ export class AuthController {
         }
     })
     login(@Body() dto: LoginDto) {
-        return this.authService.login(dto.email, dto.password);
+        return this.authService.login(dto.email, dto.password, dto.organization_id);
+    }
+
+    @Post('switch-organization')
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @ApiOperation({ summary: 'Cambiar la sesión a otra organización con acceso' })
+    switchOrganization(
+        @Req() req: { user?: Record<string, unknown> },
+        @Body() body: { organization_id?: string },
+    ) {
+        const { userId } = this.resolveAuthContext(req);
+        if (!body?.organization_id) {
+            throw new UnauthorizedException('organization_id es requerido');
+        }
+        return this.authService.switchOrganization(userId, body.organization_id);
     }
 
     @Post('refresh')

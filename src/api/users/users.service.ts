@@ -6,6 +6,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { normalizeLoginEmail } from './user-email.util';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
@@ -74,6 +75,8 @@ export class UsersService {
     this.validatePosUserType(isPosUser, dto.pos_user_type, dto.is_manager ?? false);
     await this.validatePosFields(tenantId, dto.pos_user_code);
 
+    dto.email = (await this.assertEmailAvailable(dto.email)) as string;
+
     const hashedPassword = await bcrypt.hash(dto.password, 10);
     const {
       is_pos_user,
@@ -138,6 +141,25 @@ export class UsersService {
     return created;
   }
 
+  /**
+   * El correo es único en todo el sistema (todas las organizaciones): con él se inicia sesión.
+   * Regresa el correo normalizado (o null si viene vacío).
+   */
+  private async assertEmailAvailable(
+    email: string | null | undefined,
+    excludeUserId?: string,
+  ): Promise<string | null> {
+    const normalized = normalizeLoginEmail(email);
+    if (!normalized) {
+      return null;
+    }
+    const existing = await this.userRepo.findOne({ where: { email: normalized }, select: ['id'] });
+    if (existing && existing.id !== excludeUserId) {
+      throw new ConflictException('Ese correo ya está registrado. Usa otro correo para este usuario.');
+    }
+    return normalized;
+  }
+
   async update(id: string, dto: UpdateUserDto, tenantId: string) {
     const user = await this.userRepo.findOneByOrFail({
       id,
@@ -151,6 +173,10 @@ export class UsersService {
 
     if (dto.password) {
       dto.password = await bcrypt.hash(dto.password, 10);
+    }
+
+    if (dto.email !== undefined) {
+      dto.email = (await this.assertEmailAvailable(dto.email, id)) ?? undefined;
     }
 
     const nextIsPosUser = dto.is_pos_user ?? user.is_pos_user;

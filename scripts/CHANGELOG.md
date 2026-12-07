@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.277 · 7 dic
+
+- Plataforma · Correo único en todo el sistema. Si alguien tiene acceso a varias organizaciones, al entrar elige a cuál.
+
 #### Versión 0.0.276 · 7 dic
 
 - Plataforma · Nueva organización Inmobiliaria Demo, copia de Divino con usuarios y proyectos renombrados; dashboard, reservaciones y menú también aplican a ella y muestran 'Arboleda'.

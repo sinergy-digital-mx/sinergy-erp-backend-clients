@@ -5084,6 +5084,16 @@
       "version": "0.0.276",
       "shippedAt": "2026-12-07T11:33:53-08:00",
       "module": "contracts"
+    },
+    {
+      "id": "20261207-120901",
+      "at": "2026-12-07T12:09:01-08:00",
+      "scope": "both",
+      "message": "Correo único en todo el sistema. Si alguien tiene acceso a varias organizaciones, al entrar elige a cuál.",
+      "status": "shipped",
+      "version": "0.0.277",
+      "shippedAt": "2026-12-07T12:12:41-08:00",
+      "module": "platform"
     }
   ]
 }

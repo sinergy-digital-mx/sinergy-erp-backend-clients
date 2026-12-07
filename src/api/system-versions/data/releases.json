@@ -1,91 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.158:0.0.158-1795503850372",
-    "version": "0.0.158",
-    "buildId": "0.0.158-1795503850372",
-    "channel": "full",
-    "title": "Versión 0.0.158",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En el carrito de POS Ventas el botón % abre 5%, 3% y otro porcentaje en un panel flotante, para que la carta no crezca.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "Con el menú abierto el logo ya no se recorta: queda arriba completo y la lista se desplaza debajo.",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "En POS Caja, al terminar de cobrar se abre un modal para imprimir el ticket (2 copias) y, si se facturó, el PDF; al cerrarlo el contador de Órdenes cobradas sube animado.",
-        "module": "pos-cash",
-        "moduleLabel": "POS Caja"
-      },
-      {
-        "scope": "frontend",
-        "message": "Versiones carga de 8 en 8 y cada nota dice el módulo y qué se cambió. El deploy publica esas notas.",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      }
-    ],
-    "releasedAt": "2026-11-24T07:04:10.372Z"
-  },
-  {
-    "releaseKey": "full:0.0.160:0.0.160-1795504637412",
-    "version": "0.0.160",
-    "buildId": "0.0.160-1795504637412",
-    "channel": "full",
-    "title": "Versión 0.0.160",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En el carrito de POS Ventas el botón % abre 5%, 3% y otro porcentaje en un panel flotante, para que la carta no crezca.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "Con el menú abierto el logo ya no se recorta: queda arriba completo y la lista se desplaza debajo.",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "En POS Caja, al terminar de cobrar se abre un modal para imprimir el ticket (2 copias) y, si se facturó, el PDF; al cerrarlo el contador de Órdenes cobradas sube animado.",
-        "module": "pos-cash",
-        "moduleLabel": "POS Caja"
-      },
-      {
-        "scope": "frontend",
-        "message": "Versiones carga de 8 en 8 y cada nota dice el módulo y qué se cambió. El deploy publica esas notas.",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "La card Creadas pasó a Abiertas contra entregadas, sin canceladas, con la barra en dos colores y el monto de cada lado.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "backend",
-        "message": "El cobro de anticipo en punto de venta devuelve el id de la factura timbrada.",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones"
-      },
-      {
-        "scope": "frontend",
-        "message": "El build de órdenes de venta vuelve a pasar: la barra de Abiertas conserva los tonos índigo y verde.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-11-24T07:17:17.412Z"
-  },
-  {
     "releaseKey": "full:0.0.161:0.0.161-1795506508815",
     "version": "0.0.161",
     "buildId": "0.0.161-1795506508815",
@@ -4774,5 +4688,39 @@
       }
     ],
     "releasedAt": "2026-12-07T19:33:30.915Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.306:0.0.306-1796674300301",
+    "version": "0.0.306",
+    "buildId": "0.0.306-1796674300301",
+    "channel": "frontend",
+    "title": "Versión 0.0.306",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Correo único en todo el sistema. Si alguien tiene acceso a varias organizaciones, al entrar elige a cuál.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      }
+    ],
+    "releasedAt": "2026-12-07T20:11:40.301Z"
+  },
+  {
+    "releaseKey": "backend:0.0.277:0.0.277-backend-1796674338003",
+    "version": "0.0.277",
+    "buildId": "0.0.277-backend-1796674338003",
+    "channel": "backend",
+    "title": "Versión 0.0.277",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en accesos y permisos"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en usuarios"
+      }
+    ],
+    "releasedAt": "2026-12-07T20:12:18.003Z"
   }
 ]

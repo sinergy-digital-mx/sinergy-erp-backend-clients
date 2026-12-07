@@ -14,6 +14,7 @@ const swagger_1 = require("@nestjs/swagger");
 class LoginDto {
     email;
     password;
+    organization_id;
 }
 exports.LoginDto = LoginDto;
 __decorate([
@@ -24,4 +25,8 @@ __decorate([
     (0, swagger_1.ApiProperty)(),
     __metadata("design:type", String)
 ], LoginDto.prototype, "password", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: false, nullable: true }),
+    __metadata("design:type", Object)
+], LoginDto.prototype, "organization_id", void 0);
 //# sourceMappingURL=login.dto.js.map
