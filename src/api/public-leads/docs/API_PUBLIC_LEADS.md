@@ -39,7 +39,7 @@ Errores: `403` origen no permitido o captcha inválido, `404` formulario no exis
 ### Variables de entorno
 
 ```env
-PUBLIC_LEADS_VEXIA_ORIGINS=https://vexia.com.mx,https://www.vexia.com.mx
+PUBLIC_LEADS_VEXIA_ORIGINS=https://vexiag.com,https://www.vexiag.com
 # Opcional, recomendado:
 PUBLIC_LEADS_VEXIA_TURNSTILE_SECRET=0x4AAAA...
 ```
