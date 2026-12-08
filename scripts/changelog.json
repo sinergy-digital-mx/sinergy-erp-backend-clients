@@ -5124,6 +5124,16 @@
       "version": "0.0.280",
       "shippedAt": "2026-12-07T15:42:53-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261207-154720",
+      "at": "2026-12-07T15:47:20-08:00",
+      "scope": "frontend",
+      "message": "Impresoras: pestaña 'Cómo instalar' con la guía completa de QZ Tray, certificado y aviso Allow",
+      "status": "shipped",
+      "version": "0.0.281",
+      "shippedAt": "2026-12-07T16:07:00-08:00",
+      "module": "pos"
     }
   ]
 }

@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.281 · 7 dic
+
+- POS Ventas · Impresoras: pestaña 'Cómo instalar' con la guía completa de QZ Tray, certificado y aviso Allow
+
 #### Versión 0.0.280 · 7 dic
 
 - POS Ventas · Impresoras: enlace 'Instalar QZ Tray y certificado' dentro del diálogo, para el aviso de permiso o Allow gris
