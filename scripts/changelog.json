@@ -5134,6 +5134,16 @@
       "version": "0.0.281",
       "shippedAt": "2026-12-07T16:07:00-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261207-161136",
+      "at": "2026-12-07T16:11:36-08:00",
+      "scope": "frontend",
+      "message": "Impresoras: corrige error 'sendData is not a function' en PCs lentas; el instalador encuentra QZ Tray en cualquier carpeta",
+      "status": "shipped",
+      "version": "0.0.282",
+      "shippedAt": "2026-12-07T16:14:00-08:00",
+      "module": "pos"
     }
   ]
 }

@@ -3,38 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "full:0.0.171:0.0.171-1795558089352",
-        "version": "0.0.171",
-        "buildId": "0.0.171-1795558089352",
-        "channel": "full",
-        "title": "Versión 0.0.171",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Se quitaron del API público las rutas de administración de organizaciones y de módulos. Las de cada empresa siguen registradas.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            }
-        ],
-        "releasedAt": "2026-11-24T22:08:09.352Z"
-    },
-    {
-        "releaseKey": "full:0.0.172:0.0.172-1795559953882",
-        "version": "0.0.172",
-        "buildId": "0.0.172-1795559953882",
-        "channel": "full",
-        "title": "Versión 0.0.172",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En la barra del POS el clic en el cuadrito de sucursal o vendedor abre el cambio, sin el texto Cambiar.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-11-24T22:39:13.882Z"
-    },
-    {
         "releaseKey": "full:0.0.173:0.0.173-1795566231652",
         "version": "0.0.173",
         "buildId": "0.0.173-1795566231652",
@@ -4563,6 +4531,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-08T00:06:37.344Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.311:0.0.311-1796688778908",
+        "version": "0.0.311",
+        "buildId": "0.0.311-1796688778908",
+        "channel": "frontend",
+        "title": "Versión 0.0.311",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Impresoras: corrige error 'sendData is not a function' en PCs lentas; el instalador encuentra QZ Tray en cualquier carpeta",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-08T00:12:58.908Z"
+    },
+    {
+        "releaseKey": "backend:0.0.282:0.0.282-backend-1796688816681",
+        "version": "0.0.282",
+        "buildId": "0.0.282-backend-1796688816681",
+        "channel": "backend",
+        "title": "Versión 0.0.282",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-08T00:13:36.681Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

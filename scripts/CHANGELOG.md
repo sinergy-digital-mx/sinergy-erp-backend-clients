@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.282 · 7 dic
+
+- POS Ventas · Impresoras: corrige error 'sendData is not a function' en PCs lentas; el instalador encuentra QZ Tray en cualquier carpeta
+
 #### Versión 0.0.281 · 7 dic
 
 - POS Ventas · Impresoras: pestaña 'Cómo instalar' con la guía completa de QZ Tray, certificado y aviso Allow
