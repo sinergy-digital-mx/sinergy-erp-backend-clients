@@ -20,6 +20,7 @@ export declare class ProductService {
     private readonly s3Service;
     constructor(productRepository: Repository<Product>, productUomRepository: Repository<ProductUoM>, productPriceRepository: Repository<ProductPrice>, productDiscountRepository: Repository<ProductDiscount>, uomCatalogService: UoMCatalogService, dataSource: DataSource, s3Service: S3Service);
     private resolveSatClave;
+    private assertSatClave;
     private extractAllowedProductFields;
     create(dto: CreateProductDto, tenantId: string): Promise<Product>;
     findAll(query: QueryProductDto, tenantId: string): Promise<PaginatedProductDto>;
@@ -56,6 +57,7 @@ export declare class ProductService {
             pricing_options: {
                 price_list_id: string;
                 price_list_name: string;
+                list_number: number | null;
                 price: string;
                 iva_percentage: string;
                 ieps_percentage: string;
@@ -105,6 +107,7 @@ export declare class ProductService {
             pricing_options: {
                 price_list_id: string;
                 price_list_name: string;
+                list_number: number | null;
                 price: string;
                 iva_percentage: string;
                 ieps_percentage: string;

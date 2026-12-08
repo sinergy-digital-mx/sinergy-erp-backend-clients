@@ -1,5 +1,9 @@
 # UI — Cotizaciones
 
+## 2026-12-08 — Aviso a Compras por productos Sobre pedido
+
+Al crear o editar una cotización "Creada" con productos `is_special_order`, `QuotationService.notifySpecialOrders` emite `special-order:quoted` `{ quotation_id, folio, products }` a la organización (Socket.IO). `GET tenant/purchase-orders/special-orders` lista esas líneas para Compras (`SpecialOrderLinesService`). `products-summary` devuelve `is_special_order` (VEN-01).
+
 ## 2026-12-05 — Productos sin stock en cotización
 
 `GET /tenant/quotations/products-summary` pedía solo mercancía con existencia (`only_available`) y solo la que tiene lotes en la sucursal; ~1,000 productos activos de Maderería no se podían cotizar.

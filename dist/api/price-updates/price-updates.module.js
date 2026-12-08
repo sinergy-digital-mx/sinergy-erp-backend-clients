@@ -11,6 +11,7 @@ const common_1 = require("@nestjs/common");
 const s3_service_1 = require("../../common/services/s3.service");
 const auth_module_1 = require("../auth/auth.module");
 const mailer_configuration_module_1 = require("../mailer-configuration/mailer-configuration.module");
+const products_module_1 = require("../products/products.module");
 const rbac_module_1 = require("../rbac/rbac.module");
 const price_list_versions_controller_1 = require("./controllers/price-list-versions.controller");
 const price_list_export_service_1 = require("./services/price-list-export.service");
@@ -22,7 +23,7 @@ let PriceUpdatesModule = class PriceUpdatesModule {
 exports.PriceUpdatesModule = PriceUpdatesModule;
 exports.PriceUpdatesModule = PriceUpdatesModule = __decorate([
     (0, common_1.Module)({
-        imports: [auth_module_1.AuthModule, rbac_module_1.RBACModule, mailer_configuration_module_1.MailerConfigurationModule],
+        imports: [auth_module_1.AuthModule, rbac_module_1.RBACModule, mailer_configuration_module_1.MailerConfigurationModule, products_module_1.ProductsModule],
         controllers: [price_list_versions_controller_1.PriceListVersionsController],
         providers: [
             price_update_data_service_1.PriceUpdateDataService,

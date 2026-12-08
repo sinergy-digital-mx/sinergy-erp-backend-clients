@@ -23,6 +23,7 @@ import { PurchaseOrderDocumentsService } from '../services/purchase-order-docume
 import { PurchaseOrderExportService } from '../services/purchase-order-export.service';
 import { PurchaseOrderMovementsService } from '../services/purchase-order-movements.service';
 import { PurchaseOrderLocationsService } from '../services/purchase-order-locations.service';
+import { SpecialOrderLinesService } from '../services/special-order-lines.service';
 import {
   CreatePurchaseOrderDto,
   CreateLineItemDto,
@@ -55,6 +56,7 @@ export class PurchaseOrderController {
     private readonly exportService: PurchaseOrderExportService,
     private readonly movementsService: PurchaseOrderMovementsService,
     private readonly locationsService: PurchaseOrderLocationsService,
+    private readonly specialOrderLines: SpecialOrderLinesService,
   ) {}
 
   @Post()
@@ -70,6 +72,12 @@ export class PurchaseOrderController {
     const tenantId = req.user.tenant_id;
     const includeStats = userHasJwtPermission(req.user, 'purchase_orders', 'ViewStats');
     return this.purchaseOrderService.findAll(tenantId, filters, { includeStats });
+  }
+
+  /** Productos Sobre pedido en cotizaciones vigentes (lo que Compras debe conseguir). */
+  @Get('special-orders')
+  async specialOrders(@Req() req: any) {
+    return this.specialOrderLines.pending(req.user.tenant_id);
   }
 
   @Get('export/excel/headers')

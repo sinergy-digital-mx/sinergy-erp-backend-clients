@@ -3,6 +3,7 @@ import { PurchaseOrderDocumentsService } from '../services/purchase-order-docume
 import { PurchaseOrderExportService } from '../services/purchase-order-export.service';
 import { PurchaseOrderMovementsService } from '../services/purchase-order-movements.service';
 import { PurchaseOrderLocationsService } from '../services/purchase-order-locations.service';
+import { SpecialOrderLinesService } from '../services/special-order-lines.service';
 import { CreatePurchaseOrderDto, CreateLineItemDto, ReceivePurchaseOrderDto, UpdateLineItemDto, QueryPurchaseOrderDto, CreatePurchaseOrderPaymentDto, RegenerateDocumentDto, UpdatePurchaseOrderNotesDto, UpdatePurchaseOrderPedimentoDto, UpdatePurchaseOrderVendorInvoiceDto, UpdatePurchaseOrderRealCostDto, CorrectPurchaseReceiptDto, QueryPurchaseOrderHeaderExportDto, QueryPurchaseOrderDetailExportDto } from '../dto';
 export declare class PurchaseOrderController {
     private readonly purchaseOrderService;
@@ -10,13 +11,15 @@ export declare class PurchaseOrderController {
     private readonly exportService;
     private readonly movementsService;
     private readonly locationsService;
-    constructor(purchaseOrderService: PurchaseOrderService, documentsService: PurchaseOrderDocumentsService, exportService: PurchaseOrderExportService, movementsService: PurchaseOrderMovementsService, locationsService: PurchaseOrderLocationsService);
+    private readonly specialOrderLines;
+    constructor(purchaseOrderService: PurchaseOrderService, documentsService: PurchaseOrderDocumentsService, exportService: PurchaseOrderExportService, movementsService: PurchaseOrderMovementsService, locationsService: PurchaseOrderLocationsService, specialOrderLines: SpecialOrderLinesService);
     create(dto: CreatePurchaseOrderDto, req: any): Promise<import("../../../entities/purchase-orders").PurchaseOrderBatch>;
     findAll(filters: QueryPurchaseOrderDto, req: any): Promise<{
         data: import("../../../entities/purchase-orders").PurchaseOrderBatch[];
         total: number;
         stats?: import("../services/purchase-order.service").PurchaseOrderListStats;
     }>;
+    specialOrders(req: any): Promise<import("../services/special-order-lines.service").SpecialOrderLine[]>;
     exportHeadersExcel(filters: QueryPurchaseOrderHeaderExportDto, req: any, res: any): Promise<void>;
     exportDetailsExcel(filters: QueryPurchaseOrderDetailExportDto, req: any, res: any): Promise<void>;
     getLocations(req: any): Promise<import("../utils/purchase-order-location.util").PurchaseOrderLocationTree>;

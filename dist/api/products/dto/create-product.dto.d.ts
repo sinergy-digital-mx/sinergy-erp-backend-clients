@@ -9,6 +9,8 @@ export declare class CreateProductDto {
     category_id?: string;
     subcategory_id?: string;
     item_kind?: ProductItemKind;
+    is_special_order?: boolean;
+    invoice_description?: string | null;
     base_uom_catalog_id?: string;
     sells_by_measure?: boolean;
     measure_options?: number[];

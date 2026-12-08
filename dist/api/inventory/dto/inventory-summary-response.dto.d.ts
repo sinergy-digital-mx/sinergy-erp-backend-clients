@@ -42,6 +42,7 @@ export declare class ProductInventorySummaryDto {
     pricing_options: Array<{
         price_list_id: string;
         price_list_name: string;
+        list_number: number | null;
         price: string;
         iva_percentage: string;
         ieps_percentage: string;

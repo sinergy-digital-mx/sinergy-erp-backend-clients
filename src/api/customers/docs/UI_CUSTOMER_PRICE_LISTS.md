@@ -1,5 +1,12 @@
 # UI — Listas de precio del cliente
 
+## 2026-12-08 — Precio de la siguiente lista si no hay precio
+
+PRE-02 (Verdulería): si el producto no tiene precio (o es 0) en la lista del cliente, se toma el de la siguiente lista.
+- `GET /api/tenant/customers/:id/price-lists` devuelve `list_number` en cada lista.
+- `pricing_options[]` de `products-summary` (OV, cotización, punto de venta) y del catálogo de servicios incluyen `list_number`.
+- La regla se resuelve en el frontend (`core/utils/price-list-fallback.util.ts`): primero listas con número mayor (L2 → L3…), si ninguna tiene precio se da la vuelta desde L1. Solo listas activas.
+
 ## 2026-11-04
 
 En el detalle del cliente, tab **Listas de precio**, se habilitan una o varias listas. Una queda como predeterminada. Al elegir ese cliente en una orden o cotización nueva, la lista predeterminada se selecciona sola.

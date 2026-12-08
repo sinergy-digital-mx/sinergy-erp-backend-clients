@@ -54,6 +54,29 @@ export class ProductService {
     return undefined;
   }
 
+  /**
+   * La clave SAT debe existir en el catálogo oficial (c_ClaveProdServ). Solo se valida cuando cambia,
+   * para no bloquear productos importados con claves viejas.
+   */
+  private async assertSatClave(dto: Partial<CreateProductDto & UpdateProductDto>, current: string | null = null) {
+    const raw = this.resolveSatClave(dto);
+    const code = raw?.trim();
+    if (!code || code === current) return;
+    if (!/^\d{8}$/.test(code)) {
+      throw new BadRequestException(`La clave SAT "${code}" debe tener 8 dígitos.`);
+    }
+    const rows: Array<{ code: string; valid_to: string | null }> = await this.dataSource.query(
+      `SELECT code, valid_to FROM sat_product_keys WHERE code = ? LIMIT 1`,
+      [code],
+    );
+    if (!rows.length) {
+      throw new BadRequestException(`La clave SAT ${code} no existe en el catálogo del SAT.`);
+    }
+    if (rows[0].valid_to && new Date(rows[0].valid_to) < new Date()) {
+      throw new BadRequestException(`La clave SAT ${code} ya no está vigente en el catálogo del SAT.`);
+    }
+  }
+
   private extractAllowedProductFields(dto: Partial<CreateProductDto & UpdateProductDto>) {
     const satClave = this.resolveSatClave(dto);
     return {
@@ -64,7 +87,11 @@ export class ProductService {
       ...(dto.category_id !== undefined ? { category_id: dto.category_id } : {}),
       ...(dto.subcategory_id !== undefined ? { subcategory_id: dto.subcategory_id } : {}),
       ...(dto.item_kind !== undefined ? { item_kind: dto.item_kind } : {}),
-      ...(satClave !== undefined ? { sat_clave: satClave } : {}),
+      ...(satClave !== undefined ? { sat_clave: satClave?.trim() || null } : {}),
+      ...(dto.is_special_order !== undefined ? { is_special_order: !!dto.is_special_order } : {}),
+      ...(dto.invoice_description !== undefined
+        ? { invoice_description: dto.invoice_description?.trim() || null }
+        : {}),
       ...(dto.sells_by_measure !== undefined ? { sells_by_measure: !!dto.sells_by_measure } : {}),
       ...(dto.measure_options !== undefined ? { measure_options: normalizeMeasureOptions(dto.measure_options) } : {}),
     };
@@ -99,6 +126,8 @@ export class ProductService {
         );
       }
     }
+
+    await this.assertSatClave(dto);
 
     const baseUomCatalogId = dto.base_uom_catalog_id || dto.base_uom_id;
     if (baseUomCatalogId) {
@@ -257,6 +286,8 @@ export class ProductService {
         );
       }
     }
+
+    await this.assertSatClave(dto, product.sat_clave);
 
     // Usar update en lugar de save para forzar la actualización
     await this.productRepository.update(
@@ -440,6 +471,7 @@ export class ProductService {
       Array<{
         price_list_id: string;
         price_list_name: string;
+        list_number: number | null;
         price: string;
         iva_percentage: string;
         ieps_percentage: string;
@@ -463,6 +495,7 @@ export class ProductService {
       options.push({
         price_list_id: price.price_list_id,
         price_list_name: price.price_list?.name ?? 'N/A',
+        list_number: price.price_list?.list_number ?? null,
         price: Number(price.price ?? 0).toFixed(2),
         iva_percentage: Number(price.iva_percentage ?? 0).toFixed(2),
         ieps_percentage: Number(price.ieps_percentage ?? 0).toFixed(2),

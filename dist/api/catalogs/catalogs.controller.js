@@ -29,6 +29,12 @@ let CatalogsController = class CatalogsController {
     async findByType(type) {
         return this.catalogsService.findByType(type);
     }
+    async searchSatProductKeys(query) {
+        return this.catalogsService.searchSatProductKeys(query ?? '');
+    }
+    async getSatProductKey(code) {
+        return this.catalogsService.getSatProductKey(code);
+    }
     async search(type, query) {
         if (!query || query.length < 1) {
             return this.catalogsService.findByType(type);
@@ -81,6 +87,23 @@ __decorate([
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", Promise)
 ], CatalogsController.prototype, "findByType", null);
+__decorate([
+    (0, common_1.Get)('sat-product-keys'),
+    (0, swagger_1.ApiOperation)({ summary: 'Buscar claves de producto/servicio del SAT (c_ClaveProdServ) por clave, descripción o palabras similares' }),
+    (0, swagger_1.ApiQuery)({ name: 'q', description: 'Clave o texto (mín. 2 caracteres)' }),
+    __param(0, (0, common_1.Query)('q')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], CatalogsController.prototype, "searchSatProductKeys", null);
+__decorate([
+    (0, common_1.Get)('sat-product-keys/:code'),
+    (0, swagger_1.ApiOperation)({ summary: 'Una clave del SAT (para validar)' }),
+    __param(0, (0, common_1.Param)('code')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], CatalogsController.prototype, "getSatProductKey", null);
 __decorate([
     (0, common_1.Get)('search'),
     (0, swagger_1.ApiOperation)({ summary: 'Search catalogs by type and query' }),

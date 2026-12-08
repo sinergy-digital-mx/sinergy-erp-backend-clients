@@ -1,4 +1,4 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
 import { CatalogsService } from './catalogs.service';
 import { CatalogType } from '../../entities/catalog.entity';
@@ -46,6 +46,19 @@ export class CatalogsController {
   })
   async findByType(@Query('type') type: CatalogType) {
     return this.catalogsService.findByType(type);
+  }
+
+  @Get('sat-product-keys')
+  @ApiOperation({ summary: 'Buscar claves de producto/servicio del SAT (c_ClaveProdServ) por clave, descripción o palabras similares' })
+  @ApiQuery({ name: 'q', description: 'Clave o texto (mín. 2 caracteres)' })
+  async searchSatProductKeys(@Query('q') query: string) {
+    return this.catalogsService.searchSatProductKeys(query ?? '');
+  }
+
+  @Get('sat-product-keys/:code')
+  @ApiOperation({ summary: 'Una clave del SAT (para validar)' })
+  async getSatProductKey(@Param('code') code: string) {
+    return this.catalogsService.getSatProductKey(code);
   }
 
   @Get('search')

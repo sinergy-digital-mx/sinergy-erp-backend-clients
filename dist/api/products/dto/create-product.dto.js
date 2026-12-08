@@ -23,6 +23,8 @@ class CreateProductDto {
     category_id;
     subcategory_id;
     item_kind;
+    is_special_order;
+    invoice_description;
     base_uom_catalog_id;
     sells_by_measure;
     measure_options;
@@ -92,6 +94,20 @@ __decorate([
     (0, class_validator_1.IsEnum)(product_item_kind_enum_1.ProductItemKind),
     __metadata("design:type", String)
 ], CreateProductDto.prototype, "item_kind", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ example: false, description: 'Sobre pedido: se compra cuando el cliente lo pide; avisa a Compras al cotizarlo' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], CreateProductDto.prototype, "is_special_order", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ example: 'Aguacate Hass', description: 'Descripción en la factura. Vacía = nombre del producto', nullable: true }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateIf)((_, value) => value !== null),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.Length)(0, 1000),
+    __metadata("design:type", Object)
+], CreateProductDto.prototype, "invoice_description", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({
         example: 'uuid-uom-catalog',

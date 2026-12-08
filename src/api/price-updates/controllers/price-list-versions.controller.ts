@@ -20,6 +20,7 @@ import {
 } from '../../rbac/decorators/require-permissions.decorator';
 import { PermissionGuard } from '../../rbac/guards/permission.guard';
 import {
+  AddVersionListDto,
   ApplyMarginsDto,
   CreatePriceListVersionDto,
   ExportPriceListDto,
@@ -29,6 +30,7 @@ import {
   QueryVersionSheetDto,
   SendPriceListDto,
   UpdatePriceListVersionDto,
+  UpdateVersionListDto,
   UpdateVersionRowDto,
 } from '../dto/price-list-version.dto';
 import { PRICE_UPDATE_ENTITY_CODE as ENTITY } from '../price-updates.constants';
@@ -120,6 +122,32 @@ export class PriceListVersionsController {
     @Req() req: AuthRequest,
   ) {
     return this.versions.updateRow(req.user.tenant_id, id, productId, dto);
+  }
+
+  @Post(':id/lists')
+  @RequirePermission(ENTITY, 'Update')
+  @ApiOperation({
+    summary: 'Agregar lista al borrador',
+    description: 'Agrega una lista activa que no esté en la versión, o crea una nueva con nombre y margen.',
+  })
+  addList(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AddVersionListDto,
+    @Req() req: AuthRequest,
+  ) {
+    return this.versions.addList(req.user.tenant_id, id, dto);
+  }
+
+  @Patch(':id/lists/:listId')
+  @RequirePermission(ENTITY, 'Update')
+  @ApiOperation({ summary: 'Cambiar nombre o margen de una lista del borrador' })
+  updateList(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('listId', ParseUUIDPipe) listId: string,
+    @Body() dto: UpdateVersionListDto,
+    @Req() req: AuthRequest,
+  ) {
+    return this.versions.updateList(req.user.tenant_id, id, listId, dto);
   }
 
   @Post(':id/apply-margins')

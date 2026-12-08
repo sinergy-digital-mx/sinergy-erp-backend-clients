@@ -1,5 +1,6 @@
 import { DataSource } from 'typeorm';
-import { ApplyMarginsDto, CreatePriceListVersionDto, PublishPriceListVersionDto, QueryPriceListVersionsDto, QueryVersionSheetDto, UpdatePriceListVersionDto, UpdateVersionRowDto } from '../dto/price-list-version.dto';
+import { PriceListService } from '../../products/price-list.service';
+import { AddVersionListDto, ApplyMarginsDto, CreatePriceListVersionDto, PublishPriceListVersionDto, QueryPriceListVersionsDto, QueryVersionSheetDto, UpdatePriceListVersionDto, UpdateVersionListDto, UpdateVersionRowDto } from '../dto/price-list-version.dto';
 import { PriceListView, PriceUpdateDataService, ProductUomView } from './price-update-data.service';
 export type VersionStatus = 'draft' | 'published' | 'superseded';
 export type VersionDisplayStatus = 'draft' | 'active' | 'expired' | 'superseded';
@@ -39,6 +40,7 @@ export interface VersionListView extends PriceListView {
 export interface VersionDetail {
     version: VersionSummary;
     lists: VersionListView[];
+    available_lists: PriceListView[];
     stats: {
         products: number;
         cost_changed: number;
@@ -92,7 +94,8 @@ type VersionRecord = {
 export declare class PriceListVersionsService {
     private readonly dataSource;
     private readonly data;
-    constructor(dataSource: DataSource, data: PriceUpdateDataService);
+    private readonly priceLists;
+    constructor(dataSource: DataSource, data: PriceUpdateDataService, priceLists: PriceListService);
     list(tenantId: string, query: QueryPriceListVersionsDto): Promise<{
         data: VersionSummary[];
         current_id: string | null;
@@ -102,6 +105,8 @@ export declare class PriceListVersionsService {
     detail(tenantId: string, versionId: string): Promise<VersionDetail>;
     createDraft(tenantId: string, userId: string | null, dto: CreatePriceListVersionDto): Promise<VersionDetail>;
     update(tenantId: string, versionId: string, dto: UpdatePriceListVersionDto): Promise<VersionDetail>;
+    addList(tenantId: string, versionId: string, dto: AddVersionListDto): Promise<VersionDetail>;
+    updateList(tenantId: string, versionId: string, listId: string, dto: UpdateVersionListDto): Promise<VersionDetail>;
     discard(tenantId: string, versionId: string): Promise<{
         deleted: true;
     }>;

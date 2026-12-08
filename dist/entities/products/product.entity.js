@@ -25,12 +25,14 @@ let Product = class Product {
     description;
     photo;
     is_active;
+    is_special_order;
     item_kind;
     category;
     category_id;
     subcategory;
     subcategory_id;
     sat_clave;
+    invoice_description;
     sells_by_measure;
     measure_options;
     created_at;
@@ -75,6 +77,10 @@ __decorate([
     __metadata("design:type", Boolean)
 ], Product.prototype, "is_active", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ type: 'boolean', default: false }),
+    __metadata("design:type", Boolean)
+], Product.prototype, "is_special_order", void 0);
+__decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 16, default: product_item_kind_enum_1.ProductItemKind.Goods }),
     __metadata("design:type", String)
 ], Product.prototype, "item_kind", void 0);
@@ -100,6 +106,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 8, nullable: true }),
     __metadata("design:type", Object)
 ], Product.prototype, "sat_clave", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 1000, nullable: true }),
+    __metadata("design:type", Object)
+], Product.prototype, "invoice_description", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'boolean', default: false }),
     __metadata("design:type", Boolean)

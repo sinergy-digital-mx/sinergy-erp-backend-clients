@@ -32,6 +32,7 @@ const unit_amount_util_1 = require("../../../common/utils/unit-amount.util");
 const resolve_product_uom_util_1 = require("../../products/utils/resolve-product-uom.util");
 const fiscal_tax_policy_util_1 = require("../../billing/utils/fiscal-tax-policy.util");
 const quotation_folio_service_1 = require("./quotation-folio.service");
+const realtime_gateway_1 = require("../../realtime/realtime.gateway");
 const quotation_pdf_service_1 = require("./quotation-pdf.service");
 const quotation_documents_service_1 = require("./quotation-documents.service");
 const quotation_advance_invoice_service_1 = require("./quotation-advance-invoice.service");
@@ -66,6 +67,7 @@ let QuotationService = class QuotationService {
     billingBranchRepo;
     warehouseRepo;
     folioService;
+    realtime;
     dataSource;
     posShiftsService;
     productDiscountService;
@@ -77,7 +79,7 @@ let QuotationService = class QuotationService {
     advanceInvoices;
     logger = new common_1.Logger(QuotationService_1.name);
     static DOC_TYPE_DOCUMENTO_ORIGINAL = 1;
-    constructor(quotationRepo, userRepo, userBillingBranchRepo, customerRepo, billingBranchRepo, warehouseRepo, folioService, dataSource, posShiftsService, productDiscountService, globalDiscountService, pdfService, documentsService, salesOrderService, orderInvoicing, advanceInvoices) {
+    constructor(quotationRepo, userRepo, userBillingBranchRepo, customerRepo, billingBranchRepo, warehouseRepo, folioService, realtime, dataSource, posShiftsService, productDiscountService, globalDiscountService, pdfService, documentsService, salesOrderService, orderInvoicing, advanceInvoices) {
         this.quotationRepo = quotationRepo;
         this.userRepo = userRepo;
         this.userBillingBranchRepo = userBillingBranchRepo;
@@ -85,6 +87,7 @@ let QuotationService = class QuotationService {
         this.billingBranchRepo = billingBranchRepo;
         this.warehouseRepo = warehouseRepo;
         this.folioService = folioService;
+        this.realtime = realtime;
         this.dataSource = dataSource;
         this.posShiftsService = posShiftsService;
         this.productDiscountService = productDiscountService;
@@ -175,6 +178,7 @@ let QuotationService = class QuotationService {
                     await this.convert(saved.id, { send_to_pos_caja: true, hold_available: true }, tenantId, userId);
                 }
             }
+            void this.notifySpecialOrders(saved.id, tenantId);
             return this.findOne(saved.id, tenantId);
         }
         catch (err) {
@@ -238,6 +242,7 @@ let QuotationService = class QuotationService {
             this.regenerateDocumentoOriginalPreservingLanguage(id, tenantId, userId).catch((err) => {
                 this.logger.error('[PDF] Error regenerando PDF tras editar cotización:', err);
             });
+            void this.notifySpecialOrders(id, tenantId);
             return this.findOne(id, tenantId);
         }
         catch (err) {
@@ -419,6 +424,25 @@ let QuotationService = class QuotationService {
                 pos_user_code: user.pos_user_code,
             })),
         };
+    }
+    async notifySpecialOrders(quotationId, tenantId) {
+        try {
+            const rows = await this.dataSource.query(`SELECT q.folio, p.name
+         FROM inv_s_quotations q
+         INNER JOIN inv_s_quotation_details d ON d.quotation_id = q.id
+         INNER JOIN products p ON p.id = d.product_id AND p.is_special_order = 1
+         WHERE q.id = ? AND q.tenant_id = ? AND q.general_status = 'Creada'`, [quotationId, tenantId]);
+            if (!rows.length)
+                return;
+            this.realtime.emitToTenant(tenantId, 'special-order:quoted', {
+                quotation_id: quotationId,
+                folio: rows[0].folio,
+                products: [...new Set(rows.map((row) => row.name))],
+            });
+        }
+        catch (err) {
+            this.logger.warn(`[Sobre pedido] No se pudo avisar a Compras: ${String(err)}`);
+        }
     }
     async findOne(id, tenantId, access) {
         const quotation = await this.quotationRepo.findOne({
@@ -1450,9 +1474,9 @@ exports.QuotationService = QuotationService = QuotationService_1 = __decorate([
     __param(3, (0, typeorm_1.InjectRepository)(customer_entity_1.Customer)),
     __param(4, (0, typeorm_1.InjectRepository)(billing_branch_entity_1.BillingBranch)),
     __param(5, (0, typeorm_1.InjectRepository)(warehouse_entity_1.Warehouse)),
-    __param(8, (0, common_1.Inject)((0, common_1.forwardRef)(() => pos_shifts_service_1.PosShiftsService))),
-    __param(13, (0, common_1.Inject)((0, common_1.forwardRef)(() => sales_order_service_1.SalesOrderService))),
-    __param(14, (0, common_1.Inject)((0, common_1.forwardRef)(() => sales_order_invoicing_service_1.SalesOrderInvoicingService))),
+    __param(9, (0, common_1.Inject)((0, common_1.forwardRef)(() => pos_shifts_service_1.PosShiftsService))),
+    __param(14, (0, common_1.Inject)((0, common_1.forwardRef)(() => sales_order_service_1.SalesOrderService))),
+    __param(15, (0, common_1.Inject)((0, common_1.forwardRef)(() => sales_order_invoicing_service_1.SalesOrderInvoicingService))),
     __metadata("design:paramtypes", [typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,
@@ -1460,6 +1484,7 @@ exports.QuotationService = QuotationService = QuotationService_1 = __decorate([
         typeorm_2.Repository,
         typeorm_2.Repository,
         quotation_folio_service_1.QuotationFolioService,
+        realtime_gateway_1.RealtimeGateway,
         typeorm_2.DataSource,
         pos_shifts_service_1.PosShiftsService,
         product_discount_service_1.ProductDiscountService,

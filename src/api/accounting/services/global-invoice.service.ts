@@ -942,7 +942,8 @@ function conceptFromLine(
   const price = Number(line.unit_price) || 0;
   const share = gross > 0 ? ((qty * price) / gross) * globalDiscount : 0;
   const extraUnit = qty > 0 ? share / qty : 0;
-  const name = line.custom_description?.trim() || line.product?.name || 'PRODUCTO';
+  const name =
+    line.custom_description?.trim() || line.product?.invoice_description?.trim() || line.product?.name || 'PRODUCTO';
   return {
     identifier: folio,
     description: `${folio} · ${name}`.slice(0, 1000),

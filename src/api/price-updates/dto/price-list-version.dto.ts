@@ -86,6 +86,42 @@ export class UpdatePriceListVersionDto {
   notes?: string | null;
 }
 
+/** Agregar una lista al borrador: una existente (price_list_id) o una nueva (name). */
+export class AddVersionListDto {
+  @IsOptional()
+  @IsUUID('all')
+  price_list_id?: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(255)
+  name?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(-100)
+  @Max(999.99)
+  margin_percent?: number | null;
+}
+
+/** Nombre y margen de una lista del borrador (se guardan en la lista de precios). */
+export class UpdateVersionListDto {
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(255)
+  name?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(-100)
+  @Max(999.99)
+  margin_percent?: number | null;
+}
+
 export class QueryVersionSheetDto {
   @IsOptional()
   @Type(() => Number)

@@ -693,6 +693,7 @@ export class InventoryService {
       .addSelect('MAX(product.external_sku)', 'product_external_sku')
       .addSelect('MAX(product.photo)', 'product_photo')
       .addSelect('MAX(product.sells_by_measure)', 'sells_by_measure')
+      .addSelect('MAX(product.is_special_order)', 'is_special_order')
       .addSelect('MAX(CAST(product.measure_options AS CHAR))', 'measure_options')
       .addSelect('MAX(uom.name)', 'uom_name')
       .addSelect('COALESCE(SUM(batch.available_quantity), 0)', 'total_available')
@@ -722,6 +723,7 @@ export class InventoryService {
       product_external_sku: string | null;
       product_photo: string | null;
       sells_by_measure: string | number | null;
+      is_special_order: string | number | null;
       measure_options: string | null;
       uom_name: string;
       total_available: string | number;
@@ -787,6 +789,8 @@ export class InventoryService {
         total_batches: this.parseIntSafe(row.total_batches),
         measure_totals: buildMeasureTotals(batches),
         sells_by_measure: Number(row.sells_by_measure) === 1,
+        // Sobre pedido (VEN-01): la cotización lo marca y avisa a Compras.
+        is_special_order: Number(row.is_special_order) === 1,
         measure_options: parseMeasureOptions(row.measure_options),
         batches,
       };
@@ -1017,6 +1021,7 @@ export class InventoryService {
       Array<{
         price_list_id: string;
         price_list_name: string;
+        list_number: number | null;
         is_margin_default: boolean;
         price: string;
         iva_percentage: string;
@@ -1030,6 +1035,7 @@ export class InventoryService {
       Array<{
         price_list_id: string;
         price_list_name: string;
+        list_number: number | null;
         is_margin_default: boolean;
         price: string;
         iva_percentage: string;
@@ -1063,6 +1069,7 @@ export class InventoryService {
       options.push({
         price_list_id: price.price_list_id,
         price_list_name: price.price_list?.name ?? 'N/A',
+        list_number: price.price_list?.list_number ?? null,
         is_margin_default:
           price.price_list?.is_margin_default === true
           || Number(price.price_list?.is_margin_default) === 1,

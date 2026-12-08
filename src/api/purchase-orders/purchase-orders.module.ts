@@ -46,6 +46,8 @@ import {
   PurchaseOrderReversalService,
 } from './services';
 
+import { SpecialOrderLinesService } from './services/special-order-lines.service';
+
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -83,6 +85,7 @@ import {
   controllers: [PurchaseOrderController, VendorProductsController, PurchaseOrderDocumentsController, ReceiptController, InventoryBatchController],
   providers: [
     PurchaseOrderService,
+    SpecialOrderLinesService,
     VendorProductsService,
     BatchNumberGeneratorService,
     UnitConversionService,

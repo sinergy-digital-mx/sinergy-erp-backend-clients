@@ -13,6 +13,7 @@ import { Customer } from '../../../entities/customers/customer.entity';
 import { BillingBranch } from '../../../entities/billing/billing-branch.entity';
 import { Warehouse } from '../../../entities/warehouse/warehouse.entity';
 import { QuotationFolioService } from './quotation-folio.service';
+import { RealtimeGateway } from '../../realtime/realtime.gateway';
 import { QuotationPdfService } from './quotation-pdf.service';
 import { QuotationDocumentsService } from './quotation-documents.service';
 import { QuotationAdvanceInvoiceService } from './quotation-advance-invoice.service';
@@ -36,6 +37,7 @@ export declare class QuotationService {
     private readonly billingBranchRepo;
     private readonly warehouseRepo;
     private readonly folioService;
+    private readonly realtime;
     private readonly dataSource;
     private readonly posShiftsService;
     private readonly productDiscountService;
@@ -47,7 +49,7 @@ export declare class QuotationService {
     private readonly advanceInvoices;
     private readonly logger;
     private static readonly DOC_TYPE_DOCUMENTO_ORIGINAL;
-    constructor(quotationRepo: Repository<Quotation>, userRepo: Repository<User>, userBillingBranchRepo: Repository<UserBillingBranch>, customerRepo: Repository<Customer>, billingBranchRepo: Repository<BillingBranch>, warehouseRepo: Repository<Warehouse>, folioService: QuotationFolioService, dataSource: DataSource, posShiftsService: PosShiftsService, productDiscountService: ProductDiscountService, globalDiscountService: GlobalDiscountService, pdfService: QuotationPdfService, documentsService: QuotationDocumentsService, salesOrderService: SalesOrderService, orderInvoicing: SalesOrderInvoicingService, advanceInvoices: QuotationAdvanceInvoiceService);
+    constructor(quotationRepo: Repository<Quotation>, userRepo: Repository<User>, userBillingBranchRepo: Repository<UserBillingBranch>, customerRepo: Repository<Customer>, billingBranchRepo: Repository<BillingBranch>, warehouseRepo: Repository<Warehouse>, folioService: QuotationFolioService, realtime: RealtimeGateway, dataSource: DataSource, posShiftsService: PosShiftsService, productDiscountService: ProductDiscountService, globalDiscountService: GlobalDiscountService, pdfService: QuotationPdfService, documentsService: QuotationDocumentsService, salesOrderService: SalesOrderService, orderInvoicing: SalesOrderInvoicingService, advanceInvoices: QuotationAdvanceInvoiceService);
     create(dto: CreateQuotationDto, tenantId: string, userId: string): Promise<Quotation>;
     replace(id: string, dto: CreateQuotationDto, tenantId: string, userId: string, access?: QuotationSellerAccess): Promise<Quotation>;
     findForPosBranch(tenantId: string, filters: {
@@ -242,6 +244,7 @@ export declare class QuotationService {
             pos_user_code: number | null;
         }[];
     }>;
+    private notifySpecialOrders;
     findOne(id: string, tenantId: string, access?: QuotationSellerAccess): Promise<Quotation>;
     findOneDetail(id: string, tenantId: string, access?: QuotationSellerAccess): Promise<{
         header: {

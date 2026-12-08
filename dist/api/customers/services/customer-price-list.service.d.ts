@@ -7,6 +7,7 @@ export interface CustomerPriceListView {
     id: string;
     price_list_id: string;
     name: string;
+    list_number: number | null;
     is_default: boolean;
     is_active: boolean;
 }

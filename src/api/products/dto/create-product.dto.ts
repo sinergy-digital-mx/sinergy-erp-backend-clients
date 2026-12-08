@@ -58,6 +58,18 @@ export class CreateProductDto {
   @IsEnum(ProductItemKind)
   item_kind?: ProductItemKind;
 
+  @ApiPropertyOptional({ example: false, description: 'Sobre pedido: se compra cuando el cliente lo pide; avisa a Compras al cotizarlo' })
+  @IsOptional()
+  @IsBoolean()
+  is_special_order?: boolean;
+
+  @ApiPropertyOptional({ example: 'Aguacate Hass', description: 'Descripción en la factura. Vacía = nombre del producto', nullable: true })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
+  @Length(0, 1000)
+  invoice_description?: string | null;
+
   @ApiPropertyOptional({
     example: 'uuid-uom-catalog',
     description: 'UOM base del catálogo. Si se envía, se crea en la misma transacción.',

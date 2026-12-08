@@ -48,6 +48,8 @@ export class PosSessionProductInventorySummaryDto {
   pricing_options: Array<{
     price_list_id: string;
     price_list_name: string;
+    /** Orden de la lista (L1, L2…): sirve para tomar el precio de la siguiente lista. */
+    list_number: number | null;
     price: string;
     iva_percentage: string;
     ieps_percentage: string;

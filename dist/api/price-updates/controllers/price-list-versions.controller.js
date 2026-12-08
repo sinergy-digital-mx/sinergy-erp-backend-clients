@@ -57,6 +57,12 @@ let PriceListVersionsController = class PriceListVersionsController {
     updateRow(id, productId, dto, req) {
         return this.versions.updateRow(req.user.tenant_id, id, productId, dto);
     }
+    addList(id, dto, req) {
+        return this.versions.addList(req.user.tenant_id, id, dto);
+    }
+    updateList(id, listId, dto, req) {
+        return this.versions.updateList(req.user.tenant_id, id, listId, dto);
+    }
     applyMargins(id, dto, req) {
         return this.versions.applyMargins(req.user.tenant_id, id, dto);
     }
@@ -169,6 +175,32 @@ __decorate([
     __metadata("design:paramtypes", [String, String, price_list_version_dto_1.UpdateVersionRowDto, Object]),
     __metadata("design:returntype", void 0)
 ], PriceListVersionsController.prototype, "updateRow", null);
+__decorate([
+    (0, common_1.Post)(':id/lists'),
+    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Agregar lista al borrador',
+        description: 'Agrega una lista activa que no esté en la versión, o crea una nueva con nombre y margen.',
+    }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, price_list_version_dto_1.AddVersionListDto, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "addList", null);
+__decorate([
+    (0, common_1.Patch)(':id/lists/:listId'),
+    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
+    (0, swagger_1.ApiOperation)({ summary: 'Cambiar nombre o margen de una lista del borrador' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Param)('listId', common_1.ParseUUIDPipe)),
+    __param(2, (0, common_1.Body)()),
+    __param(3, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, price_list_version_dto_1.UpdateVersionListDto, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "updateList", null);
 __decorate([
     (0, common_1.Post)(':id/apply-margins'),
     (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),

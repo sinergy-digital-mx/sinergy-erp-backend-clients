@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.283 · 8 dic
+
+- Productos · Actualización de precio: en el engrane Listas ya se cambia nombre y margen de cada lista y se agregan listas (existentes o nuevas) al borrador.
+- Productos · Casilla Sobre pedido, descripción en factura y buscador/validación de clave SAT con el catálogo oficial del SAT.
+- Órdenes de venta · Cotizaciones y órdenes de venta: si la lista del cliente no tiene precio se toma la siguiente lista (Precio de L3); los productos Sobre pedido se marcan y avisan a Compras, con la lista en Órdenes de Compra.
+
 #### Versión 0.0.282 · 7 dic
 
 - POS Ventas · Impresoras: corrige error 'sendData is not a function' en PCs lentas; el instalador encuentra QZ Tray en cualquier carpeta

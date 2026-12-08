@@ -53,6 +53,10 @@ export class Product {
   @Column({ default: true })
   is_active: boolean;
 
+  /** "Sobre pedido": se maneja rara vez y se compra cuando el cliente lo pide (avisa a Compras). */
+  @Column({ type: 'boolean', default: false })
+  is_special_order: boolean;
+
   @Column({ type: 'varchar', length: 16, default: ProductItemKind.Goods })
   item_kind: ProductItemKind;
 
@@ -72,6 +76,10 @@ export class Product {
 
   @Column({ type: 'varchar', length: 8, nullable: true })
   sat_clave: string | null;
+
+  /** Descripción para la factura (CFDI). Vacía = se factura con el nombre del producto. */
+  @Column({ type: 'varchar', length: 1000, nullable: true })
+  invoice_description: string | null;
 
   /** Se vende por medida (p. ej. covers): en el POS se elige la medida y se cobra precio × medida. */
   @Column({ type: 'boolean', default: false })

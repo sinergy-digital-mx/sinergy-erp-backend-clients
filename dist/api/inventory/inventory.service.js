@@ -514,6 +514,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
             .addSelect('MAX(product.external_sku)', 'product_external_sku')
             .addSelect('MAX(product.photo)', 'product_photo')
             .addSelect('MAX(product.sells_by_measure)', 'sells_by_measure')
+            .addSelect('MAX(product.is_special_order)', 'is_special_order')
             .addSelect('MAX(CAST(product.measure_options AS CHAR))', 'measure_options')
             .addSelect('MAX(uom.name)', 'uom_name')
             .addSelect('COALESCE(SUM(batch.available_quantity), 0)', 'total_available')
@@ -579,6 +580,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
                 total_batches: this.parseIntSafe(row.total_batches),
                 measure_totals: (0, inventory_measure_util_1.buildMeasureTotals)(batches),
                 sells_by_measure: Number(row.sells_by_measure) === 1,
+                is_special_order: Number(row.is_special_order) === 1,
                 measure_options: parseMeasureOptions(row.measure_options),
                 batches,
             };
@@ -759,6 +761,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
             options.push({
                 price_list_id: price.price_list_id,
                 price_list_name: price.price_list?.name ?? 'N/A',
+                list_number: price.price_list?.list_number ?? null,
                 is_margin_default: price.price_list?.is_margin_default === true
                     || Number(price.price_list?.is_margin_default) === 1,
                 price: Number(price.price ?? 0).toFixed(2),

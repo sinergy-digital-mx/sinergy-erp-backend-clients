@@ -86,6 +86,7 @@ let CustomerPriceListService = class CustomerPriceListService {
             id: row.id,
             price_list_id: row.price_list_id,
             name: row.price_list?.name ?? '',
+            list_number: row.price_list?.list_number ?? null,
             is_default: row.is_default === true,
             is_active: row.price_list?.is_active !== false,
         }));

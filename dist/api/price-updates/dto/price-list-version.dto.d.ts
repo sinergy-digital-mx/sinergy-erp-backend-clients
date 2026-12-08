@@ -17,6 +17,15 @@ export declare class UpdatePriceListVersionDto {
     editable_list_ids?: string[];
     notes?: string | null;
 }
+export declare class AddVersionListDto {
+    price_list_id?: string;
+    name?: string;
+    margin_percent?: number | null;
+}
+export declare class UpdateVersionListDto {
+    name?: string;
+    margin_percent?: number | null;
+}
 export declare class QueryVersionSheetDto {
     page?: number;
     limit?: number;

@@ -5144,6 +5144,36 @@
       "version": "0.0.282",
       "shippedAt": "2026-12-07T16:14:00-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261208-134505",
+      "at": "2026-12-08T13:45:05-08:00",
+      "scope": "both",
+      "message": "Actualización de precio: en el engrane Listas ya se cambia nombre y margen de cada lista y se agregan listas (existentes o nuevas) al borrador.",
+      "status": "shipped",
+      "version": "0.0.283",
+      "shippedAt": "2026-12-08T14:51:41-08:00",
+      "module": "products"
+    },
+    {
+      "id": "20261208-140552",
+      "at": "2026-12-08T14:05:52-08:00",
+      "scope": "both",
+      "message": "Productos: casilla Sobre pedido, descripción en factura y buscador/validación de clave SAT con el catálogo oficial del SAT.",
+      "status": "shipped",
+      "version": "0.0.283",
+      "shippedAt": "2026-12-08T14:51:41-08:00",
+      "module": "products"
+    },
+    {
+      "id": "20261208-140552-2",
+      "at": "2026-12-08T14:05:52-08:00",
+      "scope": "both",
+      "message": "Cotizaciones y órdenes de venta: si la lista del cliente no tiene precio se toma la siguiente lista (Precio de L3); los productos Sobre pedido se marcan y avisan a Compras, con la lista en Órdenes de Compra.",
+      "status": "shipped",
+      "version": "0.0.283",
+      "shippedAt": "2026-12-08T14:51:41-08:00",
+      "module": "sales-orders"
     }
   ]
 }

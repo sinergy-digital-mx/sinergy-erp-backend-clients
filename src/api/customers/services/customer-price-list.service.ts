@@ -15,6 +15,8 @@ export interface CustomerPriceListView {
   id: string;
   price_list_id: string;
   name: string;
+  /** Orden de la lista (L1, L2…) para tomar el precio de la siguiente si falta. */
+  list_number: number | null;
   is_default: boolean;
   is_active: boolean;
 }
@@ -112,6 +114,7 @@ export class CustomerPriceListService {
       id: row.id,
       price_list_id: row.price_list_id,
       name: row.price_list?.name ?? '',
+      list_number: row.price_list?.list_number ?? null,
       is_default: row.is_default === true,
       is_active: row.price_list?.is_active !== false,
     }));

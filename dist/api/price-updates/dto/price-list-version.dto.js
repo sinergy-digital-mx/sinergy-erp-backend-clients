@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SendPriceListDto = exports.SendRecipientDto = exports.QueryRecipientsDto = exports.ExportPriceListDto = exports.PublishPriceListVersionDto = exports.ApplyMarginsDto = exports.UpdateVersionRowDto = exports.VersionPriceDto = exports.QueryVersionSheetDto = exports.UpdatePriceListVersionDto = exports.CreatePriceListVersionDto = exports.QueryPriceListVersionsDto = exports.VERSION_SHEET_FILTERS = void 0;
+exports.SendPriceListDto = exports.SendRecipientDto = exports.QueryRecipientsDto = exports.ExportPriceListDto = exports.PublishPriceListVersionDto = exports.ApplyMarginsDto = exports.UpdateVersionRowDto = exports.VersionPriceDto = exports.QueryVersionSheetDto = exports.UpdateVersionListDto = exports.AddVersionListDto = exports.UpdatePriceListVersionDto = exports.CreatePriceListVersionDto = exports.QueryPriceListVersionsDto = exports.VERSION_SHEET_FILTERS = void 0;
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 exports.VERSION_SHEET_FILTERS = [
@@ -103,6 +103,52 @@ __decorate([
     (0, class_validator_1.MaxLength)(1000),
     __metadata("design:type", Object)
 ], UpdatePriceListVersionDto.prototype, "notes", void 0);
+class AddVersionListDto {
+    price_list_id;
+    name;
+    margin_percent;
+}
+exports.AddVersionListDto = AddVersionListDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)('all'),
+    __metadata("design:type", String)
+], AddVersionListDto.prototype, "price_list_id", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MinLength)(1),
+    (0, class_validator_1.MaxLength)(255),
+    __metadata("design:type", String)
+], AddVersionListDto.prototype, "name", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Type)(() => Number),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }),
+    (0, class_validator_1.Min)(-100),
+    (0, class_validator_1.Max)(999.99),
+    __metadata("design:type", Object)
+], AddVersionListDto.prototype, "margin_percent", void 0);
+class UpdateVersionListDto {
+    name;
+    margin_percent;
+}
+exports.UpdateVersionListDto = UpdateVersionListDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MinLength)(1),
+    (0, class_validator_1.MaxLength)(255),
+    __metadata("design:type", String)
+], UpdateVersionListDto.prototype, "name", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Type)(() => Number),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }),
+    (0, class_validator_1.Min)(-100),
+    (0, class_validator_1.Max)(999.99),
+    __metadata("design:type", Object)
+], UpdateVersionListDto.prototype, "margin_percent", void 0);
 class QueryVersionSheetDto {
     page;
     limit;

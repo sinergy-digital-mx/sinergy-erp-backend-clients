@@ -1,15 +1,18 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { DataSource, EntityManager } from 'typeorm';
+import { PriceListService } from '../../products/price-list.service';
 import { roundUnitAmount } from '../../../common/utils/unit-amount.util';
 import { loadTenantIepsEnabled } from '../../billing/utils/fiscal-tax-policy.util';
 import {
+  AddVersionListDto,
   ApplyMarginsDto,
   CreatePriceListVersionDto,
   PublishPriceListVersionDto,
   QueryPriceListVersionsDto,
   QueryVersionSheetDto,
   UpdatePriceListVersionDto,
+  UpdateVersionListDto,
   UpdateVersionRowDto,
   VersionPriceDto,
 } from '../dto/price-list-version.dto';
@@ -61,6 +64,8 @@ export interface VersionListView extends PriceListView {
 export interface VersionDetail {
   version: VersionSummary;
   lists: VersionListView[];
+  /** Listas activas que no están en el borrador (para agregarlas desde la hoja). */
+  available_lists: PriceListView[];
   stats: {
     products: number;
     cost_changed: number;
@@ -137,6 +142,7 @@ export class PriceListVersionsService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly data: PriceUpdateDataService,
+    private readonly priceLists: PriceListService,
   ) {}
 
   // ---------------------------------------------------------------------------
@@ -193,6 +199,12 @@ export class PriceListVersionsService {
     const byList = new Map(perList.map((row) => [row.price_list_id, row]));
 
     const stats = await this.sheetStats(versionId);
+    const available =
+      record.status === 'draft'
+        ? (await this.data.loadLists(tenantId, { activeOnly: true })).filter(
+            (list) => !listIds.includes(list.id),
+          )
+        : [];
 
     return {
       version: summary,
@@ -202,6 +214,7 @@ export class PriceListVersionsService {
         price_count: Number(byList.get(list.id)?.price_count ?? 0),
         changed_count: Number(byList.get(list.id)?.changed_count ?? 0),
       })),
+      available_lists: available,
       stats,
     };
   }
@@ -327,6 +340,72 @@ export class PriceListVersionsService {
         [...params, versionId],
       );
     }
+    return this.detail(tenantId, versionId);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Listas del borrador (agregar, nombre y margen)
+  // ---------------------------------------------------------------------------
+
+  /** Agrega una lista activa existente o crea una nueva; entra al borrador como editable. */
+  async addList(tenantId: string, versionId: string, dto: AddVersionListDto): Promise<VersionDetail> {
+    const record = await this.findVersion(tenantId, versionId);
+    this.assertDraft(record);
+
+    let listId: string;
+    if (dto.price_list_id) {
+      const [list] = await this.data.loadLists(tenantId, { ids: [dto.price_list_id] });
+      if (!list || !list.is_active) throw new NotFoundException('La lista no existe o está inactiva.');
+      listId = list.id;
+    } else {
+      const name = dto.name?.trim();
+      if (!name) throw new BadRequestException('Escribe el nombre de la lista.');
+      const created = await this.priceLists.create(
+        { name, margin_percent: dto.margin_percent ?? null },
+        tenantId,
+      );
+      listId = created.id;
+    }
+
+    await this.dataSource.transaction(async (manager) => {
+      const rows: Array<{ price_list_ids: unknown; editable_list_ids: unknown }> = await manager.query(
+        `SELECT price_list_ids, editable_list_ids FROM price_list_versions WHERE id = ? FOR UPDATE`,
+        [versionId],
+      );
+      const ids = jsonIds(rows[0]?.price_list_ids);
+      const editable = jsonIds(rows[0]?.editable_list_ids);
+      if (!ids.includes(listId)) ids.push(listId);
+      if (!editable.includes(listId)) editable.push(listId);
+      await manager.query(
+        `UPDATE price_list_versions SET price_list_ids = ?, editable_list_ids = ?, updated_at = NOW() WHERE id = ?`,
+        [JSON.stringify(ids), JSON.stringify(editable), versionId],
+      );
+      // Si la lista ya tenía precios en uso, entran al borrador como punto de partida.
+      await this.seedItems(manager, tenantId, versionId, [listId]);
+    });
+    return this.detail(tenantId, versionId);
+  }
+
+  /** Cambia nombre o margen; se guarda en la lista de precios (aplica a esta y a las siguientes versiones). */
+  async updateList(
+    tenantId: string,
+    versionId: string,
+    listId: string,
+    dto: UpdateVersionListDto,
+  ): Promise<VersionDetail> {
+    const record = await this.findVersion(tenantId, versionId);
+    this.assertDraft(record);
+    if (!jsonIds(record.price_list_ids).includes(listId)) {
+      throw new NotFoundException('La lista no está en este borrador.');
+    }
+    const changes: { name?: string; margin_percent?: number | null } = {};
+    if (dto.name !== undefined) {
+      const name = dto.name.trim();
+      if (!name) throw new BadRequestException('El nombre no puede ir vacío.');
+      changes.name = name;
+    }
+    if (dto.margin_percent !== undefined) changes.margin_percent = dto.margin_percent;
+    if (Object.keys(changes).length) await this.priceLists.update(listId, changes, tenantId);
     return this.detail(tenantId, versionId);
   }
 

@@ -17,6 +17,7 @@ exports.defaultVersionName = defaultVersionName;
 const common_1 = require("@nestjs/common");
 const crypto_1 = require("crypto");
 const typeorm_1 = require("typeorm");
+const price_list_service_1 = require("../../products/price-list.service");
 const unit_amount_util_1 = require("../../../common/utils/unit-amount.util");
 const fiscal_tax_policy_util_1 = require("../../billing/utils/fiscal-tax-policy.util");
 const price_update_util_1 = require("../utils/price-update.util");
@@ -26,9 +27,11 @@ const CHUNK = 400;
 let PriceListVersionsService = class PriceListVersionsService {
     dataSource;
     data;
-    constructor(dataSource, data) {
+    priceLists;
+    constructor(dataSource, data, priceLists) {
         this.dataSource = dataSource;
         this.data = data;
+        this.priceLists = priceLists;
     }
     async list(tenantId, query) {
         const params = [tenantId];
@@ -65,6 +68,9 @@ let PriceListVersionsService = class PriceListVersionsService {
        GROUP BY price_list_id`, [versionId]));
         const byList = new Map(perList.map((row) => [row.price_list_id, row]));
         const stats = await this.sheetStats(versionId);
+        const available = record.status === 'draft'
+            ? (await this.data.loadLists(tenantId, { activeOnly: true })).filter((list) => !listIds.includes(list.id))
+            : [];
         return {
             version: summary,
             lists: lists.map((list) => ({
@@ -73,6 +79,7 @@ let PriceListVersionsService = class PriceListVersionsService {
                 price_count: Number(byList.get(list.id)?.price_count ?? 0),
                 changed_count: Number(byList.get(list.id)?.changed_count ?? 0),
             })),
+            available_lists: available,
             stats,
         };
     }
@@ -158,6 +165,55 @@ let PriceListVersionsService = class PriceListVersionsService {
         if (sets.length) {
             await this.dataSource.query(`UPDATE price_list_versions SET ${sets.join(', ')}, updated_at = NOW() WHERE id = ?`, [...params, versionId]);
         }
+        return this.detail(tenantId, versionId);
+    }
+    async addList(tenantId, versionId, dto) {
+        const record = await this.findVersion(tenantId, versionId);
+        this.assertDraft(record);
+        let listId;
+        if (dto.price_list_id) {
+            const [list] = await this.data.loadLists(tenantId, { ids: [dto.price_list_id] });
+            if (!list || !list.is_active)
+                throw new common_1.NotFoundException('La lista no existe o está inactiva.');
+            listId = list.id;
+        }
+        else {
+            const name = dto.name?.trim();
+            if (!name)
+                throw new common_1.BadRequestException('Escribe el nombre de la lista.');
+            const created = await this.priceLists.create({ name, margin_percent: dto.margin_percent ?? null }, tenantId);
+            listId = created.id;
+        }
+        await this.dataSource.transaction(async (manager) => {
+            const rows = await manager.query(`SELECT price_list_ids, editable_list_ids FROM price_list_versions WHERE id = ? FOR UPDATE`, [versionId]);
+            const ids = jsonIds(rows[0]?.price_list_ids);
+            const editable = jsonIds(rows[0]?.editable_list_ids);
+            if (!ids.includes(listId))
+                ids.push(listId);
+            if (!editable.includes(listId))
+                editable.push(listId);
+            await manager.query(`UPDATE price_list_versions SET price_list_ids = ?, editable_list_ids = ?, updated_at = NOW() WHERE id = ?`, [JSON.stringify(ids), JSON.stringify(editable), versionId]);
+            await this.seedItems(manager, tenantId, versionId, [listId]);
+        });
+        return this.detail(tenantId, versionId);
+    }
+    async updateList(tenantId, versionId, listId, dto) {
+        const record = await this.findVersion(tenantId, versionId);
+        this.assertDraft(record);
+        if (!jsonIds(record.price_list_ids).includes(listId)) {
+            throw new common_1.NotFoundException('La lista no está en este borrador.');
+        }
+        const changes = {};
+        if (dto.name !== undefined) {
+            const name = dto.name.trim();
+            if (!name)
+                throw new common_1.BadRequestException('El nombre no puede ir vacío.');
+            changes.name = name;
+        }
+        if (dto.margin_percent !== undefined)
+            changes.margin_percent = dto.margin_percent;
+        if (Object.keys(changes).length)
+            await this.priceLists.update(listId, changes, tenantId);
         return this.detail(tenantId, versionId);
     }
     async discard(tenantId, versionId) {
@@ -658,7 +714,8 @@ exports.PriceListVersionsService = PriceListVersionsService;
 exports.PriceListVersionsService = PriceListVersionsService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [typeorm_1.DataSource,
-        price_update_data_service_1.PriceUpdateDataService])
+        price_update_data_service_1.PriceUpdateDataService,
+        price_list_service_1.PriceListService])
 ], PriceListVersionsService);
 function jsonIds(value) {
     if (Array.isArray(value))

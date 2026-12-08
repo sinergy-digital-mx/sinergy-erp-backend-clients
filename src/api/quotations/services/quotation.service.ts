@@ -34,6 +34,7 @@ import {
   loadFiscalTaxPolicy,
 } from '../../billing/utils/fiscal-tax-policy.util';
 import { QuotationFolioService } from './quotation-folio.service';
+import { RealtimeGateway } from '../../realtime/realtime.gateway';
 import { QuotationPdfService } from './quotation-pdf.service';
 import { QuotationDocumentsService } from './quotation-documents.service';
 import { QuotationAdvanceInvoiceService } from './quotation-advance-invoice.service';
@@ -106,6 +107,7 @@ export class QuotationService {
     @InjectRepository(Warehouse)
     private readonly warehouseRepo: Repository<Warehouse>,
     private readonly folioService: QuotationFolioService,
+    private readonly realtime: RealtimeGateway,
     private readonly dataSource: DataSource,
     @Inject(forwardRef(() => PosShiftsService))
     private readonly posShiftsService: PosShiftsService,
@@ -244,6 +246,7 @@ export class QuotationService {
         }
       }
 
+      void this.notifySpecialOrders(saved.id, tenantId);
       return this.findOne(saved.id, tenantId);
     } catch (err) {
       if (!committed) await qr.rollbackTransaction();
@@ -342,6 +345,7 @@ export class QuotationService {
         },
       );
 
+      void this.notifySpecialOrders(id, tenantId);
       return this.findOne(id, tenantId);
     } catch (err) {
       await qr.rollbackTransaction();
@@ -591,6 +595,31 @@ export class QuotationService {
         pos_user_code: user.pos_user_code,
       })),
     };
+  }
+
+  /**
+   * VEN-01: si la cotización trae productos Sobre pedido, avisa en vivo a la organización
+   * (el frontend lo muestra a quien tiene acceso a Compras). Nunca rompe el guardado.
+   */
+  private async notifySpecialOrders(quotationId: string, tenantId: string): Promise<void> {
+    try {
+      const rows: Array<{ folio: string; name: string }> = await this.dataSource.query(
+        `SELECT q.folio, p.name
+         FROM inv_s_quotations q
+         INNER JOIN inv_s_quotation_details d ON d.quotation_id = q.id
+         INNER JOIN products p ON p.id = d.product_id AND p.is_special_order = 1
+         WHERE q.id = ? AND q.tenant_id = ? AND q.general_status = 'Creada'`,
+        [quotationId, tenantId],
+      );
+      if (!rows.length) return;
+      this.realtime.emitToTenant(tenantId, 'special-order:quoted', {
+        quotation_id: quotationId,
+        folio: rows[0].folio,
+        products: [...new Set(rows.map((row) => row.name))],
+      });
+    } catch (err) {
+      this.logger.warn(`[Sobre pedido] No se pudo avisar a Compras: ${String(err)}`);
+    }
   }
 
   async findOne(

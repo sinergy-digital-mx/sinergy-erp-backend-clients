@@ -21,6 +21,7 @@ const purchase_order_documents_service_1 = require("../services/purchase-order-d
 const purchase_order_export_service_1 = require("../services/purchase-order-export.service");
 const purchase_order_movements_service_1 = require("../services/purchase-order-movements.service");
 const purchase_order_locations_service_1 = require("../services/purchase-order-locations.service");
+const special_order_lines_service_1 = require("../services/special-order-lines.service");
 const dto_1 = require("../dto");
 const purchase_order_real_cost_permission_1 = require("../constants/purchase-order-real-cost-permission");
 const hide_inventory_cost_columns_interceptor_1 = require("../interceptors/hide-inventory-cost-columns.interceptor");
@@ -33,12 +34,14 @@ let PurchaseOrderController = class PurchaseOrderController {
     exportService;
     movementsService;
     locationsService;
-    constructor(purchaseOrderService, documentsService, exportService, movementsService, locationsService) {
+    specialOrderLines;
+    constructor(purchaseOrderService, documentsService, exportService, movementsService, locationsService, specialOrderLines) {
         this.purchaseOrderService = purchaseOrderService;
         this.documentsService = documentsService;
         this.exportService = exportService;
         this.movementsService = movementsService;
         this.locationsService = locationsService;
+        this.specialOrderLines = specialOrderLines;
     }
     async create(dto, req) {
         const tenantId = req.user.tenant_id;
@@ -49,6 +52,9 @@ let PurchaseOrderController = class PurchaseOrderController {
         const tenantId = req.user.tenant_id;
         const includeStats = (0, jwt_permission_util_1.userHasJwtPermission)(req.user, 'purchase_orders', 'ViewStats');
         return this.purchaseOrderService.findAll(tenantId, filters, { includeStats });
+    }
+    async specialOrders(req) {
+        return this.specialOrderLines.pending(req.user.tenant_id);
     }
     async exportHeadersExcel(filters, req, res) {
         const buffer = await this.exportService.exportHeaders(req.user.tenant_id, filters);
@@ -235,6 +241,13 @@ __decorate([
     __metadata("design:paramtypes", [dto_1.QueryPurchaseOrderDto, Object]),
     __metadata("design:returntype", Promise)
 ], PurchaseOrderController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Get)('special-orders'),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], PurchaseOrderController.prototype, "specialOrders", null);
 __decorate([
     (0, common_1.Get)('export/excel/headers'),
     __param(0, (0, common_1.Query)()),
@@ -473,6 +486,7 @@ exports.PurchaseOrderController = PurchaseOrderController = __decorate([
         purchase_order_documents_service_1.PurchaseOrderDocumentsService,
         purchase_order_export_service_1.PurchaseOrderExportService,
         purchase_order_movements_service_1.PurchaseOrderMovementsService,
-        purchase_order_locations_service_1.PurchaseOrderLocationsService])
+        purchase_order_locations_service_1.PurchaseOrderLocationsService,
+        special_order_lines_service_1.SpecialOrderLinesService])
 ], PurchaseOrderController);
 //# sourceMappingURL=purchase-order.controller.js.map

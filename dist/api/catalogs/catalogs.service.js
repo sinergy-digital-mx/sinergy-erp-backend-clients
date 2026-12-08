@@ -22,6 +22,27 @@ let CatalogsService = class CatalogsService {
     constructor(catalogRepo) {
         this.catalogRepo = catalogRepo;
     }
+    async searchSatProductKeys(raw) {
+        const query = raw.trim();
+        if (query.length < 2)
+            return [];
+        const digits = /^\d+$/.test(query);
+        const like = `%${query.replace(/[%_\\]/g, (char) => `\\${char}`)}%`;
+        const rows = await this.catalogRepo.manager.query(digits
+            ? `SELECT code, description, similar_words FROM sat_product_keys
+             WHERE code LIKE ? AND (valid_to IS NULL OR valid_to >= CURDATE())
+             ORDER BY code LIMIT 30`
+            : `SELECT code, description, similar_words FROM sat_product_keys
+             WHERE (description LIKE ? OR similar_words LIKE ?) AND (valid_to IS NULL OR valid_to >= CURDATE())
+             ORDER BY (description LIKE ?) DESC, CHAR_LENGTH(description), code LIMIT 30`, digits ? [`${query}%`] : [like, like, `${query}%`]);
+        return rows;
+    }
+    async getSatProductKey(code) {
+        const rows = await this.catalogRepo.manager.query(`SELECT code, description, similar_words, valid_to FROM sat_product_keys WHERE code = ? LIMIT 1`, [code.trim()]);
+        if (!rows.length)
+            throw new common_1.NotFoundException(`La clave SAT ${code} no existe en el catálogo del SAT.`);
+        return rows[0];
+    }
     async findByType(catalogType) {
         return this.catalogRepo.find({
             where: { catalog_type: catalogType, is_active: true },
