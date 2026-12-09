@@ -7,6 +7,7 @@ import { ContractDownpaymentPayment } from '../../entities/contracts/contract-do
 import { PaymentDocument } from '../../entities/contracts/payment-document.entity';
 import { ContractsService } from './contracts.service';
 import { ContractMonthlyIncomeService } from './contract-monthly-income.service';
+import { ContractHoaMonthlyService } from './contract-hoa-monthly.service';
 import { ContractsController } from './contracts.controller';
 import { ContractsExportService } from './contracts-export.service';
 import { ContractPdfService } from './contract-pdf.service';
@@ -38,6 +39,7 @@ import { DownpaymentPaymentsModule } from './contract-downpayment-payments/downp
   providers: [
     ContractsService,
     ContractMonthlyIncomeService,
+    ContractHoaMonthlyService,
     ContractsExportService,
     ContractPdfService,
     ContractDocumentsService,

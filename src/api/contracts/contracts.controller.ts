@@ -17,6 +17,7 @@ import { RequirePermissions } from '../rbac/decorators/require-permissions.decor
 import { TenantContextService } from '../rbac/services/tenant-context.service';
 import { ContractsService } from './contracts.service';
 import { ContractMonthlyIncomeService } from './contract-monthly-income.service';
+import { ContractHoaMonthlyService } from './contract-hoa-monthly.service';
 import { ContractsExportService } from './contracts-export.service';
 import { ContractPdfService } from './contract-pdf.service';
 import { CreateContractDto } from './dto/create-contract.dto';
@@ -31,6 +32,7 @@ export class ContractsController {
   constructor(
     private contractsService: ContractsService,
     private monthlyIncomeService: ContractMonthlyIncomeService,
+    private hoaMonthlyService: ContractHoaMonthlyService,
     private contractsExportService: ContractsExportService,
     private contractPdfService: ContractPdfService,
     private tenantContext: TenantContextService,
@@ -82,6 +84,17 @@ export class ContractsController {
       throw new Error('Tenant context is required');
     }
     return this.monthlyIncomeService.getMonthlyIncome(tenantId, query);
+  }
+
+  /** Corte mensual de cuotas de mantenimiento (HOA): esperado, cobrado, atraso y lo que entró. */
+  @Get('hoa-monthly')
+  @RequirePermissions({ entityType: 'Contract', action: 'Read' })
+  async getHoaMonthly(@Query() query: QueryMonthlyIncomeDto) {
+    const tenantId = this.tenantContext.getCurrentTenantId();
+    if (!tenantId) {
+      throw new Error('Tenant context is required');
+    }
+    return this.hoaMonthlyService.getHoaMonthly(tenantId, query);
   }
 
   @Get('by-number/:contractNumber')
