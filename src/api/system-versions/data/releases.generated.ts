@@ -9,68 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.215:0.0.215-1795824835855",
-    "version": "0.0.215",
-    "buildId": "0.0.215-1795824835855",
-    "channel": "full",
-    "title": "Versión 0.0.215",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En el detalle de la orden, el bloque de totales ya no muestra el texto de la moneda.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "En flota se quitaron remolque, número de serie y año; carta porte se ve como CP y la sucursal muestra su nombre con el prefijo de la razón social.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el detalle de la orden, el bloque de fechas ya no lleva título y las filas quedan más compactas.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "En pantallas anchas el detalle de la orden deja de crecer y la tabla de productos se queda en un ancho fijo para seguir las filas.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-11-28T00:13:55.855Z"
-  },
-  {
-    "releaseKey": "full:0.0.216:0.0.216-1795827719619",
-    "version": "0.0.216",
-    "buildId": "0.0.216-1795827719619",
-    "channel": "full",
-    "title": "Versión 0.0.216",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En el detalle, el anticipo muestra el monto y los pasos en una línea vertical, no en cuatro cuadros.",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el detalle, los botones del lateral quedan pegados al fondo y el conteo de la pestaña activa va en azul.",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones"
-      },
-      {
-        "scope": "frontend",
-        "message": "En cotizaciones el vendedor se muestra sin el código.",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-11-28T01:01:59.619Z"
-  },
-  {
     "releaseKey": "full:0.0.217:0.0.217-1795837458042",
     "version": "0.0.217",
     "buildId": "0.0.217-1795837458042",
@@ -4313,5 +4251,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-09T19:10:13.387Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.333:0.0.333-1796844537117",
+    "version": "0.0.333",
+    "buildId": "0.0.333-1796844537117",
+    "channel": "frontend",
+    "title": "Versión 0.0.333",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Mesa de Control: el almacén Frío/Seco ve solo tarjetas por tarima con lo que va (checklist y Listo); sin filtros ni mapa.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-09T19:28:57.117Z"
+  },
+  {
+    "releaseKey": "backend:0.0.302:0.0.302-backend-1796844570402",
+    "version": "0.0.302",
+    "buildId": "0.0.302-backend-1796844570402",
+    "channel": "backend",
+    "title": "Versión 0.0.302",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-09T19:29:30.402Z"
   }
 ];

@@ -5594,6 +5594,16 @@
       "version": "0.0.301",
       "shippedAt": "2026-12-09T11:10:33-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261209-112633",
+      "at": "2026-12-09T11:26:33-08:00",
+      "scope": "frontend",
+      "message": "Mesa de Control: el almacén Frío/Seco ve solo tarjetas por tarima con lo que va (checklist y Listo); sin filtros ni mapa.",
+      "status": "shipped",
+      "version": "0.0.302",
+      "shippedAt": "2026-12-09T11:29:50-08:00",
+      "module": "sales-orders"
     }
   ]
 }
