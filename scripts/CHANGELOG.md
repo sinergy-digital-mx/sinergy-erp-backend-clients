@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.297 · 9 dic
+
+- Órdenes de venta · Planificador: el envío con unidad y chofer crea el viaje en Viajes con sus órdenes; columnas de día con ancho ajustable. Una unidad o chofer puede tener varios viajes Creado; solo uno En ruta.
+- Productos · Actualización de precio: clic en el producto abre su configuración; las celdas sin precio muestran el precio actual del catálogo.
+
 #### Versión 0.0.296 · 9 dic
 
 - Plataforma · Menú: Almacén agrupa Existencias, Mermas y Mesa de Control; Planificador pasa a Logística.

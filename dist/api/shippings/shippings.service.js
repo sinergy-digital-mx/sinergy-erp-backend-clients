@@ -100,7 +100,6 @@ let ShippingsService = class ShippingsService {
         await qr.connect();
         await qr.startTransaction();
         try {
-            await this.assertTruckAvailable(qr.manager, tenantId, truck);
             const folio = await (0, shipping_folio_util_1.nextShippingFolio)((sql, params) => qr.manager.query(sql, params), tenantId, String(dto.shipping_date));
             const shipping = qr.manager.create(shipping_entity_1.Shipping, {
                 tenant_id: tenantId,
@@ -469,6 +468,144 @@ let ShippingsService = class ShippingsService {
             await qr.release();
         }
     }
+    async createPlanned(input, tenantId, userId) {
+        const truck = await this.getActiveTruck(input.truck_id, tenantId);
+        const driver = await this.getDriver(input.driver_id, tenantId);
+        const branchId = input.billing_branch_id || (await this.defaultBranchId(tenantId));
+        const origin = await this.getRouteOriginFromBranch(branchId, tenantId);
+        return this.dataSource.transaction(async (manager) => {
+            const folio = await (0, shipping_folio_util_1.nextShippingFolio)((sql, params) => manager.query(sql, params), tenantId, String(input.shipping_date));
+            const saved = await manager.save(manager.create(shipping_entity_1.Shipping, {
+                tenant_id: tenantId,
+                folio,
+                shipping_date: input.shipping_date,
+                created_by: userId,
+                driver_id: driver.id,
+                truck_id: truck.id,
+                origin_billing_branch_id: origin.billing_branch_id,
+                origin_warehouse_id: null,
+                status: 'Creado',
+                cargo_kind: 'order_delivery',
+                distance_km: null,
+                notes: input.notes ?? null,
+            }));
+            return saved.id;
+        });
+    }
+    async setPlannedDate(id, date, tenantId) {
+        const current = await this.shippingRepo.findOne({ where: { id, tenant_id: tenantId } });
+        if (!current)
+            return;
+        if (current.status !== 'Creado') {
+            throw new common_1.BadRequestException('El viaje ya inició; no se puede cambiar su fecha.');
+        }
+        await this.shippingRepo.update({ id, tenant_id: tenantId }, { shipping_date: date });
+    }
+    async syncPlannedStops(id, orderIds, tenantId) {
+        const shipping = await this.findOne(id, tenantId);
+        if (shipping.status !== 'Creado')
+            return;
+        const origin = await this.getRouteOriginFromShipping(shipping, tenantId);
+        const existing = shipping.stops || [];
+        const wanted = new Set(orderIds);
+        const keep = existing.filter((stop) => wanted.has(stop.sales_order_id) ||
+            !!stop.delivery_status ||
+            (0, sales_order_desk_status_1.isOnTruckStatus)(stop.sales_order?.general_status));
+        const remove = existing.filter((stop) => !keep.includes(stop));
+        const have = new Set(existing.map((stop) => stop.sales_order_id));
+        const toAdd = orderIds.filter((orderId) => !have.has(orderId));
+        if (toAdd.length) {
+            const elsewhere = await this.stopRepo.find({
+                where: { sales_order_id: (0, typeorm_2.In)(toAdd), tenant_id: tenantId },
+                relations: ['shipping', 'sales_order'],
+            });
+            const taken = elsewhere.find((stop) => stop.shipping_id !== id && stop.shipping?.status !== 'Cancelado');
+            if (taken) {
+                throw new common_1.BadRequestException(`La orden ${taken.sales_order?.folio ?? taken.sales_order_id} ya va en otro viaje (${taken.shipping?.folio ?? ''}).`);
+            }
+        }
+        const added = toAdd.length
+            ? await this.resolveStops(toAdd.map((orderId, index) => ({ sales_order_id: orderId, stop_sequence: index + 1 })), origin, tenantId)
+            : [];
+        const rank = (orderId) => {
+            const index = orderIds.indexOf(orderId);
+            return index === -1 ? orderIds.length + 1 : index;
+        };
+        const all = [
+            ...keep.map((stop) => ({
+                sales_order: stop.sales_order,
+                stop_sequence: 0,
+                customer_address_id: stop.customer_address_id,
+                location_status: stop.location_status,
+                delivery_latitude: stop.delivery_latitude ? Number(stop.delivery_latitude) : null,
+                delivery_longitude: stop.delivery_longitude ? Number(stop.delivery_longitude) : null,
+                address_summary: null,
+                customer_name: null,
+                customer_id: stop.sales_order?.customer_id ?? null,
+                address_type: null,
+                customer_addresses: [],
+            })),
+            ...added,
+        ]
+            .sort((a, b) => rank(a.sales_order.id) - rank(b.sales_order.id))
+            .map((stop, index) => ({ ...stop, stop_sequence: index + 1 }));
+        const distances = this.buildStopDistances(origin, all);
+        const keepIds = new Map(keep.map((stop) => [stop.sales_order_id, stop.id]));
+        await this.dataSource.transaction(async (manager) => {
+            if (remove.length) {
+                await manager.delete(shipping_stop_entity_1.ShippingStop, { id: (0, typeorm_2.In)(remove.map((stop) => stop.id)) });
+            }
+            for (const stop of all) {
+                const dist = distances.byOrderId.get(stop.sales_order.id) ?? null;
+                const stopId = keepIds.get(stop.sales_order.id);
+                if (stopId) {
+                    await manager.update(shipping_stop_entity_1.ShippingStop, { id: stopId }, { stop_sequence: stop.stop_sequence, distance_from_previous_km: dist });
+                }
+                else {
+                    await manager.save(manager.create(shipping_stop_entity_1.ShippingStop, {
+                        tenant_id: tenantId,
+                        shipping_id: id,
+                        sales_order_id: stop.sales_order.id,
+                        stop_sequence: stop.stop_sequence,
+                        customer_address_id: stop.customer_address_id,
+                        location_status: stop.location_status,
+                        delivery_latitude: stop.delivery_latitude,
+                        delivery_longitude: stop.delivery_longitude,
+                        distance_from_previous_km: dist,
+                    }));
+                }
+            }
+            await manager.update(shipping_entity_1.Shipping, { id }, {
+                distance_km: all.length ? distances.totalKm : null,
+                cargo_kind: (0, shipping_cargo_util_1.resolveCargoKind)(all.length, shipping.transfer_links?.length ?? 0),
+            });
+        });
+    }
+    async markPlannedStopLoaded(id, salesOrderId, tenantId) {
+        const stop = await this.stopRepo.findOne({
+            where: { shipping_id: id, sales_order_id: salesOrderId, tenant_id: tenantId },
+            relations: ['sales_order'],
+        });
+        if (!stop?.sales_order)
+            return false;
+        await this.dataSource.transaction(async (manager) => {
+            await manager.update(sales_order_entity_1.SalesOrder, { id: salesOrderId, tenant_id: tenantId }, { general_status: (0, sales_order_desk_status_1.statusWhenLoaded)(stop.sales_order) });
+            await manager.query(`UPDATE control_desk_jobs SET position_id = NULL, stored_at = NULL WHERE tenant_id = ? AND sales_order_id = ?`, [tenantId, salesOrderId]);
+        });
+        return true;
+    }
+    async hasLoadedStops(id, tenantId) {
+        const shipping = await this.findOne(id, tenantId);
+        return (shipping.stops || []).some((stop) => !!stop.delivery_status || (0, sales_order_desk_status_1.isOnTruckStatus)(stop.sales_order?.general_status));
+    }
+    async defaultBranchId(tenantId) {
+        const rows = await this.dataSource.query(`SELECT bb.id FROM billing_branches bb
+         JOIN fiscal_configurations fc ON fc.id = bb.fiscal_configuration_id
+        WHERE fc.tenant_id = ? ORDER BY bb.created_at LIMIT 1`, [tenantId]);
+        if (!rows.length)
+            throw new common_1.BadRequestException('Configura una sucursal para crear viajes.');
+        return rows[0].id;
+    }
     async addTransfers(id, dto, tenantId) {
         const shipping = await this.findOne(id, tenantId);
         if (shipping.status !== 'Creado') {
@@ -635,8 +772,8 @@ let ShippingsService = class ShippingsService {
         await qr.connect();
         await qr.startTransaction();
         try {
-            if (truck.id !== current.truck_id) {
-                await this.assertTruckAvailable(qr.manager, tenantId, truck, current.id);
+            if (current.status === 'En Ruta') {
+                await this.assertCrewNotInRoute(qr.manager, tenantId, truck, driver.id, current.id);
             }
             const patch = {
                 driver_id: driver.id,
@@ -674,6 +811,15 @@ let ShippingsService = class ShippingsService {
         await qr.connect();
         await qr.startTransaction();
         try {
+            if (next === 'En Ruta') {
+                const pending = (shipping.stops || []).filter((stop) => stop.sales_order && !(0, sales_order_desk_status_1.isOnTruckStatus)(stop.sales_order.general_status));
+                if (pending.length) {
+                    const folios = pending.map((stop) => stop.sales_order?.folio).filter(Boolean).join(', ');
+                    throw new common_1.BadRequestException(`Faltan órdenes por cargar en la unidad: ${folios}. Cárgalas en Mesa de Control o quítalas del viaje.`);
+                }
+                const truck = await this.getActiveTruck(shipping.truck_id, tenantId);
+                await this.assertCrewNotInRoute(qr.manager, tenantId, truck, shipping.driver_id, shipping.id);
+            }
             if (next === 'Completado') {
                 const reported = (shipping.stops || []).some((stop) => !!stop.delivery_status);
                 if (reported && !shipping.returned_at) {
@@ -690,12 +836,15 @@ let ShippingsService = class ShippingsService {
             }
             await qr.manager.update(shipping_entity_1.Shipping, { id: shipping.id }, { status: next, edited_by: userId });
             if (next === 'Cancelado') {
+                await qr.manager.query(`UPDATE planner_shipments SET shipping_id = NULL, updated_at = NOW() WHERE tenant_id = ? AND shipping_id = ?`, [tenantId, shipping.id]);
                 const stops = shipping.stops || [];
                 for (const stop of stops) {
                     const order = await qr.manager.findOne(sales_order_entity_1.SalesOrder, {
                         where: { id: stop.sales_order_id, tenant_id: tenantId },
                     });
                     if (!order)
+                        continue;
+                    if (!(0, sales_order_desk_status_1.isOnTruckStatus)(order.general_status))
                         continue;
                     const restoreStatus = order.corroborated_at || order.requires_selection_assembly
                         ? sales_order_desk_status_1.SALES_ORDER_STATUS_READY_TO_SHIP
@@ -1326,23 +1475,25 @@ ${note}` : note });
         }
         throw new common_1.BadRequestException('El envío no tiene sucursal de origen');
     }
-    async assertTruckAvailable(manager, tenantId, truck, exceptShippingId) {
-        const busyQuery = manager
+    async assertCrewNotInRoute(manager, tenantId, truck, driverId, exceptShippingId) {
+        const busy = await manager
             .createQueryBuilder(shipping_entity_1.Shipping, 'shipping')
             .setLock('pessimistic_write')
             .where('shipping.tenant_id = :tenantId', { tenantId })
-            .andWhere('shipping.truck_id = :truckId', { truckId: truck.id })
-            .andWhere('shipping.status IN (:...statuses)', {
-            statuses: [...shipping_entity_1.ACTIVE_SHIPPING_STATUSES],
-        });
-        if (exceptShippingId) {
-            busyQuery.andWhere('shipping.id != :exceptShippingId', { exceptShippingId });
-        }
-        const busy = await busyQuery.getOne();
-        if (busy) {
+            .andWhere('shipping.status = :status', { status: 'En Ruta' })
+            .andWhere('(shipping.truck_id = :truckId OR shipping.driver_id = :driverId)', {
+            truckId: truck.id,
+            driverId,
+        })
+            .andWhere(exceptShippingId ? 'shipping.id != :exceptShippingId' : '1=1', { exceptShippingId })
+            .getOne();
+        if (!busy)
+            return;
+        if (busy.truck_id === truck.id) {
             const label = [truck.name, truck.placa].filter(Boolean).join(' · ');
-            throw new common_1.ConflictException(`La unidad ${label} ya está en un envío activo. Complétalo o cancélalo para volver a usarla.`);
+            throw new common_1.ConflictException(`La unidad ${label} ya va en ruta (${busy.folio ?? 'otro viaje'}). Ciérralo para iniciar este.`);
         }
+        throw new common_1.ConflictException(`El chofer ya va en ruta (${busy.folio ?? 'otro viaje'}). Ciérralo para iniciar este.`);
     }
     async getActiveTruck(id, tenantId) {
         const truck = await this.truckRepo.findOne({

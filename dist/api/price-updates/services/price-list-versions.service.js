@@ -585,6 +585,19 @@ let PriceListVersionsService = class PriceListVersionsService {
         const items = (await this.dataSource.query(`SELECT product_id, price_list_id, product_uom_id, price, previous_price
        FROM price_list_version_items
        WHERE version_id = ? AND product_id IN (?)`, [versionId, ids]));
+        const current = (await this.dataSource.query(`SELECT product_id, price_list_id, product_uom_id, price
+       FROM product_prices
+       WHERE product_id IN (?)`, [ids]));
+        const currentByProduct = new Map();
+        for (const item of current) {
+            const list = currentByProduct.get(item.product_id) ?? [];
+            list.push({
+                price_list_id: item.price_list_id,
+                product_uom_id: item.product_uom_id,
+                price: Number(item.price),
+            });
+            currentByProduct.set(item.product_id, list);
+        }
         const byProduct = new Map();
         for (const item of items) {
             const list = byProduct.get(item.product_id) ?? [];
@@ -613,6 +626,7 @@ let PriceListVersionsService = class PriceListVersionsService {
                 average_cost: average,
                 average_is_manual: isTrue(row.average_is_manual),
                 previous_average_cost: previous,
+                current_prices: currentByProduct.get(row.id) ?? [],
                 cost_change_pct: average != null && previous != null && previous > 0
                     ? Number((((average - previous) / previous) * 100).toFixed(2))
                     : null,

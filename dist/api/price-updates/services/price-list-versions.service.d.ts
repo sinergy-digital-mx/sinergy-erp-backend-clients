@@ -55,6 +55,11 @@ export interface VersionPriceView {
     price: number;
     previous_price: number | null;
 }
+interface CurrentPriceView {
+    price_list_id: string;
+    product_uom_id: string;
+    price: number;
+}
 export interface VersionRowView {
     id: string;
     sku: string;
@@ -67,6 +72,7 @@ export interface VersionRowView {
     average_cost: number | null;
     average_is_manual: boolean;
     previous_average_cost: number | null;
+    current_prices?: CurrentPriceView[];
     cost_change_pct: number | null;
     purchase_1: {
         folio: string;

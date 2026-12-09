@@ -15,15 +15,18 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("typeorm");
 const control_desk_settings_service_1 = require("../realtime/control-desk-settings.service");
 const realtime_gateway_1 = require("../realtime/realtime.gateway");
+const shippings_service_1 = require("../shippings/shippings.service");
 const planner_week_util_1 = require("./planner-week.util");
 let PlannerService = class PlannerService {
     dataSource;
     settings;
     realtime;
-    constructor(dataSource, settings, realtime) {
+    shippings;
+    constructor(dataSource, settings, realtime, shippings) {
         this.dataSource = dataSource;
         this.settings = settings;
         this.realtime = realtime;
+        this.shippings = shippings;
     }
     async getWeek(tenantId, from, billingBranchId) {
         const anchor = this.anchorDate(from);
@@ -40,7 +43,19 @@ let PlannerService = class PlannerService {
         const { planner_shipments } = await this.settings.get(tenantId);
         bucket.shipments_enabled = planner_shipments;
         if (planner_shipments) {
-            const shipments = await this.listShipments(this.dataSource.manager, tenantId, days[0], days[6], branch);
+            let shipments = await this.listShipments(this.dataSource.manager, tenantId, days[0], days[6], branch);
+            const missing = shipments.filter((item) => !item.shipping_id && item.truck_id && item.driver_id);
+            if (missing.length) {
+                for (const item of missing) {
+                    const [row] = await this.dataSource.query(`SELECT created_by FROM planner_shipments WHERE id = ? AND tenant_id = ?`, [item.id, tenantId]);
+                    try {
+                        await this.ensureShipping(tenantId, row?.created_by ?? null, item.id);
+                    }
+                    catch {
+                    }
+                }
+                shipments = await this.listShipments(this.dataSource.manager, tenantId, days[0], days[6], branch);
+            }
             for (const day of bucket.days) {
                 day.shipments = shipments.filter((item) => item.planned_date === day.date);
             }
@@ -71,17 +86,46 @@ let PlannerService = class PlannerService {
             Number(next) || 0,
             userId,
         ]);
+        await this.ensureShipping(tenantId, userId, id);
         this.notify(tenantId);
         return this.getShipmentOrFail(this.dataSource.manager, tenantId, id);
     }
-    async updateShipment(tenantId, id, dto) {
+    async ensureShipping(tenantId, userId, plannerShipmentId) {
+        let shipment = await this.getShipmentOrFail(this.dataSource.manager, tenantId, plannerShipmentId);
+        if (!shipment.shipping_id) {
+            if (!shipment.truck_id || !shipment.driver_id || !userId)
+                return;
+            const shippingId = await this.shippings.createPlanned({
+                shipping_date: shipment.planned_date,
+                truck_id: shipment.truck_id,
+                driver_id: shipment.driver_id,
+                billing_branch_id: shipment.billing_branch_id,
+                notes: shipment.name ? `Envío planeado: ${shipment.name}` : null,
+            }, tenantId, userId);
+            await this.dataSource.query(`UPDATE planner_shipments SET shipping_id = ?, updated_at = NOW() WHERE id = ? AND tenant_id = ?`, [shippingId, plannerShipmentId, tenantId]);
+            shipment = { ...shipment, shipping_id: shippingId };
+        }
+        const rows = await this.dataSource.query(`SELECT sales_order_id FROM planner_placements WHERE tenant_id = ? AND planner_shipment_id = ? ORDER BY sort_order, created_at`, [tenantId, plannerShipmentId]);
+        await this.shippings.syncPlannedStops(shipment.shipping_id, rows.map((row) => row.sales_order_id), tenantId);
+    }
+    async updateShipment(tenantId, id, dto, userId = null) {
         const current = await this.getShipmentOrFail(this.dataSource.manager, tenantId, id);
         if (dto.planned_date !== undefined) {
             if (!(0, planner_week_util_1.isRealIsoDate)(dto.planned_date)) {
                 throw new common_1.BadRequestException('La fecha del envío no es válida.');
             }
             if (current.shipping_id && dto.planned_date !== current.planned_date) {
-                throw new common_1.BadRequestException('El envío ya salió a logística; cambia la fecha desde Envíos.');
+                await this.shippings.setPlannedDate(current.shipping_id, dto.planned_date, tenantId);
+            }
+        }
+        if (current.shipping_id && (dto.truck_id !== undefined || dto.driver_id !== undefined)) {
+            const truckId = dto.truck_id === undefined ? current.truck_id : dto.truck_id;
+            const driverId = dto.driver_id === undefined ? current.driver_id : dto.driver_id;
+            if (!truckId || !driverId) {
+                throw new common_1.BadRequestException('El viaje ya está creado: elige unidad y chofer.');
+            }
+            if (truckId !== current.truck_id || driverId !== current.driver_id) {
+                await this.shippings.updateCrew(current.shipping_id, { truck_id: truckId, driver_id: driverId }, tenantId);
             }
         }
         await this.assertCrew(tenantId, dto.truck_id, dto.driver_id);
@@ -110,14 +154,21 @@ let PlannerService = class PlannerService {
                     await manager.query(`UPDATE planner_placements SET planned_date = ? WHERE tenant_id = ? AND planner_shipment_id = ?`, [dto.planned_date, tenantId, id]);
                 }
             });
+            await this.ensureShipping(tenantId, userId, id);
             this.notify(tenantId);
         }
         return this.getShipmentOrFail(this.dataSource.manager, tenantId, id);
     }
-    async deleteShipment(tenantId, id) {
+    async deleteShipment(tenantId, id, userId) {
         const current = await this.getShipmentOrFail(this.dataSource.manager, tenantId, id);
         if (current.shipping_id) {
-            throw new common_1.BadRequestException('El envío ya tiene órdenes en la unidad; no se puede borrar aquí.');
+            if (current.shipping_status !== 'Creado') {
+                throw new common_1.BadRequestException('El viaje ya inició; ciérralo desde Viajes.');
+            }
+            if (await this.shippings.hasLoadedStops(current.shipping_id, tenantId)) {
+                throw new common_1.BadRequestException('El viaje ya tiene órdenes cargadas en la unidad; cancélalo desde Viajes.');
+            }
+            await this.shippings.updateStatus(current.shipping_id, { status: 'Cancelado' }, tenantId, userId);
         }
         await this.dataSource.transaction(async (manager) => {
             await manager.query(`UPDATE planner_placements SET planner_shipment_id = NULL WHERE tenant_id = ? AND planner_shipment_id = ?`, [tenantId, id]);
@@ -159,12 +210,13 @@ let PlannerService = class PlannerService {
     notify(tenantId) {
         this.realtime.emitToTenant(tenantId, 'control-desk:changed', { source: 'planner' });
     }
-    async savePlacements(tenantId, dto) {
+    async savePlacements(tenantId, dto, userId = null) {
         const ids = dto.placements.map((item) => item.sales_order_id);
         if (new Set(ids).size !== ids.length) {
             throw new common_1.BadRequestException('La orden viene repetida.');
         }
         const placeholders = ids.map(() => '?').join(', ');
+        const before = await this.dataSource.query(`SELECT DISTINCT planner_shipment_id FROM planner_placements WHERE tenant_id = ? AND sales_order_id IN (${placeholders}) AND planner_shipment_id IS NOT NULL`, [tenantId, ...ids]);
         await this.dataSource.transaction(async (manager) => {
             const orders = await manager.query(`
           SELECT id, for_shipping, general_status, billing_branch_id
@@ -235,6 +287,13 @@ let PlannerService = class PlannerService {
                 ]);
             }
         });
+        const touched = new Set([
+            ...before.map((row) => row.planner_shipment_id),
+            ...dto.placements.map((item) => item.planner_shipment_id).filter((id) => !!id),
+        ]);
+        for (const shipmentId of touched) {
+            await this.ensureShipping(tenantId, userId, shipmentId);
+        }
         this.notify(tenantId);
         return { updated: dto.placements.length };
     }
@@ -269,7 +328,8 @@ exports.PlannerService = PlannerService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [typeorm_1.DataSource,
         control_desk_settings_service_1.ControlDeskSettingsService,
-        realtime_gateway_1.RealtimeGateway])
+        realtime_gateway_1.RealtimeGateway,
+        shippings_service_1.ShippingsService])
 ], PlannerService);
 function blankToNull(value) {
     const text = value?.trim();
@@ -358,6 +418,7 @@ function toPlannerShipment(row) {
         driver_name: blankToNull(row.driver_name),
         shipping_id: row.shipping_id,
         shipping_status: row.shipping_status,
+        shipping_folio: row.shipping_folio ?? null,
     };
 }
 exports.SHIPMENT_SQL = `
@@ -372,7 +433,8 @@ exports.SHIPMENT_SQL = `
     ps.driver_id,
     NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), '') AS driver_name,
     ps.shipping_id,
-    sh.status AS shipping_status
+    sh.status AS shipping_status,
+    sh.folio AS shipping_folio
   FROM planner_shipments ps
   LEFT JOIN trucks t ON t.id = ps.truck_id
   LEFT JOIN users u ON u.id = ps.driver_id

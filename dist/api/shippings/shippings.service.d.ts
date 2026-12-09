@@ -156,6 +156,18 @@ export declare class ShippingsService {
     addStops(id: string, dto: AddShippingStopsDto, tenantId: string): Promise<Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
     }>;
+    createPlanned(input: {
+        shipping_date: string;
+        truck_id: string;
+        driver_id: string;
+        billing_branch_id: string | null;
+        notes?: string | null;
+    }, tenantId: string, userId: string): Promise<string>;
+    setPlannedDate(id: string, date: string, tenantId: string): Promise<void>;
+    syncPlannedStops(id: string, orderIds: string[], tenantId: string): Promise<void>;
+    markPlannedStopLoaded(id: string, salesOrderId: string, tenantId: string): Promise<boolean>;
+    hasLoadedStops(id: string, tenantId: string): Promise<boolean>;
+    private defaultBranchId;
     addTransfers(id: string, dto: AddShippingTransfersDto, tenantId: string): Promise<Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
     }>;
@@ -240,7 +252,7 @@ export declare class ShippingsService {
     private getOriginBranch;
     private getRouteOriginFromBranch;
     private getRouteOriginFromShipping;
-    private assertTruckAvailable;
+    private assertCrewNotInRoute;
     private getActiveTruck;
     listDrivers(tenantId: string, userId?: string, billingBranchId?: string, unrestricted?: boolean): Promise<{
         data: {

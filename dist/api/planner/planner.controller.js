@@ -32,16 +32,16 @@ let PlannerController = class PlannerController {
         return this.planner.getWeek(req.user.tenant_id, query.from, query.billing_branch_id);
     }
     save(dto, req) {
-        return this.planner.savePlacements(req.user.tenant_id, dto);
+        return this.planner.savePlacements(req.user.tenant_id, dto, req.user.id);
     }
     createShipment(dto, req) {
         return this.planner.createShipment(req.user.tenant_id, req.user.id, dto);
     }
     updateShipment(id, dto, req) {
-        return this.planner.updateShipment(req.user.tenant_id, id, dto);
+        return this.planner.updateShipment(req.user.tenant_id, id, dto, req.user.id);
     }
     deleteShipment(id, req) {
-        return this.planner.deleteShipment(req.user.tenant_id, id);
+        return this.planner.deleteShipment(req.user.tenant_id, id, req.user.id);
     }
 };
 exports.PlannerController = PlannerController;

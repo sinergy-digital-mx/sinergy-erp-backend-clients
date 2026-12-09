@@ -4,6 +4,7 @@ import { UpdatePlannerPlacementsDto } from './dto/update-planner-placements.dto'
 import { CreatePlannerShipmentDto, UpdatePlannerShipmentDto } from './dto/planner-shipment.dto';
 import { ControlDeskSettingsService } from '../realtime/control-desk-settings.service';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
+import { ShippingsService } from '../shippings/shippings.service';
 import {
   PLANNER_ELIGIBLE_STATUSES,
   PlannerCard,
@@ -43,6 +44,7 @@ interface PlannerShipmentRow {
   driver_name: string | null;
   shipping_id: string | null;
   shipping_status: string | null;
+  shipping_folio?: string | null;
 }
 
 @Injectable()
@@ -51,6 +53,7 @@ export class PlannerService {
     private readonly dataSource: DataSource,
     private readonly settings: ControlDeskSettingsService,
     private readonly realtime: RealtimeGateway,
+    private readonly shippings: ShippingsService,
   ) {}
 
   /** Semana del planificador. Con `billingBranchId` solo órdenes y envíos de esa sucursal. */
@@ -69,7 +72,23 @@ export class PlannerService {
     const { planner_shipments } = await this.settings.get(tenantId);
     bucket.shipments_enabled = planner_shipments;
     if (planner_shipments) {
-      const shipments = await this.listShipments(this.dataSource.manager, tenantId, days[0], days[6], branch);
+      let shipments = await this.listShipments(this.dataSource.manager, tenantId, days[0], days[6], branch);
+      // Envíos con unidad y chofer que aún no tienen viaje (creados antes de este cambio): se crea ahora.
+      const missing = shipments.filter((item) => !item.shipping_id && item.truck_id && item.driver_id);
+      if (missing.length) {
+        for (const item of missing) {
+          const [row]: { created_by: string | null }[] = await this.dataSource.query(
+            `SELECT created_by FROM planner_shipments WHERE id = ? AND tenant_id = ?`,
+            [item.id, tenantId],
+          );
+          try {
+            await this.ensureShipping(tenantId, row?.created_by ?? null, item.id);
+          } catch {
+            // Si no se puede (sucursal, orden en otro viaje), queda como envío sin viaje.
+          }
+        }
+        shipments = await this.listShipments(this.dataSource.manager, tenantId, days[0], days[6], branch);
+      }
       for (const day of bucket.days) {
         day.shipments = shipments.filter((item) => item.planned_date === day.date);
       }
@@ -77,7 +96,7 @@ export class PlannerService {
     return bucket;
   }
 
-  /** Nuevo envío planeado en un día (unidad y chofer opcionales; se piden al subir la primera orden). */
+  /** Nuevo envío planeado en un día. Con unidad y chofer se crea de una vez el viaje (Creado) en Viajes. */
   async createShipment(
     tenantId: string,
     userId: string,
@@ -112,14 +131,52 @@ export class PlannerService {
         userId,
       ],
     );
+    await this.ensureShipping(tenantId, userId, id);
     this.notify(tenantId);
     return this.getShipmentOrFail(this.dataSource.manager, tenantId, id);
+  }
+
+  /**
+   * Viaje real del envío planeado: lo crea si ya tiene unidad y chofer y deja sus
+   * paradas igual a las órdenes acomodadas (en el mismo orden).
+   */
+  private async ensureShipping(tenantId: string, userId: string | null, plannerShipmentId: string): Promise<void> {
+    let shipment = await this.getShipmentOrFail(this.dataSource.manager, tenantId, plannerShipmentId);
+    if (!shipment.shipping_id) {
+      if (!shipment.truck_id || !shipment.driver_id || !userId) return;
+      const shippingId = await this.shippings.createPlanned(
+        {
+          shipping_date: shipment.planned_date,
+          truck_id: shipment.truck_id,
+          driver_id: shipment.driver_id,
+          billing_branch_id: shipment.billing_branch_id,
+          notes: shipment.name ? `Envío planeado: ${shipment.name}` : null,
+        },
+        tenantId,
+        userId,
+      );
+      await this.dataSource.query(
+        `UPDATE planner_shipments SET shipping_id = ?, updated_at = NOW() WHERE id = ? AND tenant_id = ?`,
+        [shippingId, plannerShipmentId, tenantId],
+      );
+      shipment = { ...shipment, shipping_id: shippingId };
+    }
+    const rows: { sales_order_id: string }[] = await this.dataSource.query(
+      `SELECT sales_order_id FROM planner_placements WHERE tenant_id = ? AND planner_shipment_id = ? ORDER BY sort_order, created_at`,
+      [tenantId, plannerShipmentId],
+    );
+    await this.shippings.syncPlannedStops(
+      shipment.shipping_id!,
+      rows.map((row) => row.sales_order_id),
+      tenantId,
+    );
   }
 
   async updateShipment(
     tenantId: string,
     id: string,
     dto: UpdatePlannerShipmentDto,
+    userId: string | null = null,
   ): Promise<PlannerShipmentCard> {
     const current = await this.getShipmentOrFail(this.dataSource.manager, tenantId, id);
     if (dto.planned_date !== undefined) {
@@ -127,7 +184,18 @@ export class PlannerService {
         throw new BadRequestException('La fecha del envío no es válida.');
       }
       if (current.shipping_id && dto.planned_date !== current.planned_date) {
-        throw new BadRequestException('El envío ya salió a logística; cambia la fecha desde Envíos.');
+        await this.shippings.setPlannedDate(current.shipping_id, dto.planned_date, tenantId);
+      }
+    }
+    // Viaje ya creado: cambiar unidad o chofer lo cambia en Viajes (no se puede dejar vacío).
+    if (current.shipping_id && (dto.truck_id !== undefined || dto.driver_id !== undefined)) {
+      const truckId = dto.truck_id === undefined ? current.truck_id : dto.truck_id;
+      const driverId = dto.driver_id === undefined ? current.driver_id : dto.driver_id;
+      if (!truckId || !driverId) {
+        throw new BadRequestException('El viaje ya está creado: elige unidad y chofer.');
+      }
+      if (truckId !== current.truck_id || driverId !== current.driver_id) {
+        await this.shippings.updateCrew(current.shipping_id, { truck_id: truckId, driver_id: driverId }, tenantId);
       }
     }
     await this.assertCrew(tenantId, dto.truck_id, dto.driver_id);
@@ -163,16 +231,24 @@ export class PlannerService {
           );
         }
       });
+      await this.ensureShipping(tenantId, userId, id);
       this.notify(tenantId);
     }
     return this.getShipmentOrFail(this.dataSource.manager, tenantId, id);
   }
 
   /** Borra el envío planeado; sus órdenes quedan sueltas en el mismo día. */
-  async deleteShipment(tenantId: string, id: string): Promise<{ deleted: true }> {
+  async deleteShipment(tenantId: string, id: string, userId: string): Promise<{ deleted: true }> {
     const current = await this.getShipmentOrFail(this.dataSource.manager, tenantId, id);
     if (current.shipping_id) {
-      throw new BadRequestException('El envío ya tiene órdenes en la unidad; no se puede borrar aquí.');
+      if (current.shipping_status !== 'Creado') {
+        throw new BadRequestException('El viaje ya inició; ciérralo desde Viajes.');
+      }
+      if (await this.shippings.hasLoadedStops(current.shipping_id, tenantId)) {
+        throw new BadRequestException('El viaje ya tiene órdenes cargadas en la unidad; cancélalo desde Viajes.');
+      }
+      // El viaje queda Cancelado en Viajes (historial); sus órdenes no cambian de estatus.
+      await this.shippings.updateStatus(current.shipping_id, { status: 'Cancelado' } as never, tenantId, userId);
     }
     await this.dataSource.transaction(async (manager) => {
       await manager.query(
@@ -251,6 +327,7 @@ export class PlannerService {
   async savePlacements(
     tenantId: string,
     dto: UpdatePlannerPlacementsDto,
+    userId: string | null = null,
   ): Promise<{ updated: number }> {
     const ids = dto.placements.map((item) => item.sales_order_id);
     if (new Set(ids).size !== ids.length) {
@@ -258,6 +335,11 @@ export class PlannerService {
     }
 
     const placeholders = ids.map(() => '?').join(', ');
+    // Envíos donde estaban las órdenes antes del cambio (para quitarlas de su viaje).
+    const before: { planner_shipment_id: string | null }[] = await this.dataSource.query(
+      `SELECT DISTINCT planner_shipment_id FROM planner_placements WHERE tenant_id = ? AND sales_order_id IN (${placeholders}) AND planner_shipment_id IS NOT NULL`,
+      [tenantId, ...ids],
+    );
     await this.dataSource.transaction(async (manager) => {
       const orders: {
         id: string;
@@ -351,6 +433,13 @@ export class PlannerService {
         );
       }
     });
+    const touched = new Set<string>([
+      ...before.map((row) => row.planner_shipment_id as string),
+      ...dto.placements.map((item) => item.planner_shipment_id).filter((id): id is string => !!id),
+    ]);
+    for (const shipmentId of touched) {
+      await this.ensureShipping(tenantId, userId, shipmentId);
+    }
     this.notify(tenantId);
 
     return { updated: dto.placements.length };
@@ -473,6 +562,7 @@ export function toPlannerShipment(row: PlannerShipmentRow): PlannerShipmentCard 
     driver_name: blankToNull(row.driver_name),
     shipping_id: row.shipping_id,
     shipping_status: row.shipping_status,
+    shipping_folio: row.shipping_folio ?? null,
   };
 }
 
@@ -488,7 +578,8 @@ export const SHIPMENT_SQL = `
     ps.driver_id,
     NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), '') AS driver_name,
     ps.shipping_id,
-    sh.status AS shipping_status
+    sh.status AS shipping_status,
+    sh.folio AS shipping_folio
   FROM planner_shipments ps
   LEFT JOIN trucks t ON t.id = ps.truck_id
   LEFT JOIN users u ON u.id = ps.driver_id

@@ -31,9 +31,9 @@ export class PlannerController {
   @ApiOperation({ summary: 'Acomodar órdenes en un día o devolverlas a la bandeja' })
   save(
     @Body() dto: UpdatePlannerPlacementsDto,
-    @Req() req: { user: { tenant_id: string } },
+    @Req() req: { user: { tenant_id: string; id: string } },
   ) {
-    return this.planner.savePlacements(req.user.tenant_id, dto);
+    return this.planner.savePlacements(req.user.tenant_id, dto, req.user.id);
   }
 
   @Post('shipments')
@@ -52,15 +52,15 @@ export class PlannerController {
   updateShipment(
     @Param('id') id: string,
     @Body() dto: UpdatePlannerShipmentDto,
-    @Req() req: { user: { tenant_id: string } },
+    @Req() req: { user: { tenant_id: string; id: string } },
   ) {
-    return this.planner.updateShipment(req.user.tenant_id, id, dto);
+    return this.planner.updateShipment(req.user.tenant_id, id, dto, req.user.id);
   }
 
   @Delete('shipments/:id')
   @RequirePermissions({ entityType: 'Planner', action: 'Update' })
   @ApiOperation({ summary: 'Borrar envío planeado (las órdenes quedan en el día)' })
-  deleteShipment(@Param('id') id: string, @Req() req: { user: { tenant_id: string } }) {
-    return this.planner.deleteShipment(req.user.tenant_id, id);
+  deleteShipment(@Param('id') id: string, @Req() req: { user: { tenant_id: string; id: string } }) {
+    return this.planner.deleteShipment(req.user.tenant_id, id, req.user.id);
   }
 }

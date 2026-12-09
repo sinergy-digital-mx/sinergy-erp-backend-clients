@@ -82,6 +82,13 @@ export interface VersionPriceView {
   previous_price: number | null;
 }
 
+/** Precio que hoy tiene el producto en el catálogo (product_prices), para comparar. */
+interface CurrentPriceView {
+  price_list_id: string;
+  product_uom_id: string;
+  price: number;
+}
+
 export interface VersionRowView {
   id: string;
   sku: string;
@@ -94,6 +101,7 @@ export interface VersionRowView {
   average_cost: number | null;
   average_is_manual: boolean;
   previous_average_cost: number | null;
+  current_prices?: CurrentPriceView[];
   cost_change_pct: number | null;
   purchase_1: { folio: string; purchased_at: string } | null;
   purchase_2: { folio: string; purchased_at: string } | null;
@@ -934,6 +942,22 @@ export class PriceListVersionsService {
       price: string;
       previous_price: string | null;
     }>;
+    const current = (await this.dataSource.query(
+      `SELECT product_id, price_list_id, product_uom_id, price
+       FROM product_prices
+       WHERE product_id IN (?)`,
+      [ids],
+    )) as Array<{ product_id: string; price_list_id: string; product_uom_id: string; price: string }>;
+    const currentByProduct = new Map<string, CurrentPriceView[]>();
+    for (const item of current) {
+      const list = currentByProduct.get(item.product_id) ?? [];
+      list.push({
+        price_list_id: item.price_list_id,
+        product_uom_id: item.product_uom_id,
+        price: Number(item.price),
+      });
+      currentByProduct.set(item.product_id, list);
+    }
     const byProduct = new Map<string, VersionPriceView[]>();
     for (const item of items) {
       const list = byProduct.get(item.product_id) ?? [];
@@ -963,6 +987,7 @@ export class PriceListVersionsService {
         average_cost: average,
         average_is_manual: isTrue(row.average_is_manual),
         previous_average_cost: previous,
+        current_prices: currentByProduct.get(row.id) ?? [],
         cost_change_pct:
           average != null && previous != null && previous > 0
             ? Number((((average - previous) / previous) * 100).toFixed(2))

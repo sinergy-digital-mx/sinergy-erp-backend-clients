@@ -13,6 +13,7 @@ export declare class PlannerController {
     save(dto: UpdatePlannerPlacementsDto, req: {
         user: {
             tenant_id: string;
+            id: string;
         };
     }): Promise<{
         updated: number;
@@ -26,11 +27,13 @@ export declare class PlannerController {
     updateShipment(id: string, dto: UpdatePlannerShipmentDto, req: {
         user: {
             tenant_id: string;
+            id: string;
         };
     }): Promise<import("./planner-week.util").PlannerShipmentCard>;
     deleteShipment(id: string, req: {
         user: {
             tenant_id: string;
+            id: string;
         };
     }): Promise<{
         deleted: true;

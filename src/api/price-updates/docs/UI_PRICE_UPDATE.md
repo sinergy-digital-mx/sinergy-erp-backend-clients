@@ -1,5 +1,9 @@
 # UI — Actualización de precio
 
+## 2026-12-09 — Precio actual en la hoja
+
+- `GET /versions/:id/sheet` agrega `current_prices` por producto (lo que hoy tiene `product_prices`) para mostrarlo cuando la versión no trae precio.
+
 ## 2026-12-08 — Agregar y editar listas desde el borrador
 
 `POST versions/:id/lists` agrega al borrador una lista activa (`price_list_id`) o crea una nueva (`name`, `margin_percent`) con `PriceListService.create`; entra a `price_list_ids` y `editable_list_ids` y copia sus precios en uso (`seedItems`). `PATCH versions/:id/lists/:listId` cambia `name`/`margin_percent` con `PriceListService.update`. Ambos solo en borrador y con permiso `Update` de actualización de precio. `GET versions/:id` devuelve `available_lists` (activas fuera del borrador). `PriceUpdatesModule` importa `ProductsModule`.

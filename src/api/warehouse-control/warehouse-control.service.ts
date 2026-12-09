@@ -199,9 +199,10 @@ export class WarehouseControlService {
           `La unidad de este envío ya está ${shipment.shipping_status ?? 'cerrada'}. Usa "Agregar a un viaje".`,
         );
       }
-      const current = await this.shippings.findOne(shipment.shipping_id, tenantId);
-      const nextSeq = (current.stops?.length ?? 0) + 1;
-      await this.shippings.addStops(
+      const loaded = await this.shippings.markPlannedStopLoaded(shipment.shipping_id, so.id, tenantId);
+      const current = loaded ? null : await this.shippings.findOne(shipment.shipping_id, tenantId);
+      const nextSeq = (current?.stops?.length ?? 0) + 1;
+      if (!loaded) await this.shippings.addStops(
         shipment.shipping_id,
         { orders: [{ sales_order_id: so.id, stop_sequence: nextSeq }] },
         tenantId,

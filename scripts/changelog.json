@@ -5514,6 +5514,26 @@
       "version": "0.0.296",
       "shippedAt": "2026-12-09T00:28:50-08:00",
       "module": "platform"
+    },
+    {
+      "id": "20261209-004501",
+      "at": "2026-12-09T00:45:01-08:00",
+      "scope": "both",
+      "message": "Planificador: el envío con unidad y chofer crea el viaje en Viajes con sus órdenes; columnas de día con ancho ajustable. Una unidad o chofer puede tener varios viajes Creado; solo uno En ruta.",
+      "status": "shipped",
+      "version": "0.0.297",
+      "shippedAt": "2026-12-09T10:01:32-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261209-004502",
+      "at": "2026-12-09T00:45:02-08:00",
+      "scope": "both",
+      "message": "Actualización de precio: clic en el producto abre su configuración; las celdas sin precio muestran el precio actual del catálogo.",
+      "status": "shipped",
+      "version": "0.0.297",
+      "shippedAt": "2026-12-09T10:01:32-08:00",
+      "module": "products"
     }
   ]
 }

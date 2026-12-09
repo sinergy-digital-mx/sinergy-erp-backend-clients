@@ -42,6 +42,7 @@ export interface PlannerShipmentCard {
   driver_name: string | null;
   shipping_id: string | null;
   shipping_status: string | null;
+  shipping_folio?: string | null;
 }
 
 export interface PlannerWeekBucket {

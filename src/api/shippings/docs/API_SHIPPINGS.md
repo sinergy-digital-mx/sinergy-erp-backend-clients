@@ -4,6 +4,12 @@ Rutas de entrega del día: origen (sucursal con GPS) → órdenes surtidas → c
 
 Scoped por organización vía JWT. No enviar `organization_id` en el body.
 
+## 2026-12-09 — Varios viajes Creado por unidad o chofer
+
+- Crear o cambiar unidad ya no exige que la unidad esté libre: puede tener varios viajes Creado (incluso el mismo día).
+- Al iniciar (En Ruta) se valida que la unidad y el chofer no vayan en otro viaje En Ruta y que todas las órdenes ya estén cargadas.
+- Cancelar regresa estatus solo a órdenes que iban en la unidad y suelta el envío del Planificador.
+
 ## 2026-12-08 — Folio de viaje legible
 
 - Antes se mostraba el id corto (#d6dbc226). Ahora cada viaje tiene folio por día: MES + día + año corto, día de la semana y consecutivo, ej. **NOV926-LUN-1**.

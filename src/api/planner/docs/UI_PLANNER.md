@@ -1,5 +1,12 @@
 # UI — Planificador
 
+## 2026-12-09 — El envío planeado es el viaje
+
+- Con unidad y chofer, `planner_shipments` crea el viaje (`shippings`, Creado, sin órdenes al nacer) y guarda `shipping_id`. `GET /week` crea los que faltan de envíos viejos.
+- `PATCH /placements` deja las paradas del viaje igual al acomodo (`ShippingsService.syncPlannedStops`). La orden no cambia de estatus; Mesa la pasa a En camión al cargarla (`markPlannedStopLoaded`).
+- Cambiar día, unidad o chofer del envío lo cambia en el viaje mientras está Creado. Borrar el envío cancela el viaje si nada se ha cargado.
+- La tarjeta trae `shipping_folio`.
+
 ## 2026-12-04 — Planificador por sucursal
 
 - `GET /week?billing_branch_id=` filtra órdenes (`so.billing_branch_id`) y envíos de esa sucursal (los envíos sin sucursal se siguen viendo).
