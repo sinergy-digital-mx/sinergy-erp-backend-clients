@@ -5384,6 +5384,26 @@
       "version": "0.0.293",
       "shippedAt": "2026-12-08T23:27:14-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261208-233100",
+      "at": "2026-12-08T23:31:00-08:00",
+      "scope": "frontend",
+      "message": "Producto: General en tarjetas, Sobre pedido con su propia sección y atributos en su propia pestaña con explicación.",
+      "status": "shipped",
+      "version": "0.0.294",
+      "shippedAt": "2026-12-08T23:37:28-08:00",
+      "module": "products"
+    },
+    {
+      "id": "20261208-233100-2",
+      "at": "2026-12-08T23:31:00-08:00",
+      "scope": "frontend",
+      "message": "Logística: el folio de la venta en un viaje abre la orden encima, sin salir del viaje.",
+      "status": "shipped",
+      "version": "0.0.294",
+      "shippedAt": "2026-12-08T23:37:28-08:00",
+      "module": "sales-orders"
     }
   ]
 }

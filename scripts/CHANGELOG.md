@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.294 · 8 dic
+
+- Productos · Producto: General en tarjetas, Sobre pedido con su propia sección y atributos en su propia pestaña con explicación.
+- Órdenes de venta · Logística: el folio de la venta en un viaje abre la orden encima, sin salir del viaje.
+
 #### Versión 0.0.293 · 8 dic
 
 - Inventario · Inventario abre con la razón social predeterminada (respetando las sucursales asignadas a cada empleado) y los lotes demo ahora tienen código corto como VTI-TIJ-SECO-00001.
