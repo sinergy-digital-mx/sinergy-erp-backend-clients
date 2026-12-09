@@ -5404,6 +5404,66 @@
       "version": "0.0.294",
       "shippedAt": "2026-12-08T23:37:28-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261208-234555",
+      "at": "2026-12-08T23:45:55-08:00",
+      "scope": "frontend",
+      "message": "Razón social: la pestaña Impuestos ahora se llama Configuraciones (impuestos, transferencias y predeterminada).",
+      "status": "shipped",
+      "version": "0.0.295",
+      "shippedAt": "2026-12-09T00:12:18-08:00",
+      "module": "settings"
+    },
+    {
+      "id": "20261208-235316",
+      "at": "2026-12-08T23:53:16-08:00",
+      "scope": "both",
+      "message": "Órdenes de venta: el estado Armada ahora es Lista para envío y el filtro sigue el flujo (Creada, Reservada, En selección, Lista para envío, En camino, Cancelada). Cancelar un viaje suelta sus órdenes.",
+      "status": "shipped",
+      "version": "0.0.295",
+      "shippedAt": "2026-12-09T00:12:18-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261209-000119",
+      "at": "2026-12-09T00:01:19-08:00",
+      "scope": "frontend",
+      "message": "Menú lateral reorganizado en grupos que se expanden (Ventas, Compras, Punto de venta, Inventario, Almacén, Logística, Catálogo, Contabilidad, Reportes) con buscador Ctrl K.",
+      "status": "shipped",
+      "version": "0.0.295",
+      "shippedAt": "2026-12-09T00:12:18-08:00",
+      "module": "platform"
+    },
+    {
+      "id": "20261209-000119-2",
+      "at": "2026-12-09T00:01:19-08:00",
+      "scope": "frontend",
+      "message": "Pestaña Pagos y diálogo Registrar pago rediseñados: mosaicos de saldo, pagos en tarjetas, método con íconos y botón Saldo completo.",
+      "status": "shipped",
+      "version": "0.0.295",
+      "shippedAt": "2026-12-09T00:12:18-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261209-000707",
+      "at": "2026-12-09T00:07:07-08:00",
+      "scope": "frontend",
+      "message": "Logística: Viajes abre en calendario e Instrucciones explica cada pestaña y los estados de la orden.",
+      "status": "shipped",
+      "version": "0.0.295",
+      "shippedAt": "2026-12-09T00:12:18-08:00",
+      "module": "inventory"
+    },
+    {
+      "id": "20261209-000707-2",
+      "at": "2026-12-09T00:07:07-08:00",
+      "scope": "frontend",
+      "message": "Producto: el aviso de SKU bloqueado ahora es un ícono con tooltip; clic para ver la explicación y duplicar.",
+      "status": "shipped",
+      "version": "0.0.295",
+      "shippedAt": "2026-12-09T00:12:18-08:00",
+      "module": "products"
     }
   ]
 }

@@ -1,5 +1,5 @@
 export declare const PLANNER_TIME_ZONE = "America/Tijuana";
-export declare const PLANNER_ELIGIBLE_STATUSES: readonly ["Creada", "Reservada", "En Selección", "Lista para entrega", "Armada", "En cola", "En Camino", "En camión"];
+export declare const PLANNER_ELIGIBLE_STATUSES: readonly ["Creada", "Reservada", "En Selección", "Lista para entrega", "Lista para envío", "En cola", "En Camino", "En camión"];
 export interface PlannerCard {
     sales_order_id: string;
     folio: string;

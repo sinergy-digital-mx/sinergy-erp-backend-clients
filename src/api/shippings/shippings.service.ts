@@ -72,7 +72,7 @@ export interface CustomerAddressOption {
   longitude: number | null;
 }
 
-const ELIGIBLE_SHIPPING_STATUSES = ['Surtida', 'Lista para entrega', 'Armada'] as const;
+const ELIGIBLE_SHIPPING_STATUSES = ['Surtida', 'Lista para entrega', 'Lista para envío'] as const;
 
 const ALLOWED_TRANSITIONS: Record<ShippingStatus, ShippingStatus[]> = {
   Creado: ['En Ruta', 'Cancelado'],
@@ -983,6 +983,13 @@ export class ShippingsService {
         );
       }
       if (next === 'Cancelado') {
+        // Con entregas reportadas por el chofer no se cancela: se cierra desde Retorno de unidad.
+        const reported = (shipping.stops || []).some((stop) => !!stop.delivery_status);
+        if (reported) {
+          throw new BadRequestException(
+            'El chofer ya reportó entregas: no se puede cancelar. Cierra el viaje desde Retorno de unidad.',
+          );
+        }
         await this.transfers.releaseFromCancelledShipping(
           qr.manager,
           tenantId,
@@ -1013,6 +1020,23 @@ export class ShippingsService {
             { id: order.id, tenant_id: tenantId },
             { general_status: restoreStatus },
           );
+        }
+
+        // Soltar las órdenes: el viaje cancelado ya no las trae (quedan libres para otro viaje).
+        // En notas queda qué órdenes llevaba, como historial.
+        if (stops.length) {
+          const folios = stops
+            .map((stop) => stop.sales_order?.folio || stop.sales_order_id)
+            .filter(Boolean)
+            .join(', ');
+          const note = `Órdenes liberadas al cancelar: ${folios}`;
+          await qr.manager.update(
+            Shipping,
+            { id: shipping.id },
+            { notes: shipping.notes ? `${shipping.notes}
+${note}` : note },
+          );
+          await qr.manager.delete(ShippingStop, { shipping_id: shipping.id, tenant_id: tenantId });
         }
       }
 

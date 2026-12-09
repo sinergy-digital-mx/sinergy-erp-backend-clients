@@ -74,7 +74,7 @@ function parseMeasureOptions(raw) {
         return [];
     }
 }
-const HELD_ORDER_STATUSES = ['Creada', 'Reservada', 'En Selección', 'Armada', 'Lista para entrega', 'En cola'];
+const HELD_ORDER_STATUSES = ['Creada', 'Reservada', 'En Selección', 'Lista para envío', 'Lista para entrega', 'En cola'];
 let InventoryService = InventoryService_1 = class InventoryService {
     inventoryBatchRepo;
     productRepo;

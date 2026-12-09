@@ -35,7 +35,7 @@ const shipping_inventory_transfer_entity_1 = require("../../entities/logistics/s
 const geo_helper_1 = require("../../common/utils/geo.helper");
 const user_branch_scope_util_1 = require("../../common/user-branch-scope.util");
 const shipping_folio_util_1 = require("./utils/shipping-folio.util");
-const ELIGIBLE_SHIPPING_STATUSES = ['Surtida', 'Lista para entrega', 'Armada'];
+const ELIGIBLE_SHIPPING_STATUSES = ['Surtida', 'Lista para entrega', 'Lista para envío'];
 const ALLOWED_TRANSITIONS = {
     Creado: ['En Ruta', 'Cancelado'],
     'En Ruta': ['Completado', 'Cancelado'],
@@ -682,6 +682,10 @@ let ShippingsService = class ShippingsService {
                 await this.transfers.assertReceivedBeforeClose(qr.manager, tenantId, shipping.id);
             }
             if (next === 'Cancelado') {
+                const reported = (shipping.stops || []).some((stop) => !!stop.delivery_status);
+                if (reported) {
+                    throw new common_1.BadRequestException('El chofer ya reportó entregas: no se puede cancelar. Cierra el viaje desde Retorno de unidad.');
+                }
                 await this.transfers.releaseFromCancelledShipping(qr.manager, tenantId, shipping.id);
             }
             await qr.manager.update(shipping_entity_1.Shipping, { id: shipping.id }, { status: next, edited_by: userId });
@@ -697,6 +701,16 @@ let ShippingsService = class ShippingsService {
                         ? sales_order_desk_status_1.SALES_ORDER_STATUS_READY_TO_SHIP
                         : 'Surtida';
                     await qr.manager.update(sales_order_entity_1.SalesOrder, { id: order.id, tenant_id: tenantId }, { general_status: restoreStatus });
+                }
+                if (stops.length) {
+                    const folios = stops
+                        .map((stop) => stop.sales_order?.folio || stop.sales_order_id)
+                        .filter(Boolean)
+                        .join(', ');
+                    const note = `Órdenes liberadas al cancelar: ${folios}`;
+                    await qr.manager.update(shipping_entity_1.Shipping, { id: shipping.id }, { notes: shipping.notes ? `${shipping.notes}
+${note}` : note });
+                    await qr.manager.delete(shipping_stop_entity_1.ShippingStop, { shipping_id: shipping.id, tenant_id: tenantId });
                 }
             }
             await qr.commitTransaction();

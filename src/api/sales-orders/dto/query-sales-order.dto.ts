@@ -15,7 +15,7 @@ const GENERAL_STATUS_VALUES = [
   'Reservada',
   'En Selección',
   'Lista para entrega',
-  'Armada',
+  'Lista para envío',
   'Surtida',
   'Cancelada',
   'En cola',

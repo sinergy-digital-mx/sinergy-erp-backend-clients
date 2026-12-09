@@ -991,7 +991,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             .andWhere('job.position_id IS NOT NULL')
             .andWhere('job.status NOT IN (:...closed)', { closed: ['cancelled', 'assembled'] })
             .andWhere('so.general_status NOT IN (:...done)', {
-            done: ['Armada', 'Lista para entrega', 'En camión', 'En Camino'],
+            done: ['Lista para envío', 'Lista para entrega', 'En camión', 'En Camino'],
         })
             .getMany();
         if (!jobs.length)

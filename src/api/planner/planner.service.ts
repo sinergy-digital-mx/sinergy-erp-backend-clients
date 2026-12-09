@@ -450,7 +450,7 @@ const WEEK_SQL = `
     ON lr.id = COALESCE(so.route_id, c.default_route_id) AND lr.tenant_id = so.tenant_id
   WHERE so.tenant_id = ?
     AND so.for_shipping = 1
-    AND so.general_status IN ('Creada', 'Reservada', 'En Selección', 'Lista para entrega', 'Armada', 'En cola', 'En Camino', 'En camión')
+    AND so.general_status IN ('Creada', 'Reservada', 'En Selección', 'Lista para entrega', 'Lista para envío', 'En cola', 'En Camino', 'En camión')
     AND (
       pp.sales_order_id IS NULL
       OR pp.planned_date IS NULL

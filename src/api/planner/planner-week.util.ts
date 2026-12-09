@@ -5,7 +5,7 @@ export const PLANNER_ELIGIBLE_STATUSES = [
   'Reservada',
   'En Selección',
   'Lista para entrega',
-  'Armada',
+  'Lista para envío',
   'En cola',
   'En Camino',
   'En camión',

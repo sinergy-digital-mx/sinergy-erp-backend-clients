@@ -12,6 +12,15 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.295 · 9 dic
+
+- Configuración · Razón social: la pestaña Impuestos ahora se llama Configuraciones (impuestos, transferencias y predeterminada).
+- Órdenes de venta · El estado Armada ahora es Lista para envío y el filtro sigue el flujo (Creada, Reservada, En selección, Lista para envío, En camino, Cancelada). Cancelar un viaje suelta sus órdenes.
+- Plataforma · Menú lateral reorganizado en grupos que se expanden (Ventas, Compras, Punto de venta, Inventario, Almacén, Logística, Catálogo, Contabilidad, Reportes) con buscador Ctrl K.
+- Órdenes de venta · Pestaña Pagos y diálogo Registrar pago rediseñados: mosaicos de saldo, pagos en tarjetas, método con íconos y botón Saldo completo.
+- Inventario · Logística: Viajes abre en calendario e Instrucciones explica cada pestaña y los estados de la orden.
+- Productos · Producto: el aviso de SKU bloqueado ahora es un ícono con tooltip; clic para ver la explicación y duplicar.
+
 #### Versión 0.0.294 · 8 dic
 
 - Productos · Producto: General en tarjetas, Sobre pedido con su propia sección y atributos en su propia pestaña con explicación.

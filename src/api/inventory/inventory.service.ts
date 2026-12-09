@@ -121,7 +121,7 @@ function parseMeasureOptions(raw: unknown): number[] {
   }
 }
 /** Órdenes que retienen inventario: ya apartado pero todavía no sale del almacén. */
-const HELD_ORDER_STATUSES = ['Creada', 'Reservada', 'En Selección', 'Armada', 'Lista para entrega', 'En cola'];
+const HELD_ORDER_STATUSES = ['Creada', 'Reservada', 'En Selección', 'Lista para envío', 'Lista para entrega', 'En cola'];
 
 @Injectable()
 export class InventoryService {

@@ -9,80 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.201:0.0.201-1795721239466",
-    "version": "0.0.201",
-    "buildId": "0.0.201-1795721239466",
-    "channel": "full",
-    "title": "Versión 0.0.201",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En Falta y Cambio cada monto lleva un badge chico de MXN o USD.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el cobro, Para envío quedó chico en el encabezado, junto a cerrar.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "En efectivo, las cartas de pesos y dólares quedan del mismo alto y el título más chico.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "Sin crédito quedó como botón dentro de la fila del cliente, y el modal abre encima del panel de cobro.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "Desde Caja, Sin crédito abre el crédito del cliente encima del panel de cobro.",
-        "module": "customers",
-        "moduleLabel": "Clientes"
-      },
-      {
-        "scope": "frontend",
-        "message": "En Ventas, C1 C2 y C3 quedaron en la misma pastilla, el icono del carrito en un círculo, y se quitó toca para el ticket.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-11-26T19:27:19.466Z"
-  },
-  {
-    "releaseKey": "full:0.0.202:0.0.202-1795725148718",
-    "version": "0.0.202",
-    "buildId": "0.0.202-1795725148718",
-    "channel": "full",
-    "title": "Versión 0.0.202",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En Caja, el panel de cobro entra deslizándose desde la derecha.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "Al abrir Ventas o Caja el menú de la izquierda se cierra solo y se puede volver a abrir.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "Se quitó estilo sin uso del cobro para que el build no pase de 60 kB.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-11-26T20:32:28.718Z"
-  },
-  {
     "releaseKey": "full:0.0.203:0.0.203-1795727469267",
     "version": "0.0.203",
     "buildId": "0.0.203-1795727469267",
@@ -4495,5 +4421,77 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-09T07:37:07.169Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.326:0.0.326-1796803865438",
+    "version": "0.0.326",
+    "buildId": "0.0.326-1796803865438",
+    "channel": "frontend",
+    "title": "Versión 0.0.326",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Razón social: la pestaña Impuestos ahora se llama Configuraciones (impuestos, transferencias y predeterminada).",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      },
+      {
+        "scope": "frontend",
+        "message": "El estado Armada ahora es Lista para envío y el filtro sigue el flujo (Creada, Reservada, En selección, Lista para envío, En camino, Cancelada). Cancelar un viaje suelta sus órdenes.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "Menú lateral reorganizado en grupos que se expanden (Ventas, Compras, Punto de venta, Inventario, Almacén, Logística, Catálogo, Contabilidad, Reportes) con buscador Ctrl K.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      },
+      {
+        "scope": "frontend",
+        "message": "Pestaña Pagos y diálogo Registrar pago rediseñados: mosaicos de saldo, pagos en tarjetas, método con íconos y botón Saldo completo.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "Logística: Viajes abre en calendario e Instrucciones explica cada pestaña y los estados de la orden.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      },
+      {
+        "scope": "frontend",
+        "message": "Producto: el aviso de SKU bloqueado ahora es un ícono con tooltip; clic para ver la explicación y duplicar.",
+        "module": "products",
+        "moduleLabel": "Productos"
+      }
+    ],
+    "releasedAt": "2026-12-09T08:11:05.438Z"
+  },
+  {
+    "releaseKey": "backend:0.0.295:0.0.295-backend-1796803916199",
+    "version": "0.0.295",
+    "buildId": "0.0.295-backend-1796803916199",
+    "channel": "backend",
+    "title": "Versión 0.0.295",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en planner"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en logística"
+      }
+    ],
+    "releasedAt": "2026-12-09T08:11:56.199Z"
   }
 ];
