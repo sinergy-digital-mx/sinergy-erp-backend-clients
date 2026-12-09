@@ -5574,6 +5574,16 @@
       "version": "0.0.299",
       "shippedAt": "2026-12-09T10:53:22-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261209-105513",
+      "at": "2026-12-09T10:55:13-08:00",
+      "scope": "frontend",
+      "message": "Planificador: cada envío con su color para separar sus órdenes.",
+      "status": "shipped",
+      "version": "0.0.300",
+      "shippedAt": "2026-12-09T10:56:58-08:00",
+      "module": "sales-orders"
     }
   ]
 }

@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.300 · 9 dic
+
+- Órdenes de venta · Planificador: cada envío con su color para separar sus órdenes.
+
 #### Versión 0.0.299 · 9 dic
 
 - Órdenes de venta · Mesa de Control: órdenes en cola compactas y agrupadas por envío (unidad y chofer), filtro por unidad y envío/camión en la tarima del mapa.

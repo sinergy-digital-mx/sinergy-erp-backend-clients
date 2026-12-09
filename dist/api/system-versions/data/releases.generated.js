@@ -3,38 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "full:0.0.211:0.0.211-1795822199149",
-        "version": "0.0.211",
-        "buildId": "0.0.211-1795822199149",
-        "channel": "full",
-        "title": "Versión 0.0.211",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En roles, el editor muestra cuántos módulos tiene el rol y permite ver solo asignados o sin asignar, y contraer o mostrar todo.",
-                "module": "settings",
-                "moduleLabel": "Configuración"
-            }
-        ],
-        "releasedAt": "2026-11-27T23:29:59.149Z"
-    },
-    {
-        "releaseKey": "full:0.0.212:0.0.212-1795822815840",
-        "version": "0.0.212",
-        "buildId": "0.0.212-1795822815840",
-        "channel": "full",
-        "title": "Versión 0.0.212",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En el detalle, razón social, sucursal, folio y envío quedan en dos líneas, más bajas y sin título. Cliente conserva el título y el nombre.",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            }
-        ],
-        "releasedAt": "2026-11-27T23:40:15.840Z"
-    },
-    {
         "releaseKey": "full:0.0.213:0.0.213-1795823095329",
         "version": "0.0.213",
         "buildId": "0.0.213-1795823095329",
@@ -4323,6 +4291,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-09T18:53:03.370Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.331:0.0.331-1796842564895",
+        "version": "0.0.331",
+        "buildId": "0.0.331-1796842564895",
+        "channel": "frontend",
+        "title": "Versión 0.0.331",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Planificador: cada envío con su color para separar sus órdenes.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            }
+        ],
+        "releasedAt": "2026-12-09T18:56:04.895Z"
+    },
+    {
+        "releaseKey": "backend:0.0.300:0.0.300-backend-1796842598396",
+        "version": "0.0.300",
+        "buildId": "0.0.300-backend-1796842598396",
+        "channel": "backend",
+        "title": "Versión 0.0.300",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-09T18:56:38.396Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
