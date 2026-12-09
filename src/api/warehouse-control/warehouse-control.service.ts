@@ -115,6 +115,8 @@ export class WarehouseControlService {
       id: row.id,
       name: row.name,
       code: row.code,
+      // El prefijo es lo que se edita en Configuración › almacenes (FRIO, SECO).
+      prefix: row.prefix ?? null,
       billing_branch_id: row.billing_branch_id,
       storage_kind: row.storage_kind ?? null,
     }));
@@ -126,7 +128,7 @@ export class WarehouseControlService {
     row.storage_kind = dto.storage_kind ?? null;
     await this.warehouseRepo.save(row);
     this.notify(tenantId, null, 'warehouse');
-    return { id: row.id, name: row.name, code: row.code, storage_kind: row.storage_kind };
+    return { id: row.id, name: row.name, code: row.code, prefix: row.prefix ?? null, storage_kind: row.storage_kind };
   }
 
   /**

@@ -47,6 +47,7 @@ export declare class WarehouseControlService {
         id: string;
         name: string;
         code: string;
+        prefix: string | null;
         billing_branch_id: string;
         storage_kind: string | null;
     }[]>;
@@ -54,6 +55,7 @@ export declare class WarehouseControlService {
         id: string;
         name: string;
         code: string;
+        prefix: string | null;
         storage_kind: string | null;
     }>;
     dispatch(jobId: string, dto: DispatchControlDeskJobDto, tenantId: string, actor: Actor): Promise<{

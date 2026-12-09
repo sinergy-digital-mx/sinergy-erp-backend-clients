@@ -702,6 +702,7 @@ export declare class WarehouseControlController {
         id: string;
         name: string;
         code: string;
+        prefix: string | null;
         billing_branch_id: string;
         storage_kind: string | null;
     }[]>;
@@ -709,6 +710,7 @@ export declare class WarehouseControlController {
         id: string;
         name: string;
         code: string;
+        prefix: string | null;
         storage_kind: string | null;
     }>;
     findOne(jobId: string, req: any): Promise<{

@@ -5584,6 +5584,16 @@
       "version": "0.0.300",
       "shippedAt": "2026-12-09T10:56:58-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261209-110400",
+      "at": "2026-12-09T11:04:00-08:00",
+      "scope": "both",
+      "message": "Mesa de Control: vista del almacén Frío/Seco rediseñada (tarima destino en grande, checklist y un botón) y Almacenes muestra el prefijo (FRIO/SECO).",
+      "status": "shipped",
+      "version": "0.0.301",
+      "shippedAt": "2026-12-09T11:10:33-08:00",
+      "module": "sales-orders"
     }
   ]
 }

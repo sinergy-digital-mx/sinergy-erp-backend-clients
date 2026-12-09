@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.301 · 9 dic
+
+- Órdenes de venta · Mesa de Control: vista del almacén Frío/Seco rediseñada (tarima destino en grande, checklist y un botón) y Almacenes muestra el prefijo (FRIO/SECO).
+
 #### Versión 0.0.300 · 9 dic
 
 - Órdenes de venta · Planificador: cada envío con su color para separar sus órdenes.

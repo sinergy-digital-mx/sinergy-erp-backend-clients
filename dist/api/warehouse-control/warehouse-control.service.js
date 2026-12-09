@@ -90,6 +90,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             id: row.id,
             name: row.name,
             code: row.code,
+            prefix: row.prefix ?? null,
             billing_branch_id: row.billing_branch_id,
             storage_kind: row.storage_kind ?? null,
         }));
@@ -101,7 +102,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
         row.storage_kind = dto.storage_kind ?? null;
         await this.warehouseRepo.save(row);
         this.notify(tenantId, null, 'warehouse');
-        return { id: row.id, name: row.name, code: row.code, storage_kind: row.storage_kind };
+        return { id: row.id, name: row.name, code: row.code, prefix: row.prefix ?? null, storage_kind: row.storage_kind };
     }
     async dispatch(jobId, dto, tenantId, actor) {
         this.assertAdminOrUnscoped(actor, await this.getAssignedWarehouses(tenantId, actor.userId));
