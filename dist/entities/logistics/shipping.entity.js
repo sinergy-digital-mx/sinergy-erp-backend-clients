@@ -34,6 +34,7 @@ let Shipping = class Shipping {
     id;
     tenant;
     tenant_id;
+    folio;
     shipping_date;
     creator;
     created_by;
@@ -80,6 +81,10 @@ __decorate([
     (0, typeorm_1.Column)(),
     __metadata("design:type", String)
 ], Shipping.prototype, "tenant_id", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 24, nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "folio", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'date' }),
     __metadata("design:type", Date)

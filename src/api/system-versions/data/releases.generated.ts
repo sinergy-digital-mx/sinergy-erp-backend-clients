@@ -9,74 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.193:0.0.193-1795648636699",
-    "version": "0.0.193",
-    "buildId": "0.0.193-1795648636699",
-    "channel": "full",
-    "title": "Versión 0.0.193",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "En el PDF de la orden, el SKU sale chico debajo del producto y arriba de la unidad.",
-        "module": "purchase-orders",
-        "moduleLabel": "Órdenes de compra"
-      },
-      {
-        "scope": "frontend",
-        "message": "En Folios se ve si el anticipo ya tiene venta. Al continuar, el carrito conserva el precio y la ficha queda en una línea con el PDF.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Folios de anticipo indica el folio de la venta cuando la cotización ya se convirtió.",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-11-25T23:17:16.699Z"
-  },
-  {
-    "releaseKey": "full:0.0.194:0.0.194-1795674345483",
-    "version": "0.0.194",
-    "buildId": "0.0.194-1795674345483",
-    "channel": "full",
-    "title": "Versión 0.0.194",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En POS Caja el anticipo se cobra en el corte, con carta distinta a la venta, y el timbrado abre en demo. Quien ve POS puede regresarlo a ventas. El cliente sigue en el carrito y el buscador se mueve con las flechas.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "La cotización de anticipo entra a caja para cobrarse, aunque ya tenga la venta de los productos.",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones"
-      },
-      {
-        "scope": "frontend",
-        "message": "En caja el folio va en una barra con anticipo y saldo a favor, el cobro queda más compacto con fecha legible y los recibos se filtran por anticipo, venta y vendedor.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "Los camiones guardan sucursal por defecto y el listado prefiltra las del usuario sin bloquear otras. Los envíos de transferencia muestran sucursal origen y destino.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      },
-      {
-        "scope": "frontend",
-        "message": "Transferencias quedó como módulo del menú principal, con listado compacto y PDF que encabeza sucursal origen hacia sucursal destino.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-11-26T06:25:45.483Z"
-  },
-  {
     "releaseKey": "full:0.0.195:0.0.195-1795674759494",
     "version": "0.0.195",
     "buildId": "0.0.195-1795674759494",
@@ -4635,5 +4567,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-09T06:48:34.741Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.322:0.0.322-1796799755616",
+    "version": "0.0.322",
+    "buildId": "0.0.322-1796799755616",
+    "channel": "frontend",
+    "title": "Versión 0.0.322",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Logística: Flota tiene botón Importar de 3D Tracking que da de alta las unidades del GPS; los viajes ahora tienen folio legible como NOV926-LUN-1.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      }
+    ],
+    "releasedAt": "2026-12-09T07:02:35.616Z"
+  },
+  {
+    "releaseKey": "backend:0.0.291:0.0.291-backend-1796799793172",
+    "version": "0.0.291",
+    "buildId": "0.0.291-backend-1796799793172",
+    "channel": "backend",
+    "title": "Versión 0.0.291",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en logística"
+      }
+    ],
+    "releasedAt": "2026-12-09T07:03:13.172Z"
   }
 ];

@@ -1,3 +1,4 @@
+import { GPS_PROVIDER_NAME } from '../gps-tracking.constants';
 import {
   BadRequestException,
   ConflictException,
@@ -36,6 +37,7 @@ export interface GpsFleetUnit extends NormalizedGpsUnit {
   truck_name: string | null;
   truck_placa: string | null;
   active_shipping_id: string | null;
+  active_shipping_folio?: string | null;
   active_shipping_status: string | null;
 }
 
@@ -194,6 +196,61 @@ export class GpsTrackingService {
     }
   }
 
+  /**
+   * Crea un camión por cada unidad del proveedor GPS que todavía no esté enlazada.
+   * El proveedor solo da nombre e IMEI: placa y datos de carta porte se llenan después.
+   * Los camiones ya enlazados sin sucursal toman la sucursal elegida para que se vean en Flota.
+   */
+  async importTrucks(tenantId: string, billingBranchId: string | null) {
+    if (billingBranchId) {
+      const branch = await this.truckRepo.query(
+        'SELECT b.id FROM billing_branches b JOIN fiscal_configurations f ON f.id = b.fiscal_configuration_id WHERE b.id = ? AND f.tenant_id = ? LIMIT 1',
+        [billingBranchId, tenantId],
+      );
+      if (!branch.length) throw new BadRequestException('La sucursal no pertenece a tu organización.');
+    }
+    const catalog = await this.units(tenantId);
+    if (!catalog.ok) {
+      throw new BadRequestException(catalog.message || 'No se pudo leer el catálogo del proveedor GPS.');
+    }
+    const existing = await this.truckRepo.find({ where: { tenant_id: tenantId } });
+    const byUid = new Map(
+      existing.filter((truck) => truck.gps_unit_uid).map((truck) => [String(truck.gps_unit_uid), truck]),
+    );
+
+    let created = 0;
+    let assigned = 0;
+    for (const unit of catalog.units) {
+      const linked = byUid.get(unit.uid);
+      if (linked) {
+        if (billingBranchId && !linked.default_billing_branch_id) {
+          await this.truckRepo.update({ id: linked.id }, { default_billing_branch_id: billingBranchId });
+          assigned++;
+        }
+        continue;
+      }
+      const name = (unit.name || unit.uid).trim().slice(0, 100);
+      await this.truckRepo.save(
+        this.truckRepo.create({
+          tenant_id: tenantId,
+          name,
+          gps_unit_uid: unit.uid,
+          gps_unit_name: name,
+          default_billing_branch_id: billingBranchId,
+          status: 'active',
+        }),
+      );
+      created++;
+    }
+    return {
+      provider: GPS_PROVIDER_NAME,
+      total: catalog.units.length,
+      created,
+      assigned,
+      skipped: catalog.units.length - created,
+    };
+  }
+
   async units(tenantId: string) {
     const ready = await this.readyClient(tenantId);
     if (!ready.ok) return { ok: false, configured: ready.configured, message: ready.message, units: [] };
@@ -274,6 +331,7 @@ export class GpsTrackingService {
       truck_name: truck?.name ?? null,
       truck_placa: truck?.placa ?? null,
       active_shipping_id: shipping?.id ?? null,
+      active_shipping_folio: shipping?.folio ?? null,
       active_shipping_status: shipping?.status ?? null,
     };
   }

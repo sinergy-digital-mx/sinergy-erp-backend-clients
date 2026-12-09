@@ -32,6 +32,15 @@ export declare class GpsTrackingController {
             has_position: boolean;
         }[];
     }>;
+    importTrucks(body: {
+        billing_branch_id?: string | null;
+    }): Promise<{
+        provider: string;
+        total: number;
+        created: number;
+        assigned: number;
+        skipped: number;
+    }>;
     list(): Promise<import("./services/gps-tracking.service").GpsTrackingConfigurationView[]>;
     create(dto: CreateGpsTrackingConfigurationDto): Promise<import("./services/gps-tracking.service").GpsTrackingConfigurationView>;
     active(): Promise<import("./services/gps-tracking.service").GpsTrackingConfigurationView>;

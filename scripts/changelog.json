@@ -5324,6 +5324,16 @@
       "version": "0.0.290",
       "shippedAt": "2026-12-08T22:48:56-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261208-225725",
+      "at": "2026-12-08T22:57:25-08:00",
+      "scope": "both",
+      "message": "Logística: Flota tiene botón Importar de 3D Tracking que da de alta las unidades del GPS; los viajes ahora tienen folio legible como NOV926-LUN-1.",
+      "status": "shipped",
+      "version": "0.0.291",
+      "shippedAt": "2026-12-08T23:03:38-08:00",
+      "module": "inventory"
     }
   ]
 }

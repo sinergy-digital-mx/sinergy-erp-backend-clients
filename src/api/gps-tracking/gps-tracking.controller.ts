@@ -35,6 +35,14 @@ export class GpsTrackingController {
     return this.service.units(this.tenantId());
   }
 
+  @Post('import-trucks')
+  @HttpCode(200)
+  @RequirePermissions({ entityType: 'Truck', action: 'Create' })
+  @ApiOperation({ summary: 'Importar a Flota las unidades del proveedor GPS que no estén enlazadas' })
+  importTrucks(@Body() body: { billing_branch_id?: string | null }) {
+    return this.service.importTrucks(this.tenantId(), body?.billing_branch_id || null);
+  }
+
   @Get('configurations')
   @RequirePermissions({ entityType: 'gps_tracking', action: 'Read' })
   @ApiOperation({ summary: 'Listar configuraciones de rastreo GPS' })

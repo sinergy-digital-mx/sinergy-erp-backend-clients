@@ -23,6 +23,7 @@ export interface GpsFleetUnit extends NormalizedGpsUnit {
     truck_name: string | null;
     truck_placa: string | null;
     active_shipping_id: string | null;
+    active_shipping_folio?: string | null;
     active_shipping_status: string | null;
 }
 export declare class GpsTrackingService {
@@ -42,6 +43,13 @@ export declare class GpsTrackingService {
         ok: boolean;
         message: string;
         unit_count: number;
+    }>;
+    importTrucks(tenantId: string, billingBranchId: string | null): Promise<{
+        provider: string;
+        total: number;
+        created: number;
+        assigned: number;
+        skipped: number;
     }>;
     units(tenantId: string): Promise<{
         ok: boolean;

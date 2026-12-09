@@ -34,6 +34,7 @@ const inventory_transfer_entity_1 = require("../../entities/inventory/inventory-
 const shipping_inventory_transfer_entity_1 = require("../../entities/logistics/shipping-inventory-transfer.entity");
 const geo_helper_1 = require("../../common/utils/geo.helper");
 const user_branch_scope_util_1 = require("../../common/user-branch-scope.util");
+const shipping_folio_util_1 = require("./utils/shipping-folio.util");
 const ELIGIBLE_SHIPPING_STATUSES = ['Surtida', 'Lista para entrega', 'Armada'];
 const ALLOWED_TRANSITIONS = {
     Creado: ['En Ruta', 'Cancelado'],
@@ -100,8 +101,10 @@ let ShippingsService = class ShippingsService {
         await qr.startTransaction();
         try {
             await this.assertTruckAvailable(qr.manager, tenantId, truck);
+            const folio = await (0, shipping_folio_util_1.nextShippingFolio)((sql, params) => qr.manager.query(sql, params), tenantId, String(dto.shipping_date));
             const shipping = qr.manager.create(shipping_entity_1.Shipping, {
                 tenant_id: tenantId,
+                folio,
                 shipping_date: dto.shipping_date,
                 created_by: userId,
                 driver_id: driver.id,
@@ -1394,6 +1397,7 @@ let ShippingsService = class ShippingsService {
                     carta_porte_ready: check.ready,
                     carta_porte_missing: check.missing,
                     active_shipping_id: shipping?.id ?? null,
+                    active_shipping_folio: shipping?.folio ?? null,
                     active_shipping_status: shipping?.status ?? null,
                     active_shipping_date: shipping
                         ? this.shippingDay(shipping.shipping_date)

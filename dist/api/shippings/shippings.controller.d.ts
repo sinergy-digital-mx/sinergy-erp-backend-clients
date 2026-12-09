@@ -154,6 +154,7 @@ export declare class ShippingsController {
             carta_porte_ready: boolean;
             carta_porte_missing: string[];
             active_shipping_id: string | null;
+            active_shipping_folio: string | null;
             active_shipping_status: "Cancelado" | "Creado" | "En Ruta" | "Completado" | null;
             active_shipping_date: string | null;
             active_shipping_truck_name: string | null;

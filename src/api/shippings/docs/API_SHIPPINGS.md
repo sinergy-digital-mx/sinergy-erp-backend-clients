@@ -4,6 +4,12 @@ Rutas de entrega del día: origen (sucursal con GPS) → órdenes surtidas → c
 
 Scoped por organización vía JWT. No enviar `organization_id` en el body.
 
+## 2026-12-08 — Folio de viaje legible
+
+- Antes se mostraba el id corto (#d6dbc226). Ahora cada viaje tiene folio por día: MES + día + año corto, día de la semana y consecutivo, ej. **NOV926-LUN-1**.
+- Se genera al crear el viaje (por organización y fecha de salida). La migración `1798940000000` renumeró todos los viajes existentes de todas las organizaciones.
+- Columna `shippings.folio` (único por organización). `active_shipping_folio` en camiones, choferes y Rastreo GPS. Carta porte usa el folio.
+
 ## Historial
 
 - 2026-12-08: `GET /` y `GET /:id` traen `delivery_progress` (`total`, `reported`, `delivered`, `partial`, `not_delivered`, `approved`, `pending_approval`) para el avance por ruta (LOG-03). `GET /sales-orders/:id` → `shipping.delivery` con el resultado de la entrega. `PATCH /:id/status` a `Completado` se rechaza si el chofer ya reportó: se cierra en Retorno de unidad (`/tenant/unit-returns`). Ver `src/api/driver-portal/docs/` y `src/api/unit-returns/docs/`.

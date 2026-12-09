@@ -304,7 +304,7 @@ export class CartaPorteService {
             address: item.address,
         }));
         return {
-            folio: shipping.id.replace(/-/g, '').slice(0, 8).toUpperCase(),
+            folio: shipping.folio || shipping.id.replace(/-/g, '').slice(0, 8).toUpperCase(),
             fecha: cfdiFechaLocal(),
             shippingDate: dateOnly(shipping.shipping_date),
             totalDistanceKm: totalKm,

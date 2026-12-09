@@ -307,6 +307,7 @@ export class TrucksService {
         : undefined;
       return Object.assign(truck, {
         active_shipping_id: shipping?.id ?? null,
+        active_shipping_folio: shipping?.folio ?? null,
         active_shipping_status: shipping?.status ?? null,
         active_shipping_date: shipping ? shippingDay(shipping.shipping_date) : null,
         active_shipping_driver_name: shipping ? driverName(shipping.driver) : null,

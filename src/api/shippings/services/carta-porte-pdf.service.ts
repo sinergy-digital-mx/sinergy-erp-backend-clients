@@ -47,7 +47,7 @@ export class CartaPortePdfService {
                             ['UUID', shipping.carta_porte_uuid || '—'],
                             ['IdCCP', shipping.carta_porte_idccp || '—'],
                             ['Fecha de timbrado', formatDate(shipping.carta_porte_stamped_at)],
-                            ['Viaje', shipping.id.slice(0, 8).toUpperCase()],
+                            ['Viaje', shipping.folio || shipping.id.slice(0, 8).toUpperCase()],
                             ['Salida', dateOnly(shipping.shipping_date)],
                             ['Kilómetros', shipping.distance_km != null ? String(shipping.distance_km) : '—'],
                             ['Peso bruto (kg)', shipping.carta_porte_peso_kg != null ? String(shipping.carta_porte_peso_kg) : '—'],

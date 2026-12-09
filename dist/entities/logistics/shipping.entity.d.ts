@@ -14,6 +14,7 @@ export declare class Shipping {
     id: string;
     tenant: RBACTenant;
     tenant_id: string;
+    folio: string | null;
     shipping_date: Date;
     creator: User;
     created_by: string;

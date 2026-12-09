@@ -51,6 +51,10 @@ export class Shipping {
   @Column()
   tenant_id: string;
 
+  /** Folio legible por día: NOV926-LUN-1 (único por organización). */
+  @Column({ type: 'varchar', length: 24, nullable: true })
+  folio: string | null;
+
   @Column({ type: 'date' })
   shipping_date: Date;
 

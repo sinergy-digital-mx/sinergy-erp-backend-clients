@@ -34,6 +34,9 @@ let GpsTrackingController = class GpsTrackingController {
     units() {
         return this.service.units(this.tenantId());
     }
+    importTrucks(body) {
+        return this.service.importTrucks(this.tenantId(), body?.billing_branch_id || null);
+    }
     list() {
         return this.service.list(this.tenantId());
     }
@@ -86,6 +89,16 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], GpsTrackingController.prototype, "units", null);
+__decorate([
+    (0, common_1.Post)('import-trucks'),
+    (0, common_1.HttpCode)(200),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Truck', action: 'Create' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Importar a Flota las unidades del proveedor GPS que no estén enlazadas' }),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], GpsTrackingController.prototype, "importTrucks", null);
 __decorate([
     (0, common_1.Get)('configurations'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'gps_tracking', action: 'Read' }),

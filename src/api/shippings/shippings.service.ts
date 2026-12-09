@@ -59,6 +59,7 @@ import {
   UpdateShippingCrewDto,
   UpdateShippingStatusDto,
 } from './dto/shipping.dto';
+import { nextShippingFolio } from './utils/shipping-folio.util';
 
 export interface CustomerAddressOption {
   id: number;
@@ -199,8 +200,14 @@ export class ShippingsService {
 
     try {
       await this.assertTruckAvailable(qr.manager, tenantId, truck);
+      const folio = await nextShippingFolio(
+        (sql, params) => qr.manager.query(sql, params),
+        tenantId,
+        String(dto.shipping_date),
+      );
       const shipping = qr.manager.create(Shipping, {
         tenant_id: tenantId,
+        folio,
         shipping_date: dto.shipping_date as any,
         created_by: userId,
         driver_id: driver.id,
@@ -1888,6 +1895,7 @@ export class ShippingsService {
           carta_porte_ready: check.ready,
           carta_porte_missing: check.missing,
           active_shipping_id: shipping?.id ?? null,
+          active_shipping_folio: shipping?.folio ?? null,
           active_shipping_status: shipping?.status ?? null,
           active_shipping_date: shipping
             ? this.shippingDay(shipping.shipping_date)
