@@ -26,6 +26,11 @@ export class Module {
   @Length(1, 50)
   code: string;
 
+  /** Submódulo: id del módulo padre (ej. Sobre pedido → Productos). Null = módulo raíz. */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  @IsOptional()
+  parent_module_id: string | null;
+
   @Column({ nullable: true })
   @IsString()
   @Length(0, 255)

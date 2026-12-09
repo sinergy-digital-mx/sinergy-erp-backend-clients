@@ -13,6 +13,7 @@ import { Permission } from '../../entities/rbac/permission.entity';
 import { isActiveUserStatus } from '../users/user-status.constants';
 import { canPosCollect, canPosSell } from '../../entities/users/pos-user-type.enum';
 import { normalizeLoginEmail } from '../users/user-email.util';
+import { loadEnabledSubmodules } from '../rbac/utils/tenant-submodule.util';
 
 @Injectable()
 export class AuthService {
@@ -152,6 +153,13 @@ export class AuthService {
         }
 
         const permissionsForJwt = this.permissionsForJwt(userPermissions);
+        // Submódulos prendidos para la organización (ej. special_orders); la app los usa para mostrar funciones.
+        let features: string[] = [];
+        try {
+            features = await loadEnabledSubmodules((sql, params) => this.userRepo.query(sql, params), tenantId);
+        } catch (error) {
+            this.logger.error(`Failed to load submodules for tenant ${tenantId}: ${error.message}`);
+        }
         const payload = {
             sub: user.id,
             email: user.email,
@@ -163,6 +171,7 @@ export class AuthService {
                 isSystemRole: role.is_system_role,
             })),
             permissions: permissionsForJwt,
+            features,
             permissions_version: user.permissions_version,
             hasAdminRole: userRoles.some(role => role.name === 'Admin'),
             is_crm_admin: Boolean(user.is_crm_admin),

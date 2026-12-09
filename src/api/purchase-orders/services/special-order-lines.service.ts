@@ -1,4 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
+import {
+  SPECIAL_ORDERS_SUBMODULE,
+  isSubmoduleEnabled,
+} from '../../rbac/utils/tenant-submodule.util';
 import { DataSource } from 'typeorm';
 
 /** Renglón de cotización abierta con un producto "Sobre pedido" (lo que Compras debe conseguir). */
@@ -23,6 +27,14 @@ export class SpecialOrderLinesService {
   constructor(private readonly dataSource: DataSource) {}
 
   async pending(tenantId: string): Promise<SpecialOrderLine[]> {
+    const enabled = await isSubmoduleEnabled(
+      (sql, params) => this.dataSource.query(sql, params),
+      tenantId,
+      SPECIAL_ORDERS_SUBMODULE,
+    );
+    if (!enabled) {
+      throw new ForbiddenException('Sobre pedido no está activo para tu organización.');
+    }
     const rows: Array<Record<string, unknown>> = await this.dataSource.query(
       `SELECT q.id AS quotation_id, q.folio, q.created_at AS quotation_date,
               COALESCE(NULLIF(c.company_name, ''), c.name) AS customer_name,

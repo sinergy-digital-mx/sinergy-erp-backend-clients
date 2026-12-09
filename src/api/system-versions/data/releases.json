@@ -1,97 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.179:0.0.179-1795626865608",
-    "version": "0.0.179",
-    "buildId": "0.0.179-1795626865608",
-    "channel": "full",
-    "title": "Versión 0.0.179",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En Folios las cartas muestran empresa y persona, y ventas y cotizaciones van en filtros separados.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el menú y en la vista, Cobranza pasa a Caja y cuentas. La pestaña Cobros pasa a Ventas cobradas.",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      },
-      {
-        "scope": "frontend",
-        "message": "En factura a público en general la columna Cliente ya no repite la sucursal del filtro.",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      },
-      {
-        "scope": "frontend",
-        "message": "En factura a público en general la moneda de cada orden queda en una columna a la izquierda del total.",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      },
-      {
-        "scope": "frontend",
-        "message": "El precio, el costo y el margen de inventario solo se ven con el permiso Ver margen. En la maderería quedó en el rol Dirección.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "En Folios, las cotizaciones salen de la sucursal y la razón social, no solo las del usuario de la sesión.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "La búsqueda del listado también coincide con el nombre de la empresa.",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones"
-      },
-      {
-        "scope": "frontend",
-        "message": "El listado guarda búsqueda, filtros y página en la URL.",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones"
-      },
-      {
-        "scope": "frontend",
-        "message": "La columna de costo de la orden, el costo de sus lotes y la columna del Excel quedan ocultos sin el permiso Ver margen.",
-        "module": "purchase-orders",
-        "moduleLabel": "Órdenes de compra"
-      },
-      {
-        "scope": "frontend",
-        "message": "El tab de costos de proveedor queda oculto sin el permiso Ver margen.",
-        "module": "products",
-        "moduleLabel": "Productos"
-      },
-      {
-        "scope": "frontend",
-        "message": "El costo real del lote también queda oculto sin el permiso Ver margen.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-11-25T17:14:25.608Z"
-  },
-  {
-    "releaseKey": "full:0.0.180:0.0.180-1795628906033",
-    "version": "0.0.180",
-    "buildId": "0.0.180-1795628906033",
-    "channel": "full",
-    "title": "Versión 0.0.180",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En Folios, Cotizaciones lista todas las de la sucursal y la razón social, de cualquier vendedor.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-11-25T17:48:26.033Z"
-  },
-  {
     "releaseKey": "full:0.0.181:0.0.181-1795633137458",
     "version": "0.0.181",
     "buildId": "0.0.181-1795633137458",
@@ -4708,5 +4616,59 @@
       }
     ],
     "releasedAt": "2026-12-09T05:19:56.596Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.316:0.0.316-1796794792493",
+    "version": "0.0.316",
+    "buildId": "0.0.316-1796794792493",
+    "channel": "frontend",
+    "title": "Versión 0.0.316",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Sobre pedido ahora es un módulo que se prende por organización (solo Verdulería por ahora); en las demás no aparece la casilla, la etiqueta ni los avisos.",
+        "module": "products",
+        "moduleLabel": "Productos"
+      },
+      {
+        "scope": "frontend",
+        "message": "La pestaña Fotos se rediseñó (arrastrar y soltar, ver/cambiar foto y recomendaciones).",
+        "module": "products",
+        "moduleLabel": "Productos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Submódulos: una función puede ser hija de un módulo (ej. Sobre pedido dentro de Productos) y se prende por organización sin crear permisos nuevos.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      }
+    ],
+    "releasedAt": "2026-12-09T05:39:52.493Z"
+  },
+  {
+    "releaseKey": "backend:0.0.285:0.0.285-backend-1796794833580",
+    "version": "0.0.285",
+    "buildId": "0.0.285-backend-1796794833580",
+    "channel": "backend",
+    "title": "Versión 0.0.285",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en accesos y permisos"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en productos"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en compras"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en cotizaciones"
+      }
+    ],
+    "releasedAt": "2026-12-09T05:40:33.580Z"
   }
 ]

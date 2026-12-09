@@ -431,7 +431,13 @@ let QuotationService = class QuotationService {
          FROM inv_s_quotations q
          INNER JOIN inv_s_quotation_details d ON d.quotation_id = q.id
          INNER JOIN products p ON p.id = d.product_id AND p.is_special_order = 1
-         WHERE q.id = ? AND q.tenant_id = ? AND q.general_status = 'Creada'`, [quotationId, tenantId]);
+         WHERE q.id = ? AND q.tenant_id = ? AND q.general_status = 'Creada'
+           AND EXISTS (
+             SELECT 1 FROM modules m
+             INNER JOIN tenant_modules tc ON tc.module_id = m.id AND tc.tenant_id = q.tenant_id AND tc.is_enabled = 1
+             INNER JOIN tenant_modules tp ON tp.module_id = m.parent_module_id AND tp.tenant_id = q.tenant_id AND tp.is_enabled = 1
+             WHERE m.code = 'special_orders'
+           )`, [quotationId, tenantId]);
             if (!rows.length)
                 return;
             this.realtime.emitToTenant(tenantId, 'special-order:quoted', {

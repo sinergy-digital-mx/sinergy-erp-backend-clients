@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.285 · 8 dic
+
+- Productos · Sobre pedido ahora es un módulo que se prende por organización (solo Verdulería por ahora); en las demás no aparece la casilla, la etiqueta ni los avisos.
+- Productos · La pestaña Fotos se rediseñó (arrastrar y soltar, ver/cambiar foto y recomendaciones).
+- Plataforma · Submódulos: una función puede ser hija de un módulo (ej. Sobre pedido dentro de Productos) y se prende por organización sin crear permisos nuevos.
+
 #### Versión 0.0.284 · 8 dic
 
 - Productos · El SKU se bloquea si el producto ya tiene movimientos (con opción Duplicar con otro SKU); se corrigió el alta, edición y borrado de unidades de medida; nueva pestaña Análisis con margen objetivo vs costo promedio y precio recomen

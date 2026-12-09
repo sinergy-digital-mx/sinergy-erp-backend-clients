@@ -15,6 +15,7 @@ export declare class JwtStrategy extends JwtStrategy_base {
         status: any;
         roles: any;
         permissions: any;
+        features: any;
         permissions_version: any;
         hasAdminRole: any;
         is_crm_admin: boolean;

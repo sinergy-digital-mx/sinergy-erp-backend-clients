@@ -16,6 +16,7 @@ let Module = class Module {
     id;
     name;
     code;
+    parent_module_id;
     description;
     category;
     sort_order;
@@ -42,6 +43,11 @@ __decorate([
     (0, class_validator_1.Length)(1, 50),
     __metadata("design:type", String)
 ], Module.prototype, "code", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Object)
+], Module.prototype, "parent_module_id", void 0);
 __decorate([
     (0, typeorm_1.Column)({ nullable: true }),
     (0, class_validator_1.IsString)(),

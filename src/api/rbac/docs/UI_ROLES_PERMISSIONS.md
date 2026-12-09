@@ -4,6 +4,13 @@ Cómo consumir la API de RBAC: qué endpoint usar en cada pantalla, cómo agrupa
 
 ---
 
+## 2026-12-08 — Submódulos (hijos de un módulo)
+
+- `modules.parent_module_id`: un módulo puede ser hijo de otro. Sobre pedido (`special_orders`) es hijo de Productos.
+- Se prende/apaga por organización en `tenant_modules` (Synergy ERP Admin los muestra dentro de su padre). Al apagar el padre se apagan sus hijos; un hijo no se prende con el padre apagado.
+- Sin permisos propios por defecto: quién usa la función lo deciden los permisos del padre (ej. marcar Sobre pedido = `products:Update`). Se quitaron los permisos `special_orders:*`.
+- La sesión trae `features` (códigos de submódulos prendidos). Backend: `loadEnabledSubmodules` / `isSubmoduleEnabled` en `api/rbac/utils/tenant-submodule.util.ts` (consulta la base).
+
 ## 1. Regla de oro: un endpoint por caso de uso
 
 | Pantalla / acción | Endpoint | Qué devuelve |

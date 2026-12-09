@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SpecialOrderLinesService = void 0;
 const common_1 = require("@nestjs/common");
+const tenant_submodule_util_1 = require("../../rbac/utils/tenant-submodule.util");
 const typeorm_1 = require("typeorm");
 let SpecialOrderLinesService = class SpecialOrderLinesService {
     dataSource;
@@ -18,6 +19,10 @@ let SpecialOrderLinesService = class SpecialOrderLinesService {
         this.dataSource = dataSource;
     }
     async pending(tenantId) {
+        const enabled = await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.dataSource.query(sql, params), tenantId, tenant_submodule_util_1.SPECIAL_ORDERS_SUBMODULE);
+        if (!enabled) {
+            throw new common_1.ForbiddenException('Sobre pedido no está activo para tu organización.');
+        }
         const rows = await this.dataSource.query(`SELECT q.id AS quotation_id, q.folio, q.created_at AS quotation_date,
               COALESCE(NULLIF(c.company_name, ''), c.name) AS customer_name,
               p.id AS product_id, p.sku AS product_sku, p.name AS product_name,

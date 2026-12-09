@@ -33,6 +33,7 @@ let JwtStrategy = JwtStrategy_1 = class JwtStrategy extends (0, passport_1.Passp
             status: payload.status,
             roles: payload.roles || [],
             permissions: payload.permissions || [],
+            features: payload.features || [],
             permissions_version: payload.permissions_version,
             hasAdminRole: payload.hasAdminRole || false,
             is_crm_admin: Boolean(payload.is_crm_admin),

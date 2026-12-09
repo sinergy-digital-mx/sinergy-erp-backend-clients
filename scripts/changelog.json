@@ -5234,6 +5234,36 @@
       "version": "0.0.284",
       "shippedAt": "2026-12-08T21:20:20-08:00",
       "module": "products"
+    },
+    {
+      "id": "20261208-213044",
+      "at": "2026-12-08T21:30:44-08:00",
+      "scope": "both",
+      "message": "Sobre pedido ahora es un módulo que se prende por organización (solo Verdulería por ahora); en las demás no aparece la casilla, la etiqueta ni los avisos.",
+      "status": "shipped",
+      "version": "0.0.285",
+      "shippedAt": "2026-12-08T21:40:56-08:00",
+      "module": "products"
+    },
+    {
+      "id": "20261208-213044-2",
+      "at": "2026-12-08T21:30:44-08:00",
+      "scope": "frontend",
+      "message": "Productos: la pestaña Fotos se rediseñó (arrastrar y soltar, ver/cambiar foto y recomendaciones).",
+      "status": "shipped",
+      "version": "0.0.285",
+      "shippedAt": "2026-12-08T21:40:56-08:00",
+      "module": "products"
+    },
+    {
+      "id": "20261208-213935",
+      "at": "2026-12-08T21:39:35-08:00",
+      "scope": "both",
+      "message": "Submódulos: una función puede ser hija de un módulo (ej. Sobre pedido dentro de Productos) y se prende por organización sin crear permisos nuevos.",
+      "status": "shipped",
+      "version": "0.0.285",
+      "shippedAt": "2026-12-08T21:40:56-08:00",
+      "module": "platform"
     }
   ]
 }

@@ -77,6 +77,7 @@ export class PurchaseOrderController {
   /** Productos Sobre pedido en cotizaciones vigentes (lo que Compras debe conseguir). */
   @Get('special-orders')
   async specialOrders(@Req() req: any) {
+    // Solo si la organización tiene prendido el submódulo Sobre pedido (Productos).
     return this.specialOrderLines.pending(req.user.tenant_id);
   }
 

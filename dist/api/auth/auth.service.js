@@ -60,6 +60,7 @@ const role_service_1 = require("../rbac/services/role.service");
 const user_status_constants_1 = require("../users/user-status.constants");
 const pos_user_type_enum_1 = require("../../entities/users/pos-user-type.enum");
 const user_email_util_1 = require("../users/user-email.util");
+const tenant_submodule_util_1 = require("../rbac/utils/tenant-submodule.util");
 let AuthService = AuthService_1 = class AuthService {
     userRepo;
     branchAssignmentRepo;
@@ -168,6 +169,13 @@ let AuthService = AuthService_1 = class AuthService {
             this.logger.error(`Failed to load RBAC data for user ${user.id}: ${error.message}`);
         }
         const permissionsForJwt = this.permissionsForJwt(userPermissions);
+        let features = [];
+        try {
+            features = await (0, tenant_submodule_util_1.loadEnabledSubmodules)((sql, params) => this.userRepo.query(sql, params), tenantId);
+        }
+        catch (error) {
+            this.logger.error(`Failed to load submodules for tenant ${tenantId}: ${error.message}`);
+        }
         const payload = {
             sub: user.id,
             email: user.email,
@@ -179,6 +187,7 @@ let AuthService = AuthService_1 = class AuthService {
                 isSystemRole: role.is_system_role,
             })),
             permissions: permissionsForJwt,
+            features,
             permissions_version: user.permissions_version,
             hasAdminRole: userRoles.some(role => role.name === 'Admin'),
             is_crm_admin: Boolean(user.is_crm_admin),
