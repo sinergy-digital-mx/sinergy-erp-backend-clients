@@ -4,6 +4,10 @@ Rutas de entrega del día: origen (sucursal con GPS) → órdenes surtidas → c
 
 Scoped por organización vía JWT. No enviar `organization_id` en el body.
 
+## 2026-12-09 — Folio al cambiar la fecha del viaje planeado
+
+- `setPlannedDate`: si el viaje (Creado) cambia de día, toma el siguiente folio del día nuevo (`DIC826-MAR-1` → `DIC926-MIE-1`), salvo que tenga carta porte timbrada.
+
 ## 2026-12-09 — Varios viajes Creado por unidad o chofer
 
 - Crear o cambiar unidad ya no exige que la unidad esté libre: puede tener varios viajes Creado (incluso el mismo día).

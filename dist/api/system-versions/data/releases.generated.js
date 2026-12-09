@@ -3,98 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "full:0.0.209:0.0.209-1795818233341",
-        "version": "0.0.209",
-        "buildId": "0.0.209-1795818233341",
-        "channel": "full",
-        "title": "Versión 0.0.209",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En el detalle, la factura, el complemento, el ticket y los documentos se abren en el visor. En Documentos quedó el ojo para ver y el botón para descargar.",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            },
-            {
-                "scope": "frontend",
-                "message": "El PDF de la cotización, el del anticipo y los documentos se abren en el visor. En documentos quedó el ojo y la descarga.",
-                "module": "quotations",
-                "moduleLabel": "Cotizaciones"
-            },
-            {
-                "scope": "frontend",
-                "message": "En documentos de la orden de compra el ojo abre el PDF en el visor y se conserva la descarga.",
-                "module": "purchase-orders",
-                "moduleLabel": "Órdenes de compra"
-            },
-            {
-                "scope": "frontend",
-                "message": "La cotización, la orden, el anticipo, la factura y el ticket se abren en el visor del sistema.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            },
-            {
-                "scope": "frontend",
-                "message": "La factura y el ticket, desde el cliente, se abren en el visor.",
-                "module": "customers",
-                "moduleLabel": "Clientes"
-            },
-            {
-                "scope": "frontend",
-                "message": "El estado de cuenta y los recibos se abren en el visor.",
-                "module": "contracts",
-                "moduleLabel": "Contratos"
-            },
-            {
-                "scope": "frontend",
-                "message": "El PDF de la carta porte se abre en el visor.",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            },
-            {
-                "scope": "frontend",
-                "message": "El PDF de la transferencia se abre en el visor.",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            },
-            {
-                "scope": "frontend",
-                "message": "El formato de reservación y el resumen de la suscripción se abren en el visor.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "En el viaje, la transferencia muestra sucursal, almacén y dirección, y se puede ubicar en el mapa.",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            }
-        ],
-        "releasedAt": "2026-11-27T22:23:53.341Z"
-    },
-    {
-        "releaseKey": "full:0.0.210:0.0.210-1795820952740",
-        "version": "0.0.210",
-        "buildId": "0.0.210-1795820952740",
-        "channel": "full",
-        "title": "Versión 0.0.210",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En el detalle los estados del encabezado van en una sola franja y se quitó Mostrador. La ventana ocupa casi toda la pantalla y el encabezado de productos queda como el de mostrador.",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            },
-            {
-                "scope": "frontend",
-                "message": "En usuarios, el rol muestra cuántos módulos tiene y su lista, con acceso a editar el rol si hay permiso, y la búsqueda queda en la URL.",
-                "module": "settings",
-                "moduleLabel": "Configuración"
-            }
-        ],
-        "releasedAt": "2026-11-27T23:09:12.740Z"
-    },
-    {
         "releaseKey": "full:0.0.211:0.0.211-1795822199149",
         "version": "0.0.211",
         "buildId": "0.0.211-1795822199149",
@@ -4379,6 +4287,42 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-09T18:30:32.236Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.330:0.0.330-1796842349737",
+        "version": "0.0.330",
+        "buildId": "0.0.330-1796842349737",
+        "channel": "frontend",
+        "title": "Versión 0.0.330",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Mesa de Control: órdenes en cola compactas y agrupadas por envío (unidad y chofer), filtro por unidad y envío/camión en la tarima del mapa.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            },
+            {
+                "scope": "backend",
+                "message": "Viajes planeados: al cambiar de día el viaje toma el folio del día nuevo.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            }
+        ],
+        "releasedAt": "2026-12-09T18:52:29.737Z"
+    },
+    {
+        "releaseKey": "backend:0.0.299:0.0.299-backend-1796842383370",
+        "version": "0.0.299",
+        "buildId": "0.0.299-backend-1796842383370",
+        "channel": "backend",
+        "title": "Versión 0.0.299",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en logística"
+            }
+        ],
+        "releasedAt": "2026-12-09T18:53:03.370Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

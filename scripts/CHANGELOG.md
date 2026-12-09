@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.299 · 9 dic
+
+- Órdenes de venta · Mesa de Control: órdenes en cola compactas y agrupadas por envío (unidad y chofer), filtro por unidad y envío/camión en la tarima del mapa.
+- Órdenes de venta · Viajes planeados: al cambiar de día el viaje toma el folio del día nuevo.
+
 #### Versión 0.0.298 · 9 dic
 
 - Plataforma · Logística: Planificador como pestaña a la derecha de Viajes y Rastreo GPS con los mismos márgenes que Viajes.

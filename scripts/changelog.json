@@ -5554,6 +5554,26 @@
       "version": "0.0.298",
       "shippedAt": "2026-12-09T10:30:54-08:00",
       "module": "products"
+    },
+    {
+      "id": "20261209-104433",
+      "at": "2026-12-09T10:44:33-08:00",
+      "scope": "frontend",
+      "message": "Mesa de Control: órdenes en cola compactas y agrupadas por envío (unidad y chofer), filtro por unidad y envío/camión en la tarima del mapa.",
+      "status": "shipped",
+      "version": "0.0.299",
+      "shippedAt": "2026-12-09T10:53:22-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261209-104433-2",
+      "at": "2026-12-09T10:44:33-08:00",
+      "scope": "backend",
+      "message": "Viajes planeados: al cambiar de día el viaje toma el folio del día nuevo.",
+      "status": "shipped",
+      "version": "0.0.299",
+      "shippedAt": "2026-12-09T10:53:22-08:00",
+      "module": "sales-orders"
     }
   ]
 }

@@ -499,7 +499,13 @@ let ShippingsService = class ShippingsService {
         if (current.status !== 'Creado') {
             throw new common_1.BadRequestException('El viaje ya inició; no se puede cambiar su fecha.');
         }
-        await this.shippingRepo.update({ id, tenant_id: tenantId }, { shipping_date: date });
+        if ((0, shipping_folio_util_1.shippingDayKey)(current.shipping_date) === date)
+            return;
+        const patch = { shipping_date: date };
+        if (!current.carta_porte_uuid) {
+            patch.folio = await (0, shipping_folio_util_1.nextShippingFolio)((sql, params) => this.dataSource.query(sql, params), tenantId, date);
+        }
+        await this.shippingRepo.update({ id, tenant_id: tenantId }, patch);
     }
     async syncPlannedStops(id, orderIds, tenantId) {
         const shipping = await this.findOne(id, tenantId);

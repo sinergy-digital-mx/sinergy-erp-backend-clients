@@ -60,7 +60,7 @@ import {
   UpdateShippingCrewDto,
   UpdateShippingStatusDto,
 } from './dto/shipping.dto';
-import { nextShippingFolio } from './utils/shipping-folio.util';
+import { nextShippingFolio, shippingDayKey } from './utils/shipping-folio.util';
 
 export interface CustomerAddressOption {
   id: number;
@@ -734,7 +734,18 @@ export class ShippingsService {
     if (current.status !== 'Creado') {
       throw new BadRequestException('El viaje ya inició; no se puede cambiar su fecha.');
     }
-    await this.shippingRepo.update({ id, tenant_id: tenantId }, { shipping_date: date as any });
+    if (shippingDayKey(current.shipping_date as Date | string) === date) return;
+    // El folio lleva el día (DIC826-MAR-1): al cambiar de fecha toma el siguiente folio del día nuevo,
+    // salvo que ya tenga carta porte timbrada.
+    const patch: Partial<Shipping> = { shipping_date: date as any };
+    if (!current.carta_porte_uuid) {
+      patch.folio = await nextShippingFolio(
+        (sql, params) => this.dataSource.query(sql, params),
+        tenantId,
+        date,
+      );
+    }
+    await this.shippingRepo.update({ id, tenant_id: tenantId }, patch);
   }
 
   /**
