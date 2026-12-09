@@ -1,5 +1,10 @@
 # API — Productos: SAT y sobre pedido
 
+## 2026-12-08 — Tamaños como submódulo
+
+- Nuevo submódulo `product_sizes` (hijo de Productos), prendido solo en Maderia Zona Norte. Sin él no aparece la pestaña Tamaños y el backend no deja activar la venta por tamaño.
+- Migración `1798920000000-product-sizes-submodule.ts`.
+
 ## 2026-12-08 — Sobre pedido pasa a submódulo de Productos
 
 - Ya no tiene permisos propios. Visible si el submódulo está prendido para la organización; marcarlo pide `products:Update`.

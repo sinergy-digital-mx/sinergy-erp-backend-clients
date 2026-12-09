@@ -5264,6 +5264,16 @@
       "version": "0.0.285",
       "shippedAt": "2026-12-08T21:40:56-08:00",
       "module": "platform"
+    },
+    {
+      "id": "20261208-215014",
+      "at": "2026-12-08T21:50:14-08:00",
+      "scope": "both",
+      "message": "Productos: la pestaña Tamaños ahora es un submódulo; solo aparece en organizaciones que venden por tamaño (Madereria).",
+      "status": "shipped",
+      "version": "0.0.286",
+      "shippedAt": "2026-12-08T21:53:47-08:00",
+      "module": "products"
     }
   ]
 }

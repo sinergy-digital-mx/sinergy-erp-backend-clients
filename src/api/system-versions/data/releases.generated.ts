@@ -9,44 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.181:0.0.181-1795633137458",
-    "version": "0.0.181",
-    "buildId": "0.0.181-1795633137458",
-    "channel": "full",
-    "title": "Versión 0.0.181",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "La facturación de órdenes resuelve la dependencia circular con turnos de punto de venta para que el API arranque.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "El anticipo se pide por wizard en punto de venta y en la cotización, y al regresar se genera la venta con la factura ligada.",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-11-25T18:58:57.458Z"
-  },
-  {
-    "releaseKey": "full:0.0.182:0.0.182-1795633341165",
-    "version": "0.0.182",
-    "buildId": "0.0.182-1795633341165",
-    "channel": "full",
-    "title": "Versión 0.0.182",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En Inventario, el ! al final del buscador deja solo el código exacto, igual que en POS.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-11-25T19:02:21.165Z"
-  },
-  {
     "releaseKey": "full:0.0.183:0.0.183-1795634790231",
     "version": "0.0.183",
     "buildId": "0.0.183-1795634790231",
@@ -4679,5 +4641,39 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-09T05:40:33.580Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.317:0.0.317-1796795569013",
+    "version": "0.0.317",
+    "buildId": "0.0.317-1796795569013",
+    "channel": "frontend",
+    "title": "Versión 0.0.317",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "La pestaña Tamaños ahora es un submódulo; solo aparece en organizaciones que venden por tamaño (Madereria).",
+        "module": "products",
+        "moduleLabel": "Productos"
+      }
+    ],
+    "releasedAt": "2026-12-09T05:52:49.013Z"
+  },
+  {
+    "releaseKey": "backend:0.0.286:0.0.286-backend-1796795605903",
+    "version": "0.0.286",
+    "buildId": "0.0.286-backend-1796795605903",
+    "channel": "backend",
+    "title": "Versión 0.0.286",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en productos"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en accesos y permisos"
+      }
+    ],
+    "releasedAt": "2026-12-09T05:53:25.903Z"
   }
 ];

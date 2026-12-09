@@ -23,6 +23,7 @@ export declare class ProductService {
     constructor(productRepository: Repository<Product>, productUomRepository: Repository<ProductUoM>, productPriceRepository: Repository<ProductPrice>, productDiscountRepository: Repository<ProductDiscount>, uomCatalogService: UoMCatalogService, dataSource: DataSource, s3Service: S3Service, productUsage: ProductUsageService);
     static readonly SKU_LOCKED_HINT = "Desactiva este producto y crea uno nuevo con los mismos datos y otro SKU (bot\u00F3n \"Duplicar con otro SKU\").";
     private resolveSatClave;
+    private assertSizesAllowed;
     private assertSatClave;
     private extractAllowedProductFields;
     create(dto: CreateProductDto, tenantId: string): Promise<Product>;

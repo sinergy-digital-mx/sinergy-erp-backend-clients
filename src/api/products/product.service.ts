@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
+import { PRODUCT_SIZES_SUBMODULE, isSubmoduleEnabled } from '../rbac/utils/tenant-submodule.util';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { Product } from '../../entities/products/product.entity';
@@ -64,6 +65,19 @@ export class ProductService {
    * La clave SAT debe existir en el catálogo oficial (c_ClaveProdServ). Solo se valida cuando cambia,
    * para no bloquear productos importados con claves viejas.
    */
+  /** Venta por tamaño solo con el submódulo Tamaños (Productos) prendido para la organización. */
+  private async assertSizesAllowed(dto: Partial<CreateProductDto & UpdateProductDto>, tenantId: string) {
+    if (dto.sells_by_measure !== true) return;
+    const enabled = await isSubmoduleEnabled(
+      (sql, params) => this.dataSource.query(sql, params),
+      tenantId,
+      PRODUCT_SIZES_SUBMODULE,
+    );
+    if (!enabled) {
+      throw new BadRequestException('La venta por tamaño no está activa para tu organización.');
+    }
+  }
+
   private async assertSatClave(dto: Partial<CreateProductDto & UpdateProductDto>, current: string | null = null) {
     const raw = this.resolveSatClave(dto);
     const code = raw?.trim();
@@ -140,6 +154,7 @@ export class ProductService {
     }
 
     await this.assertSatClave(dto);
+    await this.assertSizesAllowed(dto, tenantId);
 
     const baseUomCatalogId = dto.base_uom_catalog_id || dto.base_uom_id;
     if (baseUomCatalogId) {
@@ -322,6 +337,7 @@ export class ProductService {
     }
 
     await this.assertSatClave(dto, product.sat_clave);
+    await this.assertSizesAllowed(dto, tenantId);
 
     // Usar update en lugar de save para forzar la actualización
     await this.productRepository.update(

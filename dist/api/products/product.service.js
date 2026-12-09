@@ -15,6 +15,7 @@ var ProductService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProductService = void 0;
 const common_1 = require("@nestjs/common");
+const tenant_submodule_util_1 = require("../rbac/utils/tenant-submodule.util");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const product_entity_1 = require("../../entities/products/product.entity");
@@ -63,6 +64,14 @@ let ProductService = class ProductService {
         if (dto.sat_code !== undefined)
             return dto.sat_code;
         return undefined;
+    }
+    async assertSizesAllowed(dto, tenantId) {
+        if (dto.sells_by_measure !== true)
+            return;
+        const enabled = await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.dataSource.query(sql, params), tenantId, tenant_submodule_util_1.PRODUCT_SIZES_SUBMODULE);
+        if (!enabled) {
+            throw new common_1.BadRequestException('La venta por tamaño no está activa para tu organización.');
+        }
     }
     async assertSatClave(dto, current = null) {
         const raw = this.resolveSatClave(dto);
@@ -128,6 +137,7 @@ let ProductService = class ProductService {
             }
         }
         await this.assertSatClave(dto);
+        await this.assertSizesAllowed(dto, tenantId);
         const baseUomCatalogId = dto.base_uom_catalog_id || dto.base_uom_id;
         if (baseUomCatalogId) {
             await this.uomCatalogService.findOne(baseUomCatalogId, tenantId);
@@ -274,6 +284,7 @@ let ProductService = class ProductService {
             }
         }
         await this.assertSatClave(dto, product.sat_clave);
+        await this.assertSizesAllowed(dto, tenantId);
         await this.productRepository.update({ id, tenant_id: tenantId }, this.extractAllowedProductFields(dto));
         return await this.findOne(id, tenantId);
     }
