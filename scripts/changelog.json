@@ -5344,6 +5344,46 @@
       "version": "0.0.292",
       "shippedAt": "2026-12-08T23:09:01-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261208-232305",
+      "at": "2026-12-08T23:23:05-08:00",
+      "scope": "both",
+      "message": "Inventario abre con la razón social predeterminada (respetando las sucursales asignadas a cada empleado) y los lotes demo ahora tienen código corto como VTI-TIJ-SECO-00001.",
+      "status": "shipped",
+      "version": "0.0.293",
+      "shippedAt": "2026-12-08T23:27:14-08:00",
+      "module": "inventory"
+    },
+    {
+      "id": "20261208-232305-2",
+      "at": "2026-12-08T23:23:05-08:00",
+      "scope": "frontend",
+      "message": "Detalle de orden: la pestaña Lotes va después de Productos y el código de lote tiene su propia columna.",
+      "status": "shipped",
+      "version": "0.0.293",
+      "shippedAt": "2026-12-08T23:27:14-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261208-232305-3",
+      "at": "2026-12-08T23:23:05-08:00",
+      "scope": "frontend",
+      "message": "Proveedores: el botón Cargar constancia SAT ya no se aplasta; razón social predeterminada configurable.",
+      "status": "shipped",
+      "version": "0.0.293",
+      "shippedAt": "2026-12-08T23:27:14-08:00",
+      "module": "settings"
+    },
+    {
+      "id": "20261208-232305-4",
+      "at": "2026-12-08T23:23:05-08:00",
+      "scope": "frontend",
+      "message": "Logística: mapa del viaje más limpio con pines chicos y camión encima; globo de la entrega con contacto del cliente y acceso a su ficha.",
+      "status": "shipped",
+      "version": "0.0.293",
+      "shippedAt": "2026-12-08T23:27:14-08:00",
+      "module": "inventory"
     }
   ]
 }

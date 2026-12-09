@@ -60,6 +60,7 @@ class InventoryLocationFiscalDto {
     iva_enabled;
     ieps_enabled;
     multi_fiscal_transfers_enabled;
+    is_default;
     branches;
 }
 exports.InventoryLocationFiscalDto = InventoryLocationFiscalDto;
@@ -91,6 +92,10 @@ __decorate([
     (0, swagger_1.ApiProperty)({ description: 'Transferencias multi razón social habilitadas' }),
     __metadata("design:type", Boolean)
 ], InventoryLocationFiscalDto.prototype, "multi_fiscal_transfers_enabled", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Razón social predeterminada de la organización' }),
+    __metadata("design:type", Boolean)
+], InventoryLocationFiscalDto.prototype, "is_default", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ type: [InventoryLocationBranchDto] }),
     __metadata("design:type", Array)

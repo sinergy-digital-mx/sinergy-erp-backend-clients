@@ -134,6 +134,13 @@ export class FiscalConfigurationService {
     if (dto.multi_fiscal_transfers_enabled !== undefined) {
       patch.multi_fiscal_transfers_enabled = dto.multi_fiscal_transfers_enabled;
     }
+    if (dto.is_default !== undefined) {
+      // Solo una predeterminada por organización.
+      if (dto.is_default) {
+        await this.repo.update({ tenant_id: tenantId }, { is_default: false });
+      }
+      patch.is_default = dto.is_default;
+    }
     if (
       dto.global_invoice_auto_enabled !== undefined ||
       dto.global_invoice_block_after_month !== undefined ||

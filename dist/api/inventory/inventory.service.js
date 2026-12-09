@@ -166,6 +166,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
                 iva_enabled: (0, fiscal_tax_policy_util_1.isFiscalFlagOn)(fiscal.iva_enabled, true),
                 ieps_enabled: (0, fiscal_tax_policy_util_1.isFiscalFlagOn)(fiscal.ieps_enabled, true),
                 multi_fiscal_transfers_enabled: (0, fiscal_tax_policy_util_1.isFiscalFlagOn)(fiscal.multi_fiscal_transfers_enabled, true),
+                is_default: (0, fiscal_tax_policy_util_1.isFiscalFlagOn)(fiscal.is_default, false),
                 branches: (branchesByFiscal.get(fiscal.id) ?? []).map((branch) => ({
                     id: branch.id,
                     name: branch.code,

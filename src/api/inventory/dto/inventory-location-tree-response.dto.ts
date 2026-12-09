@@ -47,6 +47,9 @@ export class InventoryLocationFiscalDto {
   @ApiProperty({ description: 'Transferencias multi razón social habilitadas' })
   multi_fiscal_transfers_enabled: boolean;
 
+  @ApiProperty({ description: 'Razón social predeterminada de la organización' })
+  is_default: boolean;
+
   @ApiProperty({ type: [InventoryLocationBranchDto] })
   branches: InventoryLocationBranchDto[];
 }

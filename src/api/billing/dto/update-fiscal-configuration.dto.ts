@@ -242,6 +242,18 @@ export class UpdateFiscalConfigurationDto {
   multi_fiscal_transfers_enabled?: boolean;
 
   @ApiPropertyOptional({
+    description: 'Razón social predeterminada de la organización (solo una). Inventario la preselecciona.',
+  })
+  @Transform(({ value }) => {
+    if (value === undefined)
+      return undefined;
+    return value === true || value === 'true' || value === 1 || value === '1';
+  })
+  @IsOptional()
+  @IsBoolean()
+  is_default?: boolean;
+
+  @ApiPropertyOptional({
     description: 'El último día del mes, a la hora indicada, timbra la factura a público en general con las órdenes que el cliente no facturó.',
   })
   @Transform(({ value }) => {

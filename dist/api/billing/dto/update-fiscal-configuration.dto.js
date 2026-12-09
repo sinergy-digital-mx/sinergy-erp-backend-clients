@@ -46,6 +46,7 @@ class UpdateFiscalConfigurationDto {
     iva_enabled;
     ieps_enabled;
     multi_fiscal_transfers_enabled;
+    is_default;
     global_invoice_auto_enabled;
     global_invoice_block_after_month;
     global_invoice_hour;
@@ -301,6 +302,19 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], UpdateFiscalConfigurationDto.prototype, "multi_fiscal_transfers_enabled", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Razón social predeterminada de la organización (solo una). Inventario la preselecciona.',
+    }),
+    (0, class_transformer_1.Transform)(({ value }) => {
+        if (value === undefined)
+            return undefined;
+        return value === true || value === 'true' || value === 1 || value === '1';
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], UpdateFiscalConfigurationDto.prototype, "is_default", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({
         description: 'El último día del mes, a la hora indicada, timbra la factura a público en general con las órdenes que el cliente no facturó.',

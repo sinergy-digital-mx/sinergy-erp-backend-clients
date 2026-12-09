@@ -1,43 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.197:0.0.197-1795675884380",
-    "version": "0.0.197",
-    "buildId": "0.0.197-1795675884380",
-    "channel": "full",
-    "title": "Versión 0.0.197",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En Órdenes cobradas cada carta tiene Ticket y Factura, abre el mismo diálogo de impresión y todas quedan del mismo tamaño.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "En caja el icono de búsqueda queda dentro del campo, separado del borde.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-11-26T06:51:24.380Z"
-  },
-  {
-    "releaseKey": "full:0.0.198:0.0.198-1795713487460",
-    "version": "0.0.198",
-    "buildId": "0.0.198-1795713487460",
-    "channel": "full",
-    "title": "Versión 0.0.198",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En caja el buscador queda en su caja y las órdenes y el cobro van en cartas sueltas sobre el fondo.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-11-26T17:18:07.460Z"
-  },
-  {
     "releaseKey": "full:0.0.199:0.0.199-1795719060605",
     "version": "0.0.199",
     "buildId": "0.0.199-1795719060605",
@@ -4588,5 +4550,57 @@
       }
     ],
     "releasedAt": "2026-12-09T07:08:36.900Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.324:0.0.324-1796801172536",
+    "version": "0.0.324",
+    "buildId": "0.0.324-1796801172536",
+    "channel": "frontend",
+    "title": "Versión 0.0.324",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Inventario abre con la razón social predeterminada (respetando las sucursales asignadas a cada empleado) y los lotes demo ahora tienen código corto como VTI-TIJ-SECO-00001.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      },
+      {
+        "scope": "frontend",
+        "message": "Detalle de orden: la pestaña Lotes va después de Productos y el código de lote tiene su propia columna.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "Proveedores: el botón Cargar constancia SAT ya no se aplasta; razón social predeterminada configurable.",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      },
+      {
+        "scope": "frontend",
+        "message": "Logística: mapa del viaje más limpio con pines chicos y camión encima; globo de la entrega con contacto del cliente y acceso a su ficha.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      }
+    ],
+    "releasedAt": "2026-12-09T07:26:12.536Z"
+  },
+  {
+    "releaseKey": "backend:0.0.293:0.0.293-backend-1796801211438",
+    "version": "0.0.293",
+    "buildId": "0.0.293-backend-1796801211438",
+    "channel": "backend",
+    "title": "Versión 0.0.293",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en facturación"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      }
+    ],
+    "releasedAt": "2026-12-09T07:26:51.438Z"
   }
 ]

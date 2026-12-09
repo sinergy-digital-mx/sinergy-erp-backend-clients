@@ -17,6 +17,7 @@ export declare class InventoryLocationFiscalDto {
     iva_enabled: boolean;
     ieps_enabled: boolean;
     multi_fiscal_transfers_enabled: boolean;
+    is_default: boolean;
     branches: InventoryLocationBranchDto[];
 }
 export declare class InventoryLocationTreeResponseDto {

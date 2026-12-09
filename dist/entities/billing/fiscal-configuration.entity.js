@@ -47,6 +47,7 @@ let FiscalConfiguration = class FiscalConfiguration {
     iva_enabled;
     ieps_enabled;
     multi_fiscal_transfers_enabled;
+    is_default;
     global_invoice_auto_enabled;
     global_invoice_block_after_month;
     global_invoice_hour;
@@ -230,6 +231,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'tinyint', width: 1, default: 1 }),
     __metadata("design:type", Boolean)
 ], FiscalConfiguration.prototype, "multi_fiscal_transfers_enabled", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'tinyint', width: 1, default: 0 }),
+    __metadata("design:type", Boolean)
+], FiscalConfiguration.prototype, "is_default", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'tinyint', width: 1, default: 0 }),
     __metadata("design:type", Boolean)

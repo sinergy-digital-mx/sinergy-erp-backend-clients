@@ -21,6 +21,7 @@ export declare class UpdateFiscalConfigurationDto {
     iva_enabled?: boolean;
     ieps_enabled?: boolean;
     multi_fiscal_transfers_enabled?: boolean;
+    is_default?: boolean;
     global_invoice_auto_enabled?: boolean;
     global_invoice_block_after_month?: boolean;
     global_invoice_hour?: number | null;

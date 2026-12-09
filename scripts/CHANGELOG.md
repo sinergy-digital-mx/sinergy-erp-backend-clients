@@ -12,6 +12,13 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.293 · 8 dic
+
+- Inventario · Inventario abre con la razón social predeterminada (respetando las sucursales asignadas a cada empleado) y los lotes demo ahora tienen código corto como VTI-TIJ-SECO-00001.
+- Órdenes de venta · Detalle de orden: la pestaña Lotes va después de Productos y el código de lote tiene su propia columna.
+- Configuración · Proveedores: el botón Cargar constancia SAT ya no se aplasta; razón social predeterminada configurable.
+- Inventario · Logística: mapa del viaje más limpio con pines chicos y camión encima; globo de la entrega con contacto del cliente y acceso a su ficha.
+
 #### Versión 0.0.292 · 8 dic
 
 - Inventario · Logística: al importar de 3D Tracking se pueden enlazar los camiones existentes por nombre o placa para ver su ubicación en tiempo real; la lista de Rastreo GPS ya no corta la fila ni los tips de los botones.

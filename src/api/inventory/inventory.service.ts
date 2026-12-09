@@ -220,6 +220,7 @@ export class InventoryService {
         iva_enabled: isFiscalFlagOn(fiscal.iva_enabled, true),
         ieps_enabled: isFiscalFlagOn(fiscal.ieps_enabled, true),
         multi_fiscal_transfers_enabled: isFiscalFlagOn(fiscal.multi_fiscal_transfers_enabled, true),
+        is_default: isFiscalFlagOn(fiscal.is_default, false),
         branches: (branchesByFiscal.get(fiscal.id) ?? []).map((branch) => ({
           id: branch.id,
           name: branch.code,

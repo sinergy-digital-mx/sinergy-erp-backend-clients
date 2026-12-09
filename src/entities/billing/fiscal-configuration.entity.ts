@@ -164,6 +164,10 @@ export class FiscalConfiguration {
   @Column({ type: 'tinyint', width: 1, default: 1 })
   multi_fiscal_transfers_enabled: boolean;
 
+  /** Predeterminada de la organización (solo una): preselección en Inventario. */
+  @Column({ type: 'tinyint', width: 1, default: 0 })
+  is_default: boolean;
+
   @Column({ type: 'tinyint', width: 1, default: 0 })
   global_invoice_auto_enabled: boolean;
 
