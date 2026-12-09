@@ -1,5 +1,6 @@
 # UI — Cuotas HOA / mantenimiento
 
+- 2026-12-08: Corte mensual de HOA de todos los contratos: `GET /api/tenant/contracts/hoa-monthly?year&month[&group_id]` (permiso `Contract` + `Read`). Lo pidió Divino para saber cuánto entra al mes y qué % pagó. Mismo cálculo que el ingreso mensual de mensualidades (`buildMonthlyIncomeAnalysis`): esperado, cobrado, pendiente, % y contratos al corriente/parcial/sin pago por fecha de vencimiento, y el atraso de meses anteriores aparte. Agrega el lote de cada contrato (`property_name`) y `received`: lo que entró en el mes por `paid_date`, separado en cuotas del mes, atrasos y adelantos. La tabla solo guarda la fecha del último abono, así que una cuota pagada en partes cuenta completa en ese mes. Cuenta contratos activos, completados y suspendidos. Código: `contract-hoa-monthly.service.ts`, `utils/contract-hoa-monthly.util.ts`.
 - 2026-12-01: La pestaña HOA deja el calendario y los totales en el mismo panel. Generar, marcar vencidos y las acciones de cada cuota siguen igual.
 - 2026-12-01: Las tarjetas de HOA van en el mismo panel que el resumen de clientes: ícono, cantidad, barra y monto.
 - 2026-10-23: `overdue_count` solo cuenta cuotas abiertas. Una cuota pagada no sigue como vencida.
