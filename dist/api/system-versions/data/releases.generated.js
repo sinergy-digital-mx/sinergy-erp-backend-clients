@@ -3,62 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "full:0.0.186:0.0.186-1795639356500",
-        "version": "0.0.186",
-        "buildId": "0.0.186-1795639356500",
-        "channel": "full",
-        "title": "Versión 0.0.186",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "El anticipo cobrado aparece en Tickets de ventas: se agregan los productos y al registrar se crea la orden. Demo o Producción se elige al pedirlo.",
-                "module": "quotations",
-                "moduleLabel": "Cotizaciones"
-            },
-            {
-                "scope": "frontend",
-                "message": "En pantallas chicas la barra de Ventas usa textos más chicos y las cartas del catálogo se achican para que quepan más productos.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            },
-            {
-                "scope": "frontend",
-                "message": "En el catálogo, bodega y sin inventario quedan en el botón Filtros para que la búsqueda no se corte.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-11-25T20:42:36.500Z"
-    },
-    {
-        "releaseKey": "full:0.0.187:0.0.187-1795642720700",
-        "version": "0.0.187",
-        "buildId": "0.0.187-1795642720700",
-        "channel": "full",
-        "title": "Versión 0.0.187",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En Cotizar se timbra el anticipo: sin productos queda la cotizacion, con productos abre la venta y aparta lo que hay. En Tickets se elige el carrito, se agregan productos y caja cobra solo si falta.",
-                "module": "quotations",
-                "moduleLabel": "Cotizaciones"
-            },
-            {
-                "scope": "frontend",
-                "message": "En el catálogo, sucursal, Filtros y el cambio de vista quedan al mismo alto chico.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            },
-            {
-                "scope": "frontend",
-                "message": "El build de producción acepta el estilo de toma de pedido hasta 60 kB.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            }
-        ],
-        "releasedAt": "2026-11-25T21:38:40.700Z"
-    },
-    {
         "releaseKey": "full:0.0.188:0.0.188-1795644289413",
         "version": "0.0.188",
         "buildId": "0.0.188-1795644289413",
@@ -4667,6 +4611,54 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-09T06:01:55.481Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.319:0.0.319-1796798264002",
+        "version": "0.0.319",
+        "buildId": "0.0.319-1796798264002",
+        "channel": "frontend",
+        "title": "Versión 0.0.319",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Nuevo flujo Creada → Reservada → En Selección → Armada; Entregadas queda en 0 hasta entregar y se quitó Faltantes del detalle.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            },
+            {
+                "scope": "frontend",
+                "message": "El lote tiene pestaña Retenido con las órdenes que apartan cantidad (físico, retenido y disponible); Mesa de Control muestra a cada almacén la lista para palomear por tarima.",
+                "module": "inventory",
+                "moduleLabel": "Inventario"
+            }
+        ],
+        "releasedAt": "2026-12-09T06:37:44.002Z"
+    },
+    {
+        "releaseKey": "backend:0.0.288:0.0.288-backend-1796798302836",
+        "version": "0.0.288",
+        "buildId": "0.0.288-backend-1796798302836",
+        "channel": "backend",
+        "title": "Versión 0.0.288",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en inventario"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en planner"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en ventas"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en logística"
+            }
+        ],
+        "releasedAt": "2026-12-09T06:38:22.836Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

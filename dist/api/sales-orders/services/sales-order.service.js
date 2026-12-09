@@ -432,7 +432,7 @@ let SalesOrderService = class SalesOrderService {
             await qr.manager.save(sales_order_entity_1.SalesOrder, savedSO);
             if (requiresSelectionAssembly) {
                 const fullyHeld = await this.holdAvailableLines(qr, savedSO, savedDetails, userId);
-                savedSO.general_status = fullyHeld ? 'Creada PEPS' : 'Creada';
+                savedSO.general_status = fullyHeld ? 'Reservada' : 'Creada';
                 await qr.manager.save(sales_order_entity_1.SalesOrder, savedSO);
                 if (fullyHeld) {
                     await this.controlDeskLifecycle.syncJobForSalesOrder(qr.manager, {
@@ -1519,7 +1519,7 @@ let SalesOrderService = class SalesOrderService {
     }
     async fulfill(id, dto, tenantId, userId) {
         const so = await this.findOne(id, tenantId);
-        if (so.general_status === 'En Selección' || so.general_status === 'Creada PEPS') {
+        if (so.general_status === 'En Selección' || so.general_status === 'Reservada') {
             throw new common_1.BadRequestException(`La orden ${so.folio} está en selección; debe corroborarse en Mesa de Control`);
         }
         if (so.general_status !== 'Creada') {
@@ -2095,7 +2095,7 @@ let SalesOrderService = class SalesOrderService {
         return saved;
     }
     resolveCanEditLines(status, controlDesk) {
-        if (status === 'Creada' || status === 'Creada PEPS') {
+        if (status === 'Creada' || status === 'Reservada') {
             return !controlDesk?.position?.id;
         }
         if (status !== 'En Selección') {
@@ -2318,11 +2318,11 @@ let SalesOrderService = class SalesOrderService {
                 throw new common_1.BadRequestException('La orden necesita sucursal para entrar a Mesa de Control');
             }
             const allowed = enabled
-                ? ['Creada PEPS', 'En Selección']
-                : ['Creada PEPS', 'En Selección'];
+                ? ['Reservada', 'En Selección']
+                : ['Reservada', 'En Selección'];
             if (!allowed.includes(so.general_status)) {
                 throw new common_1.BadRequestException(enabled
-                    ? 'Solo una orden Creada PEPS puede entrar a Mesa de Control'
+                    ? 'Solo una orden Reservada puede entrar a Mesa de Control'
                     : 'Esta orden ya no se puede sacar de Mesa de Control');
             }
             if (enabled && so.requires_selection_assembly && so.general_status === 'En Selección') {
@@ -2332,7 +2332,7 @@ let SalesOrderService = class SalesOrderService {
             const details = so.line_items ?? [];
             if (enabled) {
                 so.requires_selection_assembly = true;
-                so.general_status = 'Creada PEPS';
+                so.general_status = 'Reservada';
             }
             else {
                 const allocations = details.flatMap((line) => line.batch_allocations ?? []);

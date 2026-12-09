@@ -122,6 +122,9 @@ let InventoryController = class InventoryController {
         const tenantId = req.user.tenant_id;
         return this.inventoryService.findByPurchaseOrderId(poId, tenantId, filters);
     }
+    async listBatchHolds(id, req) {
+        return this.inventoryService.listHolds(id, req.user.tenant_id);
+    }
     async listBatchMovements(id, req) {
         return this.inventoryService.listMovements(id, req.user.tenant_id);
     }
@@ -410,6 +413,17 @@ __decorate([
     __metadata("design:paramtypes", [String, batch_filter_dto_1.BatchFilterDto, Object]),
     __metadata("design:returntype", Promise)
 ], InventoryController.prototype, "findByPurchaseOrder", null);
+__decorate([
+    (0, common_1.Get)('batches/:id/holds'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'inventory', action: 'read' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Órdenes que retienen cantidad del lote (reservado PEPS sin salir)' }),
+    (0, swagger_1.ApiParam)({ name: 'id', description: 'Batch ID', type: String }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], InventoryController.prototype, "listBatchHolds", null);
 __decorate([
     (0, common_1.Get)('batches/:id/movements'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'inventory', action: 'read' }),

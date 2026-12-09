@@ -74,6 +74,7 @@ function parseMeasureOptions(raw) {
         return [];
     }
 }
+const HELD_ORDER_STATUSES = ['Creada', 'Reservada', 'En Selección', 'Armada', 'Lista para entrega', 'En cola'];
 let InventoryService = InventoryService_1 = class InventoryService {
     inventoryBatchRepo;
     productRepo;
@@ -909,6 +910,33 @@ let InventoryService = InventoryService_1 = class InventoryService {
     }
     async listMovements(id, tenantId) {
         return this.batchMovementsService.list(id, tenantId);
+    }
+    async listHolds(id, tenantId) {
+        const batchRows = await this.inventoryBatchRepo.query(`SELECT available_quantity FROM inv_s_batches WHERE id = ? AND tenant_id = ?`, [id, tenantId]);
+        if (!batchRows.length) {
+            throw new common_1.NotFoundException('Lote no encontrado');
+        }
+        const rows = await this.inventoryBatchRepo.query(`SELECT so.id AS sales_order_id, so.folio AS order_number, so.general_status, DATE_FORMAT(so.expected_delivery_date, '%Y-%m-%d') AS expected_delivery_date,
+              c.name AS customer_name, SUM(a.quantity_allocated) AS quantity
+         FROM inv_s_sales_order_batch_allocations a
+         JOIN inv_s_sales_order_details d ON d.id = a.sales_order_detail_id
+         JOIN inv_s_sales_orders so ON so.id = d.sales_order_id
+         LEFT JOIN customers c ON c.id = so.customer_id
+        WHERE a.inventory_batch_id = ? AND so.tenant_id = ?
+          AND so.general_status IN (${HELD_ORDER_STATUSES.map(() => '?').join(', ')})
+        GROUP BY so.id, so.folio, so.general_status, so.expected_delivery_date, c.name
+        ORDER BY so.expected_delivery_date IS NULL, so.expected_delivery_date, so.folio`, [id, tenantId, ...HELD_ORDER_STATUSES]);
+        const data = rows.map((row) => ({
+            sales_order_id: String(row.sales_order_id),
+            order_number: row.order_number ? String(row.order_number) : null,
+            general_status: String(row.general_status),
+            expected_delivery_date: row.expected_delivery_date ?? null,
+            customer_name: row.customer_name ? String(row.customer_name) : null,
+            quantity: Number(row.quantity ?? 0),
+        }));
+        const held = data.reduce((sum, row) => sum + row.quantity, 0);
+        const available = Number(batchRows[0].available_quantity ?? 0);
+        return { data, held, available, physical: available + held };
     }
     assertMeasurePair(measure, measureUomId) {
         const hasMeasure = measure !== undefined && measure !== null;

@@ -1,9 +1,9 @@
 /** Estatus de la orden cuando pasa por selección y armado. Los valores viejos se siguen leyendo. */
 
 export const SALES_ORDER_STATUS_CREATED = 'Creada';
-export const SALES_ORDER_STATUS_CREATED_PEPS = 'Creada PEPS';
+export const SALES_ORDER_STATUS_CREATED_PEPS = 'Reservada';
 export const SALES_ORDER_STATUS_SELECTING = 'En Selección';
-export const SALES_ORDER_STATUS_READY_TO_SHIP = 'Lista para envío';
+export const SALES_ORDER_STATUS_READY_TO_SHIP = 'Armada';
 export const SALES_ORDER_STATUS_READY_LEGACY = 'Lista para entrega';
 export const SALES_ORDER_STATUS_ON_TRUCK = 'En camión';
 export const SALES_ORDER_STATUS_ON_TRUCK_LEGACY = 'En Camino';

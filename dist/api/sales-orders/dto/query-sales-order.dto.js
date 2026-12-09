@@ -14,10 +14,10 @@ const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 const GENERAL_STATUS_VALUES = [
     'Creada',
-    'Creada PEPS',
+    'Reservada',
     'En Selección',
     'Lista para entrega',
-    'Lista para envío',
+    'Armada',
     'Surtida',
     'Cancelada',
     'En cola',

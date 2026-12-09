@@ -28,3 +28,9 @@ Edición (`PUT`) permitida en `Creada` / `En Selección` solo si el picking **no
 Tras corroboración → **Lista para entrega** (elegible para shipping junto con `Surtida`).
 
 En el detalle OV, si hay job: `header.control_desk` (progreso `2/3 almacenes`, posición, faltantes).
+
+## 2026-12-08 — Flujo Creada → Reservada → En Selección → Armada
+
+- "Creada PEPS" se llama **Reservada** y "Lista para envío" se llama **Armada** (migración `1798930000000`).
+- Creada: sin inventario completo apartado. Reservada: PEPS apartó todo. En Selección: tiene tarima y se surte. Armada: corroborada, lista para subir a unidad.
+- Al cerrar una tarea de almacén solo se aparta lo que falte; antes se descontaba dos veces lo ya reservado.

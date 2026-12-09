@@ -85,6 +85,19 @@ export declare class InventoryService {
         data: InventoryBatchMovementDto[];
         total: number;
     }>;
+    listHolds(id: string, tenantId: string): Promise<{
+        data: {
+            sales_order_id: string;
+            order_number: string | null;
+            general_status: string;
+            expected_delivery_date: {} | null;
+            customer_name: string | null;
+            quantity: number;
+        }[];
+        held: number;
+        available: number;
+        physical: number;
+    }>;
     private assertMeasurePair;
     private assertMeasureUomExists;
     findByPurchaseOrderId(poId: string, tenantId: string, filters: BatchFilterDto): Promise<BatchListResponseDto>;

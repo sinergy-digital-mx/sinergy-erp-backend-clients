@@ -5284,6 +5284,26 @@
       "version": "0.0.287",
       "shippedAt": "2026-12-08T22:02:18-08:00",
       "module": "products"
+    },
+    {
+      "id": "20261208-223103",
+      "at": "2026-12-08T22:31:03-08:00",
+      "scope": "both",
+      "message": "Órdenes de venta: nuevo flujo Creada → Reservada → En Selección → Armada; Entregadas queda en 0 hasta entregar y se quitó Faltantes del detalle.",
+      "status": "shipped",
+      "version": "0.0.288",
+      "shippedAt": "2026-12-08T22:38:45-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261208-223103-2",
+      "at": "2026-12-08T22:31:03-08:00",
+      "scope": "both",
+      "message": "Inventario: el lote tiene pestaña Retenido con las órdenes que apartan cantidad (físico, retenido y disponible); Mesa de Control muestra a cada almacén la lista para palomear por tarima.",
+      "status": "shipped",
+      "version": "0.0.288",
+      "shippedAt": "2026-12-08T22:38:45-08:00",
+      "module": "inventory"
     }
   ]
 }

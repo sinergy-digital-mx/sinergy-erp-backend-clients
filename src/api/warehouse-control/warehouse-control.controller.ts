@@ -123,7 +123,7 @@ export class WarehouseControlController {
 
   @Post(':jobId/clear-position')
   @RequirePermissions({ entityType: 'WarehouseControl', action: 'Update' })
-  @ApiOperation({ summary: 'Quitar la orden de la tarima y regresarla a Creada PEPS' })
+  @ApiOperation({ summary: 'Quitar la orden de la tarima y regresarla a Reservada' })
   clearPosition(@Param('jobId') jobId: string, @Req() req: any) {
     return this.service.clearPosition(jobId, req.user.tenant_id, this.actor(req));
   }

@@ -71,7 +71,7 @@ export interface CustomerAddressOption {
   longitude: number | null;
 }
 
-const ELIGIBLE_SHIPPING_STATUSES = ['Surtida', 'Lista para entrega', 'Lista para envío'] as const;
+const ELIGIBLE_SHIPPING_STATUSES = ['Surtida', 'Lista para entrega', 'Armada'] as const;
 
 const ALLOWED_TRANSITIONS: Record<ShippingStatus, ShippingStatus[]> = {
   Creado: ['En Ruta', 'Cancelado'],

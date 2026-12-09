@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.288 · 8 dic
+
+- Órdenes de venta · Nuevo flujo Creada → Reservada → En Selección → Armada; Entregadas queda en 0 hasta entregar y se quitó Faltantes del detalle.
+- Inventario · El lote tiene pestaña Retenido con las órdenes que apartan cantidad (físico, retenido y disponible); Mesa de Control muestra a cada almacén la lista para palomear por tarima.
+
 #### Versión 0.0.287 · 8 dic
 
 - Productos · Sobre pedido ahora es un interruptor compacto debajo de Categoría y Subcategoría.

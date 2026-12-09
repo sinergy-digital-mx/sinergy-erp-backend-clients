@@ -12,10 +12,10 @@ import {
 
 const GENERAL_STATUS_VALUES = [
   'Creada',
-  'Creada PEPS',
+  'Reservada',
   'En Selección',
   'Lista para entrega',
-  'Lista para envío',
+  'Armada',
   'Surtida',
   'Cancelada',
   'En cola',

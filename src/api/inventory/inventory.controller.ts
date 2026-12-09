@@ -390,6 +390,14 @@ export class InventoryController {
     return this.inventoryService.findByPurchaseOrderId(poId, tenantId, filters);
   }
 
+  @Get('batches/:id/holds')
+  @RequirePermissions({ entityType: 'inventory', action: 'read' })
+  @ApiOperation({ summary: 'Órdenes que retienen cantidad del lote (reservado PEPS sin salir)' })
+  @ApiParam({ name: 'id', description: 'Batch ID', type: String })
+  async listBatchHolds(@Param('id') id: string, @Req() req: any) {
+    return this.inventoryService.listHolds(id, req.user.tenant_id);
+  }
+
   @Get('batches/:id/movements')
   @RequirePermissions({ entityType: 'inventory', action: 'read' })
   @ApiOperation({

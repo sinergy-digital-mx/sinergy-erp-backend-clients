@@ -130,7 +130,7 @@ export class WarehouseControlService {
   }
 
   /**
-   * Pedido armado y corroborado (Lista para envío):
+   * Pedido armado y corroborado (Armada):
    * - `load`: lo sube a la unidad de su envío planeado (crea el envío logístico con la primera orden).
    * - `store`: lo guarda en una posición de resguardo hasta que salga.
    */
@@ -139,7 +139,7 @@ export class WarehouseControlService {
     const job = await this.loadJobOrFail(jobId, tenantId);
     const so = job.sales_order;
     if (!so || !isReadyToShipStatus(so.general_status)) {
-      throw new BadRequestException('Primero marca la orden como armada (Lista para envío).');
+      throw new BadRequestException('Primero marca la orden como Armada.');
     }
 
     if (dto.action === 'store') {
@@ -621,13 +621,23 @@ export class WarehouseControlService {
           throw new NotFoundException('Línea de orden no encontrada');
         }
 
-        if (picked > 0) {
+        // El inventario ya se reservó (PEPS) al crear la orden: solo se aparta lo que falte en este almacén.
+        const heldRows: Array<{ held: string | number | null }> = await qr.manager.query(
+          `SELECT COALESCE(SUM(a.quantity_allocated), 0) AS held
+             FROM inv_s_sales_order_batch_allocations a
+             JOIN inv_s_batches b ON b.id = a.inventory_batch_id
+            WHERE a.sales_order_detail_id = ? AND b.warehouse_id = ?`,
+          [detail.id, task.warehouse_id],
+        );
+        const held = Number(heldRows[0]?.held ?? 0);
+        const missing = picked - held;
+        if (missing > 0.0005) {
           await this.fulfillmentService.allocateFifo(
             detail,
             actor.userId,
             qr.manager,
             { warehouseId: task.warehouse_id },
-            picked,
+            parseFloat(missing.toFixed(3)),
           );
         }
 
@@ -1284,7 +1294,7 @@ export class WarehouseControlService {
       .andWhere('job.position_id IS NOT NULL')
       .andWhere('job.status NOT IN (:...closed)', { closed: ['cancelled', 'assembled'] })
       .andWhere('so.general_status NOT IN (:...done)', {
-        done: ['Lista para envío', 'Lista para entrega', 'En camión', 'En Camino'],
+        done: ['Armada', 'Lista para entrega', 'En camión', 'En Camino'],
       })
       .getMany();
     if (!jobs.length) return;

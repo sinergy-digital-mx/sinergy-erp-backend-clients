@@ -180,10 +180,10 @@ __decorate([
         type: 'enum',
         enum: [
             'Creada',
-            'Creada PEPS',
+            'Reservada',
             'En Selección',
             'Lista para entrega',
-            'Lista para envío',
+            'Armada',
             'Surtida',
             'Cancelada',
             'En cola',

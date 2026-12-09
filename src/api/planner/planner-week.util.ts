@@ -2,10 +2,10 @@ export const PLANNER_TIME_ZONE = 'America/Tijuana';
 
 export const PLANNER_ELIGIBLE_STATUSES = [
   'Creada',
-  'Creada PEPS',
+  'Reservada',
   'En Selección',
   'Lista para entrega',
-  'Lista para envío',
+  'Armada',
   'En cola',
   'En Camino',
   'En camión',

@@ -1,5 +1,11 @@
 # UI — Mesa de Control
 
+## 2026-12-08 — Checklist por almacén
+
+- Vista de almacén: cada tarea muestra "Pon en la tarima X" y la lista de productos con cantidad; el almacenista palomea cada uno y "Listo n/m" se activa al palomear todo.
+- Qué almacenes ve cada usuario se configura en Usuarios → almacenes asignados (Seco 1, Seco 2, Frío 1…, uno por almacén).
+- Estatus renombrados: Reservada (antes Creada PEPS) y Armada (antes Lista para envío).
+
 ## 2026-12-04 — Proceso por envío (Verdulería)
 
 Interruptores por organización en `control_desk_settings` (apagados en todas, prendidos en Verdulería): `planner_shipments`, `confirm_assembly_start`, `storage_positions`, `realtime`.

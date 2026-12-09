@@ -34,7 +34,7 @@ const inventory_transfer_entity_1 = require("../../entities/inventory/inventory-
 const shipping_inventory_transfer_entity_1 = require("../../entities/logistics/shipping-inventory-transfer.entity");
 const geo_helper_1 = require("../../common/utils/geo.helper");
 const user_branch_scope_util_1 = require("../../common/user-branch-scope.util");
-const ELIGIBLE_SHIPPING_STATUSES = ['Surtida', 'Lista para entrega', 'Lista para envío'];
+const ELIGIBLE_SHIPPING_STATUSES = ['Surtida', 'Lista para entrega', 'Armada'];
 const ALLOWED_TRANSITIONS = {
     Creado: ['En Ruta', 'Cancelado'],
     'En Ruta': ['Completado', 'Cancelado'],

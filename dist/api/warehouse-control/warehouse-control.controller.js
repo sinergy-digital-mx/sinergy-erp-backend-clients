@@ -209,7 +209,7 @@ __decorate([
 __decorate([
     (0, common_1.Post)(':jobId/clear-position'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'WarehouseControl', action: 'Update' }),
-    (0, swagger_1.ApiOperation)({ summary: 'Quitar la orden de la tarima y regresarla a Creada PEPS' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Quitar la orden de la tarima y regresarla a Reservada' }),
     __param(0, (0, common_1.Param)('jobId')),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),

@@ -41,6 +41,19 @@ export declare class InventoryController {
     getPosBranchStock(search: string, req: any): Promise<PosBranchStockResponseDto>;
     getPosTerminalInventorySummary(filters: InventorySummaryFilterDto, req: any): Promise<PosSessionInventorySummaryResponseDto>;
     findByPurchaseOrder(poId: string, filters: BatchFilterDto, req: any): Promise<BatchListResponseDto>;
+    listBatchHolds(id: string, req: any): Promise<{
+        data: {
+            sales_order_id: string;
+            order_number: string | null;
+            general_status: string;
+            expected_delivery_date: {} | null;
+            customer_name: string | null;
+            quantity: number;
+        }[];
+        held: number;
+        available: number;
+        physical: number;
+    }>;
     listBatchMovements(id: string, req: any): Promise<InventoryBatchMovementListResponseDto>;
     findOne(id: string, req: any): Promise<BatchDetailResponseDto>;
     updateBatch(id: string, dto: UpdateInventoryBatchDto, req: any): Promise<BatchDetailResponseDto>;
