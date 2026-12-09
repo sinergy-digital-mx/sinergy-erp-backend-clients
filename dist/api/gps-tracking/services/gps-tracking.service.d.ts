@@ -44,11 +44,12 @@ export declare class GpsTrackingService {
         message: string;
         unit_count: number;
     }>;
-    importTrucks(tenantId: string, billingBranchId: string | null): Promise<{
+    importTrucks(tenantId: string, billingBranchId: string | null, linkExisting?: boolean): Promise<{
         provider: string;
         total: number;
         created: number;
         assigned: number;
+        linked: number;
         skipped: number;
     }>;
     units(tenantId: string): Promise<{

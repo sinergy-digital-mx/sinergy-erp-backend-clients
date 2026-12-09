@@ -35,7 +35,7 @@ let GpsTrackingController = class GpsTrackingController {
         return this.service.units(this.tenantId());
     }
     importTrucks(body) {
-        return this.service.importTrucks(this.tenantId(), body?.billing_branch_id || null);
+        return this.service.importTrucks(this.tenantId(), body?.billing_branch_id || null, body?.link_existing !== false);
     }
     list() {
         return this.service.list(this.tenantId());

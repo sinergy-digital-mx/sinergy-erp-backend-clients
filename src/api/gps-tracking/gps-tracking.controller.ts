@@ -39,8 +39,8 @@ export class GpsTrackingController {
   @HttpCode(200)
   @RequirePermissions({ entityType: 'Truck', action: 'Create' })
   @ApiOperation({ summary: 'Importar a Flota las unidades del proveedor GPS que no estén enlazadas' })
-  importTrucks(@Body() body: { billing_branch_id?: string | null }) {
-    return this.service.importTrucks(this.tenantId(), body?.billing_branch_id || null);
+  importTrucks(@Body() body: { billing_branch_id?: string | null; link_existing?: boolean }) {
+    return this.service.importTrucks(this.tenantId(), body?.billing_branch_id || null, body?.link_existing !== false);
   }
 
   @Get('configurations')

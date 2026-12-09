@@ -5334,6 +5334,16 @@
       "version": "0.0.291",
       "shippedAt": "2026-12-08T23:03:38-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261208-230653",
+      "at": "2026-12-08T23:06:53-08:00",
+      "scope": "both",
+      "message": "Logística: al importar de 3D Tracking se pueden enlazar los camiones existentes por nombre o placa para ver su ubicación en tiempo real; la lista de Rastreo GPS ya no corta la fila ni los tips de los botones.",
+      "status": "shipped",
+      "version": "0.0.292",
+      "shippedAt": "2026-12-08T23:09:01-08:00",
+      "module": "inventory"
     }
   ]
 }

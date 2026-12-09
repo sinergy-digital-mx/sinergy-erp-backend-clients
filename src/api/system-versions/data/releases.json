@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.195:0.0.195-1795674759494",
-    "version": "0.0.195",
-    "buildId": "0.0.195-1795674759494",
-    "channel": "full",
-    "title": "Versión 0.0.195",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-11-26T06:32:39.494Z"
-  },
-  {
-    "releaseKey": "full:0.0.196:0.0.196-1795675456246",
-    "version": "0.0.196",
-    "buildId": "0.0.196-1795675456246",
-    "channel": "full",
-    "title": "Versión 0.0.196",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En caja el efectivo en ambas monedas queda lado a lado. Al cobrar el ticket siempre está, y si hay factura se ve junto al PDF a casi toda la pantalla.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-11-26T06:44:16.246Z"
-  },
-  {
     "releaseKey": "full:0.0.197:0.0.197-1795675884380",
     "version": "0.0.197",
     "buildId": "0.0.197-1795675884380",
@@ -4588,5 +4558,35 @@
       }
     ],
     "releasedAt": "2026-12-09T07:03:13.172Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.323:0.0.323-1796800077308",
+    "version": "0.0.323",
+    "buildId": "0.0.323-1796800077308",
+    "channel": "frontend",
+    "title": "Versión 0.0.323",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Logística: al importar de 3D Tracking se pueden enlazar los camiones existentes por nombre o placa para ver su ubicación en tiempo real; la lista de Rastreo GPS ya no corta la fila ni los tips de los botones.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      }
+    ],
+    "releasedAt": "2026-12-09T07:07:57.308Z"
+  },
+  {
+    "releaseKey": "backend:0.0.292:0.0.292-backend-1796800116900",
+    "version": "0.0.292",
+    "buildId": "0.0.292-backend-1796800116900",
+    "channel": "backend",
+    "title": "Versión 0.0.292",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en logística"
+      }
+    ],
+    "releasedAt": "2026-12-09T07:08:36.900Z"
   }
 ]

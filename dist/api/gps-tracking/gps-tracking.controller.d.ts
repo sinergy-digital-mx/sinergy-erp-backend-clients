@@ -34,11 +34,13 @@ export declare class GpsTrackingController {
     }>;
     importTrucks(body: {
         billing_branch_id?: string | null;
+        link_existing?: boolean;
     }): Promise<{
         provider: string;
         total: number;
         created: number;
         assigned: number;
+        linked: number;
         skipped: number;
     }>;
     list(): Promise<import("./services/gps-tracking.service").GpsTrackingConfigurationView[]>;

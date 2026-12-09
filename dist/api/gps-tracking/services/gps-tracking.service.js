@@ -147,7 +147,7 @@ let GpsTrackingService = class GpsTrackingService {
             return { ok: false, message, unit_count: 0 };
         }
     }
-    async importTrucks(tenantId, billingBranchId) {
+    async importTrucks(tenantId, billingBranchId, linkExisting = true) {
         if (billingBranchId) {
             const branch = await this.truckRepo.query('SELECT b.id FROM billing_branches b JOIN fiscal_configurations f ON f.id = b.fiscal_configuration_id WHERE b.id = ? AND f.tenant_id = ? LIMIT 1', [billingBranchId, tenantId]);
             if (!branch.length)
@@ -159,9 +159,29 @@ let GpsTrackingService = class GpsTrackingService {
         }
         const existing = await this.truckRepo.find({ where: { tenant_id: tenantId } });
         const byUid = new Map(existing.filter((truck) => truck.gps_unit_uid).map((truck) => [String(truck.gps_unit_uid), truck]));
+        const unlinked = existing.filter((truck) => !truck.gps_unit_uid);
+        const sameName = (a, b) => !!a && !!b && a.trim().toLowerCase().replace(/\s+/g, ' ') === b.trim().toLowerCase().replace(/\s+/g, ' ');
         let created = 0;
         let assigned = 0;
+        let linkedExisting = 0;
         for (const unit of catalog.units) {
+            if (linkExisting && !byUid.has(unit.uid)) {
+                const local = unlinked.find((truck) => sameName(truck.name, unit.name)) ||
+                    (0, gps_tracking_util_1.matchTruckToUnit)({ uid: unit.uid, name: unit.name }, unlinked);
+                if (local) {
+                    await this.truckRepo.update({ id: local.id }, {
+                        gps_unit_uid: unit.uid,
+                        gps_unit_name: (unit.name || unit.uid).trim().slice(0, 100),
+                        ...(billingBranchId && !local.default_billing_branch_id
+                            ? { default_billing_branch_id: billingBranchId }
+                            : {}),
+                    });
+                    unlinked.splice(unlinked.indexOf(local), 1);
+                    byUid.set(unit.uid, { ...local, gps_unit_uid: unit.uid });
+                    linkedExisting++;
+                    continue;
+                }
+            }
             const linked = byUid.get(unit.uid);
             if (linked) {
                 if (billingBranchId && !linked.default_billing_branch_id) {
@@ -186,7 +206,8 @@ let GpsTrackingService = class GpsTrackingService {
             total: catalog.units.length,
             created,
             assigned,
-            skipped: catalog.units.length - created,
+            linked: linkedExisting,
+            skipped: catalog.units.length - created - linkedExisting,
         };
     }
     async units(tenantId) {
