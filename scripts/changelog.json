@@ -5304,6 +5304,16 @@
       "version": "0.0.288",
       "shippedAt": "2026-12-08T22:38:45-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261208-224159",
+      "at": "2026-12-08T22:41:59-08:00",
+      "scope": "frontend",
+      "message": "Mesa de Control: Configurar posiciones con header nuevo, botón Nueva posición junto a la sucursal y modal para crear y editar.",
+      "status": "shipped",
+      "version": "0.0.289",
+      "shippedAt": "2026-12-08T22:44:48-08:00",
+      "module": "inventory"
     }
   ]
 }
