@@ -9,56 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.203:0.0.203-1795727469267",
-    "version": "0.0.203",
-    "buildId": "0.0.203-1795727469267",
-    "channel": "full",
-    "title": "Versión 0.0.203",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Los botones de acción quedaron en 32 px de alto, con texto de 12 px.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el CRM se quitó el subtítulo de seguimiento de todos los usuarios.",
-        "module": "crm",
-        "moduleLabel": "CRM"
-      }
-    ],
-    "releasedAt": "2026-11-26T21:11:09.267Z"
-  },
-  {
-    "releaseKey": "full:0.0.204:0.0.204-1795728586700",
-    "version": "0.0.204",
-    "buildId": "0.0.204-1795728586700",
-    "channel": "full",
-    "title": "Versión 0.0.204",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En el listado del CRM el nombre del cliente se corta al final si no cabe, sin partirse en dos líneas.",
-        "module": "crm",
-        "moduleLabel": "CRM"
-      },
-      {
-        "scope": "frontend",
-        "message": "El botón principal quedó en índigo sobrio, con un degradado muy leve y el mismo alto que el secundario.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "En inventario los accesos de Existencia, Transferencias y Auditorías quedaron al mismo alto y estilo que Descargar Excel.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-11-26T21:29:46.700Z"
-  },
-  {
     "releaseKey": "full:0.0.205:0.0.205-1795732951979",
     "version": "0.0.205",
     "buildId": "0.0.205-1795732951979",
@@ -4493,5 +4443,59 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-09T08:11:56.199Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.327:0.0.327-1796804872791",
+    "version": "0.0.327",
+    "buildId": "0.0.327-1796804872791",
+    "channel": "frontend",
+    "title": "Versión 0.0.327",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Menú: Almacén agrupa Existencias, Mermas y Mesa de Control; Planificador pasa a Logística.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      },
+      {
+        "scope": "frontend",
+        "message": "Logística: Retorno de unidad ya va pegada arriba como Viajes.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      },
+      {
+        "scope": "frontend",
+        "message": "Menú: en Almacén la opción se llama Inventario y se agrega Transferencias.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      },
+      {
+        "scope": "frontend",
+        "message": "Menú: título Pólux más chico y botón de fijar más limpio.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      },
+      {
+        "scope": "frontend",
+        "message": "Menú: Logística muestra solo Viajes, Planificador y Retorno de unidad; el resto va en sus pestañas.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      }
+    ],
+    "releasedAt": "2026-12-09T08:27:52.791Z"
+  },
+  {
+    "releaseKey": "backend:0.0.296:0.0.296-backend-1796804908540",
+    "version": "0.0.296",
+    "buildId": "0.0.296-backend-1796804908540",
+    "channel": "backend",
+    "title": "Versión 0.0.296",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-09T08:28:28.540Z"
   }
 ];

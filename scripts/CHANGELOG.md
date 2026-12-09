@@ -12,6 +12,14 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.296 · 9 dic
+
+- Plataforma · Menú: Almacén agrupa Existencias, Mermas y Mesa de Control; Planificador pasa a Logística.
+- Inventario · Logística: Retorno de unidad ya va pegada arriba como Viajes.
+- Plataforma · Menú: en Almacén la opción se llama Inventario y se agrega Transferencias.
+- Plataforma · Menú: título Pólux más chico y botón de fijar más limpio.
+- Plataforma · Menú: Logística muestra solo Viajes, Planificador y Retorno de unidad; el resto va en sus pestañas.
+
 #### Versión 0.0.295 · 9 dic
 
 - Configuración · Razón social: la pestaña Impuestos ahora se llama Configuraciones (impuestos, transferencias y predeterminada).
