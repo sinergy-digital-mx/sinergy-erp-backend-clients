@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.290 · 8 dic
+
+- Inventario · Mesa de Control: las posiciones se acomodan arrastrándolas en la vista previa; ya no se piden fila, columna ni orden.
+
 #### Versión 0.0.289 · 8 dic
 
 - Inventario · Mesa de Control: Configurar posiciones con header nuevo, botón Nueva posición junto a la sucursal y modal para crear y editar.

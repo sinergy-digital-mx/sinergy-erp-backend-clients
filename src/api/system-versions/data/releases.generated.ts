@@ -9,48 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.191:0.0.191-1795646786833",
-    "version": "0.0.191",
-    "buildId": "0.0.191-1795646786833",
-    "channel": "full",
-    "title": "Versión 0.0.191",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En POS Caja lo que llega o se regresa de Ventas aparece solo, lo nuevo queda arriba y el panel de cobro solo sale al elegir una orden.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "En pago mixto se pueden registrar varias transferencias, cada una con monto y referencia propia, y los datos del ordenante se capturan una sola vez.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "En Folios se abren primero las cotizaciones con anticipo y el detalle queda arriba del carrito. En caja, la orden abierta usa todo el ancho.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-11-25T22:46:26.833Z"
-  },
-  {
-    "releaseKey": "full:0.0.192:0.0.192-1795647820913",
-    "version": "0.0.192",
-    "buildId": "0.0.192-1795647820913",
-    "channel": "full",
-    "title": "Versión 0.0.192",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-11-25T23:03:40.913Z"
-  },
-  {
     "releaseKey": "full:0.0.193:0.0.193-1795648636699",
     "version": "0.0.193",
     "buildId": "0.0.193-1795648636699",
@@ -4647,5 +4605,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-09T06:44:25.429Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.321:0.0.321-1796798877945",
+    "version": "0.0.321",
+    "buildId": "0.0.321-1796798877945",
+    "channel": "frontend",
+    "title": "Versión 0.0.321",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Mesa de Control: las posiciones se acomodan arrastrándolas en la vista previa; ya no se piden fila, columna ni orden.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      }
+    ],
+    "releasedAt": "2026-12-09T06:47:57.945Z"
+  },
+  {
+    "releaseKey": "backend:0.0.290:0.0.290-backend-1796798914741",
+    "version": "0.0.290",
+    "buildId": "0.0.290-backend-1796798914741",
+    "channel": "backend",
+    "title": "Versión 0.0.290",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-09T06:48:34.741Z"
   }
 ];

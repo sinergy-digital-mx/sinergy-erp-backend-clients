@@ -5314,6 +5314,16 @@
       "version": "0.0.289",
       "shippedAt": "2026-12-08T22:44:48-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261208-224732",
+      "at": "2026-12-08T22:47:32-08:00",
+      "scope": "frontend",
+      "message": "Mesa de Control: las posiciones se acomodan arrastrándolas en la vista previa; ya no se piden fila, columna ni orden.",
+      "status": "shipped",
+      "version": "0.0.290",
+      "shippedAt": "2026-12-08T22:48:56-08:00",
+      "module": "inventory"
     }
   ]
 }
