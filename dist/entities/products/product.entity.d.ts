@@ -21,6 +21,7 @@ export declare class Product {
     sat_clave: string | null;
     invoice_description: string | null;
     sells_by_measure: boolean;
+    sells_by_weight: boolean;
     measure_options: number[] | null;
     target_margin_percent: number | null;
     created_at: Date;

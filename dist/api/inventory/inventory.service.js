@@ -516,6 +516,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
             .addSelect('MAX(product.external_sku)', 'product_external_sku')
             .addSelect('MAX(product.photo)', 'product_photo')
             .addSelect('MAX(product.sells_by_measure)', 'sells_by_measure')
+            .addSelect('MAX(product.sells_by_weight)', 'sells_by_weight')
             .addSelect('MAX(product.is_special_order)', 'is_special_order')
             .addSelect('MAX(CAST(product.measure_options AS CHAR))', 'measure_options')
             .addSelect('MAX(uom.name)', 'uom_name')
@@ -582,6 +583,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
                 total_batches: this.parseIntSafe(row.total_batches),
                 measure_totals: (0, inventory_measure_util_1.buildMeasureTotals)(batches),
                 sells_by_measure: Number(row.sells_by_measure) === 1,
+                sells_by_weight: Number(row.sells_by_weight) === 1,
                 is_special_order: Number(row.is_special_order) === 1,
                 measure_options: parseMeasureOptions(row.measure_options),
                 batches,

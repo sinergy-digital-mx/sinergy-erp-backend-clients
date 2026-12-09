@@ -12,6 +12,13 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.303 · 9 dic
+
+- POS Ventas · POS Caja: barra de arriba en una fila y panel de cobro más angosto en monitores de 1024–1440px.
+- POS Ventas · POS: báscula conectada con QZ Tray (Rhino BAR-8RS y genéricas). Producto por kilo abre Pesar al agregarlo y las líneas por kilo traen botón Pesar.
+- POS Ventas · POS: todo producto por kilo abre Pesar al agregarlo; sin báscula se capturan los kilos a mano.
+- POS Ventas · Báscula solo para organizaciones con el submódulo (La Verdulería) y productos marcados 'Se pesa en el punto de venta' (nueva pestaña Punto de venta del producto).
+
 #### Versión 0.0.302 · 9 dic
 
 - Órdenes de venta · Mesa de Control: el almacén Frío/Seco ve solo tarjetas por tarima con lo que va (checklist y Listo); sin filtros ni mapa.

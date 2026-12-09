@@ -5604,6 +5604,46 @@
       "version": "0.0.302",
       "shippedAt": "2026-12-09T11:29:50-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261209-152937",
+      "at": "2026-12-09T15:29:37-08:00",
+      "scope": "frontend",
+      "message": "POS Caja: barra de arriba en una fila y panel de cobro más angosto en monitores de 1024–1440px.",
+      "status": "shipped",
+      "version": "0.0.303",
+      "shippedAt": "2026-12-09T15:43:42-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261209-153608",
+      "at": "2026-12-09T15:36:08-08:00",
+      "scope": "frontend",
+      "message": "POS: báscula conectada con QZ Tray (Rhino BAR-8RS y genéricas). Producto por kilo abre Pesar al agregarlo y las líneas por kilo traen botón Pesar.",
+      "status": "shipped",
+      "version": "0.0.303",
+      "shippedAt": "2026-12-09T15:43:42-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261209-153707",
+      "at": "2026-12-09T15:37:07-08:00",
+      "scope": "frontend",
+      "message": "POS: todo producto por kilo abre Pesar al agregarlo; sin báscula se capturan los kilos a mano.",
+      "status": "shipped",
+      "version": "0.0.303",
+      "shippedAt": "2026-12-09T15:43:42-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261209-154055",
+      "at": "2026-12-09T15:40:55-08:00",
+      "scope": "both",
+      "message": "Báscula solo para organizaciones con el submódulo (La Verdulería) y productos marcados 'Se pesa en el punto de venta' (nueva pestaña Punto de venta del producto).",
+      "status": "shipped",
+      "version": "0.0.303",
+      "shippedAt": "2026-12-09T15:43:42-08:00",
+      "module": "pos"
     }
   ]
 }

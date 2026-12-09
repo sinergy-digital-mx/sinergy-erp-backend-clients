@@ -85,6 +85,10 @@ export class Product {
   @Column({ type: 'boolean', default: false })
   sells_by_measure: boolean;
 
+  /** Se pesa en el punto de venta: al agregarlo en kilos el POS abre "Pesar" (báscula o a mano). */
+  @Column({ type: 'boolean', default: false })
+  sells_by_weight: boolean;
+
   /** Medidas habilitadas para vender (en la unidad base del producto, p. ej. pies): [2, 4, 6]. */
   @Column({ type: 'json', nullable: true })
   measure_options: number[] | null;

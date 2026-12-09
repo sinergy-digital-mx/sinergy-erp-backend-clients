@@ -113,6 +113,7 @@ export class ProductService {
         ? { invoice_description: dto.invoice_description?.trim() || null }
         : {}),
       ...(dto.sells_by_measure !== undefined ? { sells_by_measure: !!dto.sells_by_measure } : {}),
+      ...(dto.sells_by_weight !== undefined ? { sells_by_weight: !!dto.sells_by_weight } : {}),
       ...(dto.measure_options !== undefined ? { measure_options: normalizeMeasureOptions(dto.measure_options) } : {}),
       ...(dto.target_margin_percent !== undefined
         ? {

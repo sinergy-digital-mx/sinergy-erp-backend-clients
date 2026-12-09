@@ -1,43 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.217:0.0.217-1795837458042",
-    "version": "0.0.217",
-    "buildId": "0.0.217-1795837458042",
-    "channel": "full",
-    "title": "Versión 0.0.217",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Choferes, flota, calendario y viajes filtran por sucursal: entra la principal y el viaje se ve si esa sucursal es origen o destino.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      },
-      {
-        "scope": "frontend",
-        "message": "En choferes se ve si están en una ruta o disponibles, con el folio del viaje.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-11-28T03:44:18.042Z"
-  },
-  {
-    "releaseKey": "full:0.0.218:0.0.218-1795990883501",
-    "version": "0.0.218",
-    "buildId": "0.0.218-1795990883501",
-    "channel": "full",
-    "title": "Versión 0.0.218",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "El planificador semanal acomoda las órdenes de envío por día y orden de armado, y queda prendido en Verdulería.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-11-29T22:21:23.501Z"
-  },
-  {
     "releaseKey": "full:0.0.219:0.0.219-1795991858587",
     "version": "0.0.219",
     "buildId": "0.0.219-1795991858587",
@@ -4272,5 +4234,61 @@
       }
     ],
     "releasedAt": "2026-12-09T19:29:30.402Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.334:0.0.334-1796859768754",
+    "version": "0.0.334",
+    "buildId": "0.0.334-1796859768754",
+    "channel": "frontend",
+    "title": "Versión 0.0.334",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "POS Caja: barra de arriba en una fila y panel de cobro más angosto en monitores de 1024–1440px.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "POS: báscula conectada con QZ Tray (Rhino BAR-8RS y genéricas). Producto por kilo abre Pesar al agregarlo y las líneas por kilo traen botón Pesar.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "POS: todo producto por kilo abre Pesar al agregarlo; sin báscula se capturan los kilos a mano.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "Báscula solo para organizaciones con el submódulo (La Verdulería) y productos marcados 'Se pesa en el punto de venta' (nueva pestaña Punto de venta del producto).",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-09T23:42:48.754Z"
+  },
+  {
+    "releaseKey": "backend:0.0.303:0.0.303-backend-1796859803356",
+    "version": "0.0.303",
+    "buildId": "0.0.303-backend-1796859803356",
+    "channel": "backend",
+    "title": "Versión 0.0.303",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en productos"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en accesos y permisos"
+      }
+    ],
+    "releasedAt": "2026-12-09T23:43:23.356Z"
   }
 ]

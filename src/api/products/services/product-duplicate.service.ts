@@ -62,6 +62,7 @@ export class ProductDuplicateService {
           sat_clave: source.sat_clave,
           invoice_description: source.invoice_description,
           sells_by_measure: source.sells_by_measure,
+          sells_by_weight: source.sells_by_weight,
           measure_options: source.measure_options,
           target_margin_percent: source.target_margin_percent,
         }),

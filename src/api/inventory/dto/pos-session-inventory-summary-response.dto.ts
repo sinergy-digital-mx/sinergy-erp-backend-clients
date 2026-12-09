@@ -72,6 +72,10 @@ export class PosSessionProductInventorySummaryDto {
   @ApiProperty({ required: false })
   sells_by_measure?: boolean;
 
+  /** Se pesa en el POS (unidad de kilo): abre "Pesar". */
+  @ApiProperty({ required: false })
+  sells_by_weight?: boolean;
+
   /** Medidas habilitadas (unidad base del producto). */
   @ApiProperty({ required: false, type: [Number] })
   measure_options?: number[];

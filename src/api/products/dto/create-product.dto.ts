@@ -83,6 +83,11 @@ export class CreateProductDto {
   @IsBoolean()
   sells_by_measure?: boolean;
 
+  @ApiPropertyOptional({ example: true, description: 'Se pesa en el punto de venta: al agregarlo en kilos el POS abre "Pesar".' })
+  @IsOptional()
+  @IsBoolean()
+  sells_by_weight?: boolean;
+
   @ApiPropertyOptional({ example: [2, 4, 6, 12], description: 'Medidas habilitadas, en la unidad base del producto.' })
   @IsOptional()
   @IsArray()

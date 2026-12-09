@@ -13,6 +13,7 @@ export declare class CreateProductDto {
     invoice_description?: string | null;
     base_uom_catalog_id?: string;
     sells_by_measure?: boolean;
+    sells_by_weight?: boolean;
     measure_options?: number[];
     target_margin_percent?: number | null;
     base_uom_id?: string;

@@ -27,6 +27,7 @@ class CreateProductDto {
     invoice_description;
     base_uom_catalog_id;
     sells_by_measure;
+    sells_by_weight;
     measure_options;
     target_margin_percent;
     base_uom_id;
@@ -124,6 +125,12 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], CreateProductDto.prototype, "sells_by_measure", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ example: true, description: 'Se pesa en el punto de venta: al agregarlo en kilos el POS abre "Pesar".' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], CreateProductDto.prototype, "sells_by_weight", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ example: [2, 4, 6, 12], description: 'Medidas habilitadas, en la unidad base del producto.' }),
     (0, class_validator_1.IsOptional)(),

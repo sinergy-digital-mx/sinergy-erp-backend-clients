@@ -34,6 +34,7 @@ let Product = class Product {
     sat_clave;
     invoice_description;
     sells_by_measure;
+    sells_by_weight;
     measure_options;
     target_margin_percent;
     created_at;
@@ -115,6 +116,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'boolean', default: false }),
     __metadata("design:type", Boolean)
 ], Product.prototype, "sells_by_measure", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'boolean', default: false }),
+    __metadata("design:type", Boolean)
+], Product.prototype, "sells_by_weight", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'json', nullable: true }),
     __metadata("design:type", Object)

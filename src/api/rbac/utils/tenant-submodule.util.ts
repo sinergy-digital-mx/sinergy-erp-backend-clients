@@ -34,3 +34,4 @@ export async function isSubmoduleEnabled(query: QueryFn, tenantId: string, code:
 
 export const SPECIAL_ORDERS_SUBMODULE = 'special_orders';
 export const PRODUCT_SIZES_SUBMODULE = 'product_sizes';
+export const POS_SCALE_SUBMODULE = 'pos_scale';
