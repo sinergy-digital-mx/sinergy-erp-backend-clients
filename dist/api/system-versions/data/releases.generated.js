@@ -3,38 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "full:0.0.183:0.0.183-1795634790231",
-        "version": "0.0.183",
-        "buildId": "0.0.183-1795634790231",
-        "channel": "full",
-        "title": "Versión 0.0.183",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "El anticipo en punto de venta pregunta sin productos o con productos, con el mismo estilo de los otros diálogos.",
-                "module": "quotations",
-                "moduleLabel": "Cotizaciones"
-            }
-        ],
-        "releasedAt": "2026-11-25T19:26:30.231Z"
-    },
-    {
-        "releaseKey": "full:0.0.184:0.0.184-1795636802623",
-        "version": "0.0.184",
-        "buildId": "0.0.184-1795636802623",
-        "channel": "full",
-        "title": "Versión 0.0.184",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Al cotizar con factura de anticipo se elige Demo o Producción, y caja timbra con ese ambiente.",
-                "module": "quotations",
-                "moduleLabel": "Cotizaciones"
-            }
-        ],
-        "releasedAt": "2026-11-25T20:00:02.623Z"
-    },
-    {
         "releaseKey": "full:0.0.186:0.0.186-1795639356500",
         "version": "0.0.186",
         "buildId": "0.0.186-1795639356500",
@@ -4669,6 +4637,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-09T05:53:25.903Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.318:0.0.318-1796796079767",
+        "version": "0.0.318",
+        "buildId": "0.0.318-1796796079767",
+        "channel": "frontend",
+        "title": "Versión 0.0.318",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Sobre pedido ahora es un interruptor compacto debajo de Categoría y Subcategoría.",
+                "module": "products",
+                "moduleLabel": "Productos"
+            }
+        ],
+        "releasedAt": "2026-12-09T06:01:19.767Z"
+    },
+    {
+        "releaseKey": "backend:0.0.287:0.0.287-backend-1796796115481",
+        "version": "0.0.287",
+        "buildId": "0.0.287-backend-1796796115481",
+        "channel": "backend",
+        "title": "Versión 0.0.287",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-09T06:01:55.481Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

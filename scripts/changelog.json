@@ -5274,6 +5274,16 @@
       "version": "0.0.286",
       "shippedAt": "2026-12-08T21:53:47-08:00",
       "module": "products"
+    },
+    {
+      "id": "20261208-215945",
+      "at": "2026-12-08T21:59:45-08:00",
+      "scope": "frontend",
+      "message": "Productos: Sobre pedido ahora es un interruptor compacto debajo de Categoría y Subcategoría.",
+      "status": "shipped",
+      "version": "0.0.287",
+      "shippedAt": "2026-12-08T22:02:18-08:00",
+      "module": "products"
     }
   ]
 }
