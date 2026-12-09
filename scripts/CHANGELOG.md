@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.298 · 9 dic
+
+- Plataforma · Logística: Planificador como pestaña a la derecha de Viajes y Rastreo GPS con los mismos márgenes que Viajes.
+- Productos · Producto › Precios: 'Usar en márgenes' pasa a la columna de acciones, ya no junto al nombre de la lista.
+
 #### Versión 0.0.297 · 9 dic
 
 - Órdenes de venta · Planificador: el envío con unidad y chofer crea el viaje en Viajes con sus órdenes; columnas de día con ancho ajustable. Una unidad o chofer puede tener varios viajes Creado; solo uno En ruta.

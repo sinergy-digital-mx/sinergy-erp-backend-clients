@@ -5534,6 +5534,26 @@
       "version": "0.0.297",
       "shippedAt": "2026-12-09T10:01:32-08:00",
       "module": "products"
+    },
+    {
+      "id": "20261209-101919",
+      "at": "2026-12-09T10:19:19-08:00",
+      "scope": "frontend",
+      "message": "Logística: Planificador como pestaña a la derecha de Viajes y Rastreo GPS con los mismos márgenes que Viajes.",
+      "status": "shipped",
+      "version": "0.0.298",
+      "shippedAt": "2026-12-09T10:30:54-08:00",
+      "module": "platform"
+    },
+    {
+      "id": "20261209-101919-2",
+      "at": "2026-12-09T10:19:19-08:00",
+      "scope": "frontend",
+      "message": "Producto › Precios: 'Usar en márgenes' pasa a la columna de acciones, ya no junto al nombre de la lista.",
+      "status": "shipped",
+      "version": "0.0.298",
+      "shippedAt": "2026-12-09T10:30:54-08:00",
+      "module": "products"
     }
   ]
 }

@@ -9,44 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.207:0.0.207-1795745317693",
-    "version": "0.0.207",
-    "buildId": "0.0.207-1795745317693",
-    "channel": "full",
-    "title": "Versión 0.0.207",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En POS Caja se cambia quién cobra con su código, de caja o de ventas. El cobro, el anticipo, el abono y el corte parcial quedan a nombre de esa persona.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-11-27T02:08:37.693Z"
-  },
-  {
-    "releaseKey": "full:0.0.208:0.0.208-1795816313155",
-    "version": "0.0.208",
-    "buildId": "0.0.208-1795816313155",
-    "channel": "full",
-    "title": "Versión 0.0.208",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En Caja y cuentas el PDF de la factura se abre en un modal grande, sin salir de la página.",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      },
-      {
-        "scope": "frontend",
-        "message": "En Ventas cobradas la columna Total se llama Cobrado, ya no está Pendiente, y bajo el folio sale el COT si la orden vino de una cotización.",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      }
-    ],
-    "releasedAt": "2026-11-27T21:51:53.155Z"
-  },
-  {
     "releaseKey": "full:0.0.209:0.0.209-1795818233341",
     "version": "0.0.209",
     "buildId": "0.0.209-1795818233341",
@@ -4387,5 +4349,41 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-09T18:01:11.061Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.329:0.0.329-1796840991406",
+    "version": "0.0.329",
+    "buildId": "0.0.329-1796840991406",
+    "channel": "frontend",
+    "title": "Versión 0.0.329",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Logística: Planificador como pestaña a la derecha de Viajes y Rastreo GPS con los mismos márgenes que Viajes.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      },
+      {
+        "scope": "frontend",
+        "message": "Producto › Precios: 'Usar en márgenes' pasa a la columna de acciones, ya no junto al nombre de la lista.",
+        "module": "products",
+        "moduleLabel": "Productos"
+      }
+    ],
+    "releasedAt": "2026-12-09T18:29:51.406Z"
+  },
+  {
+    "releaseKey": "backend:0.0.298:0.0.298-backend-1796841032236",
+    "version": "0.0.298",
+    "buildId": "0.0.298-backend-1796841032236",
+    "channel": "backend",
+    "title": "Versión 0.0.298",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-09T18:30:32.236Z"
   }
 ];
