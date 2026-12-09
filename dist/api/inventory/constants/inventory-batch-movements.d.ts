@@ -6,6 +6,7 @@ export declare const INVENTORY_BATCH_MOVEMENT_TYPES: {
     readonly TRANSFER_OUT: "transfer_out";
     readonly STOCK_SOLD: "stock_sold";
     readonly INVENTORY_ADJUSTED: "inventory_adjusted";
+    readonly WASTE_OUT: "waste_out";
 };
 export type InventoryBatchMovementType = (typeof INVENTORY_BATCH_MOVEMENT_TYPES)[keyof typeof INVENTORY_BATCH_MOVEMENT_TYPES];
 export declare const INVENTORY_BATCH_MOVEMENT_TYPE_LABELS: Record<InventoryBatchMovementType, string>;

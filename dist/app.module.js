@@ -48,11 +48,14 @@ const employees_module_1 = require("./api/employees/employees.module");
 const employee_portal_module_1 = require("./api/employee-portal/employee-portal.module");
 const trucks_module_1 = require("./api/trucks/trucks.module");
 const shippings_module_1 = require("./api/shippings/shippings.module");
+const driver_portal_module_1 = require("./api/driver-portal/driver-portal.module");
+const unit_returns_module_1 = require("./api/unit-returns/unit-returns.module");
 const gps_tracking_module_1 = require("./api/gps-tracking/gps-tracking.module");
 const warehouse_control_module_1 = require("./api/warehouse-control/warehouse-control.module");
 const planner_module_1 = require("./api/planner/planner.module");
 const realtime_module_1 = require("./api/realtime/realtime.module");
 const logistics_routes_module_1 = require("./api/logistics-routes/logistics-routes.module");
+const waste_module_1 = require("./api/waste/waste.module");
 const madereria_inventory_import_module_1 = require("./api/madereria-inventory-import/madereria-inventory-import.module");
 const self_invoice_module_1 = require("./api/self-invoice/self-invoice.module");
 const public_leads_module_1 = require("./api/public-leads/public-leads.module");
@@ -107,11 +110,14 @@ exports.AppModule = AppModule = __decorate([
             employee_portal_module_1.EmployeePortalModule,
             trucks_module_1.TrucksModule,
             shippings_module_1.ShippingsModule,
+            driver_portal_module_1.DriverPortalModule,
+            unit_returns_module_1.UnitReturnsModule,
             gps_tracking_module_1.GpsTrackingModule,
             warehouse_control_module_1.WarehouseControlModule,
             planner_module_1.PlannerModule,
             realtime_module_1.RealtimeModule,
             logistics_routes_module_1.LogisticsRoutesModule,
+            waste_module_1.WasteModule,
             madereria_inventory_import_module_1.MadereriaInventoryImportModule,
             self_invoice_module_1.SelfInvoiceModule,
             public_leads_module_1.PublicLeadsModule,

@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
+var ProductService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProductService = void 0;
 const common_1 = require("@nestjs/common");
@@ -24,6 +25,7 @@ const product_item_kind_enum_1 = require("../../entities/products/product-item-k
 const s3_service_1 = require("../../common/services/s3.service");
 const uom_catalog_service_1 = require("../uom-catalog/uom-catalog.service");
 const product_search_rank_util_1 = require("../inventory/utils/product-search-rank.util");
+const product_usage_service_1 = require("./services/product-usage.service");
 const product_discount_util_1 = require("./utils/product-discount.util");
 function normalizeMeasureOptions(values) {
     const unique = new Set();
@@ -35,6 +37,7 @@ function normalizeMeasureOptions(values) {
     return [...unique].sort((a, b) => a - b);
 }
 let ProductService = class ProductService {
+    static { ProductService_1 = this; }
     productRepository;
     productUomRepository;
     productPriceRepository;
@@ -42,7 +45,8 @@ let ProductService = class ProductService {
     uomCatalogService;
     dataSource;
     s3Service;
-    constructor(productRepository, productUomRepository, productPriceRepository, productDiscountRepository, uomCatalogService, dataSource, s3Service) {
+    productUsage;
+    constructor(productRepository, productUomRepository, productPriceRepository, productDiscountRepository, uomCatalogService, dataSource, s3Service, productUsage) {
         this.productRepository = productRepository;
         this.productUomRepository = productUomRepository;
         this.productPriceRepository = productPriceRepository;
@@ -50,7 +54,9 @@ let ProductService = class ProductService {
         this.uomCatalogService = uomCatalogService;
         this.dataSource = dataSource;
         this.s3Service = s3Service;
+        this.productUsage = productUsage;
     }
+    static SKU_LOCKED_HINT = 'Desactiva este producto y crea uno nuevo con los mismos datos y otro SKU (botón "Duplicar con otro SKU").';
     resolveSatClave(dto) {
         if (dto.sat_clave !== undefined)
             return dto.sat_clave;
@@ -91,6 +97,11 @@ let ProductService = class ProductService {
                 : {}),
             ...(dto.sells_by_measure !== undefined ? { sells_by_measure: !!dto.sells_by_measure } : {}),
             ...(dto.measure_options !== undefined ? { measure_options: normalizeMeasureOptions(dto.measure_options) } : {}),
+            ...(dto.target_margin_percent !== undefined
+                ? {
+                    target_margin_percent: dto.target_margin_percent === null ? null : Math.round(Number(dto.target_margin_percent) * 100) / 100,
+                }
+                : {}),
         };
     }
     async create(dto, tenantId) {
@@ -226,11 +237,27 @@ let ProductService = class ProductService {
     }
     async findOne(id, tenantId) {
         const product = await this.getByIdOrFail(id, tenantId);
-        return this.toResponseWithPhotoUrl(product);
+        const [response, usage] = await Promise.all([
+            this.toResponseWithPhotoUrl(product),
+            this.productUsage.getProductUsage(product.id),
+        ]);
+        return {
+            ...response,
+            has_records: usage.total > 0,
+            sku_locked: usage.total > 0,
+            record_usage: usage.sources,
+        };
     }
     async update(id, dto, tenantId) {
         const product = await this.getByIdOrFail(id, tenantId);
+        if (dto.sku !== undefined)
+            dto.sku = dto.sku?.trim();
         if (dto.sku && dto.sku !== product.sku) {
+            const usage = await this.productUsage.getProductUsage(product.id);
+            if (usage.total > 0) {
+                throw new common_1.BadRequestException(`No se puede cambiar el SKU: el producto ya tiene registros (${this.productUsage.describe(usage)}). ` +
+                    ProductService_1.SKU_LOCKED_HINT);
+            }
             const existing = await this.productRepository.findOne({
                 where: { tenant_id: tenantId, sku: dto.sku },
             });
@@ -443,7 +470,7 @@ let ProductService = class ProductService {
     }
 };
 exports.ProductService = ProductService;
-exports.ProductService = ProductService = __decorate([
+exports.ProductService = ProductService = ProductService_1 = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, typeorm_1.InjectRepository)(product_entity_1.Product)),
     __param(1, (0, typeorm_1.InjectRepository)(product_uom_entity_1.ProductUoM)),
@@ -455,6 +482,7 @@ exports.ProductService = ProductService = __decorate([
         typeorm_2.Repository,
         uom_catalog_service_1.UoMCatalogService,
         typeorm_2.DataSource,
-        s3_service_1.S3Service])
+        s3_service_1.S3Service,
+        product_usage_service_1.ProductUsageService])
 ], ProductService);
 //# sourceMappingURL=product.service.js.map

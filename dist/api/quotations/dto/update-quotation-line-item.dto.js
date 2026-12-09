@@ -19,6 +19,7 @@ class UpdateQuotationLineItemDto {
     discount_percentage;
     iva_percentage;
     ieps_percentage;
+    notes;
 }
 exports.UpdateQuotationLineItemDto = UpdateQuotationLineItemDto;
 __decorate([
@@ -72,4 +73,15 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Number)
 ], UpdateQuotationLineItemDto.prototype, "ieps_percentage", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Observación de la línea. null o vacío la borra.',
+        nullable: true,
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateIf)((_, value) => value !== null),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(500),
+    __metadata("design:type", Object)
+], UpdateQuotationLineItemDto.prototype, "notes", void 0);
 //# sourceMappingURL=update-quotation-line-item.dto.js.map

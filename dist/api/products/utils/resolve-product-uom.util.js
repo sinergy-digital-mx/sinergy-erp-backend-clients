@@ -16,16 +16,21 @@ async function resolveProductUomForLine(qr, productId, providedUomId, tenantId) 
      LIMIT 1`, [productId, providedUomId]);
     if (byCatalog)
         return normalizeProductUomRow(byCatalog);
-    const [catalog] = await qr.manager.query(`SELECT id FROM uom_catalog WHERE id = ? AND tenant_id = ? LIMIT 1`, [providedUomId, tenantId]);
+    const [catalog] = await qr.manager.query(`SELECT id, name FROM uom_catalog WHERE id = ? AND tenant_id = ? LIMIT 1`, [providedUomId, tenantId]);
     const [product] = catalog
-        ? await qr.manager.query(`SELECT id FROM products WHERE id = ? AND tenant_id = ? LIMIT 1`, [productId, tenantId])
+        ? await qr.manager.query(`SELECT id, sku, name FROM products WHERE id = ? AND tenant_id = ? LIMIT 1`, [productId, tenantId])
         : [];
     if (!catalog || !product) {
         throw new common_1.BadRequestException(`UOM no encontrado: ${providedUomId}`);
     }
     const [baseRow] = await qr.manager.query(`SELECT id FROM product_uoms WHERE product_id = ? AND is_base = 1 LIMIT 1`, [productId]);
+    if (baseRow) {
+        const label = [product.sku, product.name].filter(Boolean).join(' · ') || 'el producto';
+        throw new common_1.BadRequestException(`La unidad "${catalog.name}" no está asignada a ${label}. ` +
+            'Agrégala en el catálogo de productos (pestaña Unidades) con su factor.');
+    }
     const id = (0, uuid_1.v4)();
-    const isBase = baseRow ? 0 : 1;
+    const isBase = 1;
     try {
         await qr.manager.query(`INSERT INTO product_uoms
         (id, product_id, uom_catalog_id, factor, is_base, created_at, updated_at)

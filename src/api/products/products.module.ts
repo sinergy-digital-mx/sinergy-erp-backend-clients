@@ -12,6 +12,10 @@ import { ProductAttributeValue } from '../../entities/products/product-attribute
 import { ProductAttributeAssignment } from '../../entities/products/product-attribute-assignment.entity';
 import { InventoryStockLedgerModule } from '../inventory/inventory-stock-ledger.module';
 import { ProductDisableService } from './services/product-disable.service';
+import { ProductUsageService } from './services/product-usage.service';
+import { ProductDuplicateService } from './services/product-duplicate.service';
+import { ProductAnalysisService } from './services/product-analysis.service';
+import { PriceUpdateDataService } from '../price-updates/services/price-update-data.service';
 import { ProductController } from './product.controller';
 import { ProductService } from './product.service';
 import { ProductUoMController } from './product-uom.controller';
@@ -78,6 +82,11 @@ import { S3Service } from '../../common/services/s3.service';
     ProductsExportService,
     ProductVendorImportService,
     ProductDisableService,
+    ProductUsageService,
+    ProductDuplicateService,
+    ProductAnalysisService,
+    // Consultas de costo de Actualización de precios (sin estado); se reusan en la pestaña Análisis.
+    PriceUpdateDataService,
     S3Service,
   ],
   exports: [
@@ -89,6 +98,7 @@ import { S3Service } from '../../common/services/s3.service';
     ProductVendorCostService,
     ProductAttributeService,
     ProductAttributeAssignmentService,
+    ProductUsageService,
   ],
 })
 export class ProductsModule {}

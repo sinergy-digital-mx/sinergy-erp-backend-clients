@@ -1,5 +1,9 @@
 # Permisos de la ficha del cliente
 
+## 2026-12-08 — Consumo estimado
+
+Nuevo permiso `customers:ConsumptionReport` para la sección «Consumo estimado» (`GET /api/tenant/customers/:id/consumption`). La migración `1798840000041` lo crea y lo asigna a todos los roles de Verdulería que ya tienen `customers:Read`. Ver `UI_CUSTOMER_CONSUMPTION.md`.
+
 ## 2026-12-02 — Documentos de clientes para Admin de Divino
 
 `GET /api/tenant/customers/:id/documents` respondía 403 en Divino: su rol Admin no tenía ningún permiso `CustomerDocument`, aunque el módulo `customer_documents` estaba activo (las otras organizaciones sí los tenían). Al Admin solo se le permiten acciones de entidades donde su rol ya tiene al menos un permiso.

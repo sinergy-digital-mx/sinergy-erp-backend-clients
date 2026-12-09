@@ -31,6 +31,8 @@ import {
 import { CustomersExportService } from './services/customers-export.service';
 import { CustomerProductInsightsService } from './services/customer-product-insights.service';
 import { QueryCustomerProductInsightsDto } from './dto/query-customer-product-insights.dto';
+import { CustomerConsumptionService } from './services/customer-consumption.service';
+import { QueryCustomerConsumptionDto } from './dto/query-customer-consumption.dto';
 import { CustomerGroupsService } from './customer-groups.service';
 import { CheckCustomerDuplicatesDto } from './dto/check-customer-duplicates.dto';
 import { UpsertCustomerCreditsDto } from './dto/upsert-customer-credit.dto';
@@ -52,6 +54,7 @@ export class CustomersController {
         private readonly customersService: CustomersService,
         private readonly exportService: CustomersExportService,
         private readonly productInsightsService: CustomerProductInsightsService,
+        private readonly consumptionService: CustomerConsumptionService,
         private readonly customerGroupsService: CustomerGroupsService,
         private readonly customerPriceListService: CustomerPriceListService,
         private readonly permissionService: PermissionService,
@@ -422,6 +425,25 @@ export class CustomersController {
         @Req() req,
     ) {
         return this.productInsightsService.getInsights(
+            Number(id),
+            req.user.tenant_id ?? req.user.tenantId,
+            query,
+        );
+    }
+
+    @Get(':id/consumption')
+    @RequirePermissions({ entityType: 'customers', action: 'ConsumptionReport' })
+    @ApiOperation({
+        summary:
+            'Consumo estimado por producto (promedio semanal/mensual, frecuencia y siguiente pedido)',
+    })
+    @ApiParam({ name: 'id', type: 'number', description: 'Customer ID' })
+    getConsumption(
+        @Param('id') id: string,
+        @Query() query: QueryCustomerConsumptionDto,
+        @Req() req,
+    ) {
+        return this.consumptionService.getConsumption(
             Number(id),
             req.user.tenant_id ?? req.user.tenantId,
             query,

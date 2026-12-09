@@ -14,5 +14,6 @@ export declare class CreateProductDto {
     base_uom_catalog_id?: string;
     sells_by_measure?: boolean;
     measure_options?: number[];
+    target_margin_percent?: number | null;
     base_uom_id?: string;
 }

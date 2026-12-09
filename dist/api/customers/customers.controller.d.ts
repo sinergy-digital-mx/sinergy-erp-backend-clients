@@ -8,6 +8,8 @@ import { CreateCustomerAddressDto, UpdateCustomerAddressDto } from './dto/custom
 import { CustomersExportService } from './services/customers-export.service';
 import { CustomerProductInsightsService } from './services/customer-product-insights.service';
 import { QueryCustomerProductInsightsDto } from './dto/query-customer-product-insights.dto';
+import { CustomerConsumptionService } from './services/customer-consumption.service';
+import { QueryCustomerConsumptionDto } from './dto/query-customer-consumption.dto';
 import { CustomerGroupsService } from './customer-groups.service';
 import { CheckCustomerDuplicatesDto } from './dto/check-customer-duplicates.dto';
 import { UpsertCustomerCreditsDto } from './dto/upsert-customer-credit.dto';
@@ -19,11 +21,12 @@ export declare class CustomersController {
     private readonly customersService;
     private readonly exportService;
     private readonly productInsightsService;
+    private readonly consumptionService;
     private readonly customerGroupsService;
     private readonly customerPriceListService;
     private readonly permissionService;
     private readonly listSettings;
-    constructor(customersService: CustomersService, exportService: CustomersExportService, productInsightsService: CustomerProductInsightsService, customerGroupsService: CustomerGroupsService, customerPriceListService: CustomerPriceListService, permissionService: PermissionService, listSettings: CustomerListSettingsService);
+    constructor(customersService: CustomersService, exportService: CustomersExportService, productInsightsService: CustomerProductInsightsService, consumptionService: CustomerConsumptionService, customerGroupsService: CustomerGroupsService, customerPriceListService: CustomerPriceListService, permissionService: PermissionService, listSettings: CustomerListSettingsService);
     private stripInsightWithoutPermission;
     create(dto: CreateCustomerDto, req: any): Promise<{
         credit_enabled?: boolean;
@@ -223,6 +226,35 @@ export declare class CustomersController {
             subcategory_name: string | null;
             reason: string;
             reason_label: string;
+        }[];
+    }>;
+    getConsumption(id: string, query: QueryCustomerConsumptionDto, req: any): Promise<{
+        customer_id: number;
+        weeks: 8 | 12 | 26;
+        from: string;
+        to: string;
+        products_count: number;
+        overdue_count: number;
+        soon_count: number;
+        items: {
+            weekly_avg: number;
+            monthly_avg: number;
+            avg_quantity_per_purchase: number;
+            avg_days_between: number | null;
+            purchases_per_week: number;
+            next_order_at: string | null;
+            expected_quantity: number | null;
+            days_until_next: number | null;
+            due_status: import("./utils/customer-consumption.util").ConsumptionDueStatus | null;
+            product_id: string;
+            name: string | null;
+            sku: string | null;
+            unit: string | null;
+            period_quantity: number;
+            period_amount: number;
+            period_orders: number;
+            purchase_days: number;
+            last_purchased_at: string | null;
         }[];
     }>;
     remove(id: string, req: any): void;

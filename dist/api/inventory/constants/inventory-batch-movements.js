@@ -9,6 +9,7 @@ exports.INVENTORY_BATCH_MOVEMENT_TYPES = {
     TRANSFER_OUT: 'transfer_out',
     STOCK_SOLD: 'stock_sold',
     INVENTORY_ADJUSTED: 'inventory_adjusted',
+    WASTE_OUT: 'waste_out',
 };
 exports.INVENTORY_BATCH_MOVEMENT_TYPE_LABELS = {
     created: 'Lote creado',
@@ -18,5 +19,6 @@ exports.INVENTORY_BATCH_MOVEMENT_TYPE_LABELS = {
     transfer_out: 'Salida por transferencia',
     stock_sold: 'Salida por venta',
     inventory_adjusted: 'Ajuste de inventario',
+    waste_out: 'Salida por merma',
 };
 //# sourceMappingURL=inventory-batch-movements.js.map

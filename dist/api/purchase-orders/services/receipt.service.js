@@ -21,6 +21,10 @@ const purchase_order_batch_entity_1 = require("../../../entities/purchase-orders
 const purchase_order_batch_detail_entity_1 = require("../../../entities/purchase-orders/purchase-order-batch-detail.entity");
 const inventory_batch_entity_1 = require("../../../entities/purchase-orders/inventory-batch.entity");
 const uom_catalog_entity_1 = require("../../../entities/uom-catalog/uom-catalog.entity");
+const purchase_order_reception_entity_1 = require("../../../entities/purchase-orders/purchase-order-reception.entity");
+const waste_enums_1 = require("../../../entities/waste/waste.enums");
+const waste_service_1 = require("../../waste/waste.service");
+const uuid_1 = require("uuid");
 const receive_purchase_order_dto_1 = require("../dto/receive-purchase-order.dto");
 const receipt_validator_service_1 = require("./receipt-validator.service");
 const batch_creator_service_1 = require("./batch-creator.service");
@@ -43,9 +47,10 @@ let ReceiptService = ReceiptService_1 = class ReceiptService {
     tenantValidatorService;
     activityService;
     realCostService;
+    wasteService;
     dataSource;
     logger = new common_1.Logger(ReceiptService_1.name);
-    constructor(purchaseOrderRepository, lineItemRepository, inventoryBatchRepository, uomCatalogRepository, receiptValidatorService, batchCreatorService, totalCalculatorService, tenantValidatorService, activityService, realCostService, dataSource) {
+    constructor(purchaseOrderRepository, lineItemRepository, inventoryBatchRepository, uomCatalogRepository, receiptValidatorService, batchCreatorService, totalCalculatorService, tenantValidatorService, activityService, realCostService, wasteService, dataSource) {
         this.purchaseOrderRepository = purchaseOrderRepository;
         this.lineItemRepository = lineItemRepository;
         this.inventoryBatchRepository = inventoryBatchRepository;
@@ -56,6 +61,7 @@ let ReceiptService = ReceiptService_1 = class ReceiptService {
         this.tenantValidatorService = tenantValidatorService;
         this.activityService = activityService;
         this.realCostService = realCostService;
+        this.wasteService = wasteService;
         this.dataSource = dataSource;
     }
     async receive(id, dto, tenantId, userId) {
@@ -114,6 +120,12 @@ let ReceiptService = ReceiptService_1 = class ReceiptService {
                 const productUoms = await this.lineItemRepository.query(`SELECT * FROM product_uoms WHERE product_id = ?`, [productId]);
                 productUomsMap.set(productId, productUoms);
             }
+            const receptionId = (0, uuid_1.v4)();
+            const receptionPlan = await this.buildReceptionPlan(purchaseOrder, dto, additionalReceipt);
+            const batchNumbersByLine = new Map();
+            const pushBatchNumber = (lineId, batchNumber) => {
+                batchNumbersByLine.set(lineId, [...(batchNumbersByLine.get(lineId) ?? []), batchNumber]);
+            };
             const queryRunner = this.dataSource.createQueryRunner();
             await queryRunner.connect();
             await queryRunner.startTransaction();
@@ -183,13 +195,18 @@ let ReceiptService = ReceiptService_1 = class ReceiptService {
                                 measure: lot.measure ?? receivedItem.measure,
                                 measure_uom_id: lot.measure_uom_id ?? receivedItem.measure_uom_id,
                             };
-                            await this.batchCreatorService.createBatchForReceivedItem(lotReceivedItem, purchaseOrder, receivedItem.line_item_id, userId, productUoms, lot.tag_identifier, queryRunner.manager);
+                            const batch = await this.batchCreatorService.createBatchForReceivedItem(lotReceivedItem, purchaseOrder, receivedItem.line_item_id, userId, productUoms, lot.tag_identifier, queryRunner.manager);
+                            pushBatchNumber(receivedItem.line_item_id, batch.batch_number);
+                            await this.registerReceptionWaste(queryRunner.manager, batch, Number(lot.rejected_quantity || 0), lot.product_uom_id, productUoms, receivedItem, receptionId, tenantId, userId);
                         }
                     }
                     else if (Number(receivedItem.quantity || 0) > 0) {
-                        await this.batchCreatorService.createBatchForReceivedItem(receivedItem, purchaseOrder, receivedItem.line_item_id, userId, productUoms, undefined, queryRunner.manager);
+                        const batch = await this.batchCreatorService.createBatchForReceivedItem(receivedItem, purchaseOrder, receivedItem.line_item_id, userId, productUoms, undefined, queryRunner.manager);
+                        pushBatchNumber(receivedItem.line_item_id, batch.batch_number);
+                        await this.registerReceptionWaste(queryRunner.manager, batch, Number(receivedItem.rejected_quantity || 0), receivedItem.product_uom_id, productUoms, receivedItem, receptionId, tenantId, userId);
                     }
                 }
+                await this.saveReception(queryRunner.manager, receptionId, purchaseOrder, tenantId, userId, dto, receptionPlan, batchNumbersByLine);
                 if (additionalReceipt) {
                     await this.persistReceivedTotalsFromLines(queryRunner.manager, id, tenantId, userId);
                 }
@@ -208,6 +225,7 @@ let ReceiptService = ReceiptService_1 = class ReceiptService {
             this.logger.log(`Recepción procesada para OC ${id} por usuario ${userId}`);
             await this.realCostService.recalculateIfEnabled(tenantId, id);
             await this.recordReceivedStatus(id, tenantId, userId, dto.received_items.length, additionalReceipt);
+            await this.recordReceptionActivity(id, tenantId, userId, dto, receptionPlan);
             return this.loadReceivedPurchaseOrder(id);
         }
         catch (error) {
@@ -356,6 +374,199 @@ let ReceiptService = ReceiptService_1 = class ReceiptService {
             throw new common_1.BadRequestException('Unidad de tamaño no encontrada en el catálogo. Elige Foot, PIES u otra unidad; no uses la de la orden de compra');
         }
     }
+    async listReceptions(id, tenantId) {
+        await this.tenantValidatorService.validatePOBelongsToTenant(id, tenantId);
+        const receptions = await this.dataSource.getRepository(purchase_order_reception_entity_1.PurchaseOrderReception).find({
+            where: { purchase_order_id: id, tenant_id: tenantId },
+            relations: ['created_by_user'],
+            order: { reception_number: 'DESC' },
+        });
+        const waste = await this.wasteService.listForPurchaseOrder(tenantId, id);
+        return {
+            receptions: receptions.map((reception) => ({
+                id: reception.id,
+                reception_number: reception.reception_number,
+                reception_type: reception.reception_type,
+                shortage_reason: reception.shortage_reason,
+                notes: reception.notes,
+                total_received: Number(reception.total_received || 0),
+                total_rejected: Number(reception.total_rejected || 0),
+                total_shortage: Number(reception.total_shortage || 0),
+                lines: reception.lines ?? [],
+                created_at: reception.created_at,
+                created_by: reception.created_by,
+                created_by_name: reception.created_by_user
+                    ? `${reception.created_by_user.first_name || ''} ${reception.created_by_user.last_name || ''}`.trim() || null
+                    : null,
+            })),
+            waste,
+        };
+    }
+    async buildReceptionPlan(purchaseOrder, dto, additionalReceipt) {
+        const lines = purchaseOrder.line_items || [];
+        const productIds = [...new Set(lines.map((line) => line.product_id).filter(Boolean))];
+        const productUomIds = [...new Set(lines.map((line) => line.product_uom_id).filter(Boolean))];
+        const productNames = new Map();
+        const uomNames = new Map();
+        if (productIds.length) {
+            const rows = await this.dataSource.query(`SELECT id, name FROM products WHERE id IN (${productIds.map(() => '?').join(', ')})`, productIds);
+            rows.forEach((row) => productNames.set(row.id, row.name));
+        }
+        if (productUomIds.length) {
+            const rows = await this.dataSource.query(`SELECT pu.id, uc.name FROM product_uoms pu
+         JOIN uom_catalog uc ON uc.id = pu.uom_catalog_id
+         WHERE pu.id IN (${productUomIds.map(() => '?').join(', ')})`, productUomIds);
+            rows.forEach((row) => uomNames.set(row.id, row.name));
+        }
+        const itemsByLine = new Map(dto.received_items.map((item) => [item.line_item_id, item]));
+        const planLines = [];
+        let totalReceived = 0;
+        let totalRejected = 0;
+        let totalShortage = 0;
+        for (const line of lines) {
+            const item = itemsByLine.get(line.id);
+            const productName = productNames.get(line.product_id) ?? null;
+            const label = productName ?? 'la línea';
+            let received = 0;
+            let rejected = 0;
+            if (item) {
+                const hasLots = Array.isArray(item.lots) && item.lots.length > 0;
+                const lotMode = item.lot_mode || (hasLots ? receive_purchase_order_dto_1.ReceiptLotMode.MULTIPLE : receive_purchase_order_dto_1.ReceiptLotMode.SINGLE);
+                if (lotMode === receive_purchase_order_dto_1.ReceiptLotMode.MULTIPLE) {
+                    for (const lot of item.lots || []) {
+                        const lotQty = Number(lot.quantity || 0);
+                        const lotRejected = Number(lot.rejected_quantity || 0);
+                        if (lotRejected - lotQty > 0.0005) {
+                            throw new common_1.BadRequestException(`La merma del lote ${lot.tag_identifier} de ${label} no puede ser mayor a lo recibido`);
+                        }
+                        received += lotQty;
+                        rejected += lotRejected;
+                    }
+                }
+                else {
+                    received = Number(item.quantity || 0);
+                    rejected = Number(item.rejected_quantity || 0);
+                    if (rejected - received > 0.0005) {
+                        throw new common_1.BadRequestException(`La merma de ${label} no puede ser mayor a lo recibido`);
+                    }
+                }
+                if (rejected > 0 && !item.rejection_reason) {
+                    throw new common_1.BadRequestException(`Indica el motivo de la merma de ${label}`);
+                }
+            }
+            const ordered = Number(line.quantity || 0);
+            const previously = additionalReceipt ? Number(line.received_original_quantity || 0) : 0;
+            const shortage = Math.max(0, this.roundQty(ordered - previously - received));
+            totalReceived += received;
+            totalRejected += rejected;
+            totalShortage += shortage;
+            planLines.push({
+                line_item_id: line.id,
+                product_id: line.product_id,
+                product_name: productName,
+                uom_name: uomNames.get(line.product_uom_id) ?? null,
+                ordered_quantity: this.roundQty(ordered),
+                previously_received_quantity: this.roundQty(previously),
+                received_quantity: this.roundQty(received),
+                rejected_quantity: this.roundQty(rejected),
+                accepted_quantity: this.roundQty(received - rejected),
+                shortage_quantity: shortage,
+                rejection_reason: rejected > 0 ? item?.rejection_reason ?? null : null,
+                rejection_notes: rejected > 0 ? item?.rejection_notes?.trim() || null : null,
+                batch_numbers: [],
+            });
+        }
+        if (totalShortage > 0.0005 && !(dto.shortage_reason ?? '').trim()) {
+            throw new common_1.BadRequestException('La recepción queda incompleta: indica el motivo del faltante');
+        }
+        return {
+            lines: planLines,
+            totalReceived: this.roundQty(totalReceived),
+            totalRejected: this.roundQty(totalRejected),
+            totalShortage: this.roundQty(totalShortage),
+        };
+    }
+    async registerReceptionWaste(manager, batch, rejectedInLineUom, productUomId, productUoms, item, receptionId, tenantId, userId) {
+        if (!(rejectedInLineUom > 0)) {
+            return;
+        }
+        const productUom = productUoms.find((uom) => uom.id === productUomId);
+        const factor = Number(productUom?.factor || 1);
+        const baseQty = productUom?.is_base ? rejectedInLineUom : rejectedInLineUom * factor;
+        const occurredAt = batch.created_at
+            ? new Date(new Date(batch.created_at).getTime() + 1000)
+            : undefined;
+        await this.wasteService.registerFromBatch(manager, {
+            tenantId,
+            batchId: batch.id,
+            quantity: baseQty,
+            source: waste_enums_1.WasteSource.PURCHASE_RECEIPT,
+            reason: item.rejection_reason ?? waste_enums_1.WasteReason.QUALITY,
+            notes: item.rejection_notes?.trim() || null,
+            userId,
+            purchaseOrderReceptionId: receptionId,
+            occurredAt,
+        });
+    }
+    async saveReception(manager, receptionId, purchaseOrder, tenantId, userId, dto, plan, batchNumbersByLine) {
+        const repo = manager.getRepository(purchase_order_reception_entity_1.PurchaseOrderReception);
+        const previous = await repo.count({
+            where: { purchase_order_id: purchaseOrder.id, tenant_id: tenantId },
+        });
+        const partial = plan.totalShortage > 0.0005;
+        await repo.insert({
+            id: receptionId,
+            tenant_id: tenantId,
+            purchase_order_id: purchaseOrder.id,
+            reception_number: previous + 1,
+            reception_type: partial ? 'partial' : 'complete',
+            shortage_reason: partial ? dto.shortage_reason?.trim() || null : null,
+            notes: dto.notes?.trim() || null,
+            total_received: plan.totalReceived,
+            total_rejected: plan.totalRejected,
+            total_shortage: plan.totalShortage,
+            lines: plan.lines.map((line) => ({
+                ...line,
+                batch_numbers: batchNumbersByLine.get(line.line_item_id) ?? [],
+            })),
+            created_by: userId,
+        });
+    }
+    async recordReceptionActivity(purchaseOrderId, tenantId, userId, dto, plan) {
+        const partial = plan.totalShortage > 0.0005;
+        const withWaste = plan.totalRejected > 0.0005;
+        if (!partial && !withWaste) {
+            return;
+        }
+        const parts = [];
+        if (partial) {
+            parts.push(`Recepción parcial: faltaron ${plan.totalShortage}. Motivo: ${dto.shortage_reason?.trim()}.`);
+        }
+        if (withWaste) {
+            parts.push(`Merma al recibir: ${plan.totalRejected} (no entra a inventario vendible).`);
+        }
+        try {
+            await this.activityService.record({
+                tenantId,
+                purchaseOrderId,
+                type: purchase_order_movements_1.PURCHASE_ORDER_MOVEMENT_TYPES.RECEIVED,
+                actorId: userId,
+                title: partial ? 'Recepción parcial' : 'Recepción con merma',
+                description: parts.join(' '),
+                metadata: {
+                    total_received: plan.totalReceived,
+                    total_rejected: plan.totalRejected,
+                    total_shortage: plan.totalShortage,
+                },
+            });
+        }
+        catch (error) {
+            this.logger.error('No se pudo guardar el movimiento de recepción parcial', error);
+        }
+    }
+    roundQty(value) {
+        return Math.round((Number(value) || 0) * 1000) / 1000;
+    }
     roundMoney(value) {
         return Math.round(value * 100) / 100;
     }
@@ -377,6 +588,7 @@ exports.ReceiptService = ReceiptService = ReceiptService_1 = __decorate([
         tenant_validator_service_1.TenantValidatorService,
         purchase_order_activity_service_1.PurchaseOrderActivityService,
         purchase_order_real_cost_service_1.PurchaseOrderRealCostService,
+        waste_service_1.WasteService,
         typeorm_2.DataSource])
 ], ReceiptService);
 //# sourceMappingURL=receipt.service.js.map

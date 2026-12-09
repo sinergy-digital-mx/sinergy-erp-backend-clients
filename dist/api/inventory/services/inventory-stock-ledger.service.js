@@ -25,6 +25,7 @@ exports.STOCK_LEDGER_REFERENCE = {
     INVENTORY_AUDIT: 'inventory_audit',
     INVENTORY_BATCH: 'inventory_batch',
     PRODUCT: 'product',
+    WASTE_RECORD: 'waste_record',
 };
 function roundQty(value) {
     return parseFloat(value.toFixed(3));

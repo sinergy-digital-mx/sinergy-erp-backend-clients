@@ -67,6 +67,15 @@ export class CreateQuotationLineItemDto {
   @IsNumber()
   @Min(0)
   ieps_percentage?: number = 0;
+
+  @ApiProperty({
+    required: false,
+    description: 'Observación de la línea. Se imprime en el PDF y pasa a la OV al convertir.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  notes?: string;
 }
 
 export class CreateQuotationDto {

@@ -1,0 +1,250 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.ShippingDeliveryService = exports.SHIPPING_DELIVERY_EVENT = void 0;
+exports.toQty = toQty;
+exports.effectiveStopStatus = effectiveStopStatus;
+exports.emptyProgress = emptyProgress;
+const common_1 = require("@nestjs/common");
+const typeorm_1 = require("@nestjs/typeorm");
+const typeorm_2 = require("typeorm");
+const shipping_entity_1 = require("../../../entities/logistics/shipping.entity");
+const shipping_stop_entity_1 = require("../../../entities/logistics/shipping-stop.entity");
+const shipping_stop_line_entity_1 = require("../../../entities/logistics/shipping-stop-line.entity");
+const sales_order_detail_entity_1 = require("../../../entities/sales-orders/sales-order-detail.entity");
+const product_item_kind_enum_1 = require("../../../entities/products/product-item-kind.enum");
+const s3_service_1 = require("../../../common/services/s3.service");
+const realtime_gateway_1 = require("../../realtime/realtime.gateway");
+exports.SHIPPING_DELIVERY_EVENT = 'shipping:delivery-changed';
+function toQty(value) {
+    const n = Number(value);
+    return Number.isFinite(n) ? Math.round(n * 1000) / 1000 : 0;
+}
+function toQtyOrNull(value) {
+    if (value === null || value === undefined)
+        return null;
+    return toQty(value);
+}
+function effectiveStopStatus(stop) {
+    return (stop.approved_status || stop.delivery_status || null);
+}
+function emptyProgress() {
+    return {
+        total: 0,
+        reported: 0,
+        delivered: 0,
+        partial: 0,
+        not_delivered: 0,
+        approved: 0,
+        pending_approval: 0,
+    };
+}
+let ShippingDeliveryService = class ShippingDeliveryService {
+    shippingRepo;
+    stopRepo;
+    lineRepo;
+    detailRepo;
+    s3;
+    realtime;
+    constructor(shippingRepo, stopRepo, lineRepo, detailRepo, s3, realtime) {
+        this.shippingRepo = shippingRepo;
+        this.stopRepo = stopRepo;
+        this.lineRepo = lineRepo;
+        this.detailRepo = detailRepo;
+        this.s3 = s3;
+        this.realtime = realtime;
+    }
+    async progressByShipping(tenantId, shippingIds) {
+        const result = new Map();
+        if (!shippingIds.length)
+            return result;
+        const rows = await this.stopRepo
+            .createQueryBuilder('stop')
+            .select('stop.shipping_id', 'shipping_id')
+            .addSelect('stop.delivery_status', 'delivery_status')
+            .addSelect('stop.approved_status', 'approved_status')
+            .where('stop.tenant_id = :tenantId', { tenantId })
+            .andWhere('stop.shipping_id IN (:...ids)', { ids: shippingIds })
+            .getRawMany();
+        for (const id of shippingIds)
+            result.set(id, emptyProgress());
+        for (const row of rows) {
+            const progress = result.get(row.shipping_id) ?? emptyProgress();
+            this.accumulate(progress, row);
+            result.set(row.shipping_id, progress);
+        }
+        return result;
+    }
+    progressFromStops(stops) {
+        const progress = emptyProgress();
+        for (const stop of stops)
+            this.accumulate(progress, stop);
+        return progress;
+    }
+    accumulate(progress, stop) {
+        progress.total += 1;
+        const status = effectiveStopStatus(stop);
+        if (status)
+            progress.reported += 1;
+        if (status === 'delivered')
+            progress.delivered += 1;
+        if (status === 'partial') {
+            progress.delivered += 1;
+            progress.partial += 1;
+        }
+        if (status === 'not_delivered')
+            progress.not_delivered += 1;
+        if (stop.approved_status)
+            progress.approved += 1;
+        else if (stop.delivery_status)
+            progress.pending_approval += 1;
+    }
+    async getShipmentView(shippingId, tenantId) {
+        const shipping = await this.shippingRepo.findOne({
+            where: { id: shippingId, tenant_id: tenantId },
+            relations: [
+                'driver',
+                'truck',
+                'origin_billing_branch',
+                'stops',
+                'stops.sales_order',
+                'stops.sales_order.customer',
+                'stops.customer_address',
+            ],
+            order: { stops: { stop_sequence: 'ASC' } },
+        });
+        if (!shipping)
+            throw new common_1.NotFoundException('Envío no encontrado');
+        const stops = shipping.stops ?? [];
+        const stopIds = stops.map((s) => s.id);
+        const orderIds = stops.map((s) => s.sales_order_id);
+        const [lines, details] = await Promise.all([
+            stopIds.length
+                ? this.lineRepo.find({ where: { tenant_id: tenantId, shipping_stop_id: (0, typeorm_2.In)(stopIds) } })
+                : Promise.resolve([]),
+            orderIds.length
+                ? this.detailRepo.find({
+                    where: { sales_order_id: (0, typeorm_2.In)(orderIds) },
+                    relations: ['product', 'product_uom', 'product_uom.uom'],
+                    order: { created_at: 'ASC' },
+                })
+                : Promise.resolve([]),
+        ]);
+        const stopViews = [];
+        for (const stop of stops) {
+            const stopLines = lines.filter((l) => l.shipping_stop_id === stop.id);
+            const orderDetails = details.filter((d) => d.sales_order_id === stop.sales_order_id);
+            stopViews.push(await this.buildStopView(stop, orderDetails, stopLines));
+        }
+        const driver = shipping.driver;
+        return {
+            id: shipping.id,
+            shipping_date: shipping.shipping_date,
+            status: shipping.status,
+            driver_id: shipping.driver_id,
+            driver_name: driver
+                ? [driver.first_name, driver.last_name].filter(Boolean).join(' ').trim() || driver.email
+                : null,
+            truck_id: shipping.truck_id,
+            truck_name: shipping.truck?.name ?? null,
+            truck_placa: shipping.truck?.placa ?? null,
+            origin_billing_branch_id: shipping.origin_billing_branch_id,
+            origin_billing_branch_name: shipping.origin_billing_branch?.code ?? null,
+            notes: shipping.notes,
+            returned_at: shipping.returned_at ?? null,
+            return_notes: shipping.return_notes ?? null,
+            progress: this.progressFromStops(stops),
+            stops: stopViews,
+        };
+    }
+    async buildStopView(stop, details, lines) {
+        const customer = stop.sales_order?.customer;
+        const company = customer?.company_name?.trim() || '';
+        const person = [customer?.name, customer?.lastname].filter(Boolean).join(' ').trim();
+        const address = stop.customer_address;
+        const lineViews = details
+            .filter((d) => d.product?.item_kind !== product_item_kind_enum_1.ProductItemKind.Service)
+            .map((detail) => {
+            const line = lines.find((l) => l.sales_order_detail_id === detail.id);
+            return {
+                line_id: line?.id ?? null,
+                sales_order_detail_id: detail.id,
+                product_id: detail.product_id,
+                product_name: detail.custom_description?.trim() || detail.product?.name || 'Producto',
+                sku: detail.product?.sku ?? null,
+                uom_name: detail.product_uom?.uom?.name ?? null,
+                ordered_quantity: toQty(detail.quantity),
+                reported_delivered_quantity: toQtyOrNull(line?.reported_delivered_quantity),
+                reported_returned_quantity: toQtyOrNull(line?.reported_returned_quantity),
+                delivered_quantity: toQtyOrNull(line?.delivered_quantity),
+                returned_good_quantity: toQtyOrNull(line?.returned_good_quantity),
+                returned_damaged_quantity: toQtyOrNull(line?.returned_damaged_quantity),
+                restocked_quantity: toQty(line?.restocked_quantity),
+                waste_status: line?.waste_status ?? null,
+            };
+        });
+        return {
+            id: stop.id,
+            stop_sequence: stop.stop_sequence,
+            sales_order_id: stop.sales_order_id,
+            folio: stop.sales_order?.folio ?? null,
+            order_status: stop.sales_order?.general_status ?? null,
+            customer_name: (company && person ? `${company} - ${person}` : company || person) || null,
+            customer_phone: customer?.phone || null,
+            address_summary: address
+                ? [address.street_address, address.city, address.state].filter(Boolean).join(', ')
+                : null,
+            latitude: stop.delivery_latitude != null ? Number(stop.delivery_latitude) : null,
+            longitude: stop.delivery_longitude != null ? Number(stop.delivery_longitude) : null,
+            delivery_status: stop.delivery_status ?? null,
+            delivery_reason: stop.delivery_reason ?? null,
+            delivery_notes: stop.delivery_notes ?? null,
+            delivery_photo_url: await this.signedUrl(stop.delivery_photo),
+            delivery_signature_url: await this.signedUrl(stop.delivery_signature),
+            delivery_reported_at: stop.delivery_reported_at ?? null,
+            approved_status: stop.approved_status ?? null,
+            approval_notes: stop.approval_notes ?? null,
+            approved_at: stop.approved_at ?? null,
+            lines: lineViews,
+        };
+    }
+    async signedUrl(key) {
+        if (!key)
+            return null;
+        return this.s3.getSignedUrl(key, 900).catch(() => null);
+    }
+    async emitChange(tenantId, shippingId, extra = {}) {
+        const progress = (await this.progressByShipping(tenantId, [shippingId])).get(shippingId);
+        this.realtime.emitToTenant(tenantId, exports.SHIPPING_DELIVERY_EVENT, {
+            shipping_id: shippingId,
+            progress,
+            ...extra,
+        });
+    }
+};
+exports.ShippingDeliveryService = ShippingDeliveryService;
+exports.ShippingDeliveryService = ShippingDeliveryService = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, typeorm_1.InjectRepository)(shipping_entity_1.Shipping)),
+    __param(1, (0, typeorm_1.InjectRepository)(shipping_stop_entity_1.ShippingStop)),
+    __param(2, (0, typeorm_1.InjectRepository)(shipping_stop_line_entity_1.ShippingStopLine)),
+    __param(3, (0, typeorm_1.InjectRepository)(sales_order_detail_entity_1.SalesOrderDetail)),
+    __metadata("design:paramtypes", [typeorm_2.Repository,
+        typeorm_2.Repository,
+        typeorm_2.Repository,
+        typeorm_2.Repository,
+        s3_service_1.S3Service,
+        realtime_gateway_1.RealtimeGateway])
+], ShippingDeliveryService);
+//# sourceMappingURL=shipping-delivery.service.js.map

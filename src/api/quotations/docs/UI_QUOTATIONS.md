@@ -1,5 +1,11 @@
 # UI — Cotizaciones
 
+## 2026-12-08 — Observación por línea (VEN-03)
+
+- Nueva columna `inv_s_quotation_details.notes` varchar(500) null (migración `1798810000031-add-quotation-line-notes`).
+- `line_items[].notes` opcional en `POST/PUT /tenant/quotations` y en `POST :id/line-items`; `PATCH :id/line-items/:lineItemId` acepta `notes` (null o vacío la borra). Se devuelve en el detalle.
+- El PDF la imprime bajo el producto (mismo bloque que la OV) y al convertir a OV pasa a `inv_s_sales_order_details.notes`.
+
 ## 2026-12-08 — Aviso a Compras por productos Sobre pedido
 
 Al crear o editar una cotización "Creada" con productos `is_special_order`, `QuotationService.notifySpecialOrders` emite `special-order:quoted` `{ quotation_id, folio, products }` a la organización (Socket.IO). `GET tenant/purchase-orders/special-orders` lista esas líneas para Compras (`SpecialOrderLinesService`). `products-summary` devuelve `is_special_order` (VEN-01).

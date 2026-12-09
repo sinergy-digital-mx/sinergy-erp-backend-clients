@@ -11,4 +11,6 @@ export enum InventoryStockLedgerMovementType {
   AUDIT_ADJUSTMENT = 'audit_adjustment',
   OPENING_BALANCE = 'opening_balance',
   PURCHASE_REVERSAL = 'purchase_reversal',
+  /** Salida por merma (recepción o inventario). */
+  WASTE = 'waste',
 }

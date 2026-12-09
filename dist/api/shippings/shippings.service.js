@@ -28,6 +28,8 @@ const customer_address_entity_1 = require("../../entities/customers/customer-add
 const carta_porte_util_1 = require("./utils/carta-porte.util");
 const shipping_cargo_util_1 = require("./utils/shipping-cargo.util");
 const inventory_transfer_service_1 = require("../inventory/services/inventory-transfer.service");
+const shipping_delivery_service_1 = require("./services/shipping-delivery.service");
+const shipping_stop_line_entity_1 = require("../../entities/logistics/shipping-stop-line.entity");
 const inventory_transfer_entity_1 = require("../../entities/inventory/inventory-transfer.entity");
 const shipping_inventory_transfer_entity_1 = require("../../entities/logistics/shipping-inventory-transfer.entity");
 const geo_helper_1 = require("../../common/utils/geo.helper");
@@ -53,7 +55,8 @@ let ShippingsService = class ShippingsService {
     addressRepo;
     dataSource;
     transfers;
-    constructor(shippingRepo, stopRepo, truckRepo, warehouseRepo, branchRepo, userRepo, soRepo, addressRepo, dataSource, transfers) {
+    delivery;
+    constructor(shippingRepo, stopRepo, truckRepo, warehouseRepo, branchRepo, userRepo, soRepo, addressRepo, dataSource, transfers, delivery) {
         this.shippingRepo = shippingRepo;
         this.stopRepo = stopRepo;
         this.truckRepo = truckRepo;
@@ -64,6 +67,7 @@ let ShippingsService = class ShippingsService {
         this.addressRepo = addressRepo;
         this.dataSource = dataSource;
         this.transfers = transfers;
+        this.delivery = delivery;
     }
     async preview(dto, tenantId) {
         const origin = await this.getRouteOriginFromBranch(dto.billing_branch_id, tenantId);
@@ -220,10 +224,13 @@ let ShippingsService = class ShippingsService {
                 order: { stops: { stop_sequence: 'ASC' } },
             });
             const byId = new Map(detailed.map((row) => [row.id, row]));
+            const progress = await this.delivery.progressByShipping(tenantId, ids);
             data = ids
                 .map((id) => byId.get(id))
                 .filter((row) => !!row)
-                .map((row) => (0, carta_porte_util_1.decorateShippingCartaPorte)(this.attachTransferView(row)));
+                .map((row) => Object.assign((0, carta_porte_util_1.decorateShippingCartaPorte)(this.attachTransferView(row)), {
+                delivery_progress: progress.get(row.id) ?? null,
+            }));
         }
         const totalPages = Math.ceil(total / limit) || 1;
         return {
@@ -355,7 +362,9 @@ let ShippingsService = class ShippingsService {
             throw new common_1.NotFoundException('Envío no encontrado');
         }
         await this.attachCustomerAddresses(shipping, tenantId);
-        return (0, carta_porte_util_1.decorateShippingCartaPorte)(this.attachTransferView(shipping));
+        return Object.assign((0, carta_porte_util_1.decorateShippingCartaPorte)(this.attachTransferView(shipping)), {
+            delivery_progress: this.delivery.progressFromStops(shipping.stops ?? []),
+        });
     }
     async setStopAddress(shippingId, salesOrderId, addressId, tenantId) {
         const shipping = await this.shippingRepo.findOne({
@@ -663,6 +672,10 @@ let ShippingsService = class ShippingsService {
         await qr.startTransaction();
         try {
             if (next === 'Completado') {
+                const reported = (shipping.stops || []).some((stop) => !!stop.delivery_status);
+                if (reported && !shipping.returned_at) {
+                    throw new common_1.BadRequestException('El chofer ya reportó entregas: cierra el viaje desde Retorno de unidad.');
+                }
                 await this.transfers.assertReceivedBeforeClose(qr.manager, tenantId, shipping.id);
             }
             if (next === 'Cancelado') {
@@ -753,10 +766,32 @@ let ShippingsService = class ShippingsService {
             ? [driver.first_name, driver.last_name].filter(Boolean).join(' ') ||
                 driver.email
             : null;
+        const lines = await this.dataSource.getRepository(shipping_stop_line_entity_1.ShippingStopLine).find({
+            where: { tenant_id: tenantId, shipping_stop_id: stop.id },
+        });
         return {
             has_shipping: true,
             shipping_id: shipping.id,
             status: shipping.status,
+            delivery: {
+                reported_status: stop.delivery_status ?? null,
+                reason: stop.delivery_reason ?? null,
+                notes: stop.delivery_notes ?? null,
+                reported_at: stop.delivery_reported_at ?? null,
+                approved_status: stop.approved_status ?? null,
+                approved_at: stop.approved_at ?? null,
+                lines: lines.map((line) => ({
+                    sales_order_detail_id: line.sales_order_detail_id,
+                    ordered_quantity: Number(line.ordered_quantity ?? 0),
+                    delivered_quantity: line.delivered_quantity != null
+                        ? Number(line.delivered_quantity)
+                        : line.reported_delivered_quantity != null
+                            ? Number(line.reported_delivered_quantity)
+                            : null,
+                    returned_good_quantity: line.returned_good_quantity != null ? Number(line.returned_good_quantity) : null,
+                    returned_damaged_quantity: line.returned_damaged_quantity != null ? Number(line.returned_damaged_quantity) : null,
+                })),
+            },
             driver_name: driverName,
             truck_name: shipping.truck?.name ?? null,
             stop_sequence: stop.stop_sequence,
@@ -1468,6 +1503,7 @@ exports.ShippingsService = ShippingsService = __decorate([
         typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.DataSource,
-        inventory_transfer_service_1.InventoryTransferService])
+        inventory_transfer_service_1.InventoryTransferService,
+        shipping_delivery_service_1.ShippingDeliveryService])
 ], ShippingsService);
 //# sourceMappingURL=shippings.service.js.map

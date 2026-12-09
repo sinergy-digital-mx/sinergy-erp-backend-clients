@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, IsOptional, IsUUID, Length, IsEnum, ValidateIf, IsBoolean, IsArray, ArrayMaxSize, IsNumber, IsPositive } from 'class-validator';
+import { IsNotEmpty, IsString, IsOptional, IsUUID, Length, IsEnum, ValidateIf, IsBoolean, IsArray, ArrayMaxSize, IsNumber, IsPositive, Min, Max } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ProductItemKind } from '../../../entities/products/product-item-kind.enum';
 
@@ -90,6 +90,13 @@ export class CreateProductDto {
   @IsNumber({ maxDecimalPlaces: 3 }, { each: true })
   @IsPositive({ each: true })
   measure_options?: number[];
+
+  @ApiPropertyOptional({ example: 25, nullable: true, description: 'Margen objetivo (%) sobre el costo promedio. null = sin definir.' })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(1000)
+  target_margin_percent?: number | null;
 
   /** Alias de `base_uom_catalog_id` (modal de producto). */
   @ApiPropertyOptional({ example: 'uuid-uom-catalog' })

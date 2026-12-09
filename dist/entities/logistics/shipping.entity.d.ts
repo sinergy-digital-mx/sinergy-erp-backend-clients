@@ -38,6 +38,9 @@ export declare class Shipping {
     carta_porte_error: string | null;
     carta_porte_peso_kg: number | null;
     carta_porte_environment: 'demo' | 'production' | null;
+    returned_at: Date | null;
+    returned_by: string | null;
+    return_notes: string | null;
     stops: ShippingStop[];
     transfer_links: ShippingInventoryTransfer[];
     created_at: Date;

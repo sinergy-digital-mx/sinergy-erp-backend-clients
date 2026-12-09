@@ -117,6 +117,10 @@ export class SalesOrder {
       'En cola',
       'En Camino',
       'En camión',
+      // Resultado aprobado en Retorno de unidad (migración 1798830000001).
+      'Entregada',
+      'Entregada parcial',
+      'No entregada',
     ],
     default: 'Creada',
   })

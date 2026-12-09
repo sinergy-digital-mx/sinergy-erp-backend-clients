@@ -28,6 +28,7 @@ class CreateProductDto {
     base_uom_catalog_id;
     sells_by_measure;
     measure_options;
+    target_margin_percent;
     base_uom_id;
 }
 exports.CreateProductDto = CreateProductDto;
@@ -132,6 +133,14 @@ __decorate([
     (0, class_validator_1.IsPositive)({ each: true }),
     __metadata("design:type", Array)
 ], CreateProductDto.prototype, "measure_options", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ example: 25, nullable: true, description: 'Margen objetivo (%) sobre el costo promedio. null = sin definir.' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }),
+    (0, class_validator_1.Min)(0),
+    (0, class_validator_1.Max)(1000),
+    __metadata("design:type", Object)
+], CreateProductDto.prototype, "target_margin_percent", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ example: 'uuid-uom-catalog' }),
     (0, class_validator_1.IsOptional)(),

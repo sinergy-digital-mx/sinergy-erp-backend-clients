@@ -12,6 +12,7 @@ import { TenantValidatorService } from './tenant-validator.service';
 import { UnitConversionService } from './unit-conversion.service';
 import { PurchaseOrderActivityService } from './purchase-order-activity.service';
 import { PurchaseOrderRealCostService } from './purchase-order-real-cost.service';
+import { WasteService } from '../../waste/waste.service';
 import { PurchaseOrderBatch } from '../../../entities/purchase-orders/purchase-order-batch.entity';
 import { PurchaseOrderBatchDetail } from '../../../entities/purchase-orders/purchase-order-batch-detail.entity';
 import { InventoryBatch } from '../../../entities/purchase-orders/inventory-batch.entity';
@@ -161,6 +162,13 @@ describe('ReceiptService - Error Handling (Requirements 10.1, 10.2, 10.3, 10.4)'
         {
           provide: PurchaseOrderRealCostService,
           useValue: { recalculateIfEnabled: jest.fn().mockResolvedValue(null) },
+        },
+        {
+          provide: WasteService,
+          useValue: {
+            registerFromBatch: jest.fn().mockResolvedValue({ id: 'waste-1' }),
+            listForPurchaseOrder: jest.fn().mockResolvedValue([]),
+          },
         },
       ],
     }).compile();

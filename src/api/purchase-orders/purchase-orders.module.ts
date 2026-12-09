@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { PurchaseOrderBatch, PurchaseOrderBatchDetail, InventoryBatch, PurchaseOrderDocument, PurchaseOrderDocumentType, PurchaseOrderPayment, PurchaseOrderLandedCostLine, PurchaseOrderActivity } from '../../entities/purchase-orders';
+import { PurchaseOrderBatch, PurchaseOrderBatchDetail, InventoryBatch, PurchaseOrderDocument, PurchaseOrderDocumentType, PurchaseOrderPayment, PurchaseOrderLandedCostLine, PurchaseOrderActivity, PurchaseOrderReception } from '../../entities/purchase-orders';
 import { InventoryTransferLine } from '../../entities/inventory/inventory-transfer-line.entity';
 import { InventoryTransfer } from '../../entities/inventory/inventory-transfer.entity';
 import { InventoryAuditLine } from '../../entities/inventory/inventory-audit-line.entity';
@@ -18,6 +18,7 @@ import { Vendor } from '../../entities/vendor/vendor.entity';
 import { TenantModule, Module as ModuleEntity } from '../../entities/rbac';
 import { AuthModule } from '../auth/auth.module';
 import { VendorModule } from '../vendor/vendor.module';
+import { WasteModule } from '../waste/waste.module';
 import { InventoryStockLedgerModule } from '../inventory/inventory-stock-ledger.module';
 import { S3Service } from '../../common/services/s3.service';
 import { PurchaseOrderController, VendorProductsController, PurchaseOrderDocumentsController, ReceiptController, InventoryBatchController } from './controllers';
@@ -59,6 +60,7 @@ import { SpecialOrderLinesService } from './services/special-order-lines.service
       PurchaseOrderPayment,
       PurchaseOrderLandedCostLine,
       PurchaseOrderActivity,
+      PurchaseOrderReception,
       InventoryTransferLine,
       InventoryTransfer,
       InventoryAuditLine,
@@ -81,6 +83,7 @@ import { SpecialOrderLinesService } from './services/special-order-lines.service
     AuthModule,
     InventoryStockLedgerModule,
     VendorModule,
+    WasteModule,
   ],
   controllers: [PurchaseOrderController, VendorProductsController, PurchaseOrderDocumentsController, ReceiptController, InventoryBatchController],
   providers: [

@@ -12,5 +12,6 @@ var InventoryStockLedgerMovementType;
     InventoryStockLedgerMovementType["AUDIT_ADJUSTMENT"] = "audit_adjustment";
     InventoryStockLedgerMovementType["OPENING_BALANCE"] = "opening_balance";
     InventoryStockLedgerMovementType["PURCHASE_REVERSAL"] = "purchase_reversal";
+    InventoryStockLedgerMovementType["WASTE"] = "waste";
 })(InventoryStockLedgerMovementType || (exports.InventoryStockLedgerMovementType = InventoryStockLedgerMovementType = {}));
 //# sourceMappingURL=inventory-stock-ledger-movement-type.enum.js.map

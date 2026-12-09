@@ -26,6 +26,8 @@ const customer_address_dto_1 = require("./dto/customer-address.dto");
 const customers_export_service_1 = require("./services/customers-export.service");
 const customer_product_insights_service_1 = require("./services/customer-product-insights.service");
 const query_customer_product_insights_dto_1 = require("./dto/query-customer-product-insights.dto");
+const customer_consumption_service_1 = require("./services/customer-consumption.service");
+const query_customer_consumption_dto_1 = require("./dto/query-customer-consumption.dto");
 const customer_groups_service_1 = require("./customer-groups.service");
 const check_customer_duplicates_dto_1 = require("./dto/check-customer-duplicates.dto");
 const upsert_customer_credit_dto_1 = require("./dto/upsert-customer-credit.dto");
@@ -41,14 +43,16 @@ let CustomersController = class CustomersController {
     customersService;
     exportService;
     productInsightsService;
+    consumptionService;
     customerGroupsService;
     customerPriceListService;
     permissionService;
     listSettings;
-    constructor(customersService, exportService, productInsightsService, customerGroupsService, customerPriceListService, permissionService, listSettings) {
+    constructor(customersService, exportService, productInsightsService, consumptionService, customerGroupsService, customerPriceListService, permissionService, listSettings) {
         this.customersService = customersService;
         this.exportService = exportService;
         this.productInsightsService = productInsightsService;
+        this.consumptionService = consumptionService;
         this.customerGroupsService = customerGroupsService;
         this.customerPriceListService = customerPriceListService;
         this.permissionService = permissionService;
@@ -147,6 +151,9 @@ let CustomersController = class CustomersController {
     }
     getProductInsights(id, query, req) {
         return this.productInsightsService.getInsights(Number(id), req.user.tenant_id ?? req.user.tenantId, query);
+    }
+    getConsumption(id, query, req) {
+        return this.consumptionService.getConsumption(Number(id), req.user.tenant_id ?? req.user.tenantId, query);
     }
     remove(id, req) {
         throw new Error('Delete functionality not yet implemented in service');
@@ -486,6 +493,20 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], CustomersController.prototype, "getProductInsights", null);
 __decorate([
+    (0, common_1.Get)(':id/consumption'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customers', action: 'ConsumptionReport' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Consumo estimado por producto (promedio semanal/mensual, frecuencia y siguiente pedido)',
+    }),
+    (0, swagger_1.ApiParam)({ name: 'id', type: 'number', description: 'Customer ID' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Query)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, query_customer_consumption_dto_1.QueryCustomerConsumptionDto, Object]),
+    __metadata("design:returntype", void 0)
+], CustomersController.prototype, "getConsumption", null);
+__decorate([
     (0, common_1.Delete)(':id'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customers', action: 'Delete' }),
     (0, swagger_1.ApiOperation)({ summary: 'Delete a customer by ID' }),
@@ -561,6 +582,7 @@ exports.CustomersController = CustomersController = __decorate([
     __metadata("design:paramtypes", [customers_service_1.CustomersService,
         customers_export_service_1.CustomersExportService,
         customer_product_insights_service_1.CustomerProductInsightsService,
+        customer_consumption_service_1.CustomerConsumptionService,
         customer_groups_service_1.CustomerGroupsService,
         customer_price_list_service_1.CustomerPriceListService,
         permission_service_1.PermissionService,

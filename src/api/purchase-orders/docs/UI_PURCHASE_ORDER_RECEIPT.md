@@ -1,5 +1,18 @@
 # UI — Recibo de mercancía (tamaño opcional)
 
+## 2026-12-08 — Recepción parcial, merma por lote y bitácora de recepciones
+
+Antes la recepción no guardaba por qué faltó mercancía ni qué llegó mal. Ahora:
+
+- `received_items[].rejected_quantity` (lote único) o `lots[].rejected_quantity` (múltiples): parte de lo recibido que llegó mal. `quantity` sigue siendo **lo que llegó** (incluye la merma). Obligatorio `rejection_reason` (`quality`, `expiration`, `damage`, `return`, `other`) si hay merma; `rejection_notes` opcional.
+- El lote se crea con lo que llegó y en la misma transacción sale la merma: kardex `waste`, existencia = recibido − merma, registro en Mermas (`source = purchase_receipt`, seguimiento con proveedor `pending`).
+- `shortage_reason` (raíz del body): **obligatorio** si queda faltante (pedido − ya recibido − recibido > 0). `notes` opcional.
+- Cada recepción se guarda en `inv_s_purchase_order_receptions` (`complete` / `partial`, totales y líneas con pedido, recibido, merma, bueno, faltante, lotes).
+- `GET /api/tenant/purchase-orders/:id/receptions` → `{ receptions[], waste[] }` para la pestaña **Recepciones** de la OC.
+- Recepción parcial o con merma deja un movimiento en la OC ("Recepción parcial" / "Recepción con merma").
+- La OC sigue pasando a Recibida; lo que falte entra con "Ingreso adicional" como hoy.
+
+
 ## 2026-11-25 — Costo unitario
 
 El dato **Costo unit.** del recibo solo se muestra con `inventory:ViewMargin`. Cantidades y total de la línea siguen.

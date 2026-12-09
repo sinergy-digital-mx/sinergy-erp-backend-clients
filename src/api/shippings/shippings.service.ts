@@ -34,6 +34,8 @@ import {
 } from './utils/carta-porte.util';
 import { resolveCargoKind } from './utils/shipping-cargo.util';
 import { InventoryTransferService } from '../inventory/services/inventory-transfer.service';
+import { ShippingDeliveryService } from './services/shipping-delivery.service';
+import { ShippingStopLine } from '../../entities/logistics/shipping-stop-line.entity';
 import { InventoryTransfer } from '../../entities/inventory/inventory-transfer.entity';
 import { ShippingInventoryTransfer } from '../../entities/logistics/shipping-inventory-transfer.entity';
 import {
@@ -141,6 +143,7 @@ export class ShippingsService {
     private readonly addressRepo: Repository<CustomerAddress>,
     private readonly dataSource: DataSource,
     private readonly transfers: InventoryTransferService,
+    private readonly delivery: ShippingDeliveryService,
   ) {}
 
   async preview(dto: PreviewShippingDto, tenantId: string) {
@@ -353,10 +356,16 @@ export class ShippingsService {
         order: { stops: { stop_sequence: 'ASC' } },
       });
       const byId = new Map(detailed.map((row) => [row.id, row]));
+      // Avance de entregas por viaje (LOG-03): entregadas / total.
+      const progress = await this.delivery.progressByShipping(tenantId, ids);
       data = ids
         .map((id) => byId.get(id))
         .filter((row): row is Shipping => !!row)
-        .map((row) => decorateShippingCartaPorte(this.attachTransferView(row)));
+        .map((row) =>
+          Object.assign(decorateShippingCartaPorte(this.attachTransferView(row)), {
+            delivery_progress: progress.get(row.id) ?? null,
+          }),
+        );
     }
     const totalPages = Math.ceil(total / limit) || 1;
 
@@ -518,7 +527,9 @@ export class ShippingsService {
     }
 
     await this.attachCustomerAddresses(shipping, tenantId);
-    return decorateShippingCartaPorte(this.attachTransferView(shipping));
+    return Object.assign(decorateShippingCartaPorte(this.attachTransferView(shipping)), {
+      delivery_progress: this.delivery.progressFromStops(shipping.stops ?? []),
+    });
   }
 
   async setStopAddress(
@@ -951,6 +962,13 @@ export class ShippingsService {
 
     try {
       if (next === 'Completado') {
+        // Si el chofer ya reportó entregas, el cierre va por Retorno de unidad (aprueba y mueve inventario).
+        const reported = (shipping.stops || []).some((stop) => !!stop.delivery_status);
+        if (reported && !shipping.returned_at) {
+          throw new BadRequestException(
+            'El chofer ya reportó entregas: cierra el viaje desde Retorno de unidad.',
+          );
+        }
         await this.transfers.assertReceivedBeforeClose(
           qr.manager,
           tenantId,
@@ -1083,10 +1101,36 @@ export class ShippingsService {
         driver.email
       : null;
 
+    const lines = await this.dataSource.getRepository(ShippingStopLine).find({
+      where: { tenant_id: tenantId, shipping_stop_id: stop.id },
+    });
     return {
       has_shipping: true,
       shipping_id: shipping.id,
       status: shipping.status,
+      // Resultado de la entrega (pre-reporte del chofer y aprobación en Retorno de unidad).
+      delivery: {
+        reported_status: stop.delivery_status ?? null,
+        reason: stop.delivery_reason ?? null,
+        notes: stop.delivery_notes ?? null,
+        reported_at: stop.delivery_reported_at ?? null,
+        approved_status: stop.approved_status ?? null,
+        approved_at: stop.approved_at ?? null,
+        lines: lines.map((line) => ({
+          sales_order_detail_id: line.sales_order_detail_id,
+          ordered_quantity: Number(line.ordered_quantity ?? 0),
+          delivered_quantity:
+            line.delivered_quantity != null
+              ? Number(line.delivered_quantity)
+              : line.reported_delivered_quantity != null
+                ? Number(line.reported_delivered_quantity)
+                : null,
+          returned_good_quantity:
+            line.returned_good_quantity != null ? Number(line.returned_good_quantity) : null,
+          returned_damaged_quantity:
+            line.returned_damaged_quantity != null ? Number(line.returned_damaged_quantity) : null,
+        })),
+      },
       driver_name: driverName,
       truck_name: shipping.truck?.name ?? null,
       stop_sequence: stop.stop_sequence,

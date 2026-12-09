@@ -11,6 +11,9 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const shipping_entity_1 = require("../../entities/logistics/shipping.entity");
 const shipping_stop_entity_1 = require("../../entities/logistics/shipping-stop.entity");
+const shipping_stop_line_entity_1 = require("../../entities/logistics/shipping-stop-line.entity");
+const s3_service_1 = require("../../common/services/s3.service");
+const shipping_delivery_service_1 = require("./services/shipping-delivery.service");
 const truck_entity_1 = require("../../entities/logistics/truck.entity");
 const warehouse_entity_1 = require("../../entities/warehouse/warehouse.entity");
 const billing_branch_entity_1 = require("../../entities/billing/billing-branch.entity");
@@ -35,6 +38,7 @@ exports.ShippingsModule = ShippingsModule = __decorate([
             typeorm_1.TypeOrmModule.forFeature([
                 shipping_entity_1.Shipping,
                 shipping_stop_entity_1.ShippingStop,
+                shipping_stop_line_entity_1.ShippingStopLine,
                 truck_entity_1.Truck,
                 warehouse_entity_1.Warehouse,
                 billing_branch_entity_1.BillingBranch,
@@ -49,8 +53,14 @@ exports.ShippingsModule = ShippingsModule = __decorate([
             inventory_module_1.InventoryModule,
         ],
         controllers: [shippings_controller_1.ShippingsController],
-        providers: [shippings_service_1.ShippingsService, carta_porte_service_1.CartaPorteService, carta_porte_pdf_service_1.CartaPortePdfService],
-        exports: [shippings_service_1.ShippingsService],
+        providers: [
+            shippings_service_1.ShippingsService,
+            carta_porte_service_1.CartaPorteService,
+            carta_porte_pdf_service_1.CartaPortePdfService,
+            shipping_delivery_service_1.ShippingDeliveryService,
+            s3_service_1.S3Service,
+        ],
+        exports: [shippings_service_1.ShippingsService, shipping_delivery_service_1.ShippingDeliveryService],
     })
 ], ShippingsModule);
 //# sourceMappingURL=shippings.module.js.map

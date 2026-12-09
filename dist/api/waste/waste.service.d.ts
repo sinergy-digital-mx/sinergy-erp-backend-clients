@@ -1,0 +1,88 @@
+import { DataSource, EntityManager, Repository } from 'typeorm';
+import { WasteRecord } from '../../entities/waste/waste-record.entity';
+import { WasteReason, WasteResolutionStatus, WasteSource } from '../../entities/waste/waste.enums';
+import { InventoryStockLedgerService } from '../inventory/services/inventory-stock-ledger.service';
+import { InventoryStockLedgerValuationService } from '../inventory/services/inventory-stock-ledger-valuation.service';
+import { CreateWasteDto, UpdateWasteResolutionDto, WasteListQueryDto, WasteReportQueryDto } from './dto/waste.dto';
+export type RegisterWasteFromBatchParams = {
+    tenantId: string;
+    batchId: string;
+    quantity: number;
+    source: WasteSource;
+    reason: WasteReason;
+    notes?: string | null;
+    evidenceUrl?: string | null;
+    userId: string;
+    purchaseOrderReceptionId?: string | null;
+    claimVendor?: boolean;
+    occurredAt?: Date;
+};
+export type WasteRow = {
+    id: string;
+    folio: string;
+    number: number;
+    source: WasteSource;
+    reason: WasteReason;
+    product_id: string;
+    product_name: string | null;
+    product_sku: string | null;
+    inventory_batch_id: string | null;
+    batch_number: string | null;
+    warehouse_id: string;
+    warehouse_name: string | null;
+    quantity: number;
+    uom_id: string;
+    uom_name: string | null;
+    unit_cost: number | null;
+    total_cost: number | null;
+    notes: string | null;
+    evidence_url: string | null;
+    purchase_order_id: string | null;
+    purchase_order_folio: string | null;
+    purchase_order_reception_id: string | null;
+    vendor_id: string | null;
+    vendor_name: string | null;
+    resolution_status: WasteResolutionStatus | null;
+    resolution_date: string | null;
+    resolution_notes: string | null;
+    occurred_at: Date | null;
+    created_by: string | null;
+    created_by_name: string | null;
+};
+export declare class WasteService {
+    private readonly wasteRepo;
+    private readonly stockLedger;
+    private readonly stockLedgerValuation;
+    private readonly dataSource;
+    private readonly logger;
+    constructor(wasteRepo: Repository<WasteRecord>, stockLedger: InventoryStockLedgerService, stockLedgerValuation: InventoryStockLedgerValuationService, dataSource: DataSource);
+    registerFromBatch(manager: EntityManager, params: RegisterWasteFromBatchParams): Promise<WasteRecord>;
+    createFromInventory(tenantId: string, userId: string, dto: CreateWasteDto): Promise<WasteRow>;
+    updateResolution(tenantId: string, userId: string, id: string, dto: UpdateWasteResolutionDto): Promise<WasteRow>;
+    findOne(tenantId: string, id: string): Promise<WasteRow>;
+    list(tenantId: string, query: WasteListQueryDto): Promise<{
+        data: WasteRow[];
+        total: number;
+        page: number;
+        limit: number;
+        stats: {
+            total_records: number;
+            total_cost: number;
+            pending_count: number;
+            pending_cost: number;
+            recovered_cost: number;
+            by_reason: any;
+            by_source: any;
+        };
+    }>;
+    report(tenantId: string, query: WasteReportQueryDto): Promise<{
+        by_product: any;
+        by_period: any;
+    }>;
+    listForPurchaseOrder(tenantId: string, purchaseOrderId: string): Promise<WasteRow[]>;
+    searchBatches(tenantId: string, search: string | undefined): Promise<any>;
+    private buildFilters;
+    private queryRows;
+    private mapRow;
+    private nextNumber;
+}

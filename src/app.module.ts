@@ -40,11 +40,14 @@ import { EmployeesModule } from './api/employees/employees.module';
 import { EmployeePortalModule } from './api/employee-portal/employee-portal.module';
 import { TrucksModule } from './api/trucks/trucks.module';
 import { ShippingsModule } from './api/shippings/shippings.module';
+import { DriverPortalModule } from './api/driver-portal/driver-portal.module';
+import { UnitReturnsModule } from './api/unit-returns/unit-returns.module';
 import { GpsTrackingModule } from './api/gps-tracking/gps-tracking.module';
 import { WarehouseControlModule } from './api/warehouse-control/warehouse-control.module';
 import { PlannerModule } from './api/planner/planner.module';
 import { RealtimeModule } from './api/realtime/realtime.module';
 import { LogisticsRoutesModule } from './api/logistics-routes/logistics-routes.module';
+import { WasteModule } from './api/waste/waste.module';
 import { MadereriaInventoryImportModule } from './api/madereria-inventory-import/madereria-inventory-import.module';
 import { SelfInvoiceModule } from './api/self-invoice/self-invoice.module';
 import { PublicLeadsModule } from './api/public-leads/public-leads.module';
@@ -97,11 +100,14 @@ import { PermissionVersionGuard } from './api/auth/guards/permission-version.gua
     EmployeePortalModule,
     TrucksModule,
     ShippingsModule,
+    DriverPortalModule,
+    UnitReturnsModule,
     GpsTrackingModule,
     WarehouseControlModule,
     PlannerModule,
     RealtimeModule,
     LogisticsRoutesModule,
+    WasteModule,
     MadereriaInventoryImportModule,
     SelfInvoiceModule,
     PublicLeadsModule,

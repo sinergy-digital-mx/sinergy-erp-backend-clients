@@ -851,6 +851,9 @@ export class QuotationService {
       if (dto.unit_price !== undefined) {
         line.unit_price = roundUnitAmount(dto.unit_price);
       }
+      if (dto.notes !== undefined) {
+        line.notes = dto.notes?.trim() || null;
+      }
       const taxPolicy = await loadFiscalTaxPolicy(
         qr.manager,
         quotation.fiscal_configuration_id,
@@ -1096,6 +1099,8 @@ export class QuotationService {
         product_discount_id: line.product_discount_id ?? undefined,
         iva_percentage: Number(line.iva_percentage || 0),
         ieps_percentage: Number(line.ieps_percentage || 0),
+        // VEN-03: la observación de la línea pasa a la OV.
+        notes: line.notes?.trim() || undefined,
       })),
     };
 
@@ -1324,6 +1329,7 @@ export class QuotationService {
         product_id: item.product_id,
         product_uom_id: productUomRow.id,
         measure: item.measure ? Number(item.measure) : null,
+        notes: item.notes?.trim() || null,
         quantity: item.quantity,
         quantity_base_uom: qty_base,
         base_uom_id: baseUomRow.uom_catalog_id,

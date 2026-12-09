@@ -14,6 +14,7 @@ import {
   ArrayMinSize,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
+import { WasteReason } from '../../../entities/waste/waste.enums';
 
 export enum ReceiptLotMode {
   SINGLE = 'single',
@@ -56,6 +57,15 @@ export class ReceivedLotDto {
   @Transform(emptyToUndefined)
   @IsUUID()
   measure_uom_id?: string;
+
+  /** Parte de `quantity` que llegó mal y se va a merma (UOM de la línea). */
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  @Max(999999.999)
+  rejected_quantity?: number;
 }
 
 /**
@@ -132,6 +142,30 @@ export class ReceivedItemDto {
   @Transform(emptyToUndefined)
   @IsUUID()
   measure_uom_id?: string;
+
+  /**
+   * Merma en modo lote único: parte de `quantity` que llegó mal (UOM de la línea).
+   * En modo múltiple se usa `lots[].rejected_quantity`.
+   */
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  @Max(999999.999)
+  rejected_quantity?: number;
+
+  /** Motivo de la merma de esta línea (obligatorio si hay merma). */
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @IsEnum(WasteReason)
+  rejection_reason?: WasteReason;
+
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @IsString()
+  @MaxLength(1000)
+  rejection_notes?: string;
 }
 
 /**
@@ -144,4 +178,18 @@ export class ReceivePurchaseOrderDto {
   @ValidateNested({ each: true })
   @Type(() => ReceivedItemDto)
   received_items: ReceivedItemDto[];
+
+  /** Motivo del faltante. Obligatorio si la recepción queda parcial. */
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @IsString()
+  @MaxLength(1000)
+  shortage_reason?: string;
+
+  /** Notas generales de la recepción. */
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @IsString()
+  @MaxLength(2000)
+  notes?: string;
 }

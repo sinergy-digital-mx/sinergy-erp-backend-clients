@@ -16,6 +16,7 @@ import {
   applyProductSearchFilter,
   applyProductSearchOrder,
 } from '../inventory/utils/product-search-rank.util';
+import { ProductUsageService } from './services/product-usage.service';
 import {
   isProductDiscountApplicable,
   mapApplicableProductDiscount,
@@ -45,7 +46,12 @@ export class ProductService {
     private readonly uomCatalogService: UoMCatalogService,
     private readonly dataSource: DataSource,
     private readonly s3Service: S3Service,
+    private readonly productUsage: ProductUsageService,
   ) {}
+
+  /** Mensaje cuando el SKU ya no se puede cambiar (PRD-03). */
+  static readonly SKU_LOCKED_HINT =
+    'Desactiva este producto y crea uno nuevo con los mismos datos y otro SKU (botón "Duplicar con otro SKU").';
 
   /** UI histórico manda `sat_code`; el campo real es `sat_clave`. */
   private resolveSatClave(dto: Partial<CreateProductDto & UpdateProductDto>) {
@@ -94,6 +100,12 @@ export class ProductService {
         : {}),
       ...(dto.sells_by_measure !== undefined ? { sells_by_measure: !!dto.sells_by_measure } : {}),
       ...(dto.measure_options !== undefined ? { measure_options: normalizeMeasureOptions(dto.measure_options) } : {}),
+      ...(dto.target_margin_percent !== undefined
+        ? {
+            target_margin_percent:
+              dto.target_margin_percent === null ? null : Math.round(Number(dto.target_margin_percent) * 100) / 100,
+          }
+        : {}),
     };
   }
 
@@ -256,16 +268,38 @@ export class ProductService {
     };
   }
 
-  async findOne(id: string, tenantId: string): Promise<Product> {
+  /**
+   * Detalle del producto. Incluye si ya tiene registros (cotizaciones, ventas/POS, compras,
+   * inventario…): con registros el SKU queda bloqueado (`sku_locked`).
+   */
+  async findOne(id: string, tenantId: string) {
     const product = await this.getByIdOrFail(id, tenantId);
-    return this.toResponseWithPhotoUrl(product);
+    const [response, usage] = await Promise.all([
+      this.toResponseWithPhotoUrl(product),
+      this.productUsage.getProductUsage(product.id),
+    ]);
+    return {
+      ...response,
+      has_records: usage.total > 0,
+      sku_locked: usage.total > 0,
+      record_usage: usage.sources,
+    };
   }
 
   async update(id: string, dto: UpdateProductDto, tenantId: string): Promise<Product> {
     const product = await this.getByIdOrFail(id, tenantId);
 
     // Si se está actualizando el SKU, verificar que no exista
+    if (dto.sku !== undefined) dto.sku = dto.sku?.trim();
     if (dto.sku && dto.sku !== product.sku) {
+      // PRD-03: con registros (órdenes, inventario, POS…) el SKU ya no cambia.
+      const usage = await this.productUsage.getProductUsage(product.id);
+      if (usage.total > 0) {
+        throw new BadRequestException(
+          `No se puede cambiar el SKU: el producto ya tiene registros (${this.productUsage.describe(usage)}). ` +
+            ProductService.SKU_LOCKED_HINT,
+        );
+      }
       const existing = await this.productRepository.findOne({
         where: { tenant_id: tenantId, sku: dto.sku },
       });

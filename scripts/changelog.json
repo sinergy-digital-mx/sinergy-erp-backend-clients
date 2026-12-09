@@ -5174,6 +5174,66 @@
       "version": "0.0.283",
       "shippedAt": "2026-12-08T14:51:41-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261208-183619",
+      "at": "2026-12-08T18:36:19-08:00",
+      "scope": "both",
+      "message": "Productos: el SKU se bloquea si el producto ya tiene movimientos (con opción Duplicar con otro SKU); se corrigió el alta, edición y borrado de unidades de medida; nueva pestaña Análisis con margen objetivo vs costo promedio y precio recomen",
+      "status": "shipped",
+      "version": "0.0.284",
+      "shippedAt": "2026-12-08T21:20:20-08:00",
+      "module": "products"
+    },
+    {
+      "id": "20261208-183619-2",
+      "at": "2026-12-08T18:36:19-08:00",
+      "scope": "both",
+      "message": "Cotizaciones, órdenes de venta y compras: notas por producto también en cotizaciones (pasan a la orden) y clonar abre el formulario con todo editable (cliente/proveedor, razón social, productos).",
+      "status": "shipped",
+      "version": "0.0.284",
+      "shippedAt": "2026-12-08T21:20:20-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261208-183619-3",
+      "at": "2026-12-08T18:36:19-08:00",
+      "scope": "both",
+      "message": "Recepción de compras con merma por lote y motivo de faltante; pestaña Recepciones en la orden de compra; nuevo módulo Mermas con seguimiento al proveedor y reporte por producto.",
+      "status": "shipped",
+      "version": "0.0.284",
+      "shippedAt": "2026-12-08T21:20:20-08:00",
+      "module": "inventory"
+    },
+    {
+      "id": "20261208-183619-4",
+      "at": "2026-12-08T18:36:19-08:00",
+      "scope": "both",
+      "message": "Logística: portal del chofer (Mis entregas) con evidencia, módulo Retorno de unidad para aprobar entregas, regresar mercancía y liberar el camión; avance de entregas por ruta y por sucursal.",
+      "status": "shipped",
+      "version": "0.0.284",
+      "shippedAt": "2026-12-08T21:20:20-08:00",
+      "module": "inventory"
+    },
+    {
+      "id": "20261208-183619-5",
+      "at": "2026-12-08T18:36:19-08:00",
+      "scope": "both",
+      "message": "Clientes: sección Consumo estimado por producto (promedio semanal/mensual, frecuencia y próximo pedido) con permiso nuevo de reporte.",
+      "status": "shipped",
+      "version": "0.0.284",
+      "shippedAt": "2026-12-08T21:20:20-08:00",
+      "module": "customers"
+    },
+    {
+      "id": "20261208-211900",
+      "at": "2026-12-08T21:19:00-08:00",
+      "scope": "frontend",
+      "message": "Productos: el campo Clave SAT se ve como input normal y muestra «clave: descripción»; al editarlo queda solo la clave para buscar.",
+      "status": "shipped",
+      "version": "0.0.284",
+      "shippedAt": "2026-12-08T21:20:20-08:00",
+      "module": "products"
     }
   ]
 }

@@ -27,6 +27,7 @@ const vendor_entity_1 = require("../../entities/vendor/vendor.entity");
 const rbac_1 = require("../../entities/rbac");
 const auth_module_1 = require("../auth/auth.module");
 const vendor_module_1 = require("../vendor/vendor.module");
+const waste_module_1 = require("../waste/waste.module");
 const inventory_stock_ledger_module_1 = require("../inventory/inventory-stock-ledger.module");
 const s3_service_1 = require("../../common/services/s3.service");
 const controllers_1 = require("./controllers");
@@ -47,6 +48,7 @@ exports.PurchaseOrdersModule = PurchaseOrdersModule = __decorate([
                 purchase_orders_1.PurchaseOrderPayment,
                 purchase_orders_1.PurchaseOrderLandedCostLine,
                 purchase_orders_1.PurchaseOrderActivity,
+                purchase_orders_1.PurchaseOrderReception,
                 inventory_transfer_line_entity_1.InventoryTransferLine,
                 inventory_transfer_entity_1.InventoryTransfer,
                 inventory_audit_line_entity_1.InventoryAuditLine,
@@ -69,6 +71,7 @@ exports.PurchaseOrdersModule = PurchaseOrdersModule = __decorate([
             auth_module_1.AuthModule,
             inventory_stock_ledger_module_1.InventoryStockLedgerModule,
             vendor_module_1.VendorModule,
+            waste_module_1.WasteModule,
         ],
         controllers: [controllers_1.PurchaseOrderController, controllers_1.VendorProductsController, controllers_1.PurchaseOrderDocumentsController, controllers_1.ReceiptController, controllers_1.InventoryBatchController],
         providers: [

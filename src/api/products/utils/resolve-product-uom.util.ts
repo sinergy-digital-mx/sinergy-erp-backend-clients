@@ -43,12 +43,12 @@ export async function resolveProductUomForLine(
   if (byCatalog) return normalizeProductUomRow(byCatalog);
 
   const [catalog] = await qr.manager.query(
-    `SELECT id FROM uom_catalog WHERE id = ? AND tenant_id = ? LIMIT 1`,
+    `SELECT id, name FROM uom_catalog WHERE id = ? AND tenant_id = ? LIMIT 1`,
     [providedUomId, tenantId],
   );
   const [product] = catalog
     ? await qr.manager.query(
-        `SELECT id FROM products WHERE id = ? AND tenant_id = ? LIMIT 1`,
+        `SELECT id, sku, name FROM products WHERE id = ? AND tenant_id = ? LIMIT 1`,
         [productId, tenantId],
       )
     : [];
@@ -60,8 +60,18 @@ export async function resolveProductUomForLine(
     `SELECT id FROM product_uoms WHERE product_id = ? AND is_base = 1 LIMIT 1`,
     [productId],
   );
+  // PRD-05 (2026-12-08): antes se ligaba la unidad con factor 1 aunque el producto ya tuviera base,
+  // y quedaban unidades "sueltas" con conversión falsa. Solo se liga sola cuando el producto no
+  // tiene ninguna unidad (pasa a ser su base, factor 1 correcto).
+  if (baseRow) {
+    const label = [product.sku, product.name].filter(Boolean).join(' · ') || 'el producto';
+    throw new BadRequestException(
+      `La unidad "${catalog.name}" no está asignada a ${label}. ` +
+        'Agrégala en el catálogo de productos (pestaña Unidades) con su factor.',
+    );
+  }
   const id = uuidv4();
-  const isBase = baseRow ? 0 : 1;
+  const isBase = 1;
 
   try {
     await qr.manager.query(

@@ -1,3 +1,4 @@
+import { WasteReason } from '../../../entities/waste/waste.enums';
 export declare enum ReceiptLotMode {
     SINGLE = "single",
     MULTIPLE = "multiple"
@@ -8,6 +9,7 @@ export declare class ReceivedLotDto {
     quantity: number;
     measure?: number;
     measure_uom_id?: string;
+    rejected_quantity?: number;
 }
 export declare class ReceivedItemDto {
     line_item_id: string;
@@ -24,7 +26,12 @@ export declare class ReceivedItemDto {
     lots?: ReceivedLotDto[];
     measure?: number;
     measure_uom_id?: string;
+    rejected_quantity?: number;
+    rejection_reason?: WasteReason;
+    rejection_notes?: string;
 }
 export declare class ReceivePurchaseOrderDto {
     received_items: ReceivedItemDto[];
+    shortage_reason?: string;
+    notes?: string;
 }

@@ -130,6 +130,16 @@ export class Shipping {
   @Column({ type: 'varchar', length: 20, nullable: true })
   carta_porte_environment: 'demo' | 'production' | null;
 
+  /** Cierre en Retorno de unidad: el camión regresó y se aprobaron las entregas. */
+  @Column({ type: 'timestamp', nullable: true })
+  returned_at: Date | null;
+
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  returned_by: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  return_notes: string | null;
+
   @OneToMany(() => ShippingStop, (stop) => stop.shipping)
   stops: ShippingStop[];
 

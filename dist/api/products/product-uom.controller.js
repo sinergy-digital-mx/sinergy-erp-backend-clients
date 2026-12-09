@@ -18,6 +18,7 @@ const swagger_1 = require("@nestjs/swagger");
 const product_uom_service_1 = require("./product-uom.service");
 const create_product_uom_dto_1 = require("./dto/create-product-uom.dto");
 const update_product_uom_dto_1 = require("./dto/update-product-uom.dto");
+const sync_product_uoms_dto_1 = require("./dto/sync-product-uoms.dto");
 const query_uom_catalog_dto_1 = require("../uom-catalog/dto/query-uom-catalog.dto");
 const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
 const permission_guard_1 = require("../rbac/guards/permission.guard");
@@ -29,6 +30,9 @@ let ProductUoMController = class ProductUoMController {
     }
     create(productId, dto, req) {
         return this.productUoMService.create(productId, dto, req.user.tenant_id);
+    }
+    sync(productId, dto, req) {
+        return this.productUoMService.sync(productId, dto, req.user.tenant_id);
     }
     findAll(productId, req) {
         return this.productUoMService.findAll(productId, req.user.tenant_id);
@@ -60,6 +64,22 @@ __decorate([
     __metadata("design:paramtypes", [String, create_product_uom_dto_1.CreateProductUoMDto, Object]),
     __metadata("design:returntype", void 0)
 ], ProductUoMController.prototype, "create", null);
+__decorate([
+    (0, common_1.Put)(),
+    (0, require_permissions_decorator_1.RequirePermission)('Product', 'Update'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Guardar todas las unidades del producto en una transacción',
+        description: 'Crea las filas sin id y actualiza las demás. No borra las filas omitidas.',
+    }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Unidades del producto ya guardadas' }),
+    (0, swagger_1.ApiResponse)({ status: 400, description: 'Base inválida, unidad repetida o unidad en uso' }),
+    __param(0, (0, common_1.Param)('productId')),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, sync_product_uoms_dto_1.SyncProductUoMsDto, Object]),
+    __metadata("design:returntype", void 0)
+], ProductUoMController.prototype, "sync", null);
 __decorate([
     (0, common_1.Get)(),
     (0, require_permissions_decorator_1.RequirePermission)('Product', 'Read'),
@@ -115,10 +135,10 @@ __decorate([
 ], ProductUoMController.prototype, "update", null);
 __decorate([
     (0, common_1.Delete)(':id'),
-    (0, require_permissions_decorator_1.RequirePermission)('Product', 'Delete'),
+    (0, require_permissions_decorator_1.RequirePermission)('Product', 'Update'),
     (0, swagger_1.ApiOperation)({ summary: 'Eliminar UoM del producto' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'UoM eliminada exitosamente' }),
-    (0, swagger_1.ApiResponse)({ status: 400, description: 'No se puede eliminar UoM base' }),
+    (0, swagger_1.ApiResponse)({ status: 400, description: 'Es la unidad base o ya se usa (el mensaje dice dónde)' }),
     (0, swagger_1.ApiResponse)({ status: 404, description: 'UoM no encontrada' }),
     __param(0, (0, common_1.Param)('productId')),
     __param(1, (0, common_1.Param)('id')),

@@ -15,6 +15,7 @@ import {
 import { InventoryBatchMovementDto } from '../dto/inventory-batch-movement.dto';
 import { parseDbDateTimeAsUtc } from '../../../common/utils/api-datetime.util';
 import { formatUserDisplayName } from '../utils/user-display-name.util';
+import { WASTE_REASON_LABELS, WasteReason } from '../../../entities/waste/waste.enums';
 
 function formatQty(value: unknown): string {
   const parsed = parseFloat(String(value ?? 0));
@@ -226,6 +227,33 @@ export class InventoryBatchMovementsService {
       );
     }
 
+    // Mermas del lote (tabla nueva; si aún no existe la migración, se omite)
+    const wasteRows = await this.loadWasteRows(batch);
+    for (const row of wasteRows) {
+      const qty = formatQty(row.quantity);
+      const folio = row.folio ?? '';
+      const reasonLabel = WASTE_REASON_LABELS[row.reason as WasteReason] ?? row.reason;
+      movements.push(
+        this.movement({
+          id: `waste:${row.id}`,
+          occurred_at: row.occurred_at,
+          type: INVENTORY_BATCH_MOVEMENT_TYPES.WASTE_OUT,
+          direction: 'out',
+          quantity: qty,
+          description: `Salieron ${qty} ${uom} por merma ${folio} (${reasonLabel})${row.source === 'purchase_receipt' ? ' al recibir la compra' : ''}${row.notes ? `. ${row.notes}` : ''}.`,
+          actor_id: row.created_by ?? null,
+          actor_name: row.actor_name?.trim() || null,
+          metadata: {
+            waste_id: row.id,
+            waste_folio: folio || null,
+            reason: row.reason,
+            source: row.source,
+            uom_name: uom,
+          },
+        }),
+      );
+    }
+
     movements.sort((a, b) => {
       const delta = new Date(b.occurred_at).getTime() - new Date(a.occurred_at).getTime();
       if (delta !== 0) {
@@ -235,6 +263,39 @@ export class InventoryBatchMovementsService {
     });
 
     return movements;
+  }
+
+  private async loadWasteRows(batch: InventoryBatch): Promise<
+    Array<{
+      id: string;
+      folio: string | null;
+      quantity: string | number;
+      reason: string;
+      source: string;
+      notes: string | null;
+      occurred_at: Date;
+      created_by: string | null;
+      actor_name: string | null;
+    }>
+  > {
+    try {
+      return await this.batchRepo.manager.query(
+        `
+        SELECT w.id, w.folio, w.quantity, w.reason, w.source, w.notes, w.occurred_at, w.created_by,
+               TRIM(CONCAT(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, ''))) AS actor_name
+        FROM inv_s_waste_records w
+        LEFT JOIN users u ON u.id = w.created_by
+        WHERE w.tenant_id = ? AND w.inventory_batch_id = ?
+        ORDER BY w.occurred_at ASC
+        `,
+        [batch.tenant_id, batch.id],
+      );
+    } catch (error) {
+      if (String((error as Error)?.message ?? '').includes("doesn't exist")) {
+        return [];
+      }
+      throw error;
+    }
   }
 
   private buildOriginMovement(

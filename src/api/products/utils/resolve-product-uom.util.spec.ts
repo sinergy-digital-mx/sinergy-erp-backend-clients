@@ -24,14 +24,14 @@ describe('resolveProductUomForLine', () => {
     });
   });
 
-  it('si el id es del catálogo y el producto no lo tiene, lo liga y lo devuelve', async () => {
+  it('si el producto no tiene unidades, liga la del catálogo como base', async () => {
     const query = jest
       .fn()
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([{ id: '39656255-872d-48b3-856d-27f2c8c47b28' }])
-      .mockResolvedValueOnce([{ id: productId }])
-      .mockResolvedValueOnce([{ id: 'base-uom' }])
+      .mockResolvedValueOnce([{ id: '39656255-872d-48b3-856d-27f2c8c47b28', name: 'Kilo' }])
+      .mockResolvedValueOnce([{ id: productId, sku: 'A1', name: 'Aguacate' }])
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([]);
     const qr = { manager: { query } } as unknown as QueryRunner;
 
@@ -44,11 +44,27 @@ describe('resolveProductUomForLine', () => {
 
     expect(resolved.uom_catalog_id).toBe('39656255-872d-48b3-856d-27f2c8c47b28');
     expect(resolved.factor).toBe(1);
-    expect(resolved.is_base).toBe(false);
+    expect(resolved.is_base).toBe(true);
     expect(query).toHaveBeenCalledWith(
       expect.stringContaining('INSERT INTO product_uoms'),
-      expect.arrayContaining([productId, '39656255-872d-48b3-856d-27f2c8c47b28', 0]),
+      expect.arrayContaining([productId, '39656255-872d-48b3-856d-27f2c8c47b28', 1]),
     );
+  });
+
+  it('si el producto ya tiene base y no tiene esa unidad, no la crea con factor falso', async () => {
+    const query = jest
+      .fn()
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ id: 'cat-caja', name: 'Caja' }])
+      .mockResolvedValueOnce([{ id: productId, sku: 'A1', name: 'Aguacate' }])
+      .mockResolvedValueOnce([{ id: 'base-uom' }]);
+    const qr = { manager: { query } } as unknown as QueryRunner;
+
+    await expect(resolveProductUomForLine(qr, productId, 'cat-caja', tenantId)).rejects.toThrow(
+      'La unidad "Caja" no está asignada a A1 · Aguacate',
+    );
+    expect(query).not.toHaveBeenCalledWith(expect.stringContaining('INSERT INTO product_uoms'), expect.anything());
   });
 
   it('rechaza un id que no es del producto ni del catálogo', async () => {

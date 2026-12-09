@@ -1,5 +1,10 @@
 # UI — Movimientos del lote
 
+## 2026-12-08 — Salida por merma
+
+Nuevo tipo `waste_out` ("Salida por merma"), dirección `out`. Sale de `inv_s_waste_records` (módulo Mermas). Si la merma se rechazó al recibir la compra, el lote muestra primero "Entrada por compra" con lo que llegó y luego la salida por merma. `metadata`: `waste_id`, `waste_folio`, `reason`, `source`.
+
+
 Tab **Movimientos** en el detalle de lote (`MZN-CTR-BDG-00001`). Timeline de todo lo que le pasó al lote: se creó, salió por venta, se transfirió, se ajustó por auditoría.
 
 Hoy el resumen de General muestra **0** en Órdenes aunque el lote ya vendió. Ese número sale de `movement_summary`; el tab pinta `movements`.

@@ -30,6 +30,9 @@ let ReceiptController = class ReceiptController {
         const userId = req.user.id;
         return this.receiptService.receive(id, dto, tenantId, userId);
     }
+    async receptions(id, req) {
+        return this.receiptService.listReceptions(id, req.user.tenant_id);
+    }
 };
 exports.ReceiptController = ReceiptController;
 __decorate([
@@ -42,6 +45,14 @@ __decorate([
     __metadata("design:paramtypes", [String, dto_1.ReceivePurchaseOrderDto, Object]),
     __metadata("design:returntype", Promise)
 ], ReceiptController.prototype, "receive", null);
+__decorate([
+    (0, common_1.Get)(':id/receptions'),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], ReceiptController.prototype, "receptions", null);
 exports.ReceiptController = ReceiptController = __decorate([
     (0, common_1.Controller)('tenant/purchase-orders'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, tenant_module_validation_guard_1.TenantModuleValidationGuard),

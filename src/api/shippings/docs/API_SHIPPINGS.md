@@ -6,6 +6,7 @@ Scoped por organización vía JWT. No enviar `organization_id` en el body.
 
 ## Historial
 
+- 2026-12-08: `GET /` y `GET /:id` traen `delivery_progress` (`total`, `reported`, `delivered`, `partial`, `not_delivered`, `approved`, `pending_approval`) para el avance por ruta (LOG-03). `GET /sales-orders/:id` → `shipping.delivery` con el resultado de la entrega. `PATCH /:id/status` a `Completado` se rechaza si el chofer ya reportó: se cierra en Retorno de unidad (`/tenant/unit-returns`). Ver `src/api/driver-portal/docs/` y `src/api/unit-returns/docs/`.
 - 2026-11-27: `GET /drivers` incluye `active_shipping_id`, `active_shipping_status`, `active_shipping_date` y `active_shipping_truck_name` si el chofer está en un viaje Creado o En Ruta. Si hay varios, se devuelve el de fecha más reciente.
 - 2026-11-27: `GET /` acepta `involved_billing_branch_id`. El viaje entra si esa sucursal es origen o destino (orden, almacén o bodega de la transferencia). `GET /drivers?billing_branch_id=` devuelve choferes asignados a esa sucursal. Si el usuario tiene sucursales asignadas, no puede pedir otra.
 - 2026-11-27: Cada transferencia del envío trae sucursal, almacén, dirección y GPS del destino (si el almacén no tiene dirección o coordenadas, se usan las de su sucursal).

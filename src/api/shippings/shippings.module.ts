@@ -2,6 +2,9 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Shipping } from '../../entities/logistics/shipping.entity';
 import { ShippingStop } from '../../entities/logistics/shipping-stop.entity';
+import { ShippingStopLine } from '../../entities/logistics/shipping-stop-line.entity';
+import { S3Service } from '../../common/services/s3.service';
+import { ShippingDeliveryService } from './services/shipping-delivery.service';
 import { Truck } from '../../entities/logistics/truck.entity';
 import { Warehouse } from '../../entities/warehouse/warehouse.entity';
 import { BillingBranch } from '../../entities/billing/billing-branch.entity';
@@ -23,6 +26,7 @@ import { InventoryModule } from '../inventory/inventory.module';
     TypeOrmModule.forFeature([
       Shipping,
       ShippingStop,
+      ShippingStopLine,
       Truck,
       Warehouse,
       BillingBranch,
@@ -37,7 +41,13 @@ import { InventoryModule } from '../inventory/inventory.module';
     InventoryModule,
   ],
   controllers: [ShippingsController],
-  providers: [ShippingsService, CartaPorteService, CartaPortePdfService],
-  exports: [ShippingsService],
+  providers: [
+    ShippingsService,
+    CartaPorteService,
+    CartaPortePdfService,
+    ShippingDeliveryService,
+    S3Service,
+  ],
+  exports: [ShippingsService, ShippingDeliveryService],
 })
 export class ShippingsModule {}

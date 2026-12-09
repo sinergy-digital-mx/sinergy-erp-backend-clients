@@ -25,6 +25,7 @@ const user_entity_1 = require("../../../entities/users/user.entity");
 const inventory_batch_movements_1 = require("../constants/inventory-batch-movements");
 const api_datetime_util_1 = require("../../../common/utils/api-datetime.util");
 const user_display_name_util_1 = require("../utils/user-display-name.util");
+const waste_enums_1 = require("../../../entities/waste/waste.enums");
 function formatQty(value) {
     const parsed = parseFloat(String(value ?? 0));
     return (Number.isFinite(parsed) ? parsed : 0).toFixed(3);
@@ -203,6 +204,29 @@ let InventoryBatchMovementsService = class InventoryBatchMovementsService {
                 },
             }));
         }
+        const wasteRows = await this.loadWasteRows(batch);
+        for (const row of wasteRows) {
+            const qty = formatQty(row.quantity);
+            const folio = row.folio ?? '';
+            const reasonLabel = waste_enums_1.WASTE_REASON_LABELS[row.reason] ?? row.reason;
+            movements.push(this.movement({
+                id: `waste:${row.id}`,
+                occurred_at: row.occurred_at,
+                type: inventory_batch_movements_1.INVENTORY_BATCH_MOVEMENT_TYPES.WASTE_OUT,
+                direction: 'out',
+                quantity: qty,
+                description: `Salieron ${qty} ${uom} por merma ${folio} (${reasonLabel})${row.source === 'purchase_receipt' ? ' al recibir la compra' : ''}${row.notes ? `. ${row.notes}` : ''}.`,
+                actor_id: row.created_by ?? null,
+                actor_name: row.actor_name?.trim() || null,
+                metadata: {
+                    waste_id: row.id,
+                    waste_folio: folio || null,
+                    reason: row.reason,
+                    source: row.source,
+                    uom_name: uom,
+                },
+            }));
+        }
         movements.sort((a, b) => {
             const delta = new Date(b.occurred_at).getTime() - new Date(a.occurred_at).getTime();
             if (delta !== 0) {
@@ -211,6 +235,24 @@ let InventoryBatchMovementsService = class InventoryBatchMovementsService {
             return a.id.localeCompare(b.id);
         });
         return movements;
+    }
+    async loadWasteRows(batch) {
+        try {
+            return await this.batchRepo.manager.query(`
+        SELECT w.id, w.folio, w.quantity, w.reason, w.source, w.notes, w.occurred_at, w.created_by,
+               TRIM(CONCAT(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, ''))) AS actor_name
+        FROM inv_s_waste_records w
+        LEFT JOIN users u ON u.id = w.created_by
+        WHERE w.tenant_id = ? AND w.inventory_batch_id = ?
+        ORDER BY w.occurred_at ASC
+        `, [batch.tenant_id, batch.id]);
+        }
+        catch (error) {
+            if (String(error?.message ?? '').includes("doesn't exist")) {
+                return [];
+            }
+            throw error;
+        }
     }
     buildOriginMovement(batch, inbound, userById, uom) {
         const qty = formatQty(batch.initial_quantity);

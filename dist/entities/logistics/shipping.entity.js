@@ -58,6 +58,9 @@ let Shipping = class Shipping {
     carta_porte_error;
     carta_porte_peso_kg;
     carta_porte_environment;
+    returned_at;
+    returned_by;
+    return_notes;
     stops;
     transfer_links;
     created_at;
@@ -179,6 +182,18 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 20, nullable: true }),
     __metadata("design:type", Object)
 ], Shipping.prototype, "carta_porte_environment", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "returned_at", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "returned_by", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'text', nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "return_notes", void 0);
 __decorate([
     (0, typeorm_1.OneToMany)(() => shipping_stop_entity_1.ShippingStop, (stop) => stop.shipping),
     __metadata("design:type", Array)

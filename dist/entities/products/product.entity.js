@@ -35,6 +35,7 @@ let Product = class Product {
     invoice_description;
     sells_by_measure;
     measure_options;
+    target_margin_percent;
     created_at;
     updated_at;
 };
@@ -118,6 +119,19 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'json', nullable: true }),
     __metadata("design:type", Object)
 ], Product.prototype, "measure_options", void 0);
+__decorate([
+    (0, typeorm_1.Column)({
+        type: 'decimal',
+        precision: 6,
+        scale: 2,
+        nullable: true,
+        transformer: {
+            to: (value) => value,
+            from: (value) => (value == null ? null : Number(value)),
+        },
+    }),
+    __metadata("design:type", Object)
+], Product.prototype, "target_margin_percent", void 0);
 __decorate([
     (0, typeorm_1.CreateDateColumn)({ type: 'timestamp' }),
     __metadata("design:type", Date)

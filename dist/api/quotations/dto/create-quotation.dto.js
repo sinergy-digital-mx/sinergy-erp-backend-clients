@@ -23,6 +23,7 @@ class CreateQuotationLineItemDto {
     product_discount_id;
     iva_percentage = 0;
     ieps_percentage = 0;
+    notes;
 }
 exports.CreateQuotationLineItemDto = CreateQuotationLineItemDto;
 __decorate([
@@ -83,6 +84,16 @@ __decorate([
     (0, class_validator_1.Min)(0),
     __metadata("design:type", Number)
 ], CreateQuotationLineItemDto.prototype, "ieps_percentage", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        required: false,
+        description: 'Observación de la línea. Se imprime en el PDF y pasa a la OV al convertir.',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(500),
+    __metadata("design:type", String)
+], CreateQuotationLineItemDto.prototype, "notes", void 0);
 class CreateQuotationDto {
     fiscal_configuration_id;
     billing_branch_id;

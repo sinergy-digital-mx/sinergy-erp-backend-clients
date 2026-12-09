@@ -25,6 +25,9 @@ import { QueryProductExportDto } from './dto/query-product-export.dto';
 import { PaginatedProductDto } from './dto/paginated-product.dto';
 import { ToggleStatusDto } from './dto/toggle-status.dto';
 import { ProductDisableService } from './services/product-disable.service';
+import { ProductDuplicateService } from './services/product-duplicate.service';
+import { ProductAnalysisService } from './services/product-analysis.service';
+import { DuplicateProductDto } from './dto/duplicate-product.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PermissionGuard } from '../rbac/guards/permission.guard';
 import { RequirePermission } from '../rbac/decorators/require-permissions.decorator';
@@ -38,6 +41,8 @@ export class ProductController {
     private readonly productService: ProductService,
     private readonly productsExportService: ProductsExportService,
     private readonly productDisableService: ProductDisableService,
+    private readonly productDuplicateService: ProductDuplicateService,
+    private readonly productAnalysisService: ProductAnalysisService,
   ) {}
 
   @Post()
@@ -88,6 +93,28 @@ export class ProductController {
   })
   getDisableImpact(@Param('id') id: string, @Request() req) {
     return this.productDisableService.getImpact(id, req.user.tenant_id);
+  }
+
+  @Get(':id/analysis')
+  @RequirePermission('Product', 'Read')
+  @ApiOperation({
+    summary: 'Análisis del producto: costo promedio, último costo, margen objetivo y precio recomendado por lista',
+  })
+  getAnalysis(@Param('id') id: string, @Request() req) {
+    return this.productAnalysisService.getAnalysis(id, req.user.tenant_id);
+  }
+
+  @Post(':id/duplicate')
+  @RequirePermission('Product', 'Create')
+  @ApiOperation({
+    summary: 'Duplicar con otro SKU',
+    description:
+      'Copia datos, unidades, precios, costos, descuentos y atributos a un producto nuevo con otro SKU y desactiva el original si no tiene existencia ni transferencias abiertas.',
+  })
+  @ApiResponse({ status: 201, description: 'Producto nuevo creado' })
+  @ApiResponse({ status: 409, description: 'El SKU ya existe' })
+  duplicate(@Param('id') id: string, @Body() dto: DuplicateProductDto, @Request() req) {
+    return this.productDuplicateService.duplicate(id, dto.sku, req.user.tenant_id);
   }
 
   @Get(':id')

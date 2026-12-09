@@ -43,6 +43,8 @@ const product_entity_1 = require("../../entities/products/product.entity");
 const s3_service_1 = require("../../common/services/s3.service");
 const rbac_module_1 = require("../rbac/rbac.module");
 const customer_product_insights_service_1 = require("./services/customer-product-insights.service");
+const customer_consumption_service_1 = require("./services/customer-consumption.service");
+const product_uom_entity_1 = require("../../entities/products/product-uom.entity");
 const customer_credit_service_1 = require("./services/customer-credit.service");
 const customer_price_list_service_1 = require("./services/customer-price-list.service");
 const customer_assignment_service_1 = require("./services/customer-assignment.service");
@@ -80,6 +82,7 @@ exports.CustomersModule = CustomersModule = __decorate([
                 advance_shift_payment_entity_1.AdvanceShiftPayment,
                 product_entity_1.Product,
                 customer_list_settings_entity_1.CustomerListSettings,
+                product_uom_entity_1.ProductUoM,
             ]),
             rbac_module_1.RBACModule,
             exchange_rate_module_1.ExchangeRateModule,
@@ -92,6 +95,7 @@ exports.CustomersModule = CustomersModule = __decorate([
             customer_activities_service_1.CustomerActivitiesService,
             customer_documents_service_1.CustomerDocumentsService,
             customer_product_insights_service_1.CustomerProductInsightsService,
+            customer_consumption_service_1.CustomerConsumptionService,
             customer_credit_service_1.CustomerCreditService,
             customer_price_list_service_1.CustomerPriceListService,
             customer_assignment_service_1.CustomerAssignmentService,

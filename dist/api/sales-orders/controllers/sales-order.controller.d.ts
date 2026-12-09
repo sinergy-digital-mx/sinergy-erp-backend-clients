@@ -539,10 +539,26 @@ export declare class SalesOrderController {
                 truck_name: null;
                 stop_sequence: null;
                 route_summary: null;
+                delivery?: undefined;
             } | {
                 has_shipping: boolean;
                 shipping_id: string;
                 status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
+                delivery: {
+                    reported_status: "delivered" | "partial" | "not_delivered" | null;
+                    reason: "customer_rejected_good" | "damaged" | "other" | null;
+                    notes: string | null;
+                    reported_at: Date | null;
+                    approved_status: "delivered" | "partial" | "not_delivered" | null;
+                    approved_at: Date | null;
+                    lines: {
+                        sales_order_detail_id: string;
+                        ordered_quantity: number;
+                        delivered_quantity: number | null;
+                        returned_good_quantity: number | null;
+                        returned_damaged_quantity: number | null;
+                    }[];
+                };
                 driver_name: string | null;
                 truck_name: string;
                 stop_sequence: number;
@@ -1042,10 +1058,26 @@ export declare class SalesOrderController {
                 truck_name: null;
                 stop_sequence: null;
                 route_summary: null;
+                delivery?: undefined;
             } | {
                 has_shipping: boolean;
                 shipping_id: string;
                 status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
+                delivery: {
+                    reported_status: "delivered" | "partial" | "not_delivered" | null;
+                    reason: "customer_rejected_good" | "damaged" | "other" | null;
+                    notes: string | null;
+                    reported_at: Date | null;
+                    approved_status: "delivered" | "partial" | "not_delivered" | null;
+                    approved_at: Date | null;
+                    lines: {
+                        sales_order_detail_id: string;
+                        ordered_quantity: number;
+                        delivered_quantity: number | null;
+                        returned_good_quantity: number | null;
+                        returned_damaged_quantity: number | null;
+                    }[];
+                };
                 driver_name: string | null;
                 truck_name: string;
                 stop_sequence: number;
@@ -1545,10 +1577,26 @@ export declare class SalesOrderController {
                 truck_name: null;
                 stop_sequence: null;
                 route_summary: null;
+                delivery?: undefined;
             } | {
                 has_shipping: boolean;
                 shipping_id: string;
                 status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
+                delivery: {
+                    reported_status: "delivered" | "partial" | "not_delivered" | null;
+                    reason: "customer_rejected_good" | "damaged" | "other" | null;
+                    notes: string | null;
+                    reported_at: Date | null;
+                    approved_status: "delivered" | "partial" | "not_delivered" | null;
+                    approved_at: Date | null;
+                    lines: {
+                        sales_order_detail_id: string;
+                        ordered_quantity: number;
+                        delivered_quantity: number | null;
+                        returned_good_quantity: number | null;
+                        returned_damaged_quantity: number | null;
+                    }[];
+                };
                 driver_name: string | null;
                 truck_name: string;
                 stop_sequence: number;
@@ -2050,10 +2098,26 @@ export declare class SalesOrderController {
                 truck_name: null;
                 stop_sequence: null;
                 route_summary: null;
+                delivery?: undefined;
             } | {
                 has_shipping: boolean;
                 shipping_id: string;
                 status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
+                delivery: {
+                    reported_status: "delivered" | "partial" | "not_delivered" | null;
+                    reason: "customer_rejected_good" | "damaged" | "other" | null;
+                    notes: string | null;
+                    reported_at: Date | null;
+                    approved_status: "delivered" | "partial" | "not_delivered" | null;
+                    approved_at: Date | null;
+                    lines: {
+                        sales_order_detail_id: string;
+                        ordered_quantity: number;
+                        delivered_quantity: number | null;
+                        returned_good_quantity: number | null;
+                        returned_damaged_quantity: number | null;
+                    }[];
+                };
                 driver_name: string | null;
                 truck_name: string;
                 stop_sequence: number;
@@ -2553,10 +2617,26 @@ export declare class SalesOrderController {
                 truck_name: null;
                 stop_sequence: null;
                 route_summary: null;
+                delivery?: undefined;
             } | {
                 has_shipping: boolean;
                 shipping_id: string;
                 status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
+                delivery: {
+                    reported_status: "delivered" | "partial" | "not_delivered" | null;
+                    reason: "customer_rejected_good" | "damaged" | "other" | null;
+                    notes: string | null;
+                    reported_at: Date | null;
+                    approved_status: "delivered" | "partial" | "not_delivered" | null;
+                    approved_at: Date | null;
+                    lines: {
+                        sales_order_detail_id: string;
+                        ordered_quantity: number;
+                        delivered_quantity: number | null;
+                        returned_good_quantity: number | null;
+                        returned_damaged_quantity: number | null;
+                    }[];
+                };
                 driver_name: string | null;
                 truck_name: string;
                 stop_sequence: number;
@@ -3626,10 +3706,26 @@ export declare class SalesOrderController {
                 truck_name: null;
                 stop_sequence: null;
                 route_summary: null;
+                delivery?: undefined;
             } | {
                 has_shipping: boolean;
                 shipping_id: string;
                 status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
+                delivery: {
+                    reported_status: "delivered" | "partial" | "not_delivered" | null;
+                    reason: "customer_rejected_good" | "damaged" | "other" | null;
+                    notes: string | null;
+                    reported_at: Date | null;
+                    approved_status: "delivered" | "partial" | "not_delivered" | null;
+                    approved_at: Date | null;
+                    lines: {
+                        sales_order_detail_id: string;
+                        ordered_quantity: number;
+                        delivered_quantity: number | null;
+                        returned_good_quantity: number | null;
+                        returned_damaged_quantity: number | null;
+                    }[];
+                };
                 driver_name: string | null;
                 truck_name: string;
                 stop_sequence: number;

@@ -1,5 +1,6 @@
 import {
   Controller,
+  Get,
   Post,
   Body,
   Param,
@@ -56,5 +57,11 @@ export class ReceiptController {
     // Call ReceiptService.receive() with DTO, tenant ID, and user ID (Requirement 1.3, 1.4, 1.5)
     // Return updated purchase order in response (Requirement 9.1, 9.2, 9.3, 9.4)
     return this.receiptService.receive(id, dto, tenantId, userId);
+  }
+
+  /** Recepciones de la OC (completa/parcial, faltante, merma) y mermas ligadas. */
+  @Get(':id/receptions')
+  async receptions(@Param('id') id: string, @Req() req: any) {
+    return this.receiptService.listReceptions(id, req.user.tenant_id);
   }
 }

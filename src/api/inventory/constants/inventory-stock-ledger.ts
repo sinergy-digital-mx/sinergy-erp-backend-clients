@@ -13,6 +13,7 @@ export const STOCK_LEDGER_MOVEMENT_TYPE_LABELS: Record<
   [InventoryStockLedgerMovementType.AUDIT_ADJUSTMENT]: 'Ajuste por auditoría',
   [InventoryStockLedgerMovementType.OPENING_BALANCE]: 'Saldo inicial',
   [InventoryStockLedgerMovementType.PURCHASE_REVERSAL]: 'Salida por cancelación de compra',
+  [InventoryStockLedgerMovementType.WASTE]: 'Salida por merma',
 };
 
 export function formatStockQty(value: unknown): string {

@@ -21,6 +21,10 @@ const product_attribute_value_entity_1 = require("../../entities/products/produc
 const product_attribute_assignment_entity_1 = require("../../entities/products/product-attribute-assignment.entity");
 const inventory_stock_ledger_module_1 = require("../inventory/inventory-stock-ledger.module");
 const product_disable_service_1 = require("./services/product-disable.service");
+const product_usage_service_1 = require("./services/product-usage.service");
+const product_duplicate_service_1 = require("./services/product-duplicate.service");
+const product_analysis_service_1 = require("./services/product-analysis.service");
+const price_update_data_service_1 = require("../price-updates/services/price-update-data.service");
 const product_controller_1 = require("./product.controller");
 const product_service_1 = require("./product.service");
 const product_uom_controller_1 = require("./product-uom.controller");
@@ -88,6 +92,10 @@ exports.ProductsModule = ProductsModule = __decorate([
             products_export_service_1.ProductsExportService,
             product_vendor_import_service_1.ProductVendorImportService,
             product_disable_service_1.ProductDisableService,
+            product_usage_service_1.ProductUsageService,
+            product_duplicate_service_1.ProductDuplicateService,
+            product_analysis_service_1.ProductAnalysisService,
+            price_update_data_service_1.PriceUpdateDataService,
             s3_service_1.S3Service,
         ],
         exports: [
@@ -99,6 +107,7 @@ exports.ProductsModule = ProductsModule = __decorate([
             product_vendor_cost_service_1.ProductVendorCostService,
             product_attribute_service_1.ProductAttributeService,
             product_attribute_assignment_service_1.ProductAttributeAssignmentService,
+            product_usage_service_1.ProductUsageService,
         ],
     })
 ], ProductsModule);

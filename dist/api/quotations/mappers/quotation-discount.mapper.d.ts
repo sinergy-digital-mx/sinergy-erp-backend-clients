@@ -22,6 +22,7 @@ export declare function mapLineItemWithDiscount(item: QuotationDetail): {
     product_uom: import("../../../entities/products").ProductUoM;
     product_uom_id: string;
     measure: number | null;
+    notes: string | null;
     quantity: number;
     quantity_base_uom: number;
     base_uom: import("../../../entities/uom-catalog/uom-catalog.entity").UoMCatalog;

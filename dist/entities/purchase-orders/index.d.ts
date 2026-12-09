@@ -6,3 +6,4 @@ export { PurchaseOrderDocumentType } from './purchase-order-document-type.entity
 export { PurchaseOrderPayment } from './purchase-order-payment.entity';
 export { PurchaseOrderLandedCostLine } from './purchase-order-landed-cost-line.entity';
 export { PurchaseOrderActivity } from './purchase-order-activity.entity';
+export { PurchaseOrderReception } from './purchase-order-reception.entity';

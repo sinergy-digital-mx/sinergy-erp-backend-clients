@@ -35,6 +35,8 @@ import { Product } from '../../entities/products/product.entity';
 import { S3Service } from '../../common/services/s3.service';
 import { RBACModule } from '../rbac/rbac.module';
 import { CustomerProductInsightsService } from './services/customer-product-insights.service';
+import { CustomerConsumptionService } from './services/customer-consumption.service';
+import { ProductUoM } from '../../entities/products/product-uom.entity';
 import { CustomerCreditService } from './services/customer-credit.service';
 import { CustomerPriceListService } from './services/customer-price-list.service';
 import { CustomerAssignmentService } from './services/customer-assignment.service';
@@ -69,6 +71,7 @@ import { LogisticsRoutesModule } from '../logistics-routes/logistics-routes.modu
             AdvanceShiftPayment,
             Product,
             CustomerListSettings,
+            ProductUoM,
         ]),
         RBACModule,
         ExchangeRateModule,
@@ -81,6 +84,7 @@ import { LogisticsRoutesModule } from '../logistics-routes/logistics-routes.modu
         CustomerActivitiesService,
         CustomerDocumentsService,
         CustomerProductInsightsService,
+        CustomerConsumptionService,
         CustomerCreditService,
         CustomerPriceListService,
         CustomerAssignmentService,

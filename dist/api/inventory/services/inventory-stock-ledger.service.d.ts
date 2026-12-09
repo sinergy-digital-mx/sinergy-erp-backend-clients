@@ -8,6 +8,7 @@ export declare const STOCK_LEDGER_REFERENCE: {
     readonly INVENTORY_AUDIT: "inventory_audit";
     readonly INVENTORY_BATCH: "inventory_batch";
     readonly PRODUCT: "product";
+    readonly WASTE_RECORD: "waste_record";
 };
 export type AppendStockLedgerParams = {
     tenantId: string;

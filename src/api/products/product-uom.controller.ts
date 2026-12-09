@@ -4,6 +4,7 @@ import {
   Post,
   Body,
   Patch,
+  Put,
   Param,
   Delete,
   Query,
@@ -14,6 +15,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagg
 import { ProductUoMService } from './product-uom.service';
 import { CreateProductUoMDto } from './dto/create-product-uom.dto';
 import { UpdateProductUoMDto } from './dto/update-product-uom.dto';
+import { SyncProductUoMsDto } from './dto/sync-product-uoms.dto';
 import { QueryUoMCatalogDto } from '../uom-catalog/dto/query-uom-catalog.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PermissionGuard } from '../rbac/guards/permission.guard';
@@ -33,6 +35,18 @@ export class ProductUoMController {
   @ApiResponse({ status: 409, description: 'UoM ya existe para este producto' })
   create(@Param('productId') productId: string, @Body() dto: CreateProductUoMDto, @Request() req) {
     return this.productUoMService.create(productId, dto, req.user.tenant_id);
+  }
+
+  @Put()
+  @RequirePermission('Product', 'Update')
+  @ApiOperation({
+    summary: 'Guardar todas las unidades del producto en una transacción',
+    description: 'Crea las filas sin id y actualiza las demás. No borra las filas omitidas.',
+  })
+  @ApiResponse({ status: 200, description: 'Unidades del producto ya guardadas' })
+  @ApiResponse({ status: 400, description: 'Base inválida, unidad repetida o unidad en uso' })
+  sync(@Param('productId') productId: string, @Body() dto: SyncProductUoMsDto, @Request() req) {
+    return this.productUoMService.sync(productId, dto, req.user.tenant_id);
   }
 
   @Get()
@@ -83,10 +97,11 @@ export class ProductUoMController {
   }
 
   @Delete(':id')
-  @RequirePermission('Product', 'Delete')
+  // Quitar una unidad es editar el producto (igual que agregarla): requiere Update, no Delete.
+  @RequirePermission('Product', 'Update')
   @ApiOperation({ summary: 'Eliminar UoM del producto' })
   @ApiResponse({ status: 200, description: 'UoM eliminada exitosamente' })
-  @ApiResponse({ status: 400, description: 'No se puede eliminar UoM base' })
+  @ApiResponse({ status: 400, description: 'Es la unidad base o ya se usa (el mensaje dice dónde)' })
   @ApiResponse({ status: 404, description: 'UoM no encontrada' })
   remove(@Param('productId') productId: string, @Param('id') id: string, @Request() req) {
     return this.productUoMService.remove(id, productId, req.user.tenant_id);

@@ -605,6 +605,9 @@ let QuotationService = class QuotationService {
             if (dto.unit_price !== undefined) {
                 line.unit_price = (0, unit_amount_util_1.roundUnitAmount)(dto.unit_price);
             }
+            if (dto.notes !== undefined) {
+                line.notes = dto.notes?.trim() || null;
+            }
             const taxPolicy = await (0, fiscal_tax_policy_util_1.loadFiscalTaxPolicy)(qr.manager, quotation.fiscal_configuration_id, tenantId);
             if (dto.iva_percentage !== undefined || !taxPolicy.ivaEnabled) {
                 line.iva_percentage = (0, fiscal_tax_policy_util_1.clampTaxPercentages)(Number(dto.iva_percentage ?? line.iva_percentage ?? 0), 0, taxPolicy).ivaPercentage;
@@ -759,6 +762,7 @@ let QuotationService = class QuotationService {
                 product_discount_id: line.product_discount_id ?? undefined,
                 iva_percentage: Number(line.iva_percentage || 0),
                 ieps_percentage: Number(line.ieps_percentage || 0),
+                notes: line.notes?.trim() || undefined,
             })),
         };
         const salesOrder = await this.salesOrderService.create(createDto, tenantId, userId, {
@@ -890,6 +894,7 @@ let QuotationService = class QuotationService {
                 product_id: item.product_id,
                 product_uom_id: productUomRow.id,
                 measure: item.measure ? Number(item.measure) : null,
+                notes: item.notes?.trim() || null,
                 quantity: item.quantity,
                 quantity_base_uom: qty_base,
                 base_uom_id: baseUomRow.uom_catalog_id,

@@ -25,6 +25,9 @@ const query_product_export_dto_1 = require("./dto/query-product-export.dto");
 const paginated_product_dto_1 = require("./dto/paginated-product.dto");
 const toggle_status_dto_1 = require("./dto/toggle-status.dto");
 const product_disable_service_1 = require("./services/product-disable.service");
+const product_duplicate_service_1 = require("./services/product-duplicate.service");
+const product_analysis_service_1 = require("./services/product-analysis.service");
+const duplicate_product_dto_1 = require("./dto/duplicate-product.dto");
 const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
 const permission_guard_1 = require("../rbac/guards/permission.guard");
 const require_permissions_decorator_1 = require("../rbac/decorators/require-permissions.decorator");
@@ -32,10 +35,14 @@ let ProductController = class ProductController {
     productService;
     productsExportService;
     productDisableService;
-    constructor(productService, productsExportService, productDisableService) {
+    productDuplicateService;
+    productAnalysisService;
+    constructor(productService, productsExportService, productDisableService, productDuplicateService, productAnalysisService) {
         this.productService = productService;
         this.productsExportService = productsExportService;
         this.productDisableService = productDisableService;
+        this.productDuplicateService = productDuplicateService;
+        this.productAnalysisService = productAnalysisService;
     }
     create(dto, req) {
         return this.productService.create(dto, req.user.tenant_id);
@@ -51,6 +58,12 @@ let ProductController = class ProductController {
     }
     getDisableImpact(id, req) {
         return this.productDisableService.getImpact(id, req.user.tenant_id);
+    }
+    getAnalysis(id, req) {
+        return this.productAnalysisService.getAnalysis(id, req.user.tenant_id);
+    }
+    duplicate(id, dto, req) {
+        return this.productDuplicateService.duplicate(id, dto.sku, req.user.tenant_id);
     }
     findOne(id, req) {
         return this.productService.findOne(id, req.user.tenant_id);
@@ -119,6 +132,34 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], ProductController.prototype, "getDisableImpact", null);
+__decorate([
+    (0, common_1.Get)(':id/analysis'),
+    (0, require_permissions_decorator_1.RequirePermission)('Product', 'Read'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Análisis del producto: costo promedio, último costo, margen objetivo y precio recomendado por lista',
+    }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], ProductController.prototype, "getAnalysis", null);
+__decorate([
+    (0, common_1.Post)(':id/duplicate'),
+    (0, require_permissions_decorator_1.RequirePermission)('Product', 'Create'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Duplicar con otro SKU',
+        description: 'Copia datos, unidades, precios, costos, descuentos y atributos a un producto nuevo con otro SKU y desactiva el original si no tiene existencia ni transferencias abiertas.',
+    }),
+    (0, swagger_1.ApiResponse)({ status: 201, description: 'Producto nuevo creado' }),
+    (0, swagger_1.ApiResponse)({ status: 409, description: 'El SKU ya existe' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, duplicate_product_dto_1.DuplicateProductDto, Object]),
+    __metadata("design:returntype", void 0)
+], ProductController.prototype, "duplicate", null);
 __decorate([
     (0, common_1.Get)(':id'),
     (0, require_permissions_decorator_1.RequirePermission)('Product', 'Read'),
@@ -189,6 +230,8 @@ exports.ProductController = ProductController = __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, permission_guard_1.PermissionGuard),
     __metadata("design:paramtypes", [product_service_1.ProductService,
         products_export_service_1.ProductsExportService,
-        product_disable_service_1.ProductDisableService])
+        product_disable_service_1.ProductDisableService,
+        product_duplicate_service_1.ProductDuplicateService,
+        product_analysis_service_1.ProductAnalysisService])
 ], ProductController);
 //# sourceMappingURL=product.controller.js.map

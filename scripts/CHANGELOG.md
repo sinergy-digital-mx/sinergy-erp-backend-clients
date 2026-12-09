@@ -12,6 +12,15 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.284 · 8 dic
+
+- Productos · El SKU se bloquea si el producto ya tiene movimientos (con opción Duplicar con otro SKU); se corrigió el alta, edición y borrado de unidades de medida; nueva pestaña Análisis con margen objetivo vs costo promedio y precio recomen
+- Órdenes de venta · Cotizaciones, órdenes de venta y compras: notas por producto también en cotizaciones (pasan a la orden) y clonar abre el formulario con todo editable (cliente/proveedor, razón social, productos).
+- Inventario · Recepción de compras con merma por lote y motivo de faltante; pestaña Recepciones en la orden de compra; nuevo módulo Mermas con seguimiento al proveedor y reporte por producto.
+- Inventario · Logística: portal del chofer (Mis entregas) con evidencia, módulo Retorno de unidad para aprobar entregas, regresar mercancía y liberar el camión; avance de entregas por ruta y por sucursal.
+- Clientes · Sección Consumo estimado por producto (promedio semanal/mensual, frecuencia y próximo pedido) con permiso nuevo de reporte.
+- Productos · El campo Clave SAT se ve como input normal y muestra «clave: descripción»; al editarlo queda solo la clave para buscar.
+
 #### Versión 0.0.283 · 8 dic
 
 - Productos · Actualización de precio: en el engrane Listas ya se cambia nombre y margen de cada lista y se agregan listas (existentes o nuevas) al borrador.

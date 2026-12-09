@@ -23,6 +23,9 @@ const GENERAL_STATUS_VALUES = [
     'En cola',
     'En Camino',
     'En camión',
+    'Entregada',
+    'Entregada parcial',
+    'No entregada',
 ];
 function parseFlag(value) {
     if (value === true || value === 'true' || value === '1')

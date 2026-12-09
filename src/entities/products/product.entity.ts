@@ -89,6 +89,19 @@ export class Product {
   @Column({ type: 'json', nullable: true })
   measure_options: number[] | null;
 
+  /** Margen objetivo (%) sobre el costo promedio; pestaña "Análisis" del catálogo. NULL = sin definir. */
+  @Column({
+    type: 'decimal',
+    precision: 6,
+    scale: 2,
+    nullable: true,
+    transformer: {
+      to: (value: number | null | undefined) => value,
+      from: (value: string | null) => (value == null ? null : Number(value)),
+    },
+  })
+  target_margin_percent: number | null;
+
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Date;
 

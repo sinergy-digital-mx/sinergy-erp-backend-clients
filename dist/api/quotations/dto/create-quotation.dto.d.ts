@@ -8,6 +8,7 @@ export declare class CreateQuotationLineItemDto {
     product_discount_id?: string;
     iva_percentage?: number;
     ieps_percentage?: number;
+    notes?: string;
 }
 export declare class CreateQuotationDto {
     fiscal_configuration_id: string;

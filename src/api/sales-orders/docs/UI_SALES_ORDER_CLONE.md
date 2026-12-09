@@ -6,6 +6,7 @@ Pestaña **Clonar orden** en el detalle de la orden. Crea una venta nueva con lo
 
 ## Historial
 
+- **2026-12-08** — COM-01: la UI ya no usa este endpoint. Clonar abre el alta prellenada (`POST /sales-orders` normal) con todo editable; el endpoint sigue disponible.
 - **2026-11-02** — Clonar conserva vendedor y comisionado aunque no tengan código POS. Cambiarlos a mano sigue exigiendo el código.
 - **2026-10-21** — Alta: `POST /sales-orders/:id/clone`, campo `custom_description` por línea.
 

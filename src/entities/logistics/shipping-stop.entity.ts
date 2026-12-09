@@ -15,6 +15,18 @@ import { Shipping } from './shipping.entity';
 
 export type LocationStatus = 'ok' | 'without_location';
 
+/** Resultado de una entrega (pre-reporte del chofer o aprobación del operador). */
+export const STOP_DELIVERY_STATUSES = ['delivered', 'partial', 'not_delivered'] as const;
+export type StopDeliveryStatus = (typeof STOP_DELIVERY_STATUSES)[number];
+
+/** Motivo cuando la entrega es parcial o no se entregó. */
+export const STOP_DELIVERY_REASONS = [
+  'customer_rejected_good', // el cliente ya no lo quiere; producto en buen estado
+  'damaged', // producto en mal estado
+  'other', // otro motivo (nota obligatoria)
+] as const;
+export type StopDeliveryReason = (typeof STOP_DELIVERY_REASONS)[number];
+
 @Entity('shipping_stops')
 @Index('idx_shipping_stops_tenant', ['tenant_id'])
 @Index('idx_shipping_stops_shipping', ['shipping_id'])
@@ -68,6 +80,43 @@ export class ShippingStop {
 
   @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
   distance_from_previous_km: number | null;
+
+  // ---- Pre-reporte del chofer (pendiente de aprobación) ----
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  delivery_status: StopDeliveryStatus | null;
+
+  @Column({ type: 'varchar', length: 30, nullable: true })
+  delivery_reason: StopDeliveryReason | null;
+
+  @Column({ type: 'text', nullable: true })
+  delivery_notes: string | null;
+
+  /** Clave S3 de la foto de evidencia. */
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  delivery_photo: string | null;
+
+  /** Clave S3 de la firma (PNG). */
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  delivery_signature: string | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  delivery_reported_at: Date | null;
+
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  delivery_reported_by: string | null;
+
+  // ---- Aprobación del operador (Retorno de unidad) ----
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  approved_status: StopDeliveryStatus | null;
+
+  @Column({ type: 'text', nullable: true })
+  approval_notes: string | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  approved_at: Date | null;
+
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  approved_by: string | null;
 
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Date;

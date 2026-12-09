@@ -3,6 +3,8 @@ import { PurchaseOrderBatch } from '../../../entities/purchase-orders/purchase-o
 import { PurchaseOrderBatchDetail } from '../../../entities/purchase-orders/purchase-order-batch-detail.entity';
 import { InventoryBatch } from '../../../entities/purchase-orders/inventory-batch.entity';
 import { UoMCatalog } from '../../../entities/uom-catalog/uom-catalog.entity';
+import { PurchaseOrderReceptionLine } from '../../../entities/purchase-orders/purchase-order-reception.entity';
+import { WasteService } from '../../waste/waste.service';
 import { ReceivePurchaseOrderDto } from '../dto/receive-purchase-order.dto';
 import { ReceiptValidatorService } from './receipt-validator.service';
 import { BatchCreatorService } from './batch-creator.service';
@@ -21,9 +23,10 @@ export declare class ReceiptService {
     private readonly tenantValidatorService;
     private readonly activityService;
     private readonly realCostService;
+    private readonly wasteService;
     private readonly dataSource;
     private readonly logger;
-    constructor(purchaseOrderRepository: Repository<PurchaseOrderBatch>, lineItemRepository: Repository<PurchaseOrderBatchDetail>, inventoryBatchRepository: Repository<InventoryBatch>, uomCatalogRepository: Repository<UoMCatalog>, receiptValidatorService: ReceiptValidatorService, batchCreatorService: BatchCreatorService, totalCalculatorService: TotalCalculatorService, tenantValidatorService: TenantValidatorService, activityService: PurchaseOrderActivityService, realCostService: PurchaseOrderRealCostService, dataSource: DataSource);
+    constructor(purchaseOrderRepository: Repository<PurchaseOrderBatch>, lineItemRepository: Repository<PurchaseOrderBatchDetail>, inventoryBatchRepository: Repository<InventoryBatch>, uomCatalogRepository: Repository<UoMCatalog>, receiptValidatorService: ReceiptValidatorService, batchCreatorService: BatchCreatorService, totalCalculatorService: TotalCalculatorService, tenantValidatorService: TenantValidatorService, activityService: PurchaseOrderActivityService, realCostService: PurchaseOrderRealCostService, wasteService: WasteService, dataSource: DataSource);
     receive(id: string, dto: ReceivePurchaseOrderDto, tenantId: string, userId: string): Promise<PurchaseOrderBatch>;
     private finalizeReceivedStatus;
     private applyReceivedTotals;
@@ -31,5 +34,27 @@ export declare class ReceiptService {
     private recordReceivedStatus;
     private loadReceivedPurchaseOrder;
     private assertMeasureUomsExist;
+    listReceptions(id: string, tenantId: string): Promise<{
+        receptions: {
+            id: string;
+            reception_number: number;
+            reception_type: import("../../../entities/purchase-orders/purchase-order-reception.entity").PurchaseOrderReceptionType;
+            shortage_reason: string | null;
+            notes: string | null;
+            total_received: number;
+            total_rejected: number;
+            total_shortage: number;
+            lines: PurchaseOrderReceptionLine[];
+            created_at: Date;
+            created_by: string | null;
+            created_by_name: string | null;
+        }[];
+        waste: import("../../waste/waste.service").WasteRow[];
+    }>;
+    private buildReceptionPlan;
+    private registerReceptionWaste;
+    private saveReception;
+    private recordReceptionActivity;
+    private roundQty;
     private roundMoney;
 }

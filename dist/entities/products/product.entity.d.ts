@@ -22,6 +22,7 @@ export declare class Product {
     invoice_description: string | null;
     sells_by_measure: boolean;
     measure_options: number[] | null;
+    target_margin_percent: number | null;
     created_at: Date;
     updated_at: Date;
 }

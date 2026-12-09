@@ -21,6 +21,10 @@ const GENERAL_STATUS_VALUES = [
   'En cola',
   'En Camino',
   'En camión',
+  // Resultado aprobado en Retorno de unidad.
+  'Entregada',
+  'Entregada parcial',
+  'No entregada',
 ] as const;
 
 function parseFlag(value: unknown): boolean | unknown {

@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ReceivePurchaseOrderDto = exports.ReceivedItemDto = exports.ReceivedLotDto = exports.ReceiptLotMode = void 0;
 const class_validator_1 = require("class-validator");
 const class_transformer_1 = require("class-transformer");
+const waste_enums_1 = require("../../../entities/waste/waste.enums");
 var ReceiptLotMode;
 (function (ReceiptLotMode) {
     ReceiptLotMode["SINGLE"] = "single";
@@ -29,6 +30,7 @@ class ReceivedLotDto {
     quantity;
     measure;
     measure_uom_id;
+    rejected_quantity;
 }
 exports.ReceivedLotDto = ReceivedLotDto;
 __decorate([
@@ -63,6 +65,15 @@ __decorate([
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], ReceivedLotDto.prototype, "measure_uom_id", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(emptyToUndefined),
+    (0, class_transformer_1.Type)(() => Number),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.Min)(0),
+    (0, class_validator_1.Max)(999999.999),
+    __metadata("design:type", Number)
+], ReceivedLotDto.prototype, "rejected_quantity", void 0);
 class ReceivedItemDto {
     line_item_id;
     product_id;
@@ -78,6 +89,9 @@ class ReceivedItemDto {
     lots;
     measure;
     measure_uom_id;
+    rejected_quantity;
+    rejection_reason;
+    rejection_notes;
 }
 exports.ReceivedItemDto = ReceivedItemDto;
 __decorate([
@@ -162,8 +176,32 @@ __decorate([
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], ReceivedItemDto.prototype, "measure_uom_id", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(emptyToUndefined),
+    (0, class_transformer_1.Type)(() => Number),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.Min)(0),
+    (0, class_validator_1.Max)(999999.999),
+    __metadata("design:type", Number)
+], ReceivedItemDto.prototype, "rejected_quantity", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(emptyToUndefined),
+    (0, class_validator_1.IsEnum)(waste_enums_1.WasteReason),
+    __metadata("design:type", String)
+], ReceivedItemDto.prototype, "rejection_reason", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(emptyToUndefined),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(1000),
+    __metadata("design:type", String)
+], ReceivedItemDto.prototype, "rejection_notes", void 0);
 class ReceivePurchaseOrderDto {
     received_items;
+    shortage_reason;
+    notes;
 }
 exports.ReceivePurchaseOrderDto = ReceivePurchaseOrderDto;
 __decorate([
@@ -173,4 +211,18 @@ __decorate([
     (0, class_transformer_1.Type)(() => ReceivedItemDto),
     __metadata("design:type", Array)
 ], ReceivePurchaseOrderDto.prototype, "received_items", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(emptyToUndefined),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(1000),
+    __metadata("design:type", String)
+], ReceivePurchaseOrderDto.prototype, "shortage_reason", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(emptyToUndefined),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(2000),
+    __metadata("design:type", String)
+], ReceivePurchaseOrderDto.prototype, "notes", void 0);
 //# sourceMappingURL=receive-purchase-order.dto.js.map

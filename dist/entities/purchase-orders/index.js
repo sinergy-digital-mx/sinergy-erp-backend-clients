@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.PurchaseOrderActivity = exports.PurchaseOrderLandedCostLine = exports.PurchaseOrderPayment = exports.PurchaseOrderDocumentType = exports.PurchaseOrderDocument = exports.InventoryBatch = exports.PurchaseOrderBatchDetail = exports.PurchaseOrderBatch = void 0;
+exports.PurchaseOrderReception = exports.PurchaseOrderActivity = exports.PurchaseOrderLandedCostLine = exports.PurchaseOrderPayment = exports.PurchaseOrderDocumentType = exports.PurchaseOrderDocument = exports.InventoryBatch = exports.PurchaseOrderBatchDetail = exports.PurchaseOrderBatch = void 0;
 var purchase_order_batch_entity_1 = require("./purchase-order-batch.entity");
 Object.defineProperty(exports, "PurchaseOrderBatch", { enumerable: true, get: function () { return purchase_order_batch_entity_1.PurchaseOrderBatch; } });
 var purchase_order_batch_detail_entity_1 = require("./purchase-order-batch-detail.entity");
@@ -17,4 +17,6 @@ var purchase_order_landed_cost_line_entity_1 = require("./purchase-order-landed-
 Object.defineProperty(exports, "PurchaseOrderLandedCostLine", { enumerable: true, get: function () { return purchase_order_landed_cost_line_entity_1.PurchaseOrderLandedCostLine; } });
 var purchase_order_activity_entity_1 = require("./purchase-order-activity.entity");
 Object.defineProperty(exports, "PurchaseOrderActivity", { enumerable: true, get: function () { return purchase_order_activity_entity_1.PurchaseOrderActivity; } });
+var purchase_order_reception_entity_1 = require("./purchase-order-reception.entity");
+Object.defineProperty(exports, "PurchaseOrderReception", { enumerable: true, get: function () { return purchase_order_reception_entity_1.PurchaseOrderReception; } });
 //# sourceMappingURL=index.js.map
