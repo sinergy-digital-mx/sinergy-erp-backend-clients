@@ -9,50 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.229:0.0.229-1796103780944",
-    "version": "0.0.229",
-    "buildId": "0.0.229-1796103780944",
-    "channel": "full",
-    "title": "Versión 0.0.229",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En Mesa de Control las tarimas se ven a color completo. El aviso de no editar queda en el estatus de la orden.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "En Mesa de Control el botón Hoy queda chico, del mismo alto que la fecha.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-01T05:43:00.944Z"
-  },
-  {
-    "releaseKey": "full:0.0.230:0.0.230-1796106490555",
-    "version": "0.0.230",
-    "buildId": "0.0.230-1796106490555",
-    "channel": "full",
-    "title": "Versión 0.0.230",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En Mesa de Control el armado de la tarima abre un modal al centro, partido en Frío y Seco, con el paso y los números de surtido arriba.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "En Mesa de Control solo entra Creada PEPS. El mapa lleva el título dentro de las tarimas y la búsqueda queda a la derecha.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-01T06:28:10.555Z"
-  },
-  {
     "releaseKey": "full:0.0.231:0.0.231-1796114850419",
     "version": "0.0.231",
     "buildId": "0.0.231-1796114850419",
@@ -4273,5 +4229,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-10T00:48:06.727Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.340:0.0.340-1796864061670",
+    "version": "0.0.340",
+    "buildId": "0.0.340-1796864061670",
+    "channel": "frontend",
+    "title": "Versión 0.0.340",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Báscula: conexión directa en Chrome (sin QZ Tray) para leer el puerto de la báscula.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-10T00:54:21.670Z"
+  },
+  {
+    "releaseKey": "backend:0.0.309:0.0.309-backend-1796864095158",
+    "version": "0.0.309",
+    "buildId": "0.0.309-backend-1796864095158",
+    "channel": "backend",
+    "title": "Versión 0.0.309",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-10T00:54:55.158Z"
   }
 ];

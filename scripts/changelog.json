@@ -5714,6 +5714,16 @@
       "version": "0.0.308",
       "shippedAt": "2026-12-09T16:48:28-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261209-165410",
+      "at": "2026-12-09T16:54:10-08:00",
+      "scope": "frontend",
+      "message": "Báscula: conexión directa en Chrome (sin QZ Tray) para leer el puerto de la báscula.",
+      "status": "shipped",
+      "version": "0.0.309",
+      "shippedAt": "2026-12-09T16:55:15-08:00",
+      "module": "pos"
     }
   ]
 }

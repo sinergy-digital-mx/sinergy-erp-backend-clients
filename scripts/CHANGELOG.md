@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.309 · 9 dic
+
+- POS Ventas · Báscula: conexión directa en Chrome (sin QZ Tray) para leer el puerto de la báscula.
+
 #### Versión 0.0.308 · 9 dic
 
 - POS Ventas · Báscula: Detectar automáticamente prueba más formas de pedir el peso (tipo CAS y otras) y muestra el avance.
