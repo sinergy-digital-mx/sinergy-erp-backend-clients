@@ -13,6 +13,8 @@ export declare class ReceivedLotDto {
 }
 export declare class ReceivedItemDto {
     line_item_id: string;
+    received_weight?: number;
+    weight_factor?: number;
     product_id: string;
     product_uom_id: string;
     quantity: number;

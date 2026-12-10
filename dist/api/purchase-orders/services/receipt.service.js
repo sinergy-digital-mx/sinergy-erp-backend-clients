@@ -120,6 +120,27 @@ let ReceiptService = ReceiptService_1 = class ReceiptService {
                 const productUoms = await this.lineItemRepository.query(`SELECT * FROM product_uoms WHERE product_id = ?`, [productId]);
                 productUomsMap.set(productId, productUoms);
             }
+            for (const item of dto.received_items) {
+                if (item.received_weight == null)
+                    continue;
+                const lineQty = (item.lot_mode === receive_purchase_order_dto_1.ReceiptLotMode.MULTIPLE || (item.lots?.length ?? 0) > 0) && item.lots?.length
+                    ? item.lots.reduce((acc, lot) => acc + Number(lot.quantity || 0), 0)
+                    : Number(item.quantity || 0);
+                if (!(lineQty > 0))
+                    continue;
+                const [kgUom] = await this.dataSource.query(`SELECT pu.is_base, pu.factor FROM product_uoms pu
+             JOIN uom_catalog u ON u.id = pu.uom_catalog_id
+            WHERE pu.product_id = ?
+              AND LOWER(TRIM(u.name)) IN ('kg', 'kgs', 'kilo', 'kilos', 'kilogramo', 'kilogramos')
+            LIMIT 1`, [item.product_id]);
+                if (!kgUom) {
+                    throw new common_1.BadRequestException('Para pesar en la recepción el producto necesita la unidad Kilo. Agrégala en el producto.');
+                }
+                const weightBase = kgUom.is_base
+                    ? Number(item.received_weight)
+                    : Number(item.received_weight) * (Number(kgUom.factor) || 1);
+                item.weight_factor = weightBase / lineQty;
+            }
             const receptionId = (0, uuid_1.v4)();
             const receptionPlan = await this.buildReceptionPlan(purchaseOrder, dto, additionalReceipt);
             const batchNumbersByLine = new Map();
@@ -149,9 +170,11 @@ let ReceiptService = ReceiptService_1 = class ReceiptService {
                             throw new common_1.BadRequestException(`Unidad de medida base no encontrada para el producto: ${receivedItem.product_id}`);
                         }
                         const factor = productUom.factor || 1;
-                        const addedConverted = productUom.is_base
-                            ? totalQuantityInLineUom
-                            : totalQuantityInLineUom * factor;
+                        const addedConverted = receivedItem.weight_factor
+                            ? parseFloat((totalQuantityInLineUom * receivedItem.weight_factor).toFixed(3))
+                            : productUom.is_base
+                                ? totalQuantityInLineUom
+                                : totalQuantityInLineUom * factor;
                         const existingLine = (purchaseOrder.line_items || []).find((line) => line.id === receivedItem.line_item_id);
                         const alreadyQty = additionalReceipt && linesWithStock.has(receivedItem.line_item_id)
                             ? Number(existingLine?.received_original_quantity || 0)
@@ -491,8 +514,13 @@ let ReceiptService = ReceiptService_1 = class ReceiptService {
             return;
         }
         const productUom = productUoms.find((uom) => uom.id === productUomId);
-        const factor = Number(productUom?.factor || 1);
-        const baseQty = productUom?.is_base ? rejectedInLineUom : rejectedInLineUom * factor;
+        const weightFactor = Number(item?.weight_factor || 0);
+        const factor = weightFactor || Number(productUom?.factor || 1);
+        const baseQty = weightFactor
+            ? parseFloat((rejectedInLineUom * weightFactor).toFixed(3))
+            : productUom?.is_base
+                ? rejectedInLineUom
+                : rejectedInLineUom * factor;
         const occurredAt = batch.created_at
             ? new Date(new Date(batch.created_at).getTime() + 1000)
             : undefined;

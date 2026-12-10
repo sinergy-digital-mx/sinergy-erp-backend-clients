@@ -77,6 +77,20 @@ export class ReceivedItemDto {
   @IsNotEmpty()
   line_item_id: string;
 
+  /**
+   * Pesaje en recepción: kilos reales de toda la línea según la báscula (10 cajas → 187.4 kg).
+   * Si viene, el inventario entra con estos kilos en vez de cantidad × factor de la unidad.
+   */
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0.001)
+  @Max(9999999.999)
+  received_weight?: number;
+
+  /** Interno: factor real (unidad base por unidad de la línea) que sale del peso. No lo manda el cliente. */
+  weight_factor?: number;
+
   @IsUUID()
   @IsNotEmpty()
   product_id: string;

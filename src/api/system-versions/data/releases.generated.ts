@@ -9,50 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.239:0.0.239-1796181385891",
-    "version": "0.0.239",
-    "buildId": "0.0.239-1796181385891",
-    "channel": "full",
-    "title": "Versión 0.0.239",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Métricas de contratos muestra el mes, lo cobrado, el atraso y la tabla con estado y totales.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      },
-      {
-        "scope": "frontend",
-        "message": "La cabecera de contratos es una barra blanca. Crear contrato queda a la misma altura que Exportar.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el detalle la ruta queda fuera y la tarjeta blanca es solo el encabezado. El formulario y el lote van abajo.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      }
-    ],
-    "releasedAt": "2026-12-02T03:16:25.891Z"
-  },
-  {
-    "releaseKey": "full:0.0.240:0.0.240-1796182215285",
-    "version": "0.0.240",
-    "buildId": "0.0.240-1796182215285",
-    "channel": "full",
-    "title": "Versión 0.0.240",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En el detalle la ruta va en una barra blanca pegada arriba. La flecha atrás no lleva color. Eliminar y guardar quedan fijos abajo en todas las pestañas.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      }
-    ],
-    "releasedAt": "2026-12-02T03:30:15.285Z"
-  },
-  {
     "releaseKey": "full:0.0.241:0.0.241-1796183475184",
     "version": "0.0.241",
     "buildId": "0.0.241-1796183475184",
@@ -4159,5 +4115,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-10T20:25:37.563Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.345:0.0.345-1796935909657",
+    "version": "0.0.345",
+    "buildId": "0.0.345-1796935909657",
+    "channel": "frontend",
+    "title": "Versión 0.0.345",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Recepción de compras: los productos que se pesan piden los kilos de la báscula y entran al inventario en kilos reales (10 cajas → 187.4 kg).",
+        "module": "purchase-orders",
+        "moduleLabel": "Órdenes de compra"
+      }
+    ],
+    "releasedAt": "2026-12-10T20:51:49.657Z"
+  },
+  {
+    "releaseKey": "backend:0.0.313:0.0.313-backend-1796935952186",
+    "version": "0.0.313",
+    "buildId": "0.0.313-backend-1796935952186",
+    "channel": "backend",
+    "title": "Versión 0.0.313",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en compras"
+      }
+    ],
+    "releasedAt": "2026-12-10T20:52:32.186Z"
   }
 ];

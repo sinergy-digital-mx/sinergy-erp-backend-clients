@@ -165,6 +165,34 @@ export class ReceiptService {
         productUomsMap.set(productId, productUoms);
       }
 
+      // Pesaje: kilos de la báscula → unidad base. El factor real (base por unidad de la línea)
+      // sustituye al factor del catálogo para el lote, la conversión y la merma.
+      for (const item of dto.received_items) {
+        if (item.received_weight == null) continue;
+        const lineQty =
+          (item.lot_mode === ReceiptLotMode.MULTIPLE || (item.lots?.length ?? 0) > 0) && item.lots?.length
+            ? item.lots.reduce((acc, lot) => acc + Number(lot.quantity || 0), 0)
+            : Number(item.quantity || 0);
+        if (!(lineQty > 0)) continue;
+        const [kgUom]: Array<{ is_base: number; factor: string | number | null }> = await this.dataSource.query(
+          `SELECT pu.is_base, pu.factor FROM product_uoms pu
+             JOIN uom_catalog u ON u.id = pu.uom_catalog_id
+            WHERE pu.product_id = ?
+              AND LOWER(TRIM(u.name)) IN ('kg', 'kgs', 'kilo', 'kilos', 'kilogramo', 'kilogramos')
+            LIMIT 1`,
+          [item.product_id],
+        );
+        if (!kgUom) {
+          throw new BadRequestException(
+            'Para pesar en la recepción el producto necesita la unidad Kilo. Agrégala en el producto.',
+          );
+        }
+        const weightBase = kgUom.is_base
+          ? Number(item.received_weight)
+          : Number(item.received_weight) * (Number(kgUom.factor) || 1);
+        item.weight_factor = weightBase / lineQty;
+      }
+
       // Recepción: valida merma/faltante antes de tocar inventario
       const receptionId = uuidv4();
       const receptionPlan = await this.buildReceptionPlan(purchaseOrder, dto, additionalReceipt);
@@ -207,9 +235,11 @@ export class ReceiptService {
             }
 
             const factor = productUom.factor || 1;
-            const addedConverted = productUom.is_base
-              ? totalQuantityInLineUom
-              : totalQuantityInLineUom * factor;
+            const addedConverted = receivedItem.weight_factor
+              ? parseFloat((totalQuantityInLineUom * receivedItem.weight_factor).toFixed(3))
+              : productUom.is_base
+                ? totalQuantityInLineUom
+                : totalQuantityInLineUom * factor;
             const existingLine = (purchaseOrder.line_items || []).find(
               (line) => line.id === receivedItem.line_item_id,
             );
@@ -733,8 +763,14 @@ export class ReceiptService {
       return;
     }
     const productUom = productUoms.find((uom) => uom.id === productUomId);
-    const factor = Number(productUom?.factor || 1);
-    const baseQty = productUom?.is_base ? rejectedInLineUom : rejectedInLineUom * factor;
+    const weightFactor = Number(item?.weight_factor || 0);
+    const factor = weightFactor || Number(productUom?.factor || 1);
+    // Con pesaje, la merma usa el factor real que dio la báscula.
+    const baseQty = weightFactor
+      ? parseFloat((rejectedInLineUom * weightFactor).toFixed(3))
+      : productUom?.is_base
+        ? rejectedInLineUom
+        : rejectedInLineUom * factor;
     // Un segundo después de la entrada para que el kardex muestre entrada → salida
     const occurredAt = batch.created_at
       ? new Date(new Date(batch.created_at).getTime() + 1000)

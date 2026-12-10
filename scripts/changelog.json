@@ -5764,6 +5764,16 @@
       "version": "0.0.312",
       "shippedAt": "2026-12-10T12:26:03-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261210-125135",
+      "at": "2026-12-10T12:51:35-08:00",
+      "scope": "both",
+      "message": "Recepción de compras: los productos que se pesan piden los kilos de la báscula y entran al inventario en kilos reales (10 cajas → 187.4 kg).",
+      "status": "shipped",
+      "version": "0.0.313",
+      "shippedAt": "2026-12-10T12:52:58-08:00",
+      "module": "purchase-orders"
     }
   ]
 }

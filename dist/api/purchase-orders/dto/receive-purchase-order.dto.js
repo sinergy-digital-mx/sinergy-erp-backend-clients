@@ -76,6 +76,8 @@ __decorate([
 ], ReceivedLotDto.prototype, "rejected_quantity", void 0);
 class ReceivedItemDto {
     line_item_id;
+    received_weight;
+    weight_factor;
     product_id;
     product_uom_id;
     quantity;
@@ -99,6 +101,14 @@ __decorate([
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], ReceivedItemDto.prototype, "line_item_id", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Type)(() => Number),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.Min)(0.001),
+    (0, class_validator_1.Max)(9999999.999),
+    __metadata("design:type", Number)
+], ReceivedItemDto.prototype, "received_weight", void 0);
 __decorate([
     (0, class_validator_1.IsUUID)(),
     (0, class_validator_1.IsNotEmpty)(),

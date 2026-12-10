@@ -65,9 +65,12 @@ export class BatchCreatorService {
       }
 
       const factor = productUom.factor || 1;
-      const convertedQuantity = productUom.is_base
-        ? receivedItem.quantity
-        : receivedItem.quantity * factor;
+      // Pesaje en recepción: entra lo que pesó la báscula (cantidad × factor real).
+      const convertedQuantity = receivedItem.weight_factor
+        ? parseFloat((Number(receivedItem.quantity) * receivedItem.weight_factor).toFixed(3))
+        : productUom.is_base
+          ? receivedItem.quantity
+          : receivedItem.quantity * factor;
 
       const repo = manager
         ? manager.getRepository(InventoryBatch)

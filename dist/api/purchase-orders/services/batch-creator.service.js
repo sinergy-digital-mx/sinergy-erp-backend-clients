@@ -48,9 +48,11 @@ let BatchCreatorService = BatchCreatorService_1 = class BatchCreatorService {
                 throw new common_1.BadRequestException(`Unidad de medida no soportada para este producto`);
             }
             const factor = productUom.factor || 1;
-            const convertedQuantity = productUom.is_base
-                ? receivedItem.quantity
-                : receivedItem.quantity * factor;
+            const convertedQuantity = receivedItem.weight_factor
+                ? parseFloat((Number(receivedItem.quantity) * receivedItem.weight_factor).toFixed(3))
+                : productUom.is_base
+                    ? receivedItem.quantity
+                    : receivedItem.quantity * factor;
             const repo = manager
                 ? manager.getRepository(inventory_batch_entity_1.InventoryBatch)
                 : this.inventoryBatchRepository;
