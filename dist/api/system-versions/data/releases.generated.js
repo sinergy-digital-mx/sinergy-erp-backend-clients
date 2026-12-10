@@ -3,38 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "full:0.0.231:0.0.231-1796114850419",
-        "version": "0.0.231",
-        "buildId": "0.0.231-1796114850419",
-        "channel": "full",
-        "title": "Versión 0.0.231",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "La mesa de control es por día: órdenes en cola, tarimas azul amarillo o verde, y abajo las armadas. Lo que no se armó de un día anterior suelta la tarima.",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            }
-        ],
-        "releasedAt": "2026-12-01T08:47:30.419Z"
-    },
-    {
-        "releaseKey": "full:0.0.232:0.0.232-1796117147833",
-        "version": "0.0.232",
-        "buildId": "0.0.232-1796117147833",
-        "channel": "full",
-        "title": "Versión 0.0.232",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "El panel de órdenes en cola separa el título y la lista del borde.",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            }
-        ],
-        "releasedAt": "2026-12-01T09:25:47.833Z"
-    },
-    {
         "releaseKey": "full:0.0.233:0.0.233-1796117599430",
         "version": "0.0.233",
         "buildId": "0.0.233-1796117599430",
@@ -4253,6 +4221,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-10T00:54:55.158Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.341:0.0.341-1796869379012",
+        "version": "0.0.341",
+        "buildId": "0.0.341-1796869379012",
+        "channel": "frontend",
+        "title": "Versión 0.0.341",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Configurar impresora: íconos centrados con su texto.",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-10T02:22:59.012Z"
+    },
+    {
+        "releaseKey": "backend:0.0.310:0.0.310-backend-1796869428465",
+        "version": "0.0.310",
+        "buildId": "0.0.310-backend-1796869428465",
+        "channel": "backend",
+        "title": "Versión 0.0.310",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-10T02:23:48.465Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
