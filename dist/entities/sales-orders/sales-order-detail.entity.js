@@ -29,6 +29,7 @@ let SalesOrderDetail = class SalesOrderDetail {
     custom_description;
     notes;
     quantity;
+    quantity_ordered;
     quantity_base_uom;
     base_uom;
     base_uom_id;
@@ -98,6 +99,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'decimal', precision: 12, scale: 3 }),
     __metadata("design:type", Number)
 ], SalesOrderDetail.prototype, "quantity", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'decimal', precision: 12, scale: 3, nullable: true }),
+    __metadata("design:type", Object)
+], SalesOrderDetail.prototype, "quantity_ordered", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'decimal', precision: 12, scale: 3, default: 0 }),
     __metadata("design:type", Number)

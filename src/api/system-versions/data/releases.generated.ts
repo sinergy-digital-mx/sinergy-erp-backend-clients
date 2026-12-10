@@ -9,146 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.235:0.0.235-1796179747839",
-    "version": "0.0.235",
-    "buildId": "0.0.235-1796179747839",
-    "channel": "full",
-    "title": "Versión 0.0.235",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "La cola muestra el mismo número 1, 2, 3 del día en el planificador.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "El modal de actividad del lead tiene padding en el título, los campos y el botón.",
-        "module": "crm",
-        "moduleLabel": "CRM"
-      },
-      {
-        "scope": "frontend",
-        "message": "El modal de actualizar lead tiene padding y el grupo ocupa el ancho completo.",
-        "module": "crm",
-        "moduleLabel": "CRM"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el detalle del lead se puede crear un cliente nuevo o ligarlo a uno existente.",
-        "module": "crm",
-        "moduleLabel": "CRM"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el contrato el origen sale del lead: se busca en una lista y, si el lead no tiene cliente, se relaciona el del contrato.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      },
-      {
-        "scope": "frontend",
-        "message": "En la ficha del cliente, crédito, ruta y ventas piden permiso y Divino no los tiene; ahí se ve el resumen de contratos.",
-        "module": "customers",
-        "moduleLabel": "Clientes"
-      },
-      {
-        "scope": "frontend",
-        "message": "Las tarjetas del CRM quedan en el mismo panel que el resumen de clientes.",
-        "module": "crm",
-        "moduleLabel": "CRM"
-      },
-      {
-        "scope": "frontend",
-        "message": "Las tarjetas del listado de contratos quedan en el mismo panel que el resumen de clientes.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      },
-      {
-        "scope": "frontend",
-        "message": "La franja azul de filtros activos del listado queda más baja.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el detalle las tarjetas del contrato, pagos, enganche y HOA quedan en el mismo panel que el resumen de clientes.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      },
-      {
-        "scope": "frontend",
-        "message": "En empleados se quita el puesto y las iniciales, los días quedan en un panel y el reloj del horario es más chico.",
-        "module": "employees",
-        "moduleLabel": "Empleados"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el detalle del contrato la pantalla chica apila el resumen y muestra cada pago como ficha.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      },
-      {
-        "scope": "frontend",
-        "message": "En los listados la barra para mover la tabla a la derecha queda visible, sin bajar hasta el final.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "En la pestaña Editar del contrato el lote, los montos y lo fiscal quedan en paneles, con las mismas acciones.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      },
-      {
-        "scope": "frontend",
-        "message": "En la pestaña Pagos el calendario y los totales quedan en el mismo panel, sin quitar acciones.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      },
-      {
-        "scope": "frontend",
-        "message": "En la pestaña Enganche los abonos y los totales quedan en el mismo panel, sin quitar acciones.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      },
-      {
-        "scope": "frontend",
-        "message": "En la pestaña HOA el calendario y los totales quedan en el mismo panel, sin quitar acciones.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      }
-    ],
-    "releasedAt": "2026-12-02T02:49:07.839Z"
-  },
-  {
-    "releaseKey": "full:0.0.237:0.0.237-1796180758921",
-    "version": "0.0.237",
-    "buildId": "0.0.237-1796180758921",
-    "channel": "full",
-    "title": "Versión 0.0.237",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En Estado de cuenta la descarga del PDF y eliminar el contrato quedan en dos paneles.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      },
-      {
-        "scope": "frontend",
-        "message": "La lista principal muestra avance de pago, siguiente pago y estado en una sola tabla. El detalle no cambia.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      },
-      {
-        "scope": "frontend",
-        "message": "El detalle del contrato muestra la ruta, Imprimir, Exportar y el resumen plano de las fotos. Pagos, enganche y HOA dejan conteo y monto.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      }
-    ],
-    "releasedAt": "2026-12-02T03:05:58.921Z"
-  },
-  {
     "releaseKey": "full:0.0.239:0.0.239-1796181385891",
     "version": "0.0.239",
     "buildId": "0.0.239-1796181385891",
@@ -4255,5 +4115,49 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-10T19:54:30.894Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.344:0.0.344-1796934295921",
+    "version": "0.0.344",
+    "buildId": "0.0.344-1796934295921",
+    "channel": "frontend",
+    "title": "Versión 0.0.344",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Sobreventa: lo que no hay en inventario se separa en otra orden marcada Sobreventa y Compras recibe aviso con número en el menú y la lista para comprar.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "El total de la orden se ajusta al peso real que entregó el almacén (se cobra y factura lo entregado; se ve lo que pidió).",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-10T20:24:55.921Z"
+  },
+  {
+    "releaseKey": "backend:0.0.312:0.0.312-backend-1796934337563",
+    "version": "0.0.312",
+    "buildId": "0.0.312-backend-1796934337563",
+    "channel": "backend",
+    "title": "Versión 0.0.312",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en accesos y permisos"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      }
+    ],
+    "releasedAt": "2026-12-10T20:25:37.563Z"
   }
 ];

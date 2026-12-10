@@ -179,3 +179,12 @@ Edición (`PUT /api/tenant/sales-orders/:id`) mismo body, mismos campos de ubica
 - [ ] Servicio: descripción + producto + cantidad + IVA en el renglón y en **Nuevo servicio**
 - [ ] Al cambiar razón o sucursal, resetear productos
 - [ ] POS sin cambios
+
+## 2026-12-10 — Sobreventa y peso real
+
+- `POST /tenant/sales-orders` usa `createWithOversell`: con el submódulo `oversell` (no POS) reparte cada línea entre lo disponible en la sucursal (lotes `available_quantity`, UOM base) y lo que falta. Crea la OV normal y otra con `is_oversell = 1`, `oversell_parent_id`, sin apartar inventario. Responde la normal con `oversell_order { id, folio }`. Evento realtime `oversell:created`.
+- `GET /tenant/sales-orders/oversell/pending` → `{ count, data }` (sobreventas sin `oversell_resolved_at`, no canceladas). `POST /tenant/sales-orders/:id/oversell-resolve` (Compras ya compró; evento `oversell:resolved`).
+- `products-summary` incluye productos sin existencia cuando la sesión trae el submódulo `oversell`.
+- Peso real (Mesa de Control): `inv_s_sales_order_details.quantity_ordered` guarda lo pedido; `quantity` = entregado y se recalculan totales (sin bloquear por anticipo de crédito).
+- Migraciones `1799020000000-sales-order-detail-quantity-ordered`, `1799030000000-oversell-submodule`.
+

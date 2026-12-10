@@ -16,6 +16,7 @@ export declare class SalesOrderDetail {
     custom_description: string | null;
     notes: string | null;
     quantity: number;
+    quantity_ordered: number | null;
     quantity_base_uom: number;
     base_uom: UoMCatalog;
     base_uom_id: string;

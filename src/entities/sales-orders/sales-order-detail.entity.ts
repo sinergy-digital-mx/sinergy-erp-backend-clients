@@ -62,6 +62,13 @@ export class SalesOrderDetail {
   @Column({ type: 'decimal', precision: 12, scale: 3 })
   quantity: number;
 
+  /**
+   * Lo que pidió el cliente cuando el almacén entregó otro peso (5 kg → 4.88 kg).
+   * null = se entregó lo pedido. `quantity` queda con lo entregado, que es lo que se cobra y factura.
+   */
+  @Column({ type: 'decimal', precision: 12, scale: 3, nullable: true })
+  quantity_ordered: number | null;
+
   /** Quantity converted to base UOM for inventory deduction */
   @Column({ type: 'decimal', precision: 12, scale: 3, default: 0 })
   quantity_base_uom: number;

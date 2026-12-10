@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.312 · 10 dic
+
+- Órdenes de venta · Sobreventa: lo que no hay en inventario se separa en otra orden marcada Sobreventa y Compras recibe aviso con número en el menú y la lista para comprar.
+- Órdenes de venta · El total de la orden se ajusta al peso real que entregó el almacén (se cobra y factura lo entregado; se ve lo que pidió).
+
 #### Versión 0.0.311 · 10 dic
 
 - Inventario · Mesa de Control: el almacén captura el peso real de lo que va en kilos, y nuevo paso Verificar tarima que la deja lista o la regresa a frío/seco.

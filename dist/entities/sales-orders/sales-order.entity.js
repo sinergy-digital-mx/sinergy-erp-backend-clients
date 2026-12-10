@@ -47,6 +47,10 @@ let SalesOrder = class SalesOrder {
     walk_in_name;
     walk_in_phone;
     walk_in_rfc;
+    is_oversell;
+    oversell_parent_id;
+    oversell_resolved_at;
+    oversell_resolved_by;
     converted_from_quotation_id;
     advance_invoice_id;
     sale_scope;
@@ -213,6 +217,22 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 13, nullable: true }),
     __metadata("design:type", Object)
 ], SalesOrder.prototype, "walk_in_rfc", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'tinyint', default: 0 }),
+    __metadata("design:type", Boolean)
+], SalesOrder.prototype, "is_oversell", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], SalesOrder.prototype, "oversell_parent_id", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
+    __metadata("design:type", Object)
+], SalesOrder.prototype, "oversell_resolved_at", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], SalesOrder.prototype, "oversell_resolved_by", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
     __metadata("design:type", Object)

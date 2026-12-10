@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.PRODUCT_SIZES_SUBMODULE = exports.SPECIAL_ORDERS_SUBMODULE = void 0;
+exports.OVERSELL_SUBMODULE = exports.PRODUCT_SIZES_SUBMODULE = exports.SPECIAL_ORDERS_SUBMODULE = void 0;
 exports.loadEnabledSubmodules = loadEnabledSubmodules;
 exports.isSubmoduleEnabled = isSubmoduleEnabled;
 async function loadEnabledSubmodules(query, tenantId) {
@@ -22,4 +22,5 @@ async function isSubmoduleEnabled(query, tenantId, code) {
 }
 exports.SPECIAL_ORDERS_SUBMODULE = 'special_orders';
 exports.PRODUCT_SIZES_SUBMODULE = 'product_sizes';
+exports.OVERSELL_SUBMODULE = 'oversell';
 //# sourceMappingURL=tenant-submodule.util.js.map

@@ -7,6 +7,7 @@ import { ControlDeskPickTask } from '../../entities/control-desk/control-desk-pi
 import { ControlDeskPosition } from '../../entities/control-desk/control-desk-position.entity';
 import { UserWarehouseAssignment } from '../../entities/control-desk/user-warehouse-assignment.entity';
 import { SalesOrderFulfillmentService } from '../sales-orders/services/sales-order-fulfillment.service';
+import { ModuleRef } from '@nestjs/core';
 import { ControlDeskLifecycleService } from './control-desk-lifecycle.service';
 import { QueryControlDeskBoardDto } from './dto/query-control-desk-board.dto';
 import { AssignPositionDto } from './dto/assign-position.dto';
@@ -40,8 +41,9 @@ export declare class WarehouseControlService {
     private readonly realtime;
     private readonly shippings;
     private readonly planner;
+    private readonly moduleRef;
     private readonly logger;
-    constructor(soRepo: Repository<SalesOrder>, jobRepo: Repository<ControlDeskJob>, taskRepo: Repository<ControlDeskPickTask>, positionRepo: Repository<ControlDeskPosition>, assignmentRepo: Repository<UserWarehouseAssignment>, branchRepo: Repository<BillingBranch>, warehouseRepo: Repository<Warehouse>, fulfillmentService: SalesOrderFulfillmentService, lifecycle: ControlDeskLifecycleService, dataSource: DataSource, settingsService: ControlDeskSettingsService, realtime: RealtimeGateway, shippings: ShippingsService, planner: PlannerService);
+    constructor(soRepo: Repository<SalesOrder>, jobRepo: Repository<ControlDeskJob>, taskRepo: Repository<ControlDeskPickTask>, positionRepo: Repository<ControlDeskPosition>, assignmentRepo: Repository<UserWarehouseAssignment>, branchRepo: Repository<BillingBranch>, warehouseRepo: Repository<Warehouse>, fulfillmentService: SalesOrderFulfillmentService, lifecycle: ControlDeskLifecycleService, dataSource: DataSource, settingsService: ControlDeskSettingsService, realtime: RealtimeGateway, shippings: ShippingsService, planner: PlannerService, moduleRef: ModuleRef);
     getSettings(tenantId: string): Promise<ControlDeskSettings>;
     updateSettings(tenantId: string, dto: UpdateControlDeskSettingsDto): Promise<ControlDeskSettings>;
     listWarehouses(tenantId: string, billingBranchId?: string): Promise<{

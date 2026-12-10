@@ -19,6 +19,8 @@ import { ControlDeskPosition } from '../../entities/control-desk/control-desk-po
 import { UserWarehouseAssignment } from '../../entities/control-desk/user-warehouse-assignment.entity';
 import { CONTROL_DESK_TERMINAL_TASK_STATUSES } from '../../entities/control-desk/control-desk.constants';
 import { SalesOrderFulfillmentService } from '../sales-orders/services/sales-order-fulfillment.service';
+import { ModuleRef } from '@nestjs/core';
+import { SalesOrderService } from '../sales-orders/services/sales-order.service';
 import { ControlDeskLifecycleService } from './control-desk-lifecycle.service';
 import { PLANNER_ELIGIBLE_STATUSES, todayInTimeZone } from '../planner/planner-week.util';
 import { QueryControlDeskBoardDto } from './dto/query-control-desk-board.dto';
@@ -98,6 +100,8 @@ export class WarehouseControlService {
     private readonly realtime: RealtimeGateway,
     private readonly shippings: ShippingsService,
     private readonly planner: PlannerService,
+    // SalesOrdersModule importa este módulo: el servicio de OV se pide en tiempo de ejecución.
+    private readonly moduleRef: ModuleRef,
   ) {}
 
   // ── Proceso de Mesa de Control (configuración, almacenes, envíos) ──────────
@@ -614,6 +618,7 @@ export class WarehouseControlService {
       }
 
       let hasShort = false;
+      let weightAdjusted = false;
       for (const line of task.lines ?? []) {
         const requested = parseFloat(line.quantity_base_requested.toString());
         const picked = dto.lines?.length
@@ -676,6 +681,35 @@ export class WarehouseControlService {
             verify_issue: null,
           },
         );
+
+        // Peso real: la línea de la OV queda con lo entregado (se cobra y factura eso) y guarda lo pedido.
+        if (weighed) {
+          const detailQty = this.toQty(detail.quantity);
+          const detailBase = this.toQty(detail.quantity_base_uom);
+          const ordered = detail.quantity_ordered != null ? this.toQty(detail.quantity_ordered) : detailQty;
+          const ratio = detailBase > 0 && detailQty > 0 ? detailQty / detailBase : 1;
+          const delivered = parseFloat((picked * ratio).toFixed(3));
+          if (Math.abs(delivered - detailQty) > 0.0005) {
+            await qr.manager.update(
+              SalesOrderDetail,
+              { id: detail.id },
+              {
+                quantity: delivered,
+                quantity_base_uom: parseFloat(picked.toFixed(3)),
+                quantity_ordered: ordered,
+                updated_by: actor.userId,
+              },
+            );
+            weightAdjusted = true;
+          }
+        }
+      }
+
+      if (weightAdjusted) {
+        const salesOrders = this.moduleRef.get(SalesOrderService, { strict: false });
+        await salesOrders.recomputeTotals(qr, job.sales_order_id, tenantId, actor.userId, {
+          skipCreditCheck: true,
+        });
       }
 
       await qr.manager.update(

@@ -34,3 +34,5 @@ export async function isSubmoduleEnabled(query: QueryFn, tenantId: string, code:
 
 export const SPECIAL_ORDERS_SUBMODULE = 'special_orders';
 export const PRODUCT_SIZES_SUBMODULE = 'product_sizes';
+/** Sobreventa: vender más de lo que hay; lo que falta va en otra orden y Compras recibe el aviso. */
+export const OVERSELL_SUBMODULE = 'oversell';

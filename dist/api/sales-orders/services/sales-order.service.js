@@ -25,6 +25,8 @@ const sales_order_pos_stage_enum_1 = require("../../../entities/sales-orders/sal
 const sales_order_detail_entity_1 = require("../../../entities/sales-orders/sales-order-detail.entity");
 const product_entity_1 = require("../../../entities/products/product.entity");
 const product_item_kind_enum_1 = require("../../../entities/products/product-item-kind.enum");
+const tenant_submodule_util_1 = require("../../rbac/utils/tenant-submodule.util");
+const realtime_gateway_1 = require("../../realtime/realtime.gateway");
 const sales_order_batch_allocation_entity_1 = require("../../../entities/sales-orders/sales-order-batch-allocation.entity");
 const sales_order_payment_entity_1 = require("../../../entities/sales-orders/sales-order-payment.entity");
 const sales_order_payment_document_entity_1 = require("../../../entities/sales-orders/sales-order-payment-document.entity");
@@ -108,11 +110,12 @@ let SalesOrderService = class SalesOrderService {
     debtLedger;
     exchangeRateService;
     customerCreditService;
+    realtime;
     logger = new common_1.Logger(SalesOrderService_1.name);
     static DOC_TYPE_DOCUMENTO_ORIGINAL = 1;
     static DOC_TYPE_NAME_ENTREGA = 'ENTREGA';
     static DOC_TYPE_NAMES_ENTREGA = ['ENTREGA', 'RECIBO'];
-    constructor(soRepo, detailRepo, allocationRepo, folioService, fulfillmentService, dataSource, posShiftsService, productDiscountService, globalDiscountService, pdfService, documentsService, posReceiptService, s3Service, posCollectionRepo, paymentRepo, paymentDocumentRepo, userRepo, customerRepo, billingBranchRepo, warehouseRepo, electronicInvoiceService, advanceCfdi, controlDeskLifecycle, warehouseControlService, debtLedger, exchangeRateService, customerCreditService) {
+    constructor(soRepo, detailRepo, allocationRepo, folioService, fulfillmentService, dataSource, posShiftsService, productDiscountService, globalDiscountService, pdfService, documentsService, posReceiptService, s3Service, posCollectionRepo, paymentRepo, paymentDocumentRepo, userRepo, customerRepo, billingBranchRepo, warehouseRepo, electronicInvoiceService, advanceCfdi, controlDeskLifecycle, warehouseControlService, debtLedger, exchangeRateService, customerCreditService, realtime) {
         this.soRepo = soRepo;
         this.detailRepo = detailRepo;
         this.allocationRepo = allocationRepo;
@@ -140,6 +143,7 @@ let SalesOrderService = class SalesOrderService {
         this.debtLedger = debtLedger;
         this.exchangeRateService = exchangeRateService;
         this.customerCreditService = customerCreditService;
+        this.realtime = realtime;
     }
     async resolveDocumentCurrency(tenantId, dto, isPosSale) {
         if (isPosSale || (0, sales_order_currency_util_1.normalizeSalesOrderCurrency)(dto.currency) !== 'USD') {
@@ -275,6 +279,165 @@ let SalesOrderService = class SalesOrderService {
             globalDiscountAmount +
             ivaTotal +
             iepsTotal).toFixed(2));
+    }
+    async createWithOversell(dto, tenantId, userId) {
+        const isPosSale = dto.sales_order_type === 'POS';
+        const enabled = !isPosSale &&
+            (await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.dataSource.query(sql, params), tenantId, tenant_submodule_util_1.OVERSELL_SUBMODULE));
+        if (!enabled || !dto.line_items?.length) {
+            return this.create(dto, tenantId, userId);
+        }
+        await this.applyCreationDefaults(tenantId, dto, false);
+        const location = await this.resolveSalesOrderLocation(tenantId, dto, false, userId);
+        const split = await this.splitOversellLines(tenantId, dto, location);
+        if (!split.oversell.length) {
+            return this.create(dto, tenantId, userId);
+        }
+        let normal = null;
+        if (split.normal.length) {
+            normal = await this.create({ ...dto, line_items: split.normal }, tenantId, userId);
+        }
+        const oversellNote = normal
+            ? `Sobreventa de ${normal.folio}: productos sin inventario al crear la orden.`
+            : 'Sobreventa: productos sin inventario al crear la orden.';
+        let oversellOrder;
+        try {
+            oversellOrder = await this.create({
+                ...dto,
+                line_items: split.oversell,
+                notes: [oversellNote, dto.notes?.trim()].filter(Boolean).join('\n'),
+            }, tenantId, userId, { oversell: { parentId: normal?.id ?? null } });
+        }
+        catch (err) {
+            if (!normal)
+                throw err;
+            const reason = err instanceof Error ? err.message : '';
+            throw new common_1.BadRequestException(`Se creó ${normal.folio} con lo que hay en inventario, pero no la orden de sobreventa${reason ? `: ${reason}` : ''}. Créala aparte.`);
+        }
+        this.notifyOversell(tenantId, oversellOrder, split.oversellNames);
+        const main = normal ?? oversellOrder;
+        return Object.assign(main, {
+            oversell_order: normal ? { id: oversellOrder.id, folio: oversellOrder.folio } : null,
+        });
+    }
+    async splitOversellLines(tenantId, dto, location) {
+        const productIds = [...new Set(dto.line_items.map((item) => item.product_id))];
+        const products = await this.dataSource.query(`SELECT id, name, item_kind FROM products WHERE id IN (${productIds.map(() => '?').join(',')})`, productIds);
+        const productById = new Map(products.map((p) => [p.id, p]));
+        let warehouseIds;
+        if (location.warehouseId && dto.requires_selection_assembly) {
+            warehouseIds = [location.warehouseId];
+        }
+        else {
+            const rows = await this.dataSource.query('SELECT id FROM warehouses WHERE billing_branch_id = ? AND tenant_id = ?', [location.billingBranchId, tenantId]);
+            warehouseIds = rows.map((row) => row.id);
+        }
+        const remaining = new Map();
+        const normal = [];
+        const oversell = [];
+        const oversellNames = [];
+        for (const item of dto.line_items) {
+            const product = productById.get(item.product_id);
+            const isGoods = (product?.item_kind ?? product_item_kind_enum_1.ProductItemKind.Goods) === product_item_kind_enum_1.ProductItemKind.Goods;
+            const quantity = Number(item.quantity) || 0;
+            if (!isGoods || quantity <= 0) {
+                normal.push(item);
+                continue;
+            }
+            const [uom] = item.product_uom_id
+                ? await this.dataSource.query('SELECT factor, is_base FROM product_uoms WHERE id = ? AND product_id = ? LIMIT 1', [item.product_uom_id, item.product_id])
+                : [{ factor: 1, is_base: 1 }];
+            const factor = uom && !uom.is_base ? Number(uom.factor) || 1 : 1;
+            const [base] = await this.dataSource.query('SELECT uom_catalog_id FROM product_uoms WHERE product_id = ? AND is_base = 1 LIMIT 1', [item.product_id]);
+            const key = `${item.product_id}:${base?.uom_catalog_id ?? ''}`;
+            if (!remaining.has(key)) {
+                let available = 0;
+                if (warehouseIds.length && base) {
+                    const [row] = await this.dataSource.query(`SELECT COALESCE(SUM(available_quantity), 0) AS available FROM inv_s_batches
+              WHERE tenant_id = ? AND product_id = ? AND uom_id = ? AND available_quantity > 0
+                AND warehouse_id IN (${warehouseIds.map(() => '?').join(',')})`, [tenantId, item.product_id, base.uom_catalog_id, ...warehouseIds]);
+                    available = Number(row?.available ?? 0);
+                }
+                remaining.set(key, available);
+            }
+            const availableBase = remaining.get(key) ?? 0;
+            const neededBase = quantity * factor;
+            const takenBase = Math.min(availableBase, neededBase);
+            remaining.set(key, Math.max(availableBase - takenBase, 0));
+            const normalQty = Math.floor((takenBase / factor) * 1000 + 1e-6) / 1000;
+            const oversellQty = parseFloat((quantity - normalQty).toFixed(3));
+            if (normalQty > 0)
+                normal.push({ ...item, quantity: normalQty });
+            if (oversellQty > 0.0005) {
+                oversell.push({ ...item, quantity: oversellQty });
+                oversellNames.push(product?.name ?? 'Producto');
+            }
+        }
+        return { normal, oversell, oversellNames };
+    }
+    notifyOversell(tenantId, order, products) {
+        try {
+            this.realtime.emitToTenant(tenantId, 'oversell:created', {
+                id: order.id,
+                folio: order.folio,
+                products: [...new Set(products)].slice(0, 5),
+            });
+        }
+        catch (err) {
+            this.logger.warn(`No se pudo avisar la sobreventa ${order.folio}: ${err.message}`);
+        }
+    }
+    async pendingOversell(tenantId) {
+        const enabled = await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.dataSource.query(sql, params), tenantId, tenant_submodule_util_1.OVERSELL_SUBMODULE);
+        if (!enabled)
+            return { count: 0, data: [] };
+        const rows = await this.dataSource.query(`SELECT so.id, so.folio, so.created_at, so.expected_delivery_date, so.general_status,
+              parent.folio AS parent_folio,
+              COALESCE(NULLIF(c.company_name, ''), c.name) AS customer_name,
+              p.name AS product_name, p.sku AS product_sku, d.quantity, u.name AS uom_name
+         FROM inv_s_sales_orders so
+         JOIN inv_s_sales_order_details d ON d.sales_order_id = so.id
+         JOIN products p ON p.id = d.product_id
+         LEFT JOIN inv_s_sales_orders parent ON parent.id = so.oversell_parent_id
+         LEFT JOIN customers c ON c.id = so.customer_id
+         LEFT JOIN product_uoms pu ON pu.id = d.product_uom_id
+         LEFT JOIN uom_catalog u ON u.id = pu.uom_catalog_id
+        WHERE so.tenant_id = ? AND so.is_oversell = 1 AND so.oversell_resolved_at IS NULL
+          AND so.general_status <> 'Cancelada'
+        ORDER BY so.created_at DESC
+        LIMIT 500`, [tenantId]);
+        const orders = new Map();
+        for (const row of rows) {
+            const id = String(row.id);
+            if (!orders.has(id)) {
+                orders.set(id, {
+                    id,
+                    folio: row.folio,
+                    parent_folio: row.parent_folio ?? null,
+                    customer_name: row.customer_name ?? null,
+                    created_at: row.created_at,
+                    expected_delivery_date: row.expected_delivery_date ?? null,
+                    general_status: row.general_status,
+                    lines: [],
+                });
+            }
+            orders.get(id).lines.push({
+                product_name: row.product_name,
+                product_sku: row.product_sku,
+                quantity: Number(row.quantity) || 0,
+                uom_name: row.uom_name ?? null,
+            });
+        }
+        const data = [...orders.values()];
+        return { count: data.length, data };
+    }
+    async resolveOversell(id, tenantId, userId) {
+        const result = await this.soRepo.update({ id, tenant_id: tenantId, is_oversell: true }, { oversell_resolved_at: new Date(), oversell_resolved_by: userId });
+        if (!result.affected) {
+            throw new common_1.NotFoundException('Orden de sobreventa no encontrada');
+        }
+        this.realtime.emitToTenant(tenantId, 'oversell:resolved', { id });
+        return { ok: true };
     }
     async create(dto, tenantId, userId, options) {
         const isPosSale = dto.sales_order_type === 'POS';
@@ -456,8 +619,11 @@ let SalesOrderService = class SalesOrderService {
                 await qr.manager.save(sales_order_entity_1.SalesOrder, savedSO);
                 this.logger.log(`POS sales order ${folio} auto-fulfilled by user ${userId}`);
             }
-            else {
+            else if (!options?.oversell) {
                 await this.holdManualInventoryIfNeeded(qr, savedSO, savedDetails, userId);
+            }
+            if (options?.oversell) {
+                await qr.manager.update(sales_order_entity_1.SalesOrder, { id: savedSO.id }, { is_oversell: true, oversell_parent_id: options.oversell.parentId });
             }
             await qr.manager.update(sales_order_entity_1.SalesOrder, { id: savedSO.id }, {
                 customer_id: customerId,
@@ -2138,7 +2304,7 @@ let SalesOrderService = class SalesOrderService {
         line.iva_unit = qty > 0 ? lineIva / qty : 0;
         line.ieps_unit = qty > 0 ? lineIeps / qty : 0;
     }
-    async recomputeTotals(qr, salesOrderId, tenantId, userId) {
+    async recomputeTotals(qr, salesOrderId, tenantId, userId, options = {}) {
         const so = await qr.manager.findOne(sales_order_entity_1.SalesOrder, { where: { id: salesOrderId, tenant_id: tenantId } });
         if (!so) {
             throw new common_1.NotFoundException(`Sales order not found: ${salesOrderId}`);
@@ -2172,7 +2338,9 @@ let SalesOrderService = class SalesOrderService {
         so.iva_total = iva_total;
         so.ieps_total = ieps_total;
         so.total = this.computeOrderTotal(subtotal, discount_total, Number(so.global_discount_amount) || 0, iva_total, ieps_total);
-        await this.assertOrderAdvanceCredit(so, tenantId, previousTotal, Number(so.total || 0));
+        if (!options.skipCreditCheck) {
+            await this.assertOrderAdvanceCredit(so, tenantId, previousTotal, Number(so.total || 0));
+        }
         await qr.manager.update(sales_order_entity_1.SalesOrder, { id: salesOrderId }, {
             subtotal: so.subtotal,
             discount_total: so.discount_total,
@@ -2658,6 +2826,7 @@ exports.SalesOrderService = SalesOrderService = SalesOrderService_1 = __decorate
         warehouse_control_service_1.WarehouseControlService,
         customer_debt_ledger_service_1.CustomerDebtLedgerService,
         exchange_rate_service_1.ExchangeRateService,
-        customer_credit_service_1.CustomerCreditService])
+        customer_credit_service_1.CustomerCreditService,
+        realtime_gateway_1.RealtimeGateway])
 ], SalesOrderService);
 //# sourceMappingURL=sales-order.service.js.map

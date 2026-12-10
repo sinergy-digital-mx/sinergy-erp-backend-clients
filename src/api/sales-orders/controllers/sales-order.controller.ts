@@ -117,7 +117,20 @@ export class SalesOrderController {
     if (dto.sales_order_type === 'POS') {
       assertPosPriceDiscountAllowed(req.user, dto.line_items);
     }
-    return this.salesOrderService.create(dto, req.user.tenant_id, req.user.id);
+    // Con Sobreventa, lo que no hay en inventario se separa en otra orden.
+    return this.salesOrderService.createWithOversell(dto, req.user.tenant_id, req.user.id);
+  }
+
+  @Get('oversell/pending')
+  @ApiOperation({ summary: 'Sobreventa: órdenes pendientes de comprar (aviso de Compras)' })
+  async pendingOversell(@Req() req: any) {
+    return this.salesOrderService.pendingOversell(req.user.tenant_id);
+  }
+
+  @Post(':id/oversell-resolve')
+  @ApiOperation({ summary: 'Sobreventa: Compras ya compró la mercancía' })
+  async resolveOversell(@Param('id') id: string, @Req() req: any) {
+    return this.salesOrderService.resolveOversell(id, req.user.tenant_id, req.user.id);
   }
 
   @Post(':id/clone')
@@ -741,7 +754,13 @@ export class SalesOrderController {
     @Query() query: QuerySalesOrderProductsSummaryDto,
     @Req() req: any,
   ) {
-    return this.productsPicker.getSummary(req.user.tenant_id, query);
+    // Con Sobreventa también salen productos sin existencia (se venden y Compras los consigue).
+    const oversell = Array.isArray(req.user?.features) && req.user.features.includes('oversell');
+    return this.productsPicker.getSummary(
+      req.user.tenant_id,
+      query,
+      oversell ? { includeOutOfStock: true } : undefined,
+    );
   }
 
   @Get('invoice-email-template')

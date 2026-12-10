@@ -1,10 +1,11 @@
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, QueryRunner, Repository } from 'typeorm';
 import { SalesOrder } from '../../../entities/sales-orders/sales-order.entity';
 import { SalesOrderSaleScope } from '../../../entities/sales-orders/sales-order-sale-scope.enum';
 import { SalesOrderPosStage } from '../../../entities/sales-orders/sales-order-pos-stage.enum';
 import { SalesOrderDetail } from '../../../entities/sales-orders/sales-order-detail.entity';
 import { Product } from '../../../entities/products/product.entity';
 import { ProductItemKind } from '../../../entities/products/product-item-kind.enum';
+import { RealtimeGateway } from '../../realtime/realtime.gateway';
 import { SalesOrderBatchAllocation } from '../../../entities/sales-orders/sales-order-batch-allocation.entity';
 import { SalesOrderPayment } from '../../../entities/sales-orders/sales-order-payment.entity';
 import { SalesOrderPaymentDocument } from '../../../entities/sales-orders/sales-order-payment-document.entity';
@@ -69,11 +70,12 @@ export declare class SalesOrderService {
     private readonly debtLedger;
     private readonly exchangeRateService;
     private readonly customerCreditService;
+    private readonly realtime;
     private readonly logger;
     private static readonly DOC_TYPE_DOCUMENTO_ORIGINAL;
     private static readonly DOC_TYPE_NAME_ENTREGA;
     private static readonly DOC_TYPE_NAMES_ENTREGA;
-    constructor(soRepo: Repository<SalesOrder>, detailRepo: Repository<SalesOrderDetail>, allocationRepo: Repository<SalesOrderBatchAllocation>, folioService: SalesOrderFolioService, fulfillmentService: SalesOrderFulfillmentService, dataSource: DataSource, posShiftsService: PosShiftsService, productDiscountService: ProductDiscountService, globalDiscountService: GlobalDiscountService, pdfService: SalesOrderPdfService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, s3Service: S3Service, posCollectionRepo: Repository<PosSaleCollection>, paymentRepo: Repository<SalesOrderPayment>, paymentDocumentRepo: Repository<SalesOrderPaymentDocument>, userRepo: Repository<User>, customerRepo: Repository<Customer>, billingBranchRepo: Repository<BillingBranch>, warehouseRepo: Repository<Warehouse>, electronicInvoiceService: ElectronicInvoiceService, advanceCfdi: AdvanceCfdiService, controlDeskLifecycle: ControlDeskLifecycleService, warehouseControlService: WarehouseControlService, debtLedger: CustomerDebtLedgerService, exchangeRateService: ExchangeRateService, customerCreditService: CustomerCreditService);
+    constructor(soRepo: Repository<SalesOrder>, detailRepo: Repository<SalesOrderDetail>, allocationRepo: Repository<SalesOrderBatchAllocation>, folioService: SalesOrderFolioService, fulfillmentService: SalesOrderFulfillmentService, dataSource: DataSource, posShiftsService: PosShiftsService, productDiscountService: ProductDiscountService, globalDiscountService: GlobalDiscountService, pdfService: SalesOrderPdfService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, s3Service: S3Service, posCollectionRepo: Repository<PosSaleCollection>, paymentRepo: Repository<SalesOrderPayment>, paymentDocumentRepo: Repository<SalesOrderPaymentDocument>, userRepo: Repository<User>, customerRepo: Repository<Customer>, billingBranchRepo: Repository<BillingBranch>, warehouseRepo: Repository<Warehouse>, electronicInvoiceService: ElectronicInvoiceService, advanceCfdi: AdvanceCfdiService, controlDeskLifecycle: ControlDeskLifecycleService, warehouseControlService: WarehouseControlService, debtLedger: CustomerDebtLedgerService, exchangeRateService: ExchangeRateService, customerCreditService: CustomerCreditService, realtime: RealtimeGateway);
     private resolveDocumentCurrency;
     private resolveWalkInTicketFields;
     private deleteDocumentsByType;
@@ -86,11 +88,29 @@ export declare class SalesOrderService {
     private resolveLineDiscountAmounts;
     private resolveGlobalDiscountAmounts;
     private computeOrderTotal;
+    createWithOversell(dto: CreateSalesOrderDto, tenantId: string, userId: string): Promise<SalesOrder & {
+        oversell_order?: {
+            id: string;
+            folio: string;
+        } | null;
+    }>;
+    private splitOversellLines;
+    private notifyOversell;
+    pendingOversell(tenantId: string): Promise<{
+        count: number;
+        data: any[];
+    }>;
+    resolveOversell(id: string, tenantId: string, userId: string): Promise<{
+        ok: boolean;
+    }>;
     create(dto: CreateSalesOrderDto, tenantId: string, userId: string, options?: {
         fromQuotation?: boolean;
         quotedGlobalDiscountAmount?: number;
         allowAssignedSellerWithoutPosCode?: boolean;
         holdAvailable?: boolean;
+        oversell?: {
+            parentId: string | null;
+        };
     }): Promise<SalesOrder>;
     replacePosCart(orderId: string, dto: {
         line_items: CreateSalesOrderLineItemDto[];
@@ -173,6 +193,10 @@ export declare class SalesOrderService {
             walk_in_name: string | null;
             walk_in_phone: string | null;
             walk_in_rfc: string | null;
+            is_oversell: boolean;
+            oversell_parent_id: string | null;
+            oversell_resolved_at: Date | null;
+            oversell_resolved_by: string | null;
             converted_from_quotation_id: string | null;
             advance_invoice_id: string | null;
             sale_scope: SalesOrderSaleScope;
@@ -265,6 +289,10 @@ export declare class SalesOrderService {
             walk_in_name: string | null;
             walk_in_phone: string | null;
             walk_in_rfc: string | null;
+            is_oversell: boolean;
+            oversell_parent_id: string | null;
+            oversell_resolved_at: Date | null;
+            oversell_resolved_by: string | null;
             converted_from_quotation_id: string | null;
             advance_invoice_id: string | null;
             sale_scope: SalesOrderSaleScope;
@@ -676,6 +704,10 @@ export declare class SalesOrderService {
             walk_in_name: string | null;
             walk_in_phone: string | null;
             walk_in_rfc: string | null;
+            is_oversell: boolean;
+            oversell_parent_id: string | null;
+            oversell_resolved_at: Date | null;
+            oversell_resolved_by: string | null;
             converted_from_quotation_id: string | null;
             advance_invoice_id: string | null;
             sale_scope: SalesOrderSaleScope;
@@ -735,6 +767,7 @@ export declare class SalesOrderService {
                 custom_description: string | null;
                 notes: string | null;
                 quantity: number;
+                quantity_ordered: number | null;
                 quantity_base_uom: number;
                 base_uom: import("../../../entities/uom-catalog/uom-catalog.entity").UoMCatalog;
                 base_uom_id: string;
@@ -777,6 +810,10 @@ export declare class SalesOrderService {
             walk_in_name: string | null;
             walk_in_phone: string | null;
             walk_in_rfc: string | null;
+            is_oversell: boolean;
+            oversell_parent_id: string | null;
+            oversell_resolved_at: Date | null;
+            oversell_resolved_by: string | null;
             converted_from_quotation_id: string | null;
             advance_invoice_id: string | null;
             sale_scope: SalesOrderSaleScope;
@@ -1085,7 +1122,9 @@ export declare class SalesOrderService {
     private lineAllocationChanged;
     private assertLineItemsEditable;
     private applyPersistedLineTaxes;
-    private recomputeTotals;
+    recomputeTotals(qr: QueryRunner, salesOrderId: string, tenantId: string, userId: string, options?: {
+        skipCreditCheck?: boolean;
+    }): Promise<void>;
     private assertOrderAdvanceCredit;
     private resolveSalesOrderCustomerId;
     regenerateDocumentoOriginal(id: string, tenantId: string, userId: string, language: DocumentLanguage, keepPrevious?: boolean): Promise<{

@@ -29,6 +29,8 @@ const control_desk_position_entity_1 = require("../../entities/control-desk/cont
 const user_warehouse_assignment_entity_1 = require("../../entities/control-desk/user-warehouse-assignment.entity");
 const control_desk_constants_1 = require("../../entities/control-desk/control-desk.constants");
 const sales_order_fulfillment_service_1 = require("../sales-orders/services/sales-order-fulfillment.service");
+const core_1 = require("@nestjs/core");
+const sales_order_service_1 = require("../sales-orders/services/sales-order.service");
 const control_desk_lifecycle_service_1 = require("./control-desk-lifecycle.service");
 const planner_week_util_1 = require("../planner/planner-week.util");
 const control_desk_settings_service_1 = require("../realtime/control-desk-settings.service");
@@ -58,8 +60,9 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
     realtime;
     shippings;
     planner;
+    moduleRef;
     logger = new common_1.Logger(WarehouseControlService_1.name);
-    constructor(soRepo, jobRepo, taskRepo, positionRepo, assignmentRepo, branchRepo, warehouseRepo, fulfillmentService, lifecycle, dataSource, settingsService, realtime, shippings, planner) {
+    constructor(soRepo, jobRepo, taskRepo, positionRepo, assignmentRepo, branchRepo, warehouseRepo, fulfillmentService, lifecycle, dataSource, settingsService, realtime, shippings, planner, moduleRef) {
         this.soRepo = soRepo;
         this.jobRepo = jobRepo;
         this.taskRepo = taskRepo;
@@ -74,6 +77,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
         this.realtime = realtime;
         this.shippings = shippings;
         this.planner = planner;
+        this.moduleRef = moduleRef;
     }
     getSettings(tenantId) {
         return this.settingsService.get(tenantId);
@@ -455,6 +459,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                 }
             }
             let hasShort = false;
+            let weightAdjusted = false;
             for (const line of task.lines ?? []) {
                 const requested = parseFloat(line.quantity_base_requested.toString());
                 const picked = dto.lines?.length
@@ -494,6 +499,28 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                     quantity_base_picked: parseFloat(picked.toFixed(3)),
                     status: short ? 'short' : 'picked',
                     verify_issue: null,
+                });
+                if (weighed) {
+                    const detailQty = this.toQty(detail.quantity);
+                    const detailBase = this.toQty(detail.quantity_base_uom);
+                    const ordered = detail.quantity_ordered != null ? this.toQty(detail.quantity_ordered) : detailQty;
+                    const ratio = detailBase > 0 && detailQty > 0 ? detailQty / detailBase : 1;
+                    const delivered = parseFloat((picked * ratio).toFixed(3));
+                    if (Math.abs(delivered - detailQty) > 0.0005) {
+                        await qr.manager.update(sales_order_detail_entity_1.SalesOrderDetail, { id: detail.id }, {
+                            quantity: delivered,
+                            quantity_base_uom: parseFloat(picked.toFixed(3)),
+                            quantity_ordered: ordered,
+                            updated_by: actor.userId,
+                        });
+                        weightAdjusted = true;
+                    }
+                }
+            }
+            if (weightAdjusted) {
+                const salesOrders = this.moduleRef.get(sales_order_service_1.SalesOrderService, { strict: false });
+                await salesOrders.recomputeTotals(qr, job.sales_order_id, tenantId, actor.userId, {
+                    skipCreditCheck: true,
                 });
             }
             await qr.manager.update(control_desk_pick_task_entity_1.ControlDeskPickTask, { id: task.id }, {
@@ -1498,6 +1525,7 @@ exports.WarehouseControlService = WarehouseControlService = WarehouseControlServ
         control_desk_settings_service_1.ControlDeskSettingsService,
         realtime_gateway_1.RealtimeGateway,
         shippings_service_1.ShippingsService,
-        planner_service_1.PlannerService])
+        planner_service_1.PlannerService,
+        core_1.ModuleRef])
 ], WarehouseControlService);
 //# sourceMappingURL=warehouse-control.service.js.map

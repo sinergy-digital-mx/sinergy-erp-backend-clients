@@ -47,7 +47,19 @@ export declare class SalesOrderController {
     updateCreationSettings(dto: UpdateSalesOrderCreationSettingsDto, req: any): Promise<{
         fields: import("../utils/sales-order-creation-settings.util").SalesOrderCreationFields;
     }>;
-    create(dto: CreateSalesOrderDto, req: any): Promise<import("../../../entities/sales-orders").SalesOrder>;
+    create(dto: CreateSalesOrderDto, req: any): Promise<import("../../../entities/sales-orders").SalesOrder & {
+        oversell_order?: {
+            id: string;
+            folio: string;
+        } | null;
+    }>;
+    pendingOversell(req: any): Promise<{
+        count: number;
+        data: any[];
+    }>;
+    resolveOversell(id: string, req: any): Promise<{
+        ok: boolean;
+    }>;
     clone(id: string, dto: CloneSalesOrderDto, req: any): Promise<import("../../../entities/sales-orders").SalesOrder>;
     replace(id: string, dto: CreateSalesOrderDto, req: any): Promise<import("../../../entities/sales-orders").SalesOrder>;
     addLineItem(id: string, dto: CreateSalesOrderLineItemDto, req: any): Promise<{
@@ -408,6 +420,10 @@ export declare class SalesOrderController {
                 walk_in_name: string | null;
                 walk_in_phone: string | null;
                 walk_in_rfc: string | null;
+                is_oversell: boolean;
+                oversell_parent_id: string | null;
+                oversell_resolved_at: Date | null;
+                oversell_resolved_by: string | null;
                 converted_from_quotation_id: string | null;
                 advance_invoice_id: string | null;
                 sale_scope: import("../../../entities/sales-orders").SalesOrderSaleScope;
@@ -937,6 +953,10 @@ export declare class SalesOrderController {
                 walk_in_name: string | null;
                 walk_in_phone: string | null;
                 walk_in_rfc: string | null;
+                is_oversell: boolean;
+                oversell_parent_id: string | null;
+                oversell_resolved_at: Date | null;
+                oversell_resolved_by: string | null;
                 converted_from_quotation_id: string | null;
                 advance_invoice_id: string | null;
                 sale_scope: import("../../../entities/sales-orders").SalesOrderSaleScope;
@@ -1466,6 +1486,10 @@ export declare class SalesOrderController {
                 walk_in_name: string | null;
                 walk_in_phone: string | null;
                 walk_in_rfc: string | null;
+                is_oversell: boolean;
+                oversell_parent_id: string | null;
+                oversell_resolved_at: Date | null;
+                oversell_resolved_by: string | null;
                 converted_from_quotation_id: string | null;
                 advance_invoice_id: string | null;
                 sale_scope: import("../../../entities/sales-orders").SalesOrderSaleScope;
@@ -1997,6 +2021,10 @@ export declare class SalesOrderController {
                 walk_in_name: string | null;
                 walk_in_phone: string | null;
                 walk_in_rfc: string | null;
+                is_oversell: boolean;
+                oversell_parent_id: string | null;
+                oversell_resolved_at: Date | null;
+                oversell_resolved_by: string | null;
                 converted_from_quotation_id: string | null;
                 advance_invoice_id: string | null;
                 sale_scope: import("../../../entities/sales-orders").SalesOrderSaleScope;
@@ -2526,6 +2554,10 @@ export declare class SalesOrderController {
                 walk_in_name: string | null;
                 walk_in_phone: string | null;
                 walk_in_rfc: string | null;
+                is_oversell: boolean;
+                oversell_parent_id: string | null;
+                oversell_resolved_at: Date | null;
+                oversell_resolved_by: string | null;
                 converted_from_quotation_id: string | null;
                 advance_invoice_id: string | null;
                 sale_scope: import("../../../entities/sales-orders").SalesOrderSaleScope;
@@ -3010,6 +3042,10 @@ export declare class SalesOrderController {
             walk_in_name: string | null;
             walk_in_phone: string | null;
             walk_in_rfc: string | null;
+            is_oversell: boolean;
+            oversell_parent_id: string | null;
+            oversell_resolved_at: Date | null;
+            oversell_resolved_by: string | null;
             converted_from_quotation_id: string | null;
             advance_invoice_id: string | null;
             sale_scope: import("../../../entities/sales-orders").SalesOrderSaleScope;
@@ -3102,6 +3138,10 @@ export declare class SalesOrderController {
             walk_in_name: string | null;
             walk_in_phone: string | null;
             walk_in_rfc: string | null;
+            is_oversell: boolean;
+            oversell_parent_id: string | null;
+            oversell_resolved_at: Date | null;
+            oversell_resolved_by: string | null;
             converted_from_quotation_id: string | null;
             advance_invoice_id: string | null;
             sale_scope: import("../../../entities/sales-orders").SalesOrderSaleScope;
@@ -3625,6 +3665,10 @@ export declare class SalesOrderController {
                 walk_in_name: string | null;
                 walk_in_phone: string | null;
                 walk_in_rfc: string | null;
+                is_oversell: boolean;
+                oversell_parent_id: string | null;
+                oversell_resolved_at: Date | null;
+                oversell_resolved_by: string | null;
                 converted_from_quotation_id: string | null;
                 advance_invoice_id: string | null;
                 sale_scope: import("../../../entities/sales-orders").SalesOrderSaleScope;

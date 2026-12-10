@@ -49,6 +49,7 @@ export declare function mapLineItemWithDiscount(item: SalesOrderDetail): {
     custom_description: string | null;
     notes: string | null;
     quantity: number;
+    quantity_ordered: number | null;
     quantity_base_uom: number;
     base_uom: import("../../../entities/uom-catalog/uom-catalog.entity").UoMCatalog;
     base_uom_id: string;
