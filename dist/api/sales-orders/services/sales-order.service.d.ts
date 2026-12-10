@@ -88,19 +88,18 @@ export declare class SalesOrderService {
     private resolveLineDiscountAmounts;
     private resolveGlobalDiscountAmounts;
     private computeOrderTotal;
-    createWithOversell(dto: CreateSalesOrderDto, tenantId: string, userId: string): Promise<SalesOrder & {
-        oversell_order?: {
+    createWithSpecialOrders(dto: CreateSalesOrderDto, tenantId: string, userId: string): Promise<SalesOrder & {
+        special_order?: {
             id: string;
             folio: string;
         } | null;
     }>;
-    private splitOversellLines;
-    private notifyOversell;
-    pendingOversell(tenantId: string): Promise<{
+    private notifySpecialOrderSale;
+    pendingSpecialOrderSales(tenantId: string): Promise<{
         count: number;
         data: any[];
     }>;
-    resolveOversell(id: string, tenantId: string, userId: string): Promise<{
+    markSpecialOrderPurchased(id: string, tenantId: string, userId: string): Promise<{
         ok: boolean;
     }>;
     create(dto: CreateSalesOrderDto, tenantId: string, userId: string, options?: {
@@ -108,7 +107,7 @@ export declare class SalesOrderService {
         quotedGlobalDiscountAmount?: number;
         allowAssignedSellerWithoutPosCode?: boolean;
         holdAvailable?: boolean;
-        oversell?: {
+        specialOrder?: {
             parentId: string | null;
         };
     }): Promise<SalesOrder>;
@@ -193,10 +192,10 @@ export declare class SalesOrderService {
             walk_in_name: string | null;
             walk_in_phone: string | null;
             walk_in_rfc: string | null;
-            is_oversell: boolean;
-            oversell_parent_id: string | null;
-            oversell_resolved_at: Date | null;
-            oversell_resolved_by: string | null;
+            is_special_order: boolean;
+            special_order_parent_id: string | null;
+            special_order_purchased_at: Date | null;
+            special_order_purchased_by: string | null;
             converted_from_quotation_id: string | null;
             advance_invoice_id: string | null;
             sale_scope: SalesOrderSaleScope;
@@ -289,10 +288,10 @@ export declare class SalesOrderService {
             walk_in_name: string | null;
             walk_in_phone: string | null;
             walk_in_rfc: string | null;
-            is_oversell: boolean;
-            oversell_parent_id: string | null;
-            oversell_resolved_at: Date | null;
-            oversell_resolved_by: string | null;
+            is_special_order: boolean;
+            special_order_parent_id: string | null;
+            special_order_purchased_at: Date | null;
+            special_order_purchased_by: string | null;
             converted_from_quotation_id: string | null;
             advance_invoice_id: string | null;
             sale_scope: SalesOrderSaleScope;
@@ -704,10 +703,10 @@ export declare class SalesOrderService {
             walk_in_name: string | null;
             walk_in_phone: string | null;
             walk_in_rfc: string | null;
-            is_oversell: boolean;
-            oversell_parent_id: string | null;
-            oversell_resolved_at: Date | null;
-            oversell_resolved_by: string | null;
+            is_special_order: boolean;
+            special_order_parent_id: string | null;
+            special_order_purchased_at: Date | null;
+            special_order_purchased_by: string | null;
             converted_from_quotation_id: string | null;
             advance_invoice_id: string | null;
             sale_scope: SalesOrderSaleScope;
@@ -810,10 +809,10 @@ export declare class SalesOrderService {
             walk_in_name: string | null;
             walk_in_phone: string | null;
             walk_in_rfc: string | null;
-            is_oversell: boolean;
-            oversell_parent_id: string | null;
-            oversell_resolved_at: Date | null;
-            oversell_resolved_by: string | null;
+            is_special_order: boolean;
+            special_order_parent_id: string | null;
+            special_order_purchased_at: Date | null;
+            special_order_purchased_by: string | null;
             converted_from_quotation_id: string | null;
             advance_invoice_id: string | null;
             sale_scope: SalesOrderSaleScope;

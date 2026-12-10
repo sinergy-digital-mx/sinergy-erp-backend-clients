@@ -5774,6 +5774,36 @@
       "version": "0.0.313",
       "shippedAt": "2026-12-10T12:52:58-08:00",
       "module": "purchase-orders"
+    },
+    {
+      "id": "20261210-133536",
+      "at": "2026-12-10T13:35:36-08:00",
+      "scope": "both",
+      "message": "Corrección: se quitó Sobreventa. Los productos Sobre pedido se separan en otra orden marcada Sobre pedido y Compras las ve en el botón Sobre pedido.",
+      "status": "shipped",
+      "version": "0.0.314",
+      "shippedAt": "2026-12-10T13:36:59-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261210-133536-2",
+      "at": "2026-12-10T13:35:36-08:00",
+      "scope": "frontend",
+      "message": "Recibo de compra ordenado en una fila por producto; en iPad la lista de productos se cierra al elegir y Ver producto abre en otra pestaña.",
+      "status": "shipped",
+      "version": "0.0.314",
+      "shippedAt": "2026-12-10T13:36:59-08:00",
+      "module": "purchase-orders"
+    },
+    {
+      "id": "20261210-133649",
+      "at": "2026-12-10T13:36:49-08:00",
+      "scope": "frontend",
+      "message": "Crear orden de compra: la nota de cada producto se abre con el botón + Nota, igual que en orden de venta.",
+      "status": "shipped",
+      "version": "0.0.314",
+      "shippedAt": "2026-12-10T13:36:59-08:00",
+      "module": "purchase-orders"
     }
   ]
 }

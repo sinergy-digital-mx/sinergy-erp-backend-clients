@@ -280,115 +280,65 @@ let SalesOrderService = class SalesOrderService {
             ivaTotal +
             iepsTotal).toFixed(2));
     }
-    async createWithOversell(dto, tenantId, userId) {
+    async createWithSpecialOrders(dto, tenantId, userId) {
         const isPosSale = dto.sales_order_type === 'POS';
         const enabled = !isPosSale &&
-            (await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.dataSource.query(sql, params), tenantId, tenant_submodule_util_1.OVERSELL_SUBMODULE));
-        if (!enabled || !dto.line_items?.length) {
+            !!dto.line_items?.length &&
+            (await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.dataSource.query(sql, params), tenantId, tenant_submodule_util_1.SPECIAL_ORDERS_SUBMODULE));
+        if (!enabled) {
             return this.create(dto, tenantId, userId);
         }
-        await this.applyCreationDefaults(tenantId, dto, false);
-        const location = await this.resolveSalesOrderLocation(tenantId, dto, false, userId);
-        const split = await this.splitOversellLines(tenantId, dto, location);
-        if (!split.oversell.length) {
+        const productIds = [...new Set(dto.line_items.map((item) => item.product_id))];
+        const flagged = await this.dataSource.query(`SELECT id, name FROM products
+        WHERE tenant_id = ? AND is_special_order = 1 AND id IN (${productIds.map(() => '?').join(',')})`, [tenantId, ...productIds]);
+        const specialIds = new Set(flagged.map((row) => row.id));
+        const special = dto.line_items.filter((item) => specialIds.has(item.product_id));
+        if (!special.length) {
             return this.create(dto, tenantId, userId);
         }
+        const regular = dto.line_items.filter((item) => !specialIds.has(item.product_id));
         let normal = null;
-        if (split.normal.length) {
-            normal = await this.create({ ...dto, line_items: split.normal }, tenantId, userId);
+        if (regular.length) {
+            normal = await this.create({ ...dto, line_items: regular }, tenantId, userId);
         }
-        const oversellNote = normal
-            ? `Sobreventa de ${normal.folio}: productos sin inventario al crear la orden.`
-            : 'Sobreventa: productos sin inventario al crear la orden.';
-        let oversellOrder;
+        const note = normal
+            ? `Sobre pedido de ${normal.folio}: productos que Compras consigue para este cliente.`
+            : 'Sobre pedido: productos que Compras consigue para este cliente.';
+        let specialOrder;
         try {
-            oversellOrder = await this.create({
+            specialOrder = await this.create({
                 ...dto,
-                line_items: split.oversell,
-                notes: [oversellNote, dto.notes?.trim()].filter(Boolean).join('\n'),
-            }, tenantId, userId, { oversell: { parentId: normal?.id ?? null } });
+                line_items: special,
+                notes: [note, dto.notes?.trim()].filter(Boolean).join('\n'),
+            }, tenantId, userId, { specialOrder: { parentId: normal?.id ?? null } });
         }
         catch (err) {
             if (!normal)
                 throw err;
             const reason = err instanceof Error ? err.message : '';
-            throw new common_1.BadRequestException(`Se creó ${normal.folio} con lo que hay en inventario, pero no la orden de sobreventa${reason ? `: ${reason}` : ''}. Créala aparte.`);
+            throw new common_1.BadRequestException(`Se creó ${normal.folio} con los productos normales, pero no la orden Sobre pedido${reason ? `: ${reason}` : ''}. Créala aparte.`);
         }
-        this.notifyOversell(tenantId, oversellOrder, split.oversellNames);
-        const main = normal ?? oversellOrder;
+        const names = [...new Set(flagged.map((row) => row.name))];
+        this.notifySpecialOrderSale(tenantId, specialOrder, names);
+        const main = normal ?? specialOrder;
         return Object.assign(main, {
-            oversell_order: normal ? { id: oversellOrder.id, folio: oversellOrder.folio } : null,
+            special_order: normal ? { id: specialOrder.id, folio: specialOrder.folio } : null,
         });
     }
-    async splitOversellLines(tenantId, dto, location) {
-        const productIds = [...new Set(dto.line_items.map((item) => item.product_id))];
-        const products = await this.dataSource.query(`SELECT id, name, item_kind FROM products WHERE id IN (${productIds.map(() => '?').join(',')})`, productIds);
-        const productById = new Map(products.map((p) => [p.id, p]));
-        let warehouseIds;
-        if (location.warehouseId && dto.requires_selection_assembly) {
-            warehouseIds = [location.warehouseId];
-        }
-        else {
-            const rows = await this.dataSource.query('SELECT id FROM warehouses WHERE billing_branch_id = ? AND tenant_id = ?', [location.billingBranchId, tenantId]);
-            warehouseIds = rows.map((row) => row.id);
-        }
-        const remaining = new Map();
-        const normal = [];
-        const oversell = [];
-        const oversellNames = [];
-        for (const item of dto.line_items) {
-            const product = productById.get(item.product_id);
-            const isGoods = (product?.item_kind ?? product_item_kind_enum_1.ProductItemKind.Goods) === product_item_kind_enum_1.ProductItemKind.Goods;
-            const quantity = Number(item.quantity) || 0;
-            if (!isGoods || quantity <= 0) {
-                normal.push(item);
-                continue;
-            }
-            const [uom] = item.product_uom_id
-                ? await this.dataSource.query('SELECT factor, is_base FROM product_uoms WHERE id = ? AND product_id = ? LIMIT 1', [item.product_uom_id, item.product_id])
-                : [{ factor: 1, is_base: 1 }];
-            const factor = uom && !uom.is_base ? Number(uom.factor) || 1 : 1;
-            const [base] = await this.dataSource.query('SELECT uom_catalog_id FROM product_uoms WHERE product_id = ? AND is_base = 1 LIMIT 1', [item.product_id]);
-            const key = `${item.product_id}:${base?.uom_catalog_id ?? ''}`;
-            if (!remaining.has(key)) {
-                let available = 0;
-                if (warehouseIds.length && base) {
-                    const [row] = await this.dataSource.query(`SELECT COALESCE(SUM(available_quantity), 0) AS available FROM inv_s_batches
-              WHERE tenant_id = ? AND product_id = ? AND uom_id = ? AND available_quantity > 0
-                AND warehouse_id IN (${warehouseIds.map(() => '?').join(',')})`, [tenantId, item.product_id, base.uom_catalog_id, ...warehouseIds]);
-                    available = Number(row?.available ?? 0);
-                }
-                remaining.set(key, available);
-            }
-            const availableBase = remaining.get(key) ?? 0;
-            const neededBase = quantity * factor;
-            const takenBase = Math.min(availableBase, neededBase);
-            remaining.set(key, Math.max(availableBase - takenBase, 0));
-            const normalQty = Math.floor((takenBase / factor) * 1000 + 1e-6) / 1000;
-            const oversellQty = parseFloat((quantity - normalQty).toFixed(3));
-            if (normalQty > 0)
-                normal.push({ ...item, quantity: normalQty });
-            if (oversellQty > 0.0005) {
-                oversell.push({ ...item, quantity: oversellQty });
-                oversellNames.push(product?.name ?? 'Producto');
-            }
-        }
-        return { normal, oversell, oversellNames };
-    }
-    notifyOversell(tenantId, order, products) {
+    notifySpecialOrderSale(tenantId, order, products) {
         try {
-            this.realtime.emitToTenant(tenantId, 'oversell:created', {
+            this.realtime.emitToTenant(tenantId, 'special-order:sold', {
                 id: order.id,
                 folio: order.folio,
-                products: [...new Set(products)].slice(0, 5),
+                products: products.slice(0, 5),
             });
         }
         catch (err) {
-            this.logger.warn(`No se pudo avisar la sobreventa ${order.folio}: ${err.message}`);
+            this.logger.warn(`No se pudo avisar la orden sobre pedido ${order.folio}: ${err.message}`);
         }
     }
-    async pendingOversell(tenantId) {
-        const enabled = await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.dataSource.query(sql, params), tenantId, tenant_submodule_util_1.OVERSELL_SUBMODULE);
+    async pendingSpecialOrderSales(tenantId) {
+        const enabled = await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.dataSource.query(sql, params), tenantId, tenant_submodule_util_1.SPECIAL_ORDERS_SUBMODULE);
         if (!enabled)
             return { count: 0, data: [] };
         const rows = await this.dataSource.query(`SELECT so.id, so.folio, so.created_at, so.expected_delivery_date, so.general_status,
@@ -398,11 +348,11 @@ let SalesOrderService = class SalesOrderService {
          FROM inv_s_sales_orders so
          JOIN inv_s_sales_order_details d ON d.sales_order_id = so.id
          JOIN products p ON p.id = d.product_id
-         LEFT JOIN inv_s_sales_orders parent ON parent.id = so.oversell_parent_id
+         LEFT JOIN inv_s_sales_orders parent ON parent.id = so.special_order_parent_id
          LEFT JOIN customers c ON c.id = so.customer_id
          LEFT JOIN product_uoms pu ON pu.id = d.product_uom_id
          LEFT JOIN uom_catalog u ON u.id = pu.uom_catalog_id
-        WHERE so.tenant_id = ? AND so.is_oversell = 1 AND so.oversell_resolved_at IS NULL
+        WHERE so.tenant_id = ? AND so.is_special_order = 1 AND so.special_order_purchased_at IS NULL
           AND so.general_status <> 'Cancelada'
         ORDER BY so.created_at DESC
         LIMIT 500`, [tenantId]);
@@ -431,12 +381,12 @@ let SalesOrderService = class SalesOrderService {
         const data = [...orders.values()];
         return { count: data.length, data };
     }
-    async resolveOversell(id, tenantId, userId) {
-        const result = await this.soRepo.update({ id, tenant_id: tenantId, is_oversell: true }, { oversell_resolved_at: new Date(), oversell_resolved_by: userId });
+    async markSpecialOrderPurchased(id, tenantId, userId) {
+        const result = await this.soRepo.update({ id, tenant_id: tenantId, is_special_order: true }, { special_order_purchased_at: new Date(), special_order_purchased_by: userId });
         if (!result.affected) {
-            throw new common_1.NotFoundException('Orden de sobreventa no encontrada');
+            throw new common_1.NotFoundException('Orden sobre pedido no encontrada');
         }
-        this.realtime.emitToTenant(tenantId, 'oversell:resolved', { id });
+        this.realtime.emitToTenant(tenantId, 'special-order:purchased', { id });
         return { ok: true };
     }
     async create(dto, tenantId, userId, options) {
@@ -619,11 +569,11 @@ let SalesOrderService = class SalesOrderService {
                 await qr.manager.save(sales_order_entity_1.SalesOrder, savedSO);
                 this.logger.log(`POS sales order ${folio} auto-fulfilled by user ${userId}`);
             }
-            else if (!options?.oversell) {
+            else if (!options?.specialOrder) {
                 await this.holdManualInventoryIfNeeded(qr, savedSO, savedDetails, userId);
             }
-            if (options?.oversell) {
-                await qr.manager.update(sales_order_entity_1.SalesOrder, { id: savedSO.id }, { is_oversell: true, oversell_parent_id: options.oversell.parentId });
+            if (options?.specialOrder) {
+                await qr.manager.update(sales_order_entity_1.SalesOrder, { id: savedSO.id }, { is_special_order: true, special_order_parent_id: options.specialOrder.parentId });
             }
             await qr.manager.update(sales_order_entity_1.SalesOrder, { id: savedSO.id }, {
                 customer_id: customerId,

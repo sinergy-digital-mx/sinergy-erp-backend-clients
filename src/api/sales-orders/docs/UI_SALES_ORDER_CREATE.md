@@ -180,6 +180,11 @@ Edición (`PUT /api/tenant/sales-orders/:id`) mismo body, mismos campos de ubica
 - [ ] Al cambiar razón o sucursal, resetear productos
 - [ ] POS sin cambios
 
+## 2026-12-10 — Sobre pedido en vez de Sobreventa
+
+- `createWithSpecialOrders`: con el submódulo `special_orders`, las líneas de productos `is_special_order` van en otra OV (`is_special_order`, `special_order_parent_id`). Evento `special-order:sold`.
+- `GET /tenant/sales-orders/special-orders/pending`, `POST /:id/special-order-purchased` (evento `special-order:purchased`). Se quitaron las rutas y el submódulo `oversell` (migración 1799040000000 renombra columnas).
+
 ## 2026-12-10 — Sobreventa y peso real
 
 - `POST /tenant/sales-orders` usa `createWithOversell`: con el submódulo `oversell` (no POS) reparte cada línea entre lo disponible en la sucursal (lotes `available_quantity`, UOM base) y lo que falta. Crea la OV normal y otra con `is_oversell = 1`, `oversell_parent_id`, sin apartar inventario. Responde la normal con `oversell_order { id, folio }`. Evento realtime `oversell:created`.

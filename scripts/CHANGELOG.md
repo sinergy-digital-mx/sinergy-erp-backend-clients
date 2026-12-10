@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.314 · 10 dic
+
+- Órdenes de venta · Corrección: se quitó Sobreventa. Los productos Sobre pedido se separan en otra orden marcada Sobre pedido y Compras las ve en el botón Sobre pedido.
+- Órdenes de compra · Recibo de compra ordenado en una fila por producto; en iPad la lista de productos se cierra al elegir y Ver producto abre en otra pestaña.
+- Órdenes de compra · Crear orden de compra: la nota de cada producto se abre con el botón + Nota, igual que en orden de venta.
+
 #### Versión 0.0.313 · 10 dic
 
 - Órdenes de compra · Recepción de compras: los productos que se pesan piden los kilos de la báscula y entran al inventario en kilos reales (10 cajas → 187.4 kg).

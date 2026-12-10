@@ -138,20 +138,20 @@ export class SalesOrder {
   @Column({ type: 'varchar', length: 13, nullable: true })
   walk_in_rfc: string | null;
 
-  /** Sobreventa: orden con lo que no había en inventario al crear (Compras debe conseguirlo). */
+  /** Sobre pedido: OV con los productos marcados Sobre pedido (Compras debe conseguirlos). */
   @Column({ type: 'tinyint', default: 0 })
-  is_oversell: boolean;
+  is_special_order: boolean;
 
-  /** OV normal que se creó junto con esta sobreventa (null si todo era sobreventa). */
+  /** OV normal que se creó junto con esta (null si todo era sobre pedido). */
   @Column({ type: 'varchar', length: 36, nullable: true })
-  oversell_parent_id: string | null;
+  special_order_parent_id: string | null;
 
-  /** Compras marcó que ya compró la mercancía de esta sobreventa. */
+  /** Compras marcó que ya compró la mercancía. */
   @Column({ type: 'timestamp', nullable: true })
-  oversell_resolved_at: Date | null;
+  special_order_purchased_at: Date | null;
 
   @Column({ type: 'varchar', length: 36, nullable: true })
-  oversell_resolved_by: string | null;
+  special_order_purchased_by: string | null;
 
   /** Cotización origen si esta OV se creó con POST /quotations/:id/convert. */
   @Column({ type: 'varchar', length: 36, nullable: true })

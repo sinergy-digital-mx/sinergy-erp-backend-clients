@@ -77,13 +77,13 @@ let SalesOrderController = class SalesOrderController {
         if (dto.sales_order_type === 'POS') {
             (0, pos_price_discount_util_1.assertPosPriceDiscountAllowed)(req.user, dto.line_items);
         }
-        return this.salesOrderService.createWithOversell(dto, req.user.tenant_id, req.user.id);
+        return this.salesOrderService.createWithSpecialOrders(dto, req.user.tenant_id, req.user.id);
     }
-    async pendingOversell(req) {
-        return this.salesOrderService.pendingOversell(req.user.tenant_id);
+    async pendingSpecialOrderSales(req) {
+        return this.salesOrderService.pendingSpecialOrderSales(req.user.tenant_id);
     }
-    async resolveOversell(id, req) {
-        return this.salesOrderService.resolveOversell(id, req.user.tenant_id, req.user.id);
+    async markSpecialOrderPurchased(id, req) {
+        return this.salesOrderService.markSpecialOrderPurchased(id, req.user.tenant_id, req.user.id);
     }
     async clone(id, dto, req) {
         return this.salesOrderService.cloneOrder(id, dto, req.user.tenant_id, req.user.id);
@@ -229,8 +229,8 @@ let SalesOrderController = class SalesOrderController {
         res.send(buffer);
     }
     async getProductsSummary(query, req) {
-        const oversell = Array.isArray(req.user?.features) && req.user.features.includes('oversell');
-        return this.productsPicker.getSummary(req.user.tenant_id, query, oversell ? { includeOutOfStock: true } : undefined);
+        const specialOrders = Array.isArray(req.user?.features) && req.user.features.includes('special_orders');
+        return this.productsPicker.getSummary(req.user.tenant_id, query, specialOrders ? { includeOutOfStock: true } : undefined);
     }
     async getInvoiceEmailTemplate(req) {
         return this.invoiceEmailService.getTemplate(req.user.tenant_id);
@@ -396,22 +396,22 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], SalesOrderController.prototype, "create", null);
 __decorate([
-    (0, common_1.Get)('oversell/pending'),
-    (0, swagger_1.ApiOperation)({ summary: 'Sobreventa: órdenes pendientes de comprar (aviso de Compras)' }),
+    (0, common_1.Get)('special-orders/pending'),
+    (0, swagger_1.ApiOperation)({ summary: 'Sobre pedido: OV pendientes de comprar (aviso de Compras)' }),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
-], SalesOrderController.prototype, "pendingOversell", null);
+], SalesOrderController.prototype, "pendingSpecialOrderSales", null);
 __decorate([
-    (0, common_1.Post)(':id/oversell-resolve'),
-    (0, swagger_1.ApiOperation)({ summary: 'Sobreventa: Compras ya compró la mercancía' }),
+    (0, common_1.Post)(':id/special-order-purchased'),
+    (0, swagger_1.ApiOperation)({ summary: 'Sobre pedido: Compras ya compró la mercancía' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
-], SalesOrderController.prototype, "resolveOversell", null);
+], SalesOrderController.prototype, "markSpecialOrderPurchased", null);
 __decorate([
     (0, common_1.Post)(':id/clone'),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),

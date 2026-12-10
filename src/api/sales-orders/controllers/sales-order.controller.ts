@@ -117,20 +117,20 @@ export class SalesOrderController {
     if (dto.sales_order_type === 'POS') {
       assertPosPriceDiscountAllowed(req.user, dto.line_items);
     }
-    // Con Sobreventa, lo que no hay en inventario se separa en otra orden.
-    return this.salesOrderService.createWithOversell(dto, req.user.tenant_id, req.user.id);
+    // Con Sobre pedido, los productos marcados así se separan en otra orden.
+    return this.salesOrderService.createWithSpecialOrders(dto, req.user.tenant_id, req.user.id);
   }
 
-  @Get('oversell/pending')
-  @ApiOperation({ summary: 'Sobreventa: órdenes pendientes de comprar (aviso de Compras)' })
-  async pendingOversell(@Req() req: any) {
-    return this.salesOrderService.pendingOversell(req.user.tenant_id);
+  @Get('special-orders/pending')
+  @ApiOperation({ summary: 'Sobre pedido: OV pendientes de comprar (aviso de Compras)' })
+  async pendingSpecialOrderSales(@Req() req: any) {
+    return this.salesOrderService.pendingSpecialOrderSales(req.user.tenant_id);
   }
 
-  @Post(':id/oversell-resolve')
-  @ApiOperation({ summary: 'Sobreventa: Compras ya compró la mercancía' })
-  async resolveOversell(@Param('id') id: string, @Req() req: any) {
-    return this.salesOrderService.resolveOversell(id, req.user.tenant_id, req.user.id);
+  @Post(':id/special-order-purchased')
+  @ApiOperation({ summary: 'Sobre pedido: Compras ya compró la mercancía' })
+  async markSpecialOrderPurchased(@Param('id') id: string, @Req() req: any) {
+    return this.salesOrderService.markSpecialOrderPurchased(id, req.user.tenant_id, req.user.id);
   }
 
   @Post(':id/clone')
@@ -754,12 +754,13 @@ export class SalesOrderController {
     @Query() query: QuerySalesOrderProductsSummaryDto,
     @Req() req: any,
   ) {
-    // Con Sobreventa también salen productos sin existencia (se venden y Compras los consigue).
-    const oversell = Array.isArray(req.user?.features) && req.user.features.includes('oversell');
+    // Con Sobre pedido también salen productos sin existencia: los Sobre pedido se venden sin stock
+    // (la pantalla solo deja agregar sin stock a los marcados Sobre pedido).
+    const specialOrders = Array.isArray(req.user?.features) && req.user.features.includes('special_orders');
     return this.productsPicker.getSummary(
       req.user.tenant_id,
       query,
-      oversell ? { includeOutOfStock: true } : undefined,
+      specialOrders ? { includeOutOfStock: true } : undefined,
     );
   }
 

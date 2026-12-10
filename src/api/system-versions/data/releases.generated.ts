@@ -9,48 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.241:0.0.241-1796183475184",
-    "version": "0.0.241",
-    "buildId": "0.0.241-1796183475184",
-    "channel": "full",
-    "title": "Versión 0.0.241",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En Editar, contrato, montos y fiscal llevan cabecera gris. El lote va en filas. Eliminar queda en contorno y la barra de acciones pegada al fondo.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      },
-      {
-        "scope": "frontend",
-        "message": "La lista de contratos va de lado a lado. La búsqueda, los stats y el paginador quedan más bajos, y la flecha de la fila en gris claro.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      },
-      {
-        "scope": "frontend",
-        "message": "En Pagos cada cuota marca su color. Inicio y fin quedan pegados arriba. Imprimir y Exportar se ocultan y el botón de arriba abre el estado de cuenta.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      }
-    ],
-    "releasedAt": "2026-12-02T03:51:15.184Z"
-  },
-  {
-    "releaseKey": "full:0.0.242:0.0.242-1796184780002",
-    "version": "0.0.242",
-    "buildId": "0.0.242-1796184780002",
-    "channel": "full",
-    "title": "Versión 0.0.242",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-02T04:13:00.002Z"
-  },
-  {
     "releaseKey": "frontend:0.0.243:0.0.243-1796196997788",
     "version": "0.0.243",
     "buildId": "0.0.243-1796196997788",
@@ -4145,5 +4103,45 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-10T20:52:32.186Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.346:0.0.346-1796938551029",
+    "version": "0.0.346",
+    "buildId": "0.0.346-1796938551029",
+    "channel": "frontend",
+    "title": "Versión 0.0.346",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Corrección: se quitó Sobreventa. Los productos Sobre pedido se separan en otra orden marcada Sobre pedido y Compras las ve en el botón Sobre pedido.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "Recibo de compra ordenado en una fila por producto; en iPad la lista de productos se cierra al elegir y Ver producto abre en otra pestaña.",
+        "module": "purchase-orders",
+        "moduleLabel": "Órdenes de compra"
+      }
+    ],
+    "releasedAt": "2026-12-10T21:35:51.029Z"
+  },
+  {
+    "releaseKey": "backend:0.0.314:0.0.314-backend-1796938593412",
+    "version": "0.0.314",
+    "buildId": "0.0.314-backend-1796938593412",
+    "channel": "backend",
+    "title": "Versión 0.0.314",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en accesos y permisos"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-10T21:36:33.412Z"
   }
 ];
