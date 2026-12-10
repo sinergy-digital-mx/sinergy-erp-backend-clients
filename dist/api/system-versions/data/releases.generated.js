@@ -3,92 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.243:0.0.243-1796196997788",
-        "version": "0.0.243",
-        "buildId": "0.0.243-1796196997788",
-        "channel": "frontend",
-        "title": "Versión 0.0.243",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Cambios en versiones"
-            },
-            {
-                "scope": "frontend",
-                "message": "Cambios en contratos"
-            },
-            {
-                "scope": "frontend",
-                "message": "Cambios en CRM"
-            },
-            {
-                "scope": "frontend",
-                "message": "Cambios en clientes"
-            },
-            {
-                "scope": "frontend",
-                "message": "Cambios en Divino"
-            },
-            {
-                "scope": "frontend",
-                "message": "Cambios en empleados"
-            },
-            {
-                "scope": "frontend",
-                "message": "Cambios en ventas"
-            },
-            {
-                "scope": "frontend",
-                "message": "Cambios en inmuebles"
-            },
-            {
-                "scope": "frontend",
-                "message": "Cambios en compras"
-            },
-            {
-                "scope": "frontend",
-                "message": "Cambios en cotizaciones"
-            },
-            {
-                "scope": "frontend",
-                "message": "Cambios en proveedores"
-            },
-            {
-                "scope": "frontend",
-                "message": "Cambios en configuración"
-            }
-        ],
-        "releasedAt": "2026-12-02T07:36:37.788Z"
-    },
-    {
-        "releaseKey": "backend:0.0.216:0.0.216-backend-1796197032624",
-        "version": "0.0.216",
-        "buildId": "0.0.216-backend-1796197032624",
-        "channel": "backend",
-        "title": "Versión 0.0.216",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En el detalle, el anticipo muestra el monto y los pasos en una línea vertical, no en cuatro cuadros.",
-                "module": "quotations",
-                "moduleLabel": "Cotizaciones"
-            },
-            {
-                "scope": "frontend",
-                "message": "En el detalle, los botones del lateral quedan pegados al fondo y el conteo de la pestaña activa va en azul.",
-                "module": "quotations",
-                "moduleLabel": "Cotizaciones"
-            },
-            {
-                "scope": "frontend",
-                "message": "En cotizaciones el vendedor se muestra sin el código.",
-                "module": "quotations",
-                "moduleLabel": "Cotizaciones"
-            }
-        ],
-        "releasedAt": "2026-12-02T07:37:12.624Z"
-    },
-    {
         "releaseKey": "frontend:0.0.244:0.0.244-1796231795091",
         "version": "0.0.244",
         "buildId": "0.0.244-1796231795091",
@@ -4137,6 +4051,34 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-10T21:36:33.412Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.347:0.0.347-1796938638813",
+        "version": "0.0.347",
+        "buildId": "0.0.347-1796938638813",
+        "channel": "frontend",
+        "title": "Versión 0.0.347",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Cambios en compras"
+            }
+        ],
+        "releasedAt": "2026-12-10T21:37:18.813Z"
+    },
+    {
+        "releaseKey": "backend:0.0.315:0.0.315-backend-1796938677437",
+        "version": "0.0.315",
+        "buildId": "0.0.315-backend-1796938677437",
+        "channel": "backend",
+        "title": "Versión 0.0.315",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-10T21:37:57.437Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
