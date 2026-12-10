@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.308 · 9 dic
+
+- POS Ventas · Báscula: Detectar automáticamente prueba más formas de pedir el peso (tipo CAS y otras) y muestra el avance.
+
 #### Versión 0.0.307 · 9 dic
 
 - POS Ventas · Báscula: botón Detectar automáticamente que prueba velocidades y tipos de lectura hasta recibir el peso.

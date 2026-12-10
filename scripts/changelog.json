@@ -5704,6 +5704,16 @@
       "version": "0.0.307",
       "shippedAt": "2026-12-09T16:36:17-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261209-164722",
+      "at": "2026-12-09T16:47:22-08:00",
+      "scope": "frontend",
+      "message": "Báscula: Detectar automáticamente prueba más formas de pedir el peso (tipo CAS y otras) y muestra el avance.",
+      "status": "shipped",
+      "version": "0.0.308",
+      "shippedAt": "2026-12-09T16:48:28-08:00",
+      "module": "pos"
     }
   ]
 }

@@ -3,44 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "full:0.0.227:0.0.227-1796088933021",
-        "version": "0.0.227",
-        "buildId": "0.0.227-1796088933021",
-        "channel": "full",
-        "title": "Versión 0.0.227",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En la tarjeta del viaje ya no sale el id; se ve cuántas entregas lleva y la ruta.",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            },
-            {
-                "scope": "frontend",
-                "message": "Al mover una orden a la semana siguiente se elige el día en el calendario de esa semana.",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            }
-        ],
-        "releasedAt": "2026-12-01T01:35:33.021Z"
-    },
-    {
-        "releaseKey": "full:0.0.228:0.0.228-1796102399063",
-        "version": "0.0.228",
-        "buildId": "0.0.228-1796102399063",
-        "channel": "full",
-        "title": "Versión 0.0.228",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En Mesa de Control la sucursal se elige sola, las tarimas ocupan el ancho y Seleccionadas abre la cola del día. La orden queda Creada, Creada PEPS, En selección, Lista para envío o En camión.",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            }
-        ],
-        "releasedAt": "2026-12-01T05:19:59.063Z"
-    },
-    {
         "releaseKey": "full:0.0.229:0.0.229-1796103780944",
         "version": "0.0.229",
         "buildId": "0.0.229-1796103780944",
@@ -4275,6 +4237,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-10T00:35:56.150Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.339:0.0.339-1796863653227",
+        "version": "0.0.339",
+        "buildId": "0.0.339-1796863653227",
+        "channel": "frontend",
+        "title": "Versión 0.0.339",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Báscula: Detectar automáticamente prueba más formas de pedir el peso (tipo CAS y otras) y muestra el avance.",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-10T00:47:33.227Z"
+    },
+    {
+        "releaseKey": "backend:0.0.308:0.0.308-backend-1796863686727",
+        "version": "0.0.308",
+        "buildId": "0.0.308-backend-1796863686727",
+        "channel": "backend",
+        "title": "Versión 0.0.308",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-10T00:48:06.727Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
