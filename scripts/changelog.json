@@ -5664,6 +5664,16 @@
       "version": "0.0.304",
       "shippedAt": "2026-12-09T16:01:04-08:00",
       "module": "products"
+    },
+    {
+      "id": "20261209-160527",
+      "at": "2026-12-09T16:05:27-08:00",
+      "scope": "frontend",
+      "message": "Báscula: la búsqueda de puertos ya no se queda dando vueltas (límite de 15 s con aviso) y se puede escribir el puerto a mano (COM3).",
+      "status": "shipped",
+      "version": "0.0.305",
+      "shippedAt": "2026-12-09T16:09:24-08:00",
+      "module": "pos"
     }
   ]
 }

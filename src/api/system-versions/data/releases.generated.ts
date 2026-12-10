@@ -9,44 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.221:0.0.221-1795998085529",
-    "version": "0.0.221",
-    "buildId": "0.0.221-1795998085529",
-    "channel": "full",
-    "title": "Versión 0.0.221",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En logística el catálogo de rutas separa el alta, la lista y los clientes de cada ruta.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el planificador el número de orden de la tarjeta va en una bolita, separado del nombre.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-11-30T00:21:25.529Z"
-  },
-  {
-    "releaseKey": "full:0.0.222:0.0.222-1796001679917",
-    "version": "0.0.222",
-    "buildId": "0.0.222-1796001679917",
-    "channel": "full",
-    "title": "Versión 0.0.222",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En el planificador la tarjeta muestra el folio de la orden y la ruta, y el clic abre cliente, detalle o mover a la semana siguiente.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-11-30T01:21:19.917Z"
-  },
-  {
     "releaseKey": "full:0.0.223:0.0.223-1796003824753",
     "version": "0.0.223",
     "buildId": "0.0.223-1796003824753",
@@ -4303,5 +4265,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-10T00:00:44.424Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.336:0.0.336-1796861310881",
+    "version": "0.0.336",
+    "buildId": "0.0.336-1796861310881",
+    "channel": "frontend",
+    "title": "Versión 0.0.336",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Báscula: la búsqueda de puertos ya no se queda dando vueltas (límite de 15 s con aviso) y se puede escribir el puerto a mano (COM3).",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-10T00:08:30.881Z"
+  },
+  {
+    "releaseKey": "backend:0.0.305:0.0.305-backend-1796861344824",
+    "version": "0.0.305",
+    "buildId": "0.0.305-backend-1796861344824",
+    "channel": "backend",
+    "title": "Versión 0.0.305",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-10T00:09:04.824Z"
   }
 ];
