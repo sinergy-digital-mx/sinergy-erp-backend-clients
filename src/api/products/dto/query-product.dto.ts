@@ -61,4 +61,13 @@ export class QueryProductDto {
   @IsOptional()
   @IsEnum(ProductItemKind)
   item_kind?: ProductItemKind;
+
+  /**
+   * Báscula del punto de venta: `yes` = se puede pesar; `no` = tiene unidad de kilo pero no se pesa.
+   * Los productos sin unidad de kilo nunca se pesan y no entran en `no`.
+   */
+  @ApiPropertyOptional({ enum: ['yes', 'no'], description: 'Filtrar por "se puede pesar"' })
+  @IsOptional()
+  @IsEnum({ yes: 'yes', no: 'no' })
+  weigh?: 'yes' | 'no';
 }

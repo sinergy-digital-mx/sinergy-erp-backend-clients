@@ -25,6 +25,7 @@ class QueryProductDto {
     subcategory_id;
     is_active;
     item_kind;
+    weigh;
 }
 exports.QueryProductDto = QueryProductDto;
 __decorate([
@@ -95,4 +96,10 @@ __decorate([
     (0, class_validator_1.IsEnum)(product_item_kind_enum_1.ProductItemKind),
     __metadata("design:type", String)
 ], QueryProductDto.prototype, "item_kind", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ enum: ['yes', 'no'], description: 'Filtrar por "se puede pesar"' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsEnum)({ yes: 'yes', no: 'no' }),
+    __metadata("design:type", String)
+], QueryProductDto.prototype, "weigh", void 0);
 //# sourceMappingURL=query-product.dto.js.map

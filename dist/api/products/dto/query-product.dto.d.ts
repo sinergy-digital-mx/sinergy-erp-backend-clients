@@ -10,4 +10,5 @@ export declare class QueryProductDto {
     subcategory_id?: string;
     is_active?: boolean;
     item_kind?: ProductItemKind;
+    weigh?: 'yes' | 'no';
 }

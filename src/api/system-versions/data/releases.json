@@ -1,49 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.219:0.0.219-1795991858587",
-    "version": "0.0.219",
-    "buildId": "0.0.219-1795991858587",
-    "channel": "full",
-    "title": "Versión 0.0.219",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "La migración de transferencias copia los permisos de inventario sin duplicarlos.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "El planificador muestra la semana en una sola franja, sin huecos entre los días.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      },
-      {
-        "scope": "frontend",
-        "message": "En transferencias el folio ya no va subrayado, varios productos se resumen con lista al pasar el cursor, la ruta es sucursal a sucursal con la razón social corta, el estado usa badge y la fecha es Ago 23 26.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-11-29T22:37:38.587Z"
-  },
-  {
-    "releaseKey": "full:0.0.220:0.0.220-1795995506708",
-    "version": "0.0.220",
-    "buildId": "0.0.220-1795995506708",
-    "channel": "full",
-    "title": "Versión 0.0.220",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En logística las rutas se listan y se asignan al cliente, y las órdenes de envío entran al planificador en su fecha de entrega.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-11-29T23:38:26.708Z"
-  },
-  {
     "releaseKey": "full:0.0.221:0.0.221-1795998085529",
     "version": "0.0.221",
     "buildId": "0.0.221-1795998085529",
@@ -4290,5 +4246,53 @@
       }
     ],
     "releasedAt": "2026-12-09T23:43:23.356Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.335:0.0.335-1796860806947",
+    "version": "0.0.335",
+    "buildId": "0.0.335-1796860806947",
+    "channel": "frontend",
+    "title": "Versión 0.0.335",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Configuración › Punto de venta: 'Pesar productos' por organización (prendido en La Verdulería). Producto: 'Se puede pesar'. Órdenes de venta y cotizaciones nunca piden peso.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "Catálogo: columna Báscula con switch rápido 'Se pesa' y filtro (Se pesan / En kilo sin pesar), solo con Pesar productos prendido. Huevo blanco ya no se pesa.",
+        "module": "products",
+        "moduleLabel": "Productos"
+      }
+    ],
+    "releasedAt": "2026-12-10T00:00:06.947Z"
+  },
+  {
+    "releaseKey": "backend:0.0.304:0.0.304-backend-1796860844424",
+    "version": "0.0.304",
+    "buildId": "0.0.304-backend-1796860844424",
+    "channel": "backend",
+    "title": "Versión 0.0.304",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en productos"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en accesos y permisos"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en pos configuration"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-10T00:00:44.424Z"
   }
 ]

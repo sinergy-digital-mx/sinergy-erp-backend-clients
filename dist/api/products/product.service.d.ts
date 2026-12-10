@@ -28,6 +28,7 @@ export declare class ProductService {
     private extractAllowedProductFields;
     create(dto: CreateProductDto, tenantId: string): Promise<Product>;
     findAll(query: QueryProductDto, tenantId: string): Promise<PaginatedProductDto>;
+    private productIdsWithWeightUom;
     findOne(id: string, tenantId: string): Promise<{
         has_records: boolean;
         sku_locked: boolean;

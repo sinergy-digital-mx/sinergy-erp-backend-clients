@@ -27,6 +27,7 @@ const categories_module_1 = require("./api/categories/categories.module");
 const billing_module_1 = require("./api/billing/billing.module");
 const electronic_invoicing_module_1 = require("./api/electronic-invoicing/electronic-invoicing.module");
 const pos_shifts_module_1 = require("./api/pos-shifts/pos-shifts.module");
+const pos_settings_module_1 = require("./api/pos-configuration/pos-settings.module");
 const uom_catalog_module_1 = require("./api/uom-catalog/uom-catalog.module");
 const products_module_1 = require("./api/products/products.module");
 const mailer_configuration_module_1 = require("./api/mailer-configuration/mailer-configuration.module");
@@ -91,6 +92,7 @@ exports.AppModule = AppModule = __decorate([
             billing_module_1.BillingModule,
             electronic_invoicing_module_1.ElectronicInvoicingModule,
             pos_shifts_module_1.PosShiftsModule,
+            pos_settings_module_1.PosSettingsModule,
             uom_catalog_module_1.UoMCatalogModule,
             products_module_1.ProductsModule,
             purchase_orders_module_1.PurchaseOrdersModule,

@@ -1,5 +1,16 @@
 # Producto: se pesa en el punto de venta
 
+## 2026-12-09 — Filtro `weigh` y `has_weight_uom` en el listado
+
+- `GET /tenant/products?weigh=yes` = `sells_by_weight = 1`; `weigh=no` = no se pesa pero tiene unidad de kilo.
+- Cada fila del listado trae `has_weight_uom` (unidad Kilo/Kilogramo/kg asignada).
+
+## 2026-12-09 — Configuración por organización (`pos_settings`)
+
+- Tabla `pos_settings` (`tenant_id` único, `weigh_enabled`). Endpoints `GET /tenant/pos-settings` (cualquier usuario con sesión) y `PUT /tenant/pos-settings` (`settings:ViewMenu`). Código en `api/pos-configuration/` (`PosSettingsService`, `PosSettingsController`).
+- Migración `1799000000000-pos-settings-weigh`: crea la tabla, prende La Verdulería y borra el submódulo `pos_scale`.
+- `sells_by_weight` del producto se queda: significa "se puede pesar".
+
 ## 2026-12-09 — Campo `sells_by_weight` y submódulo Báscula
 
 - `products.sells_by_weight` (tinyint, default 0). Entra en crear/editar producto (`CreateProductDto`), se copia al duplicar y viaja en el resumen de inventario del POS (`sells_by_weight`).

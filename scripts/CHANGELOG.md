@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.304 · 9 dic
+
+- POS Ventas · Configuración › Punto de venta: 'Pesar productos' por organización (prendido en La Verdulería). Producto: 'Se puede pesar'. Órdenes de venta y cotizaciones nunca piden peso.
+- Productos · Catálogo: columna Báscula con switch rápido 'Se pesa' y filtro (Se pesan / En kilo sin pesar), solo con Pesar productos prendido. Huevo blanco ya no se pesa.
+
 #### Versión 0.0.303 · 9 dic
 
 - POS Ventas · POS Caja: barra de arriba en una fila y panel de cobro más angosto en monitores de 1024–1440px.

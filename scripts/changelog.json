@@ -5644,6 +5644,26 @@
       "version": "0.0.303",
       "shippedAt": "2026-12-09T15:43:42-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261209-155257",
+      "at": "2026-12-09T15:52:57-08:00",
+      "scope": "both",
+      "message": "Configuración › Punto de venta: 'Pesar productos' por organización (prendido en La Verdulería). Producto: 'Se puede pesar'. Órdenes de venta y cotizaciones nunca piden peso.",
+      "status": "shipped",
+      "version": "0.0.304",
+      "shippedAt": "2026-12-09T16:01:04-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261209-155938",
+      "at": "2026-12-09T15:59:38-08:00",
+      "scope": "both",
+      "message": "Catálogo: columna Báscula con switch rápido 'Se pesa' y filtro (Se pesan / En kilo sin pesar), solo con Pesar productos prendido. Huevo blanco ya no se pesa.",
+      "status": "shipped",
+      "version": "0.0.304",
+      "shippedAt": "2026-12-09T16:01:04-08:00",
+      "module": "products"
     }
   ]
 }

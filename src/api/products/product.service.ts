@@ -33,6 +33,11 @@ function normalizeMeasureOptions(values: number[] | null | undefined): number[] 
   return [...unique].sort((a, b) => a - b);
 }
 
+/** Unidad de kilo (Kilo, Kilogramo, kg): la que abre "Pesar" en el punto de venta. */
+const WEIGHT_UOM_NAME_SQL = `LOWER(TRIM(u.name)) IN ('kg', 'kgs', 'kilo', 'kilos', 'kilogramo', 'kilogramos')`;
+const WEIGHT_UOM_EXISTS_SQL = `SELECT 1 FROM product_uoms pu JOIN uom_catalog u ON u.id = pu.uom_catalog_id
+  WHERE pu.product_id = product.id AND ${WEIGHT_UOM_NAME_SQL}`;
+
 @Injectable()
 export class ProductService {
   constructor(
@@ -216,7 +221,7 @@ export class ProductService {
     if (limit > 100) limit = 100;
 
     const skip = (page - 1) * limit;
-    const { search, sku, external_sku, name, category_id, subcategory_id, is_active, item_kind } = query;
+    const { search, sku, external_sku, name, category_id, subcategory_id, is_active, item_kind, weigh } = query;
 
     const queryBuilder = this.productRepository
       .createQueryBuilder('product')
@@ -266,6 +271,12 @@ export class ProductService {
       queryBuilder.andWhere('product.item_kind = :itemKind', { itemKind: item_kind });
     }
 
+    if (weigh === 'yes') {
+      queryBuilder.andWhere('product.sells_by_weight = 1');
+    } else if (weigh === 'no') {
+      queryBuilder.andWhere('product.sells_by_weight = 0').andWhere(`EXISTS (${WEIGHT_UOM_EXISTS_SQL})`);
+    }
+
     const [data, total] = await queryBuilder
       .orderBy('product.name', 'ASC')
       .skip(skip)
@@ -274,14 +285,26 @@ export class ProductService {
     const dataWithPhotoUrls = await Promise.all(
       data.map((product) => this.toResponseWithPhotoUrl(product)),
     );
+    const weightUomIds = await this.productIdsWithWeightUom(data.map((product) => product.id));
 
     return {
-      data: dataWithPhotoUrls,
+      data: dataWithPhotoUrls.map((product) => ({ ...product, has_weight_uom: weightUomIds.has(product.id) })),
       total,
       page,
       limit,
       totalPages: Math.ceil(total / limit),
     };
+  }
+
+  /** Productos (de la página) que tienen una unidad de kilo: solo esos se pueden pesar en el POS. */
+  private async productIdsWithWeightUom(productIds: string[]): Promise<Set<string>> {
+    if (!productIds.length) return new Set();
+    const rows: { product_id: string }[] = await this.dataSource.query(
+      `SELECT DISTINCT pu.product_id FROM product_uoms pu JOIN uom_catalog u ON u.id = pu.uom_catalog_id
+       WHERE pu.product_id IN (?) AND ${WEIGHT_UOM_NAME_SQL}`,
+      [productIds],
+    );
+    return new Set(rows.map((row) => row.product_id));
   }
 
   /**
