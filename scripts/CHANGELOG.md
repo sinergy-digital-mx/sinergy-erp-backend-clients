@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.307 · 9 dic
+
+- POS Ventas · Báscula: botón Detectar automáticamente que prueba velocidades y tipos de lectura hasta recibir el peso.
+- POS Ventas · Báscula: QZ ya entrega los datos tal cual (antes los descartaba si la báscula no manda el carácter de inicio); la Rhino debe leer el peso.
+
 #### Versión 0.0.306 · 9 dic
 
 - POS Ventas · Impresora y báscula: el programa de QZ se carga desde Pólux (no del CDN), con reintentos para PCs lentas y el error real en pantalla.

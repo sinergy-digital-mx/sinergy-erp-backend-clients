@@ -1,37 +1,5 @@
 [
   {
-    "releaseKey": "full:0.0.225:0.0.225-1796065609731",
-    "version": "0.0.225",
-    "buildId": "0.0.225-1796065609731",
-    "channel": "full",
-    "title": "Versión 0.0.225",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En el planificador Sin acomodar y los días tienen el mismo ancho.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-11-30T19:06:49.731Z"
-  },
-  {
-    "releaseKey": "full:0.0.226:0.0.226-1796065896888",
-    "version": "0.0.226",
-    "buildId": "0.0.226-1796065896888",
-    "channel": "full",
-    "title": "Versión 0.0.226",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En el planificador Sin acomodar y los días tienen el mismo ancho.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-11-30T19:11:36.888Z"
-  },
-  {
     "releaseKey": "full:0.0.227:0.0.227-1796088933021",
     "version": "0.0.227",
     "buildId": "0.0.227-1796088933021",
@@ -4268,5 +4236,41 @@
       }
     ],
     "releasedAt": "2026-12-10T00:25:00.114Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.338:0.0.338-1796862919680",
+    "version": "0.0.338",
+    "buildId": "0.0.338-1796862919680",
+    "channel": "frontend",
+    "title": "Versión 0.0.338",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Báscula: botón Detectar automáticamente que prueba velocidades y tipos de lectura hasta recibir el peso.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "Báscula: QZ ya entrega los datos tal cual (antes los descartaba si la báscula no manda el carácter de inicio); la Rhino debe leer el peso.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-10T00:35:19.680Z"
+  },
+  {
+    "releaseKey": "backend:0.0.307:0.0.307-backend-1796862956150",
+    "version": "0.0.307",
+    "buildId": "0.0.307-backend-1796862956150",
+    "channel": "backend",
+    "title": "Versión 0.0.307",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-10T00:35:56.150Z"
   }
 ]
