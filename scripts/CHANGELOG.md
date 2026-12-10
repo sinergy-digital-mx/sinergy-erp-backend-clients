@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.306 · 9 dic
+
+- POS Ventas · Impresora y báscula: el programa de QZ se carga desde Pólux (no del CDN), con reintentos para PCs lentas y el error real en pantalla.
+
 #### Versión 0.0.305 · 9 dic
 
 - POS Ventas · Báscula: la búsqueda de puertos ya no se queda dando vueltas (límite de 15 s con aviso) y se puede escribir el puerto a mano (COM3).
