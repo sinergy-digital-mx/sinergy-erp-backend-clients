@@ -3,74 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.244:0.0.244-1796231795091",
-        "version": "0.0.244",
-        "buildId": "0.0.244-1796231795091",
-        "channel": "frontend",
-        "title": "Versión 0.0.244",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Catálogo de productos con la estructura nueva: lista, ficha del producto, unidades, listas de precio y categorías.",
-                "module": "products",
-                "moduleLabel": "Productos"
-            },
-            {
-                "scope": "frontend",
-                "message": "Reporte de ventas y comisiones, y reporte de clientes, con la estructura nueva y totales por vendedor.",
-                "module": "sales",
-                "moduleLabel": "Ventas"
-            },
-            {
-                "scope": "frontend",
-                "message": "Detalle de usuario rediseñado con pestañas y sucursales con buscador; en celular abre a pantalla completa.",
-                "module": "settings",
-                "moduleLabel": "Configuración"
-            },
-            {
-                "scope": "frontend",
-                "message": "El código de vendedor se pide directo sobre el catálogo, sin pantalla ni ventana aparte.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            },
-            {
-                "scope": "frontend",
-                "message": "\"Limpiar filtros\" es un botón de ícono con tooltip en todas las vistas.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "En celular las tarjetas de órdenes de compra muestran el proveedor.",
-                "module": "purchase-orders",
-                "moduleLabel": "Órdenes de compra"
-            }
-        ],
-        "releasedAt": "2026-12-02T17:16:35.091Z"
-    },
-    {
-        "releaseKey": "backend:0.0.217:0.0.217-backend-1796231835786",
-        "version": "0.0.217",
-        "buildId": "0.0.217-backend-1796231835786",
-        "channel": "backend",
-        "title": "Versión 0.0.217",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Choferes, flota, calendario y viajes filtran por sucursal: entra la principal y el viaje se ve si esa sucursal es origen o destino.",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            },
-            {
-                "scope": "frontend",
-                "message": "En choferes se ve si están en una ruta o disponibles, con el folio del viaje.",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            }
-        ],
-        "releasedAt": "2026-12-02T17:17:15.786Z"
-    },
-    {
         "releaseKey": "frontend:0.0.245:0.0.245-1796233949428",
         "version": "0.0.245",
         "buildId": "0.0.245-1796233949428",
@@ -4079,6 +4011,34 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-10T21:37:57.437Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.348:0.0.348-1796945654225",
+        "version": "0.0.348",
+        "buildId": "0.0.348-1796945654225",
+        "channel": "frontend",
+        "title": "Versión 0.0.348",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-10T23:34:14.225Z"
+    },
+    {
+        "releaseKey": "backend:0.0.316:0.0.316-backend-1796945695873",
+        "version": "0.0.316",
+        "buildId": "0.0.316-backend-1796945695873",
+        "channel": "backend",
+        "title": "Versión 0.0.316",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "fix(carta-porte): SubTotal y Total sin decimales con moneda XXX (CFDI40107)"
+            }
+        ],
+        "releasedAt": "2026-12-10T23:34:55.873Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
