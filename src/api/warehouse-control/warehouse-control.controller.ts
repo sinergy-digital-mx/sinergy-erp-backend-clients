@@ -24,6 +24,7 @@ import {
 import { QueryControlDeskBoardDto } from './dto/query-control-desk-board.dto';
 import { AssignPositionDto } from './dto/assign-position.dto';
 import { CompletePickTaskDto } from './dto/complete-pick-task.dto';
+import { ReturnPickTaskDto } from './dto/return-pick-task.dto';
 import { CorroborateSalesOrderDto } from './dto/corroborate-sales-order.dto';
 import { CreateControlDeskPositionDto } from './dto/create-control-desk-position.dto';
 import { UpdateControlDeskPositionDto } from './dto/update-control-desk-position.dto';
@@ -171,6 +172,18 @@ export class WarehouseControlController {
       req.user.tenant_id,
       this.actor(req),
     );
+  }
+
+  @Post(':jobId/tasks/:taskId/return')
+  @RequirePermissions({ entityType: 'WarehouseControl', action: 'Update' })
+  @ApiOperation({ summary: 'Verificación: regresar la tarea a su almacén para corregir' })
+  returnTask(
+    @Param('jobId') jobId: string,
+    @Param('taskId') taskId: string,
+    @Body() dto: ReturnPickTaskDto,
+    @Req() req: any,
+  ) {
+    return this.service.returnTask(jobId, taskId, dto, req.user.tenant_id, this.actor(req));
   }
 
   @Post(':jobId/assemble')

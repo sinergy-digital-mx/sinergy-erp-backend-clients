@@ -62,6 +62,10 @@ export class ControlDeskPickLine {
   @Column({ type: 'varchar', length: 32, default: 'pending' })
   status: ControlDeskLineStatus;
 
+  /** Verificación: missing (falta), excess (sobra), qty (cantidad/peso distinto). Se limpia al volver a surtir. */
+  @Column({ type: 'varchar', length: 16, nullable: true })
+  verify_issue: string | null;
+
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Date;
 

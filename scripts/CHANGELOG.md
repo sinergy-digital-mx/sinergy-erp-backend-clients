@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.311 · 10 dic
+
+- Inventario · Mesa de Control: el almacén captura el peso real de lo que va en kilos, y nuevo paso Verificar tarima que la deja lista o la regresa a frío/seco.
+
 #### Versión 0.0.310 · 9 dic
 
 - POS Ventas · Configurar impresora: íconos centrados con su texto.

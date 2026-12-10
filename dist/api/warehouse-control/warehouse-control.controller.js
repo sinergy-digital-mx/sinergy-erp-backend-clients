@@ -24,6 +24,7 @@ const control_desk_process_dto_1 = require("./dto/control-desk-process.dto");
 const query_control_desk_board_dto_1 = require("./dto/query-control-desk-board.dto");
 const assign_position_dto_1 = require("./dto/assign-position.dto");
 const complete_pick_task_dto_1 = require("./dto/complete-pick-task.dto");
+const return_pick_task_dto_1 = require("./dto/return-pick-task.dto");
 const corroborate_sales_order_dto_1 = require("./dto/corroborate-sales-order.dto");
 const create_control_desk_position_dto_1 = require("./dto/create-control-desk-position.dto");
 const update_control_desk_position_dto_1 = require("./dto/update-control-desk-position.dto");
@@ -77,6 +78,9 @@ let WarehouseControlController = class WarehouseControlController {
     }
     completeTask(jobId, taskId, dto, req) {
         return this.service.completeTask(jobId, taskId, dto, req.user.tenant_id, this.actor(req));
+    }
+    returnTask(jobId, taskId, dto, req) {
+        return this.service.returnTask(jobId, taskId, dto, req.user.tenant_id, this.actor(req));
     }
     assemble(jobId, req) {
         return this.service.assemble(jobId, req.user.tenant_id, this.actor(req));
@@ -250,6 +254,18 @@ __decorate([
     __metadata("design:paramtypes", [String, String, complete_pick_task_dto_1.CompletePickTaskDto, Object]),
     __metadata("design:returntype", void 0)
 ], WarehouseControlController.prototype, "completeTask", null);
+__decorate([
+    (0, common_1.Post)(':jobId/tasks/:taskId/return'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'WarehouseControl', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Verificación: regresar la tarea a su almacén para corregir' }),
+    __param(0, (0, common_1.Param)('jobId')),
+    __param(1, (0, common_1.Param)('taskId')),
+    __param(2, (0, common_1.Body)()),
+    __param(3, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, return_pick_task_dto_1.ReturnPickTaskDto, Object]),
+    __metadata("design:returntype", void 0)
+], WarehouseControlController.prototype, "returnTask", null);
 __decorate([
     (0, common_1.Post)(':jobId/assemble'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'WarehouseControl', action: 'Update' }),

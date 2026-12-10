@@ -72,6 +72,20 @@ export class ControlDeskPickTask {
   @Column({ type: 'varchar', length: 36, nullable: true })
   completed_by: string | null;
 
+  /** Verificación de tarima: por qué se regresó a este almacén (la última vez). */
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  return_note: string | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  returned_at: Date | null;
+
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  returned_by: string | null;
+
+  /** Veces que el verificador la regresó. */
+  @Column({ type: 'int', default: 0 })
+  return_count: number;
+
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Date;
 

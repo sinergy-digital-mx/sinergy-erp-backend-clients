@@ -2,6 +2,13 @@
 
 Picking por almacén y armado de OV en **En Selección**. Mensajes al cliente hablan de **organización**, nunca de tenant.
 
+## 2026-12-10 — Pesaje real y verificación de tarima
+
+- `POST /tenant/warehouse-control/:jobId/tasks/:taskId/complete`: en líneas con unidad de peso (kg) `quantity_base_picked` puede ser mayor a lo pedido (hasta 1.5×) y menos kilos no marca faltante (solo 0).
+- `POST /tenant/warehouse-control/:jobId/tasks/:taskId/return` `{ notes?, lines: [{ id, issue: missing|excess|qty }] }`: el verificador regresa la tarea a `in_progress`; solo si la OV sigue En selección y la tarea ya estaba cerrada.
+- Cada línea trae `weighed` y `verify_issue`; cada tarea `return_note`, `returned_at`, `return_count`.
+- Migración `1799010000000-control-desk-weigh-verify`.
+
 ## 2026-12-04 — Proceso por envío
 
 | Método | Ruta | Permiso | Qué hace |

@@ -549,6 +549,9 @@ export declare class SalesOrderService {
                     } | null;
                     started_at: Date | null;
                     completed_at: Date | null;
+                    return_note: string | null;
+                    returned_at: Date | null;
+                    return_count: number;
                     started_by_user: {
                         id: string;
                         first_name: string;
@@ -574,6 +577,8 @@ export declare class SalesOrderService {
                         quantity: number;
                         quantity_picked: number;
                         uom_name: string;
+                        weighed: boolean;
+                        verify_issue: string | null;
                         quantity_base_requested: number;
                         quantity_base_picked: number;
                         quantity_base_missing: number;
@@ -591,6 +596,9 @@ export declare class SalesOrderService {
                     } | null;
                     started_at: Date | null;
                     completed_at: Date | null;
+                    return_note: string | null;
+                    returned_at: Date | null;
+                    return_count: number;
                     started_by_user: {
                         id: string;
                         first_name: string;
@@ -616,6 +624,8 @@ export declare class SalesOrderService {
                         quantity: number;
                         quantity_picked: number;
                         uom_name: string;
+                        weighed: boolean;
+                        verify_issue: string | null;
                         quantity_base_requested: number;
                         quantity_base_picked: number;
                         quantity_base_missing: number;

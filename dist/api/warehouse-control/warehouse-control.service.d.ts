@@ -11,6 +11,7 @@ import { ControlDeskLifecycleService } from './control-desk-lifecycle.service';
 import { QueryControlDeskBoardDto } from './dto/query-control-desk-board.dto';
 import { AssignPositionDto } from './dto/assign-position.dto';
 import { CompletePickTaskDto } from './dto/complete-pick-task.dto';
+import { ReturnPickTaskDto } from './dto/return-pick-task.dto';
 import { CorroborateSalesOrderDto } from './dto/corroborate-sales-order.dto';
 import { CreateControlDeskPositionDto } from './dto/create-control-desk-position.dto';
 import { UpdateControlDeskPositionDto } from './dto/update-control-desk-position.dto';
@@ -118,6 +119,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -143,6 +147,8 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -160,6 +166,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -185,6 +194,8 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -315,6 +326,9 @@ export declare class WarehouseControlService {
                     } | null;
                     started_at: Date | null;
                     completed_at: Date | null;
+                    return_note: string | null;
+                    returned_at: Date | null;
+                    return_count: number;
                     started_by_user: {
                         id: string;
                         first_name: string;
@@ -340,6 +354,8 @@ export declare class WarehouseControlService {
                         quantity: number;
                         quantity_picked: number;
                         uom_name: string;
+                        weighed: boolean;
+                        verify_issue: string | null;
                         quantity_base_requested: number;
                         quantity_base_picked: number;
                         quantity_base_missing: number;
@@ -357,6 +373,9 @@ export declare class WarehouseControlService {
                     } | null;
                     started_at: Date | null;
                     completed_at: Date | null;
+                    return_note: string | null;
+                    returned_at: Date | null;
+                    return_count: number;
                     started_by_user: {
                         id: string;
                         first_name: string;
@@ -382,6 +401,8 @@ export declare class WarehouseControlService {
                         quantity: number;
                         quantity_picked: number;
                         uom_name: string;
+                        weighed: boolean;
+                        verify_issue: string | null;
                         quantity_base_requested: number;
                         quantity_base_picked: number;
                         quantity_base_missing: number;
@@ -457,6 +478,9 @@ export declare class WarehouseControlService {
                 } | null;
                 started_at: Date | null;
                 completed_at: Date | null;
+                return_note: string | null;
+                returned_at: Date | null;
+                return_count: number;
                 started_by_user: {
                     id: string;
                     first_name: string;
@@ -482,6 +506,8 @@ export declare class WarehouseControlService {
                     quantity: number;
                     quantity_picked: number;
                     uom_name: string;
+                    weighed: boolean;
+                    verify_issue: string | null;
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
@@ -499,6 +525,9 @@ export declare class WarehouseControlService {
                 } | null;
                 started_at: Date | null;
                 completed_at: Date | null;
+                return_note: string | null;
+                returned_at: Date | null;
+                return_count: number;
                 started_by_user: {
                     id: string;
                     first_name: string;
@@ -524,6 +553,8 @@ export declare class WarehouseControlService {
                     quantity: number;
                     quantity_picked: number;
                     uom_name: string;
+                    weighed: boolean;
+                    verify_issue: string | null;
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
@@ -598,6 +629,9 @@ export declare class WarehouseControlService {
                 } | null;
                 started_at: Date | null;
                 completed_at: Date | null;
+                return_note: string | null;
+                returned_at: Date | null;
+                return_count: number;
                 started_by_user: {
                     id: string;
                     first_name: string;
@@ -623,6 +657,8 @@ export declare class WarehouseControlService {
                     quantity: number;
                     quantity_picked: number;
                     uom_name: string;
+                    weighed: boolean;
+                    verify_issue: string | null;
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
@@ -640,6 +676,9 @@ export declare class WarehouseControlService {
                 } | null;
                 started_at: Date | null;
                 completed_at: Date | null;
+                return_note: string | null;
+                returned_at: Date | null;
+                return_count: number;
                 started_by_user: {
                     id: string;
                     first_name: string;
@@ -665,6 +704,8 @@ export declare class WarehouseControlService {
                     quantity: number;
                     quantity_picked: number;
                     uom_name: string;
+                    weighed: boolean;
+                    verify_issue: string | null;
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
@@ -788,6 +829,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -813,6 +857,8 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -830,6 +876,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -855,6 +904,8 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -929,6 +980,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -954,6 +1008,8 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -971,6 +1027,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -996,6 +1055,8 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1070,6 +1131,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -1095,6 +1159,8 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1112,6 +1178,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -1137,6 +1206,8 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1211,6 +1282,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -1236,6 +1310,8 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1253,6 +1329,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -1278,6 +1357,8 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1352,6 +1433,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -1377,6 +1461,8 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1394,6 +1480,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -1419,6 +1508,8 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1493,6 +1584,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -1518,6 +1612,8 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1535,6 +1631,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -1560,6 +1659,8 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1634,6 +1735,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -1659,6 +1763,8 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1676,6 +1782,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -1701,6 +1810,159 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
+                quantity_base_requested: number;
+                quantity_base_picked: number;
+                quantity_base_missing: number;
+                status: "pending" | "cancelled" | "short" | "picked";
+            }[];
+        }[];
+        missing: {
+            warehouse_id: string | null;
+            warehouse_name: string | null;
+            product_name: string;
+            product_sku: string;
+            quantity_base_missing: number;
+        }[];
+    }>;
+    returnTask(jobId: string, taskId: string, dto: ReturnPickTaskDto, tenantId: string, actor: Actor): Promise<{
+        id: string;
+        sales_order_id: string;
+        folio: string;
+        customer_name: string | null;
+        customer_display_name: string | null;
+        expected_delivery_date: Date;
+        status: "cancelled" | "released" | "picking" | "waiting_assembly" | "assembling" | "assembled";
+        has_shortage: boolean;
+        assembly_started_at: Date | null;
+        stored_at: Date | null;
+        planned_shipment_id: string | null;
+        created_at: Date;
+        updated_at: Date;
+        sales_order: {
+            id: string;
+            folio: string;
+            general_status: string;
+            expected_delivery_date: Date;
+            notes: string | null;
+            total: number;
+            created_at: Date;
+            customer_display_name: string | null;
+            customer: {
+                id: number;
+                name: string;
+                lastname: string;
+                display_name: string | null;
+                phone: string;
+                company_name: string;
+            } | null;
+        } | null;
+        billing_branch: {
+            id: string;
+            code: string;
+            display_name: string;
+        } | null;
+        position: {
+            id: string;
+            code: string;
+            name: string | null;
+            row: number;
+            col: number;
+            kind: "assembly" | "storage";
+        } | null;
+        progress: {
+            warehouses_done: number;
+            warehouses_total: number;
+        };
+        tasks: {
+            id: string;
+            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            warehouse: {
+                id: string;
+                name: string;
+                code: string;
+                storage_kind: string | null;
+            } | null;
+            started_at: Date | null;
+            completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
+            started_by_user: {
+                id: string;
+                first_name: string;
+                last_name: string;
+                pos_user_code: number | null;
+                pos_user_type: import("../../entities/users/pos-user-type.enum").PosUserType | null;
+            } | null;
+            completed_by_user: {
+                id: string;
+                first_name: string;
+                last_name: string;
+                pos_user_code: number | null;
+                pos_user_type: import("../../entities/users/pos-user-type.enum").PosUserType | null;
+            } | null;
+            lines_count: number;
+            quantity_requested_total: number;
+            lines: {
+                id: string;
+                sales_order_detail_id: string;
+                product_id: string;
+                product_name: string;
+                product_sku: string;
+                quantity: number;
+                quantity_picked: number;
+                uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
+                quantity_base_requested: number;
+                quantity_base_picked: number;
+                quantity_base_missing: number;
+                status: "pending" | "cancelled" | "short" | "picked";
+            }[];
+        }[];
+        pick_tasks: {
+            id: string;
+            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            warehouse: {
+                id: string;
+                name: string;
+                code: string;
+                storage_kind: string | null;
+            } | null;
+            started_at: Date | null;
+            completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
+            started_by_user: {
+                id: string;
+                first_name: string;
+                last_name: string;
+                pos_user_code: number | null;
+                pos_user_type: import("../../entities/users/pos-user-type.enum").PosUserType | null;
+            } | null;
+            completed_by_user: {
+                id: string;
+                first_name: string;
+                last_name: string;
+                pos_user_code: number | null;
+                pos_user_type: import("../../entities/users/pos-user-type.enum").PosUserType | null;
+            } | null;
+            lines_count: number;
+            quantity_requested_total: number;
+            lines: {
+                id: string;
+                sales_order_detail_id: string;
+                product_id: string;
+                product_name: string;
+                product_sku: string;
+                quantity: number;
+                quantity_picked: number;
+                uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1785,6 +2047,9 @@ export declare class WarehouseControlService {
                 } | null;
                 started_at: Date | null;
                 completed_at: Date | null;
+                return_note: string | null;
+                returned_at: Date | null;
+                return_count: number;
                 started_by_user: {
                     id: string;
                     first_name: string;
@@ -1810,6 +2075,8 @@ export declare class WarehouseControlService {
                     quantity: number;
                     quantity_picked: number;
                     uom_name: string;
+                    weighed: boolean;
+                    verify_issue: string | null;
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
@@ -1827,6 +2094,9 @@ export declare class WarehouseControlService {
                 } | null;
                 started_at: Date | null;
                 completed_at: Date | null;
+                return_note: string | null;
+                returned_at: Date | null;
+                return_count: number;
                 started_by_user: {
                     id: string;
                     first_name: string;
@@ -1852,6 +2122,8 @@ export declare class WarehouseControlService {
                     quantity: number;
                     quantity_picked: number;
                     uom_name: string;
+                    weighed: boolean;
+                    verify_issue: string | null;
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
@@ -1933,6 +2205,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -1958,6 +2233,8 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1975,6 +2252,9 @@ export declare class WarehouseControlService {
             } | null;
             started_at: Date | null;
             completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
             started_by_user: {
                 id: string;
                 first_name: string;
@@ -2000,6 +2280,8 @@ export declare class WarehouseControlService {
                 quantity: number;
                 quantity_picked: number;
                 uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;

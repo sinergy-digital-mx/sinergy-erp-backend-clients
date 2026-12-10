@@ -9,38 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "full:0.0.233:0.0.233-1796117599430",
-    "version": "0.0.233",
-    "buildId": "0.0.233-1796117599430",
-    "channel": "full",
-    "title": "Versión 0.0.233",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En órdenes en cola cada orden es una tarjeta: cliente aparte y los botones al pie.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-01T09:33:19.430Z"
-  },
-  {
-    "releaseKey": "full:0.0.234:0.0.234-1796118457539",
-    "version": "0.0.234",
-    "buildId": "0.0.234-1796118457539",
-    "channel": "full",
-    "title": "Versión 0.0.234",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En la cola el total va en la tarjeta y Siguiente libre queda chico. En el armado, Frío y Seco van separados y sin la franja de faltantes.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-01T09:47:37.539Z"
-  },
-  {
     "releaseKey": "full:0.0.235:0.0.235-1796179747839",
     "version": "0.0.235",
     "buildId": "0.0.235-1796179747839",
@@ -4257,5 +4225,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-10T02:23:48.465Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.343:0.0.343-1796932433881",
+    "version": "0.0.343",
+    "buildId": "0.0.343-1796932433881",
+    "channel": "frontend",
+    "title": "Versión 0.0.343",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Mesa de Control: el almacén captura el peso real de lo que va en kilos, y nuevo paso Verificar tarima que la deja lista o la regresa a frío/seco.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      }
+    ],
+    "releasedAt": "2026-12-10T19:53:53.881Z"
+  },
+  {
+    "releaseKey": "backend:0.0.311:0.0.311-backend-1796932470894",
+    "version": "0.0.311",
+    "buildId": "0.0.311-backend-1796932470894",
+    "channel": "backend",
+    "title": "Versión 0.0.311",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      }
+    ],
+    "releasedAt": "2026-12-10T19:54:30.894Z"
   }
 ];

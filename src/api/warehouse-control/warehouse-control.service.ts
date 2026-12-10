@@ -24,6 +24,7 @@ import { PLANNER_ELIGIBLE_STATUSES, todayInTimeZone } from '../planner/planner-w
 import { QueryControlDeskBoardDto } from './dto/query-control-desk-board.dto';
 import { AssignPositionDto } from './dto/assign-position.dto';
 import { CompletePickTaskDto } from './dto/complete-pick-task.dto';
+import { ReturnPickTaskDto } from './dto/return-pick-task.dto';
 import { CorroborateSalesOrderDto } from './dto/corroborate-sales-order.dto';
 import { CreateControlDeskPositionDto } from './dto/create-control-desk-position.dto';
 import { UpdateControlDeskPositionDto } from './dto/update-control-desk-position.dto';
@@ -61,6 +62,15 @@ type Actor = {
   userId: string;
   hasAdminRole: boolean;
 };
+
+/** Unidades que se pesan: el almacén captura los kilos reales que dio la báscula. */
+const WEIGHT_UOM_NAMES = new Set(['kg', 'kgs', 'kilo', 'kilos', 'kilogramo', 'kilogramos']);
+/** Con peso real se acepta hasta 50% arriba de lo pedido (más que eso es error de captura). */
+const WEIGHT_MAX_OVER = 1.5;
+
+function isWeightUomName(name: string | null | undefined): boolean {
+  return WEIGHT_UOM_NAMES.has((name ?? '').trim().toLowerCase());
+}
 
 @Injectable()
 export class WarehouseControlService {
@@ -611,7 +621,15 @@ export class WarehouseControlService {
             ? Number(pickedById.get(line.id))
             : requested
           : requested;
-        if (picked > requested + 0.0005) {
+        const weighed = isWeightUomName(line.sales_order_detail?.product_uom?.uom?.name);
+        if (weighed) {
+          // Peso real de la báscula: puede quedar arriba o abajo de lo pedido (5 kg → 4.88 kg).
+          if (picked > requested * WEIGHT_MAX_OVER + 0.0005) {
+            throw new BadRequestException(
+              `El peso de ${line.sales_order_detail?.product?.name ?? 'un producto'} es mucho mayor a lo pedido. Revisa los kilos.`,
+            );
+          }
+        } else if (picked > requested + 0.0005) {
           throw new BadRequestException(
             'La cantidad surtida no puede ser mayor a la solicitada',
           );
@@ -644,7 +662,8 @@ export class WarehouseControlService {
           );
         }
 
-        const short = picked + 0.0005 < requested;
+        // Con peso, menos kilos no es faltante (así pesó); faltante solo si no salió nada.
+        const short = weighed ? picked <= 0.0005 : picked + 0.0005 < requested;
         if (short) {
           hasShort = true;
         }
@@ -654,6 +673,7 @@ export class WarehouseControlService {
           {
             quantity_base_picked: parseFloat(picked.toFixed(3)),
             status: short ? 'short' : 'picked',
+            verify_issue: null,
           },
         );
       }
@@ -804,6 +824,81 @@ export class WarehouseControlService {
         `OV ${so.folio} corroborada en Mesa de Control por ${actor.userId}`,
       );
       this.notify(tenantId, job, 'corroborate');
+      return this.findOneJob(job.id, tenantId, actor);
+    } catch (err) {
+      await qr.rollbackTransaction();
+      throw err;
+    } finally {
+      await qr.release();
+    }
+  }
+
+  /**
+   * Verificación de tarima: algo no coincide (falta, sobra o cantidad distinta) y se regresa la
+   * tarea a su almacén (frío/seco). El almacén la vuelve a ver "por surtir" con la nota y los
+   * productos marcados; al cerrarla otra vez, la tarima vuelve a quedar lista para verificar.
+   */
+  async returnTask(
+    jobId: string,
+    taskId: string,
+    dto: ReturnPickTaskDto,
+    tenantId: string,
+    actor: Actor,
+  ) {
+    this.assertAdminOrUnscoped(
+      actor,
+      await this.getAssignedWarehouses(tenantId, actor.userId),
+    );
+
+    const qr = this.dataSource.createQueryRunner();
+    await qr.connect();
+    await qr.startTransaction();
+    try {
+      const job = await this.loadJobOrFail(jobId, tenantId, qr.manager);
+      const task = this.requireTask(job, taskId);
+      const so = job.sales_order;
+      if (!so || so.general_status !== SALES_ORDER_STATUS_SELECTING) {
+        throw new BadRequestException('La orden ya se verificó: no se puede regresar al almacén.');
+      }
+      if (!CONTROL_DESK_TERMINAL_TASK_STATUSES.includes(task.status)) {
+        throw new BadRequestException('Ese almacén todavía no termina de surtir.');
+      }
+      const issues = new Map((dto.lines ?? []).map((line) => [line.id, line.issue]));
+      const lineIds = new Set((task.lines ?? []).map((line) => line.id));
+      for (const id of issues.keys()) {
+        if (!lineIds.has(id)) {
+          throw new BadRequestException('Hay productos que no son de ese almacén');
+        }
+      }
+      if (!issues.size && !dto.notes?.trim()) {
+        throw new BadRequestException('Marca qué producto no coincide o escribe una nota.');
+      }
+
+      await qr.manager.update(
+        ControlDeskPickTask,
+        { id: task.id },
+        {
+          status: 'in_progress',
+          completed_at: null,
+          completed_by: null,
+          return_note: dto.notes?.trim() || null,
+          returned_at: new Date(),
+          returned_by: actor.userId,
+          return_count: (task.return_count ?? 0) + 1,
+        },
+      );
+      for (const line of task.lines ?? []) {
+        await qr.manager.update(
+          ControlDeskPickLine,
+          { id: line.id },
+          { status: 'pending', verify_issue: issues.get(line.id) ?? null },
+        );
+      }
+
+      await this.lifecycle.refreshJobProgress(qr.manager, job.id, actor.userId);
+      await qr.commitTransaction();
+      this.logger.log(`Tarea ${task.id} regresada por verificación (${so.folio}) por ${actor.userId}`);
+      this.notify(tenantId, job, 'task-return');
       return this.findOneJob(job.id, tenantId, actor);
     } catch (err) {
       await qr.rollbackTransaction();
@@ -1635,6 +1730,10 @@ export class WarehouseControlService {
         quantity,
         quantity_picked: quantityPicked,
         uom_name: uom?.name ?? null,
+        /** Se pesa: el almacén captura los kilos reales. */
+        weighed: isWeightUomName(uom?.name),
+        /** Lo que marcó el verificador al regresarla (missing / excess / qty). */
+        verify_issue: line.verify_issue ?? null,
         quantity_base_requested: requested,
         quantity_base_picked: picked,
         quantity_base_missing: Math.max(parseFloat((requested - picked).toFixed(3)), 0),
@@ -1655,6 +1754,9 @@ export class WarehouseControlService {
         : null,
       started_at: task.started_at,
       completed_at: task.completed_at,
+      return_note: task.return_note ?? null,
+      returned_at: task.returned_at ?? null,
+      return_count: task.return_count ?? 0,
       started_by_user: mapPosUser(task.starter),
       completed_by_user: mapPosUser(task.completer),
       lines_count: lines.length,

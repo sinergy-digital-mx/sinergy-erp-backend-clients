@@ -31,6 +31,10 @@ let ControlDeskPickTask = class ControlDeskPickTask {
     completed_at;
     completer;
     completed_by;
+    return_note;
+    returned_at;
+    returned_by;
+    return_count;
     created_at;
     updated_at;
     lines;
@@ -100,6 +104,22 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
     __metadata("design:type", Object)
 ], ControlDeskPickTask.prototype, "completed_by", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 500, nullable: true }),
+    __metadata("design:type", Object)
+], ControlDeskPickTask.prototype, "return_note", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
+    __metadata("design:type", Object)
+], ControlDeskPickTask.prototype, "returned_at", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], ControlDeskPickTask.prototype, "returned_by", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'int', default: 0 }),
+    __metadata("design:type", Number)
+], ControlDeskPickTask.prototype, "return_count", void 0);
 __decorate([
     (0, typeorm_1.CreateDateColumn)({ type: 'timestamp' }),
     __metadata("design:type", Date)

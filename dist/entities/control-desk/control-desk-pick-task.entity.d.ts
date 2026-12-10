@@ -19,6 +19,10 @@ export declare class ControlDeskPickTask {
     completed_at: Date | null;
     completer: User | null;
     completed_by: string | null;
+    return_note: string | null;
+    returned_at: Date | null;
+    returned_by: string | null;
+    return_count: number;
     created_at: Date;
     updated_at: Date;
     lines: ControlDeskPickLine[];

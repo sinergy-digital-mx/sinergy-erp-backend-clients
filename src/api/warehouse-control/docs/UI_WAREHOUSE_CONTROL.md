@@ -1,5 +1,11 @@
 # UI — Mesa de Control
 
+## 2026-12-10 — Pesaje real y verificación de tarima
+
+- **Pesaje:** en la vista del almacén, los productos en kilos ya no se palomean: se pesan y se escribe el peso real (pidió 5 kg, salió 4.88). "Listo" manda esos kilos; menos kilos no cuenta como faltante. Se acepta hasta 50% arriba de lo pedido.
+- **Verificación:** "Marcar como armada" ahora es **Verificar**. Se abre un cuadro con todo lo de la tarima por almacén (frío/seco): pedido, surtido y diferencia de peso. Cada producto se marca Bien, Falta, Sobra o Cantidad distinta.
+- Todo bien → **Verificada · lista para envío** (igual que antes al marcarla armada). Algo no coincide → **Regresar a Frío/Seco** con nota: ese almacén la vuelve a ver por surtir, con el aviso "Regresada por verificación" y los productos marcados.
+
 ## 2026-12-08 — Checklist por almacén
 
 - Vista de almacén: cada tarea muestra "Pon en la tarima X" y la lista de productos con cantidad; el almacenista palomea cada uno y "Listo n/m" se activa al palomear todo.

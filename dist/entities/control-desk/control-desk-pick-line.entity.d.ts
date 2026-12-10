@@ -16,6 +16,7 @@ export declare class ControlDeskPickLine {
     quantity_base_requested: number;
     quantity_base_picked: number;
     status: ControlDeskLineStatus;
+    verify_issue: string | null;
     created_at: Date;
     updated_at: Date;
 }

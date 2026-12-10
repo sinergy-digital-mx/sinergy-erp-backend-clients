@@ -38,6 +38,11 @@ const planner_service_1 = require("../planner/planner.service");
 const planner_week_util_2 = require("../planner/planner-week.util");
 const pos_sale_collection_mapper_1 = require("../pos-shifts/mappers/pos-sale-collection.mapper");
 const sales_order_desk_status_1 = require("../sales-orders/sales-order-desk-status");
+const WEIGHT_UOM_NAMES = new Set(['kg', 'kgs', 'kilo', 'kilos', 'kilogramo', 'kilogramos']);
+const WEIGHT_MAX_OVER = 1.5;
+function isWeightUomName(name) {
+    return WEIGHT_UOM_NAMES.has((name ?? '').trim().toLowerCase());
+}
 let WarehouseControlService = WarehouseControlService_1 = class WarehouseControlService {
     soRepo;
     jobRepo;
@@ -457,7 +462,13 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                         ? Number(pickedById.get(line.id))
                         : requested
                     : requested;
-                if (picked > requested + 0.0005) {
+                const weighed = isWeightUomName(line.sales_order_detail?.product_uom?.uom?.name);
+                if (weighed) {
+                    if (picked > requested * WEIGHT_MAX_OVER + 0.0005) {
+                        throw new common_1.BadRequestException(`El peso de ${line.sales_order_detail?.product?.name ?? 'un producto'} es mucho mayor a lo pedido. Revisa los kilos.`);
+                    }
+                }
+                else if (picked > requested + 0.0005) {
                     throw new common_1.BadRequestException('La cantidad surtida no puede ser mayor a la solicitada');
                 }
                 const detail = await qr.manager.findOne(sales_order_detail_entity_1.SalesOrderDetail, {
@@ -475,13 +486,14 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                 if (missing > 0.0005) {
                     await this.fulfillmentService.allocateFifo(detail, actor.userId, qr.manager, { warehouseId: task.warehouse_id }, parseFloat(missing.toFixed(3)));
                 }
-                const short = picked + 0.0005 < requested;
+                const short = weighed ? picked <= 0.0005 : picked + 0.0005 < requested;
                 if (short) {
                     hasShort = true;
                 }
                 await qr.manager.update(control_desk_pick_line_entity_1.ControlDeskPickLine, { id: line.id }, {
                     quantity_base_picked: parseFloat(picked.toFixed(3)),
                     status: short ? 'short' : 'picked',
+                    verify_issue: null,
                 });
             }
             await qr.manager.update(control_desk_pick_task_entity_1.ControlDeskPickTask, { id: task.id }, {
@@ -581,6 +593,57 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             await qr.commitTransaction();
             this.logger.log(`OV ${so.folio} corroborada en Mesa de Control por ${actor.userId}`);
             this.notify(tenantId, job, 'corroborate');
+            return this.findOneJob(job.id, tenantId, actor);
+        }
+        catch (err) {
+            await qr.rollbackTransaction();
+            throw err;
+        }
+        finally {
+            await qr.release();
+        }
+    }
+    async returnTask(jobId, taskId, dto, tenantId, actor) {
+        this.assertAdminOrUnscoped(actor, await this.getAssignedWarehouses(tenantId, actor.userId));
+        const qr = this.dataSource.createQueryRunner();
+        await qr.connect();
+        await qr.startTransaction();
+        try {
+            const job = await this.loadJobOrFail(jobId, tenantId, qr.manager);
+            const task = this.requireTask(job, taskId);
+            const so = job.sales_order;
+            if (!so || so.general_status !== sales_order_desk_status_1.SALES_ORDER_STATUS_SELECTING) {
+                throw new common_1.BadRequestException('La orden ya se verificó: no se puede regresar al almacén.');
+            }
+            if (!control_desk_constants_1.CONTROL_DESK_TERMINAL_TASK_STATUSES.includes(task.status)) {
+                throw new common_1.BadRequestException('Ese almacén todavía no termina de surtir.');
+            }
+            const issues = new Map((dto.lines ?? []).map((line) => [line.id, line.issue]));
+            const lineIds = new Set((task.lines ?? []).map((line) => line.id));
+            for (const id of issues.keys()) {
+                if (!lineIds.has(id)) {
+                    throw new common_1.BadRequestException('Hay productos que no son de ese almacén');
+                }
+            }
+            if (!issues.size && !dto.notes?.trim()) {
+                throw new common_1.BadRequestException('Marca qué producto no coincide o escribe una nota.');
+            }
+            await qr.manager.update(control_desk_pick_task_entity_1.ControlDeskPickTask, { id: task.id }, {
+                status: 'in_progress',
+                completed_at: null,
+                completed_by: null,
+                return_note: dto.notes?.trim() || null,
+                returned_at: new Date(),
+                returned_by: actor.userId,
+                return_count: (task.return_count ?? 0) + 1,
+            });
+            for (const line of task.lines ?? []) {
+                await qr.manager.update(control_desk_pick_line_entity_1.ControlDeskPickLine, { id: line.id }, { status: 'pending', verify_issue: issues.get(line.id) ?? null });
+            }
+            await this.lifecycle.refreshJobProgress(qr.manager, job.id, actor.userId);
+            await qr.commitTransaction();
+            this.logger.log(`Tarea ${task.id} regresada por verificación (${so.folio}) por ${actor.userId}`);
+            this.notify(tenantId, job, 'task-return');
             return this.findOneJob(job.id, tenantId, actor);
         }
         catch (err) {
@@ -1258,6 +1321,8 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                 quantity,
                 quantity_picked: quantityPicked,
                 uom_name: uom?.name ?? null,
+                weighed: isWeightUomName(uom?.name),
+                verify_issue: line.verify_issue ?? null,
                 quantity_base_requested: requested,
                 quantity_base_picked: picked,
                 quantity_base_missing: Math.max(parseFloat((requested - picked).toFixed(3)), 0),
@@ -1277,6 +1342,9 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                 : null,
             started_at: task.started_at,
             completed_at: task.completed_at,
+            return_note: task.return_note ?? null,
+            returned_at: task.returned_at ?? null,
+            return_count: task.return_count ?? 0,
             started_by_user: (0, pos_sale_collection_mapper_1.mapPosUser)(task.starter),
             completed_by_user: (0, pos_sale_collection_mapper_1.mapPosUser)(task.completer),
             lines_count: lines.length,
