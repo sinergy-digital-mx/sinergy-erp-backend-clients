@@ -9,88 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.247:0.0.247-1796240229524",
-    "version": "0.0.247",
-    "buildId": "0.0.247-1796240229524",
-    "channel": "frontend",
-    "title": "Versión 0.0.247",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cambios en contratos"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en clientes"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en Divino"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en inmuebles"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en compras"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en cotizaciones"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en accesos y permisos"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en reports"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en productos"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en versiones"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cambios en zona norte reports"
-      }
-    ],
-    "releasedAt": "2026-12-02T19:37:09.524Z"
-  },
-  {
-    "releaseKey": "backend:0.0.220:0.0.220-backend-1796240269095",
-    "version": "0.0.220",
-    "buildId": "0.0.220-backend-1796240269095",
-    "channel": "backend",
-    "title": "Versión 0.0.220",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En logística las rutas se listan y se asignan al cliente, y las órdenes de envío entran al planificador en su fecha de entrega.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-12-02T19:37:49.095Z"
-  },
-  {
     "releaseKey": "frontend:0.0.248:0.0.248-1796240348144",
     "version": "0.0.248",
     "buildId": "0.0.248-1796240348144",
@@ -4007,5 +3925,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-11T07:00:49.337Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.353:0.0.353-1796972620170",
+    "version": "0.0.353",
+    "buildId": "0.0.353-1796972620170",
+    "channel": "frontend",
+    "title": "Versión 0.0.353",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Planificador: vuelve el arrastrar en la vista del día a pantalla completa y las tarjetas muestran solo folio y estado a la derecha (sin ruta ni fecha)",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-11T07:03:40.170Z"
+  },
+  {
+    "releaseKey": "backend:0.0.319:0.0.319-backend-1796972655440",
+    "version": "0.0.319",
+    "buildId": "0.0.319-backend-1796972655440",
+    "channel": "backend",
+    "title": "Versión 0.0.319",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-11T07:04:15.440Z"
   }
 ];

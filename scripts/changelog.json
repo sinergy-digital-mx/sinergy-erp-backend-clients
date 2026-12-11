@@ -5834,6 +5834,16 @@
       "version": "0.0.318",
       "shippedAt": "2026-12-10T23:01:16-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261210-230325",
+      "at": "2026-12-10T23:03:25-08:00",
+      "scope": "frontend",
+      "message": "Planificador: vuelve el arrastrar en la vista del día a pantalla completa y las tarjetas muestran solo folio y estado a la derecha (sin ruta ni fecha)",
+      "status": "shipped",
+      "version": "0.0.319",
+      "shippedAt": "2026-12-10T23:04:40-08:00",
+      "module": "logistics"
     }
   ]
 }
