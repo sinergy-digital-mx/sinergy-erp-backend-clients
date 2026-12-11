@@ -5924,6 +5924,16 @@
       "version": "0.0.327",
       "shippedAt": "2026-12-11T15:23:03-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261211-152416",
+      "at": "2026-12-11T15:24:16-08:00",
+      "scope": "frontend",
+      "message": "Mesa de Control · Almacén en celular: título con el nombre del almacén, día en la misma fila y campo de peso en kg más claro.",
+      "status": "shipped",
+      "version": "0.0.328",
+      "shippedAt": "2026-12-11T15:25:37-08:00",
+      "module": "inventory"
     }
   ]
 }

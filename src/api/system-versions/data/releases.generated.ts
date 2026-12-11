@@ -9,50 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.258:0.0.258-1796254406845",
-    "version": "0.0.258",
-    "buildId": "0.0.258-1796254406845",
-    "channel": "frontend",
-    "title": "Versión 0.0.258",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "El inicio de sesión en celular ya no brinca ni se traba al tocar el correo.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Encabezado del detalle de orden de venta más limpio en celular y botón Agregar compacto.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-02T23:33:26.845Z"
-  },
-  {
-    "releaseKey": "backend:0.0.229:0.0.229-backend-1796254440657",
-    "version": "0.0.229",
-    "buildId": "0.0.229-backend-1796254440657",
-    "channel": "backend",
-    "title": "Versión 0.0.229",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En Mesa de Control las tarimas se ven a color completo. El aviso de no editar queda en el estatus de la orden.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "En Mesa de Control el botón Hoy queda chico, del mismo alto que la fecha.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-02T23:34:00.657Z"
-  },
-  {
     "releaseKey": "frontend:0.0.259:0.0.259-1796254881747",
     "version": "0.0.259",
     "buildId": "0.0.259-1796254881747",
@@ -3881,5 +3837,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-11T23:22:36.460Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.362:0.0.362-1797031471458",
+    "version": "0.0.362",
+    "buildId": "0.0.362-1797031471458",
+    "channel": "frontend",
+    "title": "Versión 0.0.362",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Mesa de Control · Almacén en celular: título con el nombre del almacén, día en la misma fila y campo de peso en kg más claro.",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      }
+    ],
+    "releasedAt": "2026-12-11T23:24:31.458Z"
+  },
+  {
+    "releaseKey": "backend:0.0.328:0.0.328-backend-1797031511556",
+    "version": "0.0.328",
+    "buildId": "0.0.328-backend-1797031511556",
+    "channel": "backend",
+    "title": "Versión 0.0.328",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-11T23:25:11.556Z"
   }
 ];
