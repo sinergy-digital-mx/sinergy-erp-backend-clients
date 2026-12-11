@@ -35,6 +35,7 @@ export declare class FiscalConfiguration {
     multi_fiscal_transfers_enabled: boolean;
     is_default: boolean;
     global_invoice_auto_enabled: boolean;
+    manual_orders_to_caja: boolean;
     global_invoice_block_after_month: boolean;
     global_invoice_hour: number | null;
     global_invoice_timezone: string | null;

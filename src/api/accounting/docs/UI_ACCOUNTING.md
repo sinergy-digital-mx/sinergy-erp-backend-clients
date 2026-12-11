@@ -4,6 +4,10 @@ Guía para Pollux: módulo **Caja y cuentas** (menú Contabilidad). Los filtros 
 
 > **Estado backend:** API disponible en `/api/tenant/accounting/*`. Permiso: `Accounting:Read` + `ViewMenu`.
 
+## 2026-12-11 — Punto de venta: manuales según razón social
+
+- `loadPosEnteredOrders`: las OV `MANUAL` solo entran si `fiscal_configurations.manual_orders_to_caja = 1` o ya tienen fila en `pos_sale_collections`. Las `POS` no cambian.
+
 ## 2026-12-03 — Cuentas por cobrar: solo clientes con crédito
 
 `GET /api/tenant/accounting/accounts-receivable` (lista, Excel y detalle por razón social) solo cuenta ventas pendientes cuyo cliente tiene crédito activo (`customer_credits.credit_enabled = 1`) para la razón social (configuración fiscal) de la venta. Las ventas de contado que siguen pendientes en caja ya no aparecen. En Maderería pasa de 64 clientes con saldo a 4 con crédito.

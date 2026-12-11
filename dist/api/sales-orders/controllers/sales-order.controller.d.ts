@@ -15,6 +15,7 @@ import { InventoryService } from '../../inventory/inventory.service';
 import { SalesOrderProductsPickerService } from '../services/sales-order-products-picker.service';
 import { CreateSalesOrderDto, CreateSalesOrderLineItemDto, CloneSalesOrderDto, UpdateSalesOrderLineItemDto, QuerySalesOrderDto, QuerySalesOrderProductsSummaryDto, FulfillSalesOrderDto, RegenerateDocumentDto, UpdateSalesOrderNotesDto, UpdateSalesOrderForShippingDto, QuerySalesOrderHeaderExportDto, QuerySalesOrderDetailExportDto, CreateSalesOrderPaymentDto, UpdateSalesOrderSellerDto, UpdateSalesOrderAssignedSellerDto, SendSalesOrderInvoiceEmailDto, SendSalesOrderInvoiceWhatsappDto, UpdateInvoiceEmailTemplateDto, UpdateSalesOrderCreationSettingsDto } from '../dto';
 import { SalesOrderCreationSettingsService } from '../services/sales-order-creation-settings.service';
+import { UpdateManualCajaSettingsDto } from '../dto/update-manual-caja-settings.dto';
 export declare class SalesOrderController {
     private readonly salesOrderService;
     private readonly documentsService;
@@ -43,10 +44,20 @@ export declare class SalesOrderController {
             name: string;
             code: string;
         }[];
+        manual_caja: {
+            id: string;
+            razon_social: string;
+            manual_orders_to_caja: boolean;
+        }[];
     }>;
     updateCreationSettings(dto: UpdateSalesOrderCreationSettingsDto, req: any): Promise<{
         fields: import("../utils/sales-order-creation-settings.util").SalesOrderCreationFields;
     }>;
+    updateManualCajaSettings(dto: UpdateManualCajaSettingsDto, req: any): Promise<{
+        id: string;
+        razon_social: string;
+        manual_orders_to_caja: boolean;
+    }[]>;
     create(dto: CreateSalesOrderDto, req: any): Promise<import("../../../entities/sales-orders").SalesOrder & {
         special_order?: {
             id: string;

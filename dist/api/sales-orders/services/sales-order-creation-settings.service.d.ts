@@ -14,7 +14,25 @@ export declare class SalesOrderCreationSettingsService {
             name: string;
             code: string;
         }[];
+        manual_caja: {
+            id: string;
+            razon_social: string;
+            manual_orders_to_caja: boolean;
+        }[];
     }>;
+    getManualCaja(tenantId: string): Promise<{
+        id: string;
+        razon_social: string;
+        manual_orders_to_caja: boolean;
+    }[]>;
+    updateManualCaja(tenantId: string, items: {
+        fiscal_configuration_id: string;
+        manual_orders_to_caja: boolean;
+    }[]): Promise<{
+        id: string;
+        razon_social: string;
+        manual_orders_to_caja: boolean;
+    }[]>;
     update(tenantId: string, userId: string, rawFields: unknown): Promise<{
         fields: SalesOrderCreationFields;
     }>;

@@ -37,6 +37,7 @@ const inventory_service_1 = require("../../inventory/inventory.service");
 const sales_order_products_picker_service_1 = require("../services/sales-order-products-picker.service");
 const dto_1 = require("../dto");
 const sales_order_creation_settings_service_1 = require("../services/sales-order-creation-settings.service");
+const update_manual_caja_settings_dto_1 = require("../dto/update-manual-caja-settings.dto");
 let SalesOrderController = class SalesOrderController {
     salesOrderService;
     documentsService;
@@ -72,6 +73,12 @@ let SalesOrderController = class SalesOrderController {
             throw new common_1.ForbiddenException('No puedes cambiar la configuración de órdenes de venta');
         }
         return this.creationSettings.update(req.user.tenant_id, req.user.id, dto.fields);
+    }
+    updateManualCajaSettings(dto, req) {
+        if (!(0, jwt_permission_util_1.userHasJwtPermission)(req.user, 'sales_orders', 'Update')) {
+            throw new common_1.ForbiddenException('No puedes cambiar la configuración de órdenes de venta');
+        }
+        return this.creationSettings.updateManualCaja(req.user.tenant_id, dto.items);
     }
     async create(dto, req) {
         if (dto.sales_order_type === 'POS') {
@@ -392,6 +399,18 @@ __decorate([
     __metadata("design:paramtypes", [dto_1.UpdateSalesOrderCreationSettingsDto, Object]),
     __metadata("design:returntype", void 0)
 ], SalesOrderController.prototype, "updateCreationSettings", null);
+__decorate([
+    (0, common_1.Put)('creation-settings/manual-caja'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Órdenes manuales a caja, por razón social',
+        description: 'Apagado: las manuales no salen en Contabilidad · punto de venta ni se ofrece «Enviar a caja».',
+    }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [update_manual_caja_settings_dto_1.UpdateManualCajaSettingsDto, Object]),
+    __metadata("design:returntype", void 0)
+], SalesOrderController.prototype, "updateManualCajaSettings", null);
 __decorate([
     (0, common_1.Post)(),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),

@@ -10,6 +10,12 @@ Contrato para Pollux. Igual que OC en la cascada **razón social → sucursal**.
 
 ---
 
+## 2026-12-11 — Órdenes manuales a caja, por razón social
+
+- Columna `fiscal_configurations.manual_orders_to_caja` (migración `1799090000000`, por defecto 1 = comportamiento anterior).
+- `GET /tenant/sales-orders/creation-settings` trae `manual_caja: [{ id, razon_social, manual_orders_to_caja }]`; `PUT /tenant/sales-orders/creation-settings/manual-caja` con `{ items: [{ fiscal_configuration_id, manual_orders_to_caja }] }` (solo razones sociales de la organización; requiere `sales_orders:Update`).
+- Apagado: `can_send_to_collection = false` («Esta razón social no cobra órdenes manuales en caja») y la OV no sale en Contabilidad · punto de venta.
+
 ## 2026-12-11 — Fecha de entrega por definir
 
 - Columna `delivery_date_pending` (migración `1799080000000`). `PATCH /sales-orders/:id/delivery-date` `{ expected_delivery_date: AAAA-MM-DD }` pone la fecha y la quita de pendiente (no en Cancelada/Entregada); emite `sales-order:backorder-dated`. Guardar la orden completa con fecha también la quita.

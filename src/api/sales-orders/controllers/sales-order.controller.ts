@@ -49,6 +49,7 @@ import {
   UpdateSalesOrderCreationSettingsDto,
 } from '../dto';
 import { SalesOrderCreationSettingsService } from '../services/sales-order-creation-settings.service';
+import { UpdateManualCajaSettingsDto } from '../dto/update-manual-caja-settings.dto';
 
 @ApiTags('Sales Orders')
 @Controller('tenant/sales-orders')
@@ -104,6 +105,18 @@ export class SalesOrderController {
       );
     }
     return this.creationSettings.update(req.user.tenant_id, req.user.id, dto.fields);
+  }
+
+  @Put('creation-settings/manual-caja')
+  @ApiOperation({
+    summary: 'Órdenes manuales a caja, por razón social',
+    description: 'Apagado: las manuales no salen en Contabilidad · punto de venta ni se ofrece «Enviar a caja».',
+  })
+  updateManualCajaSettings(@Body() dto: UpdateManualCajaSettingsDto, @Req() req: any) {
+    if (!userHasJwtPermission(req.user, 'sales_orders', 'Update')) {
+      throw new ForbiddenException('No puedes cambiar la configuración de órdenes de venta');
+    }
+    return this.creationSettings.updateManualCaja(req.user.tenant_id, dto.items);
   }
 
   @Post()

@@ -5884,6 +5884,16 @@
       "version": "0.0.323",
       "shippedAt": "2026-12-11T10:42:12-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261211-110027",
+      "at": "2026-12-11T11:00:27-08:00",
+      "scope": "both",
+      "message": "Órdenes manuales a caja por razón social (Configuración → Órdenes de venta): apagado, las órdenes del administrador no salen en Contabilidad · punto de venta ni ofrecen «Enviar a caja». Verdulería Tijuana apagada; Central encendida.",
+      "status": "shipped",
+      "version": "0.0.324",
+      "shippedAt": "2026-12-11T11:01:35-08:00",
+      "module": "sales-orders"
     }
   ]
 }

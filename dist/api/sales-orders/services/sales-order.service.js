@@ -2520,7 +2520,7 @@ let SalesOrderService = class SalesOrderService {
         }));
         const hasPayments = (await this.paymentRepo.count({ where: { sales_order_id: so.id } })) > 0;
         const vigentes = await this.electronicInvoiceService.findVigenteBySource(tenantId, 'sales_orders', so.id);
-        return (0, quotation_collection_util_1.resolveCollectionActions)({
+        const actions = (0, quotation_collection_util_1.resolveCollectionActions)({
             fromQuotation: !!so.converted_from_quotation_id,
             generalStatus: so.general_status,
             paymentStatus: so.payment_status,
@@ -2531,6 +2531,20 @@ let SalesOrderService = class SalesOrderService {
             hasVigenteInvoice: vigentes.length > 0,
             hasOpenShift,
         });
+        if (actions.canSend && !(await this.manualOrdersGoToCaja(so.fiscal_configuration_id))) {
+            return {
+                ...actions,
+                canSend: false,
+                sendBlockedReason: 'Esta razón social no cobra órdenes manuales en caja',
+            };
+        }
+        return actions;
+    }
+    async manualOrdersGoToCaja(fiscalConfigurationId) {
+        if (!fiscalConfigurationId)
+            return true;
+        const [row] = await this.dataSource.query(`SELECT manual_orders_to_caja AS flag FROM fiscal_configurations WHERE id = ? LIMIT 1`, [fiscalConfigurationId]);
+        return row ? Number(row.flag) === 1 : true;
     }
     async describeAdvance(so, tenantId) {
         const enabled = Boolean(so.fiscal_configuration?.advance_invoicing_enabled);

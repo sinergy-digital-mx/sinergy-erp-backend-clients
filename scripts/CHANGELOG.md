@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.324 · 11 dic
+
+- Órdenes de venta · Órdenes manuales a caja por razón social (Configuración → Órdenes de venta): apagado, las órdenes del administrador no salen en Contabilidad · punto de venta ni ofrecen «Enviar a caja». Verdulería Tijuana apagada; Central encendida.
+
 #### Versión 0.0.323 · 11 dic
 
 - Órdenes de venta · Faltante en Mesa de Control: la orden nueva ya no lleva fecha (la pone Ventas); aviso a Ventas, número en el menú y poner la fecha desde la orden. Solo con Faltantes en otra orden (Verdulería)

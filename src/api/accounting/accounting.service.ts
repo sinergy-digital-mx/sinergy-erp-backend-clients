@@ -1869,6 +1869,7 @@ export class AccountingService {
       .leftJoin('so.customer', 'customer')
       .leftJoin('so.warehouse', 'warehouse')
       .leftJoin('pos_sale_collections', 'collection', 'collection.sales_order_id = so.id')
+      .leftJoin('fiscal_configurations', 'fc', 'fc.id = so.fiscal_configuration_id')
       .select('so.id', 'id')
       .addSelect('so.folio', 'folio')
       .addSelect('so.created_at', 'created_at')
@@ -1886,6 +1887,10 @@ export class AccountingService {
       .where('so.tenant_id = :tenantId', { tenantId })
       .andWhere(this.posBranchSql(), { branchId })
       .andWhere('so.sales_order_type IN (:...orderTypes)', { orderTypes: ['POS', 'MANUAL'] })
+      // Manuales solo si su razón social las manda a caja (o si ya tienen cobro de caja).
+      .andWhere(
+        `(so.sales_order_type = 'POS' OR COALESCE(fc.manual_orders_to_caja, 1) = 1 OR collection.id IS NOT NULL)`,
+      )
       .andWhere('so.general_status != :cancelled', { cancelled: 'Cancelada' })
       .andWhere(
         `(

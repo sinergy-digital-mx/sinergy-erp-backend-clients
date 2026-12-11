@@ -37,7 +37,23 @@ let SalesOrderCreationSettingsService = class SalesOrderCreationSettingsService 
                 code: route.code,
             }))
             : [];
-        return { fields, routes_enabled: routesEnabled, routes };
+        const manualCaja = await this.getManualCaja(tenantId);
+        return { fields, routes_enabled: routesEnabled, routes, manual_caja: manualCaja };
+    }
+    async getManualCaja(tenantId) {
+        const rows = await this.repo.manager.query(`SELECT id, razon_social, manual_orders_to_caja AS flag FROM fiscal_configurations
+        WHERE tenant_id = ? ORDER BY is_default DESC, razon_social`, [tenantId]);
+        return rows.map((row) => ({
+            id: row.id,
+            razon_social: row.razon_social,
+            manual_orders_to_caja: Number(row.flag) === 1,
+        }));
+    }
+    async updateManualCaja(tenantId, items) {
+        for (const item of items) {
+            await this.repo.manager.query(`UPDATE fiscal_configurations SET manual_orders_to_caja = ? WHERE id = ? AND tenant_id = ?`, [item.manual_orders_to_caja ? 1 : 0, item.fiscal_configuration_id, tenantId]);
+        }
+        return this.getManualCaja(tenantId);
     }
     async update(tenantId, userId, rawFields) {
         const fields = (0, sales_order_creation_settings_util_1.normalizeSalesOrderCreationFields)(rawFields);

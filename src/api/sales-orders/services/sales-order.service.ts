@@ -3708,7 +3708,7 @@ export class SalesOrderService {
       'sales_orders',
       so.id,
     );
-    return resolveCollectionActions({
+    const actions = resolveCollectionActions({
       fromQuotation: !!so.converted_from_quotation_id,
       generalStatus: so.general_status,
       paymentStatus: so.payment_status,
@@ -3719,6 +3719,24 @@ export class SalesOrderService {
       hasVigenteInvoice: vigentes.length > 0,
       hasOpenShift,
     });
+    if (actions.canSend && !(await this.manualOrdersGoToCaja(so.fiscal_configuration_id))) {
+      return {
+        ...actions,
+        canSend: false,
+        sendBlockedReason: 'Esta razón social no cobra órdenes manuales en caja',
+      };
+    }
+    return actions;
+  }
+
+  /** Configuración por razón social; sin razón social se conserva el comportamiento de siempre. */
+  private async manualOrdersGoToCaja(fiscalConfigurationId: string | null | undefined): Promise<boolean> {
+    if (!fiscalConfigurationId) return true;
+    const [row] = await this.dataSource.query(
+      `SELECT manual_orders_to_caja AS flag FROM fiscal_configurations WHERE id = ? LIMIT 1`,
+      [fiscalConfigurationId],
+    );
+    return row ? Number(row.flag) === 1 : true;
   }
 
   private async describeAdvance(

@@ -1186,6 +1186,7 @@ export declare class SalesOrderService {
         document_language: DocumentLanguage;
     }>;
     private collectionActions;
+    private manualOrdersGoToCaja;
     private describeAdvance;
     setControlDesk(id: string, enabled: boolean, tenantId: string, userId: string): Promise<SalesOrder>;
     sendToCollection(id: string, tenantId: string, userId: string): Promise<SalesOrder>;

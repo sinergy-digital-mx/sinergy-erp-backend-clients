@@ -1,51 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.254:0.0.254-1796250675826",
-    "version": "0.0.254",
-    "buildId": "0.0.254-1796250675826",
-    "channel": "frontend",
-    "title": "Versión 0.0.254",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Recibos de pago y de enganche por WhatsApp desde el contrato, si hay conexión activa.",
-        "module": "whatsapp",
-        "moduleLabel": "WhatsApp"
-      },
-      {
-        "scope": "frontend",
-        "message": "Configuración de WhatsApp renovada: estado de la conexión, código QR más claro y últimos mensajes.",
-        "module": "whatsapp",
-        "moduleLabel": "WhatsApp"
-      },
-      {
-        "scope": "frontend",
-        "message": "La vista previa del recibo se ve completa al enviarlo por correo.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      }
-    ],
-    "releasedAt": "2026-12-02T22:31:15.826Z"
-  },
-  {
-    "releaseKey": "backend:0.0.225:0.0.225-backend-1796250711336",
-    "version": "0.0.225",
-    "buildId": "0.0.225-backend-1796250711336",
-    "channel": "backend",
-    "title": "Versión 0.0.225",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en contratos"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en WhatsApp"
-      }
-    ],
-    "releasedAt": "2026-12-02T22:31:51.336Z"
-  },
-  {
     "releaseKey": "frontend:0.0.255:0.0.255-1796250876220",
     "version": "0.0.255",
     "buildId": "0.0.255-1796250876220",
@@ -3896,5 +3850,43 @@
       }
     ],
     "releasedAt": "2026-12-11T18:41:50.843Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.358:0.0.358-1797015641986",
+    "version": "0.0.358",
+    "buildId": "0.0.358-1797015641986",
+    "channel": "frontend",
+    "title": "Versión 0.0.358",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Órdenes manuales a caja por razón social (Configuración → Órdenes de venta): apagado, las órdenes del administrador no salen en Contabilidad · punto de venta ni ofrecen «Enviar a caja». Verdulería Tijuana apagada; Central encendida.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-11T19:00:41.986Z"
+  },
+  {
+    "releaseKey": "backend:0.0.324:0.0.324-backend-1797015673149",
+    "version": "0.0.324",
+    "buildId": "0.0.324-backend-1797015673149",
+    "channel": "backend",
+    "title": "Versión 0.0.324",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en contabilidad"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en facturación"
+      }
+    ],
+    "releasedAt": "2026-12-11T19:01:13.149Z"
   }
 ]

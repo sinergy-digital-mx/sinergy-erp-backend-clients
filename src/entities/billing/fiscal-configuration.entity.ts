@@ -171,6 +171,10 @@ export class FiscalConfiguration {
   @Column({ type: 'tinyint', width: 1, default: 0 })
   global_invoice_auto_enabled: boolean;
 
+  /** Órdenes manuales pasan por caja (pestaña punto de venta de Contabilidad, «Enviar a caja»). */
+  @Column({ type: 'tinyint', width: 1, default: 1 })
+  manual_orders_to_caja: boolean;
+
   @Column({ type: 'tinyint', width: 1, default: 0 })
   global_invoice_block_after_month: boolean;
 
