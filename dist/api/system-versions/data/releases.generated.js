@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.257:0.0.257-1796253237650",
-        "version": "0.0.257",
-        "buildId": "0.0.257-1796253237650",
-        "channel": "frontend",
-        "title": "Versión 0.0.257",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-02T23:13:57.650Z"
-    },
-    {
-        "releaseKey": "backend:0.0.228:0.0.228-backend-1796253275462",
-        "version": "0.0.228",
-        "buildId": "0.0.228-backend-1796253275462",
-        "channel": "backend",
-        "title": "Versión 0.0.228",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En Mesa de Control la sucursal se elige sola, las tarimas ocupan el ancho y Seleccionadas abre la cola del día. La orden queda Creada, Creada PEPS, En selección, Lista para envío o En camión.",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            }
-        ],
-        "releasedAt": "2026-12-02T23:14:35.462Z"
-    },
-    {
         "releaseKey": "frontend:0.0.258:0.0.258-1796254406845",
         "version": "0.0.258",
         "buildId": "0.0.258-1796254406845",
@@ -3875,6 +3845,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-11T20:26:30.217Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.361:0.0.361-1797031316013",
+        "version": "0.0.361",
+        "buildId": "0.0.361-1797031316013",
+        "channel": "frontend",
+        "title": "Versión 0.0.361",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Mesa de Control · Almacén: tarjetas compactas para celular y botón «Falta» por producto (nada o parcial); el verificador ve el faltante que reportó el almacén.",
+                "module": "inventory",
+                "moduleLabel": "Inventario"
+            }
+        ],
+        "releasedAt": "2026-12-11T23:21:56.013Z"
+    },
+    {
+        "releaseKey": "backend:0.0.327:0.0.327-backend-1797031356460",
+        "version": "0.0.327",
+        "buildId": "0.0.327-backend-1797031356460",
+        "channel": "backend",
+        "title": "Versión 0.0.327",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-11T23:22:36.460Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

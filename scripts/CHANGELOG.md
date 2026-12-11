@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.327 · 11 dic
+
+- Inventario · Mesa de Control · Almacén: tarjetas compactas para celular y botón «Falta» por producto (nada o parcial); el verificador ve el faltante que reportó el almacén.
+
 #### Versión 0.0.326 · 11 dic
 
 - Productos · Actualizador de precios: al editar un precio sale un asistente con varios precios sugeridos, un slider para ajustar el precio y una fórmula (C1, C2, promedio, precio anterior o actual + margen y redondeo).

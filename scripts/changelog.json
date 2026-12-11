@@ -5914,6 +5914,16 @@
       "version": "0.0.326",
       "shippedAt": "2026-12-11T12:26:53-08:00",
       "module": "products"
+    },
+    {
+      "id": "20261211-152140",
+      "at": "2026-12-11T15:21:40-08:00",
+      "scope": "frontend",
+      "message": "Mesa de Control · Almacén: tarjetas compactas para celular y botón «Falta» por producto (nada o parcial); el verificador ve el faltante que reportó el almacén.",
+      "status": "shipped",
+      "version": "0.0.327",
+      "shippedAt": "2026-12-11T15:23:03-08:00",
+      "module": "inventory"
     }
   ]
 }
