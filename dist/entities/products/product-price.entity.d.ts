@@ -10,6 +10,7 @@ export declare class ProductPrice {
     product_uom: ProductUoM;
     product_uom_id: string;
     price: number;
+    currency: 'MXN' | 'USD';
     iva_percentage: number;
     ieps_percentage: number;
     iva_unit_total: number;

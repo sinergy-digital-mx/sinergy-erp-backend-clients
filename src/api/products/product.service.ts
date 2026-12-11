@@ -22,6 +22,12 @@ import {
   isProductDiscountApplicable,
   mapApplicableProductDiscount,
 } from './utils/product-discount.util';
+import {
+  hasUsdSalePrice,
+  loadUsdSaleRate,
+  SalePriceCurrency,
+  toMxnSalePrice,
+} from './utils/sale-price-currency.util';
 
 /** Medidas sin repetir, positivas y ordenadas de menor a mayor (máx. 3 decimales). */
 function normalizeMeasureOptions(values: number[] | null | undefined): number[] {
@@ -455,7 +461,7 @@ export class ProductService {
     const productIds = products.map((product) => product.id);
     const [baseUoms, prices, discounts] = await Promise.all([
       this.loadBaseUoms(productIds),
-      this.loadActivePrices(productIds),
+      this.loadActivePrices(tenantId, productIds),
       this.loadActiveDiscounts(productIds),
     ]);
 
@@ -539,7 +545,7 @@ export class ProductService {
     return map;
   }
 
-  private async loadActivePrices(productIds: string[]) {
+  private async loadActivePrices(tenantId: string, productIds: string[]) {
     const map = new Map<
       string,
       Array<{
@@ -550,6 +556,9 @@ export class ProductService {
         iva_percentage: string;
         ieps_percentage: string;
         total: string;
+        price_currency: SalePriceCurrency;
+        original_price: string | null;
+        exchange_rate: string | null;
       }>
     >();
     if (productIds.length === 0) {
@@ -564,16 +573,26 @@ export class ProductService {
       .addOrderBy('pp.created_at', 'ASC')
       .getMany();
 
+    // Precio en USD: se vende en pesos con el T.C. del día. Sin T.C. no se ofrece.
+    const usdRate = hasUsdSalePrice(prices)
+      ? await loadUsdSaleRate(this.productPriceRepository.manager, tenantId)
+      : null;
+
     for (const price of prices) {
+      const converted = toMxnSalePrice(price, usdRate);
+      if (!converted) continue;
       const options = map.get(price.product_id) || [];
       options.push({
         price_list_id: price.price_list_id,
         price_list_name: price.price_list?.name ?? 'N/A',
         list_number: price.price_list?.list_number ?? null,
-        price: Number(price.price ?? 0).toFixed(2),
+        price: converted.price.toFixed(2),
         iva_percentage: Number(price.iva_percentage ?? 0).toFixed(2),
         ieps_percentage: Number(price.ieps_percentage ?? 0).toFixed(2),
-        total: Number(price.total ?? 0).toFixed(2),
+        total: converted.total.toFixed(2),
+        price_currency: converted.currency,
+        original_price: converted.original_price != null ? String(converted.original_price) : null,
+        exchange_rate: converted.exchange_rate != null ? converted.exchange_rate.toFixed(4) : null,
       });
       map.set(price.product_id, options);
     }

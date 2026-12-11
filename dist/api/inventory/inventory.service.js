@@ -45,6 +45,7 @@ const pos_branch_stock_util_1 = require("./utils/pos-branch-stock.util");
 const inventory_batch_movements_service_1 = require("./services/inventory-batch-movements.service");
 const inventory_batch_movements_1 = require("./constants/inventory-batch-movements");
 const inventory_margin_util_1 = require("./utils/inventory-margin.util");
+const sale_price_currency_util_1 = require("../products/utils/sale-price-currency.util");
 const UNIT_COST_SQL = `(
   CASE
     WHEN pod.real_unit_cost_mxn IS NOT NULL THEN pod.real_unit_cost_mxn
@@ -208,7 +209,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
         const productIds = Array.from(new Set(byProductUom.map((row) => row.product_id).filter(Boolean)));
         const uomIds = Array.from(new Set(byProductUom.map((row) => row.uom_id).filter(Boolean)));
         const [priceMap, costMaps] = await Promise.all([
-            this.buildPriceMap(productIds, uomIds),
+            this.buildPriceMap(tenantId, productIds, uomIds),
             this.buildCostMap(productIds),
         ]);
         let totalSaleValue = 0;
@@ -544,7 +545,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
         const uomIds = Array.from(new Set(groups.map((row) => row.uom_id).filter(Boolean)));
         const [batchesByGroup, priceMap, productUomMap, discountsByProductId, photoMap] = await Promise.all([
             this.loadBranchSummaryBatches(tenantId, targetWarehouseIds, groups, filters.only_available),
-            this.buildPriceMap(productIds, uomIds),
+            this.buildPriceMap(tenantId, productIds, uomIds),
             this.buildProductUomMap(productIds, uomIds),
             this.buildDiscountsByProductMap(productIds),
             this.signPhotoMap(groups.map((row) => row.product_photo)),
@@ -741,7 +742,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
             return 0;
         return values.reduce((sum, value) => sum + value, 0) / values.length;
     }
-    async buildPriceMap(productIds, uomIds) {
+    async buildPriceMap(tenantId, productIds, uomIds) {
         const priceMap = new Map();
         if (productIds.length === 0 || uomIds.length === 0) {
             return priceMap;
@@ -756,9 +757,15 @@ let InventoryService = InventoryService_1 = class InventoryService {
             .orderBy('price_list.created_at', 'ASC')
             .addOrderBy('pp.created_at', 'ASC')
             .getMany();
+        const usdRate = (0, sale_price_currency_util_1.hasUsdSalePrice)(prices)
+            ? await (0, sale_price_currency_util_1.loadUsdSaleRate)(this.productPriceRepo.manager, tenantId)
+            : null;
         for (const price of prices) {
             const uomCatalogId = price.product_uom?.uom_catalog_id;
             if (!uomCatalogId)
+                continue;
+            const converted = (0, sale_price_currency_util_1.toMxnSalePrice)(price, usdRate);
+            if (!converted)
                 continue;
             const key = `${price.product_id}|${uomCatalogId}`;
             const options = priceMap.get(key) || [];
@@ -768,10 +775,13 @@ let InventoryService = InventoryService_1 = class InventoryService {
                 list_number: price.price_list?.list_number ?? null,
                 is_margin_default: price.price_list?.is_margin_default === true
                     || Number(price.price_list?.is_margin_default) === 1,
-                price: Number(price.price ?? 0).toFixed(2),
+                price: converted.price.toFixed(2),
                 iva_percentage: Number(price.iva_percentage ?? 0).toFixed(2),
                 ieps_percentage: Number(price.ieps_percentage ?? 0).toFixed(2),
-                total: Number(price.total ?? 0).toFixed(2),
+                total: converted.total.toFixed(2),
+                price_currency: converted.currency,
+                original_price: converted.original_price != null ? String(converted.original_price) : null,
+                exchange_rate: converted.exchange_rate != null ? converted.exchange_rate.toFixed(4) : null,
             });
             priceMap.set(key, options);
         }
@@ -1181,7 +1191,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
             const productIds = Array.from(new Set(groups.map((row) => row.product_id)));
             const uomIds = Array.from(new Set(groups.map((row) => row.uom_id).filter(Boolean)));
             const [priceMap, photoMap, configLines] = await Promise.all([
-                this.buildPriceMap(productIds, uomIds),
+                this.buildPriceMap(tenantId, productIds, uomIds),
                 this.signPhotoMap(groups.map((row) => row.product_photo)),
                 this.loadMarginConfigLines(productIds),
             ]);
@@ -1469,6 +1479,9 @@ let InventoryService = InventoryService_1 = class InventoryService {
             customs_exchange_rate: this.optionalMoney(batch.purchase_order_batch?.customs_exchange_rate),
             suggested_unit_price: null,
             suggested_price_currency: null,
+            suggested_price_original_currency: null,
+            suggested_price_original: null,
+            suggested_price_exchange_rate: null,
             uom_id: batch.uom_id,
             uom_name: batch.uom?.name ?? null,
             initial_quantity: initial.toFixed(3),
@@ -1537,7 +1550,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
         return this.optionalMoney(line.unit_total);
     }
     async attachBatchCosting(dto, batch) {
-        const priceInput = await this.marginPriceFor(batch.product_id, batch.uom_id, dto.uom_name ?? null);
+        const priceInput = await this.marginPriceFor(batch.tenant_id, batch.product_id, batch.uom_id, dto.uom_name ?? null);
         const lines = batch.product_id
             ? (await this.loadMarginConfigLines([batch.product_id])).byProductUom.get(`${batch.product_id}|${batch.uom_id}`) ?? []
             : [];
@@ -1546,6 +1559,9 @@ let InventoryService = InventoryService_1 = class InventoryService {
             ...dto,
             suggested_unit_price: priceInput.amount,
             suggested_price_currency: priceInput.amount != null ? 'MXN' : null,
+            suggested_price_original_currency: priceInput.conversion?.currency ?? null,
+            suggested_price_original: priceInput.conversion?.amount ?? null,
+            suggested_price_exchange_rate: priceInput.conversion?.exchangeRate ?? null,
             price_uom_names: priceInput.priceUomNames ?? [],
             margin_detail: explanation,
         };
@@ -1611,7 +1627,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
         }
         const uomIds = Array.from(uomNames.keys());
         const [priceMap, configLines] = await Promise.all([
-            this.buildPriceMap([productId], uomIds),
+            this.buildPriceMap(tenantId, [productId], uomIds),
             this.loadMarginConfigLines([productId]),
         ]);
         const rowsByUom = new Map();
@@ -1668,11 +1684,11 @@ let InventoryService = InventoryService_1 = class InventoryService {
                 : 'No hay lotes con existencia ni costo configurado para calcular el margen.',
         };
     }
-    async marginPriceFor(productId, uomId, lotUomName = null) {
+    async marginPriceFor(tenantId, productId, uomId, lotUomName = null) {
         if (!productId || !uomId) {
             return { amount: null, listName: null };
         }
-        const suggested = (0, inventory_margin_util_1.pickMarginPriceOption)((await this.buildPriceMap([productId], [uomId])).get(`${productId}|${uomId}`));
+        const suggested = (0, inventory_margin_util_1.pickMarginPriceOption)((await this.buildPriceMap(tenantId, [productId], [uomId])).get(`${productId}|${uomId}`));
         if (!suggested) {
             const other = (await this.buildPriceUomNamesMap([productId])).get(productId) ?? [];
             return { amount: null, listName: null, priceUomNames: other, lotUomName };
@@ -1680,6 +1696,13 @@ let InventoryService = InventoryService_1 = class InventoryService {
         return {
             amount: this.parseDecimal(suggested.price),
             listName: suggested.price_list_name ?? null,
+            conversion: suggested.price_currency === 'USD' && suggested.original_price != null && suggested.exchange_rate != null
+                ? {
+                    currency: 'USD',
+                    amount: this.parseDecimal(suggested.original_price),
+                    exchangeRate: this.parseDecimal(suggested.exchange_rate),
+                }
+                : null,
         };
     }
     purchaseInputFromBatch(batch) {

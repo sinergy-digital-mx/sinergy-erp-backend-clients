@@ -23,6 +23,7 @@ let ProductPrice = class ProductPrice {
     product_uom;
     product_uom_id;
     price;
+    currency;
     iva_percentage;
     ieps_percentage;
     iva_unit_total;
@@ -68,6 +69,14 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'decimal', precision: 16, scale: 4 }),
     __metadata("design:type", Number)
 ], ProductPrice.prototype, "price", void 0);
+__decorate([
+    (0, typeorm_1.Column)({
+        type: 'enum',
+        enum: ['MXN', 'USD'],
+        default: 'MXN',
+    }),
+    __metadata("design:type", String)
+], ProductPrice.prototype, "currency", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'decimal', precision: 5, scale: 2, default: 0 }),
     __metadata("design:type", Number)

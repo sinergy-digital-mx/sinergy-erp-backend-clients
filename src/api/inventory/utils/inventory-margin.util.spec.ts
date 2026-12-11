@@ -61,6 +61,32 @@ describe('inventory margin', () => {
     expect(resolved.basis).toBe('vendor_usd');
   });
 
+  it('compares a USD list price already in pesos and explains the conversion', () => {
+    const { margin, explanation } = resolveLotMargin(
+      {
+        hasPurchase: true,
+        folio: 'ODC-000055',
+        currency: 'USD',
+        vendorUnitCost: 5.11,
+        realUnitCostMxn: 100.74,
+        originalQuantity: null,
+        convertedQuantity: null,
+        customsExchangeRate: 19.704,
+      },
+      [],
+      {
+        amount: 212.96,
+        listName: 'General',
+        conversion: { currency: 'USD', amount: 11.5741, exchangeRate: 18.4 },
+      },
+    );
+    expect(margin.unit_price).toBe('212.96');
+    expect(margin.unit_cost).toBe('100.74');
+    expect(Number(margin.margin_percentage)).toBeGreaterThan(52);
+    expect(explanation.price_note).toContain('USD 11.57');
+    expect(explanation.price_note).toContain('T.C. 18.40');
+  });
+
   it('falls back to configuration when the purchase is USD without a rate', () => {
     const { margin, explanation } = resolveLotMargin(
       {

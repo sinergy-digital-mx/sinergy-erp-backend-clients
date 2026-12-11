@@ -28,6 +28,7 @@ const uom_catalog_service_1 = require("../uom-catalog/uom-catalog.service");
 const product_search_rank_util_1 = require("../inventory/utils/product-search-rank.util");
 const product_usage_service_1 = require("./services/product-usage.service");
 const product_discount_util_1 = require("./utils/product-discount.util");
+const sale_price_currency_util_1 = require("./utils/sale-price-currency.util");
 function normalizeMeasureOptions(values) {
     const unique = new Set();
     for (const value of values ?? []) {
@@ -350,7 +351,7 @@ let ProductService = class ProductService {
         const productIds = products.map((product) => product.id);
         const [baseUoms, prices, discounts] = await Promise.all([
             this.loadBaseUoms(productIds),
-            this.loadActivePrices(productIds),
+            this.loadActivePrices(tenantId, productIds),
             this.loadActiveDiscounts(productIds),
         ]);
         const data = products.map((product) => {
@@ -428,7 +429,7 @@ let ProductService = class ProductService {
         }
         return map;
     }
-    async loadActivePrices(productIds) {
+    async loadActivePrices(tenantId, productIds) {
         const map = new Map();
         if (productIds.length === 0) {
             return map;
@@ -441,16 +442,25 @@ let ProductService = class ProductService {
             .orderBy('price_list.created_at', 'ASC')
             .addOrderBy('pp.created_at', 'ASC')
             .getMany();
+        const usdRate = (0, sale_price_currency_util_1.hasUsdSalePrice)(prices)
+            ? await (0, sale_price_currency_util_1.loadUsdSaleRate)(this.productPriceRepository.manager, tenantId)
+            : null;
         for (const price of prices) {
+            const converted = (0, sale_price_currency_util_1.toMxnSalePrice)(price, usdRate);
+            if (!converted)
+                continue;
             const options = map.get(price.product_id) || [];
             options.push({
                 price_list_id: price.price_list_id,
                 price_list_name: price.price_list?.name ?? 'N/A',
                 list_number: price.price_list?.list_number ?? null,
-                price: Number(price.price ?? 0).toFixed(2),
+                price: converted.price.toFixed(2),
                 iva_percentage: Number(price.iva_percentage ?? 0).toFixed(2),
                 ieps_percentage: Number(price.ieps_percentage ?? 0).toFixed(2),
-                total: Number(price.total ?? 0).toFixed(2),
+                total: converted.total.toFixed(2),
+                price_currency: converted.currency,
+                original_price: converted.original_price != null ? String(converted.original_price) : null,
+                exchange_rate: converted.exchange_rate != null ? converted.exchange_rate.toFixed(4) : null,
             });
             map.set(price.product_id, options);
         }

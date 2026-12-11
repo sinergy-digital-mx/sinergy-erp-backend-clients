@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsUUID, IsNumber, Min } from 'class-validator';
+import { IsNotEmpty, IsUUID, IsNumber, Min, IsOptional, IsIn } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 
@@ -19,6 +19,16 @@ export class CreateProductPriceDto {
   @IsNumber()
   @Min(0)
   price: number;
+
+  @ApiProperty({
+    example: 'MXN',
+    enum: ['MXN', 'USD'],
+    required: false,
+    description: 'Moneda del precio. USD se cobra en pesos con el tipo de cambio del día. Por omisión MXN.',
+  })
+  @IsOptional()
+  @IsIn(['MXN', 'USD'])
+  currency?: 'MXN' | 'USD';
 
   @ApiProperty({ example: 16, description: 'Porcentaje de IVA' })
   @IsNotEmpty()

@@ -77,6 +77,9 @@ export function omitInventoryBatchMargin<T>(batch: T): T {
   if ('unit_cost' in row) row['unit_cost'] = null;
   if ('suggested_unit_price' in row) row['suggested_unit_price'] = null;
   if ('suggested_price_currency' in row) row['suggested_price_currency'] = null;
+  if ('suggested_price_original_currency' in row) row['suggested_price_original_currency'] = null;
+  if ('suggested_price_original' in row) row['suggested_price_original'] = null;
+  if ('suggested_price_exchange_rate' in row) row['suggested_price_exchange_rate'] = null;
   return batch;
 }
 
