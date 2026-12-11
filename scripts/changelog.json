@@ -5904,6 +5904,16 @@
       "version": "0.0.325",
       "shippedAt": "2026-12-11T11:46:10-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261211-122550",
+      "at": "2026-12-11T12:25:50-08:00",
+      "scope": "frontend",
+      "message": "Actualizador de precios: al editar un precio sale un asistente con varios precios sugeridos, un slider para ajustar el precio y una fórmula (C1, C2, promedio, precio anterior o actual + margen y redondeo).",
+      "status": "shipped",
+      "version": "0.0.326",
+      "shippedAt": "2026-12-11T12:26:53-08:00",
+      "module": "products"
     }
   ]
 }

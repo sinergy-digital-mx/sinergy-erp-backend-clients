@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.326 · 11 dic
+
+- Productos · Actualizador de precios: al editar un precio sale un asistente con varios precios sugeridos, un slider para ajustar el precio y una fórmula (C1, C2, promedio, precio anterior o actual + margen y redondeo).
+
 #### Versión 0.0.325 · 11 dic
 
 - POS Ventas · Cortes de caja: el fondo inicial va aparte (no cuenta en el saldo), pesos y dólares con total en pesos al tipo de cambio, cada corte parcial muestra sus órdenes, nueva Salida de dinero (Gasto o Vale con comentario) y en Contabilidad > Caja

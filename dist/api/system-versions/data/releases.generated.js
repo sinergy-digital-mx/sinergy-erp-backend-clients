@@ -3,50 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.256:0.0.256-1796251839328",
-        "version": "0.0.256",
-        "buildId": "0.0.256-1796251839328",
-        "channel": "frontend",
-        "title": "Versión 0.0.256",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "El recibo por WhatsApp llega con imagen, saludo al cliente y la razón social, y después el PDF.",
-                "module": "whatsapp",
-                "moduleLabel": "WhatsApp"
-            },
-            {
-                "scope": "frontend",
-                "message": "Métricas de contratos: lista completa con scroll y totales siempre visibles; el envío de recibo por correo ya no parpadea.",
-                "module": "contracts",
-                "moduleLabel": "Contratos"
-            }
-        ],
-        "releasedAt": "2026-12-02T22:50:39.328Z"
-    },
-    {
-        "releaseKey": "backend:0.0.227:0.0.227-backend-1796251879876",
-        "version": "0.0.227",
-        "buildId": "0.0.227-backend-1796251879876",
-        "channel": "backend",
-        "title": "Versión 0.0.227",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En la tarjeta del viaje ya no sale el id; se ve cuántas entregas lleva y la ruta.",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            },
-            {
-                "scope": "frontend",
-                "message": "Al mover una orden a la semana siguiente se elige el día en el calendario de esa semana.",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            }
-        ],
-        "releasedAt": "2026-12-02T22:51:19.876Z"
-    },
-    {
         "releaseKey": "frontend:0.0.257:0.0.257-1796253237650",
         "version": "0.0.257",
         "buildId": "0.0.257-1796253237650",
@@ -3889,6 +3845,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-11T19:45:47.445Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.360:0.0.360-1797020758246",
+        "version": "0.0.360",
+        "buildId": "0.0.360-1797020758246",
+        "channel": "frontend",
+        "title": "Versión 0.0.360",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualizador de precios: al editar un precio sale un asistente con varios precios sugeridos, un slider para ajustar el precio y una fórmula (C1, C2, promedio, precio anterior o actual + margen y redondeo).",
+                "module": "products",
+                "moduleLabel": "Productos"
+            }
+        ],
+        "releasedAt": "2026-12-11T20:25:58.246Z"
+    },
+    {
+        "releaseKey": "backend:0.0.326:0.0.326-backend-1797020790217",
+        "version": "0.0.326",
+        "buildId": "0.0.326-backend-1797020790217",
+        "channel": "backend",
+        "title": "Versión 0.0.326",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-11T20:26:30.217Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
