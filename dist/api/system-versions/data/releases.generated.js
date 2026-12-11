@@ -3,142 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.261:0.0.261-1796258912015",
-        "version": "0.0.261",
-        "buildId": "0.0.261-1796258912015",
-        "channel": "frontend",
-        "title": "Versión 0.0.261",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "El aviso de actualización vuelve a mostrar los cambios por módulo y en celular sale como hoja inferior a todo lo ancho.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "Versiones: las actualizaciones recientes ya tienen su detalle por módulo.",
-                "module": "settings",
-                "moduleLabel": "Configuración"
-            },
-            {
-                "scope": "frontend",
-                "message": "En la app instalada ya no aparece la franja verde abajo.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "Los modales de contratos (pagos, enganche, HOA, documentos y detalle) tienen el mismo formato que Crear cliente.",
-                "module": "contracts",
-                "moduleLabel": "Contratos"
-            },
-            {
-                "scope": "frontend",
-                "message": "Los modales de órdenes de venta y cotizaciones (pago, notas, factura, cancelación, productos) tienen el formato nuevo.",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            },
-            {
-                "scope": "frontend",
-                "message": "Los modales de configuración, proveedores, usuarios y roles tienen el formato nuevo.",
-                "module": "settings",
-                "moduleLabel": "Configuración"
-            },
-            {
-                "scope": "frontend",
-                "message": "Los modales de logística (viajes, paradas, ubicaciones) tienen el formato nuevo.",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            },
-            {
-                "scope": "frontend",
-                "message": "Los diálogos de corte parcial y código de vendedor del POS tienen el formato nuevo.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            },
-            {
-                "scope": "frontend",
-                "message": "Los modales de contabilidad (cobranza, cortes, cuentas por cobrar y por pagar, visor de factura) tienen el formato nuevo.",
-                "module": "accounting",
-                "moduleLabel": "Contabilidad"
-            },
-            {
-                "scope": "frontend",
-                "message": "Exportar inventario y recibir transferencia tienen el formato nuevo.",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            },
-            {
-                "scope": "frontend",
-                "message": "El mensaje del recibo por WhatsApp ya no lleva la firma con la razón social (va en la imagen y el PDF).",
-                "module": "whatsapp",
-                "moduleLabel": "WhatsApp"
-            },
-            {
-                "scope": "frontend",
-                "message": "Los recibos se descargan y envían con un nombre claro: contrato, pago o enganche con su número y el cliente.",
-                "module": "contracts",
-                "moduleLabel": "Contratos"
-            },
-            {
-                "scope": "frontend",
-                "message": "Los modales de clientes, leads, lotes, grupos y reservaciones tienen el formato nuevo (incluido Actualizar lote).",
-                "module": "customers",
-                "moduleLabel": "Clientes"
-            },
-            {
-                "scope": "frontend",
-                "message": "En el login desde celular el correo ya no empieza con mayúscula.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "En iPad y tablets con la app instalada, la barra de la hora y la batería ya no tapa la app (vertical y horizontal).",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "En iPad y tablets el menú tiene una flecha para abrirlo; abierto se puede fijar con el pin y se cierra al tocar fuera o al navegar.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "Clientes ya no carga dos veces al abrir la lista ni las actividades en la ficha.",
-                "module": "customers",
-                "moduleLabel": "Clientes"
-            },
-            {
-                "scope": "frontend",
-                "message": "Todas las notificaciones (éxito, error, avisos) salen abajo al centro con un estilo nuevo, y muestran el mensaje claro del servidor cuando lo hay.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            }
-        ],
-        "releasedAt": "2026-12-03T00:48:32.015Z"
-    },
-    {
-        "releaseKey": "backend:0.0.232:0.0.232-backend-1796258949127",
-        "version": "0.0.232",
-        "buildId": "0.0.232-backend-1796258949127",
-        "channel": "backend",
-        "title": "Versión 0.0.232",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en contratos"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en WhatsApp"
-            }
-        ],
-        "releasedAt": "2026-12-03T00:49:09.127Z"
-    },
-    {
         "releaseKey": "frontend:0.0.262:0.0.262-1796263177309",
         "version": "0.0.262",
         "buildId": "0.0.262-1796263177309",
@@ -3845,6 +3709,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-11T23:35:45.424Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.365:0.0.365-1797032583131",
+        "version": "0.0.365",
+        "buildId": "0.0.365-1797032583131",
+        "channel": "frontend",
+        "title": "Versión 0.0.365",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Mesa de Control · Almacén: «N por surtir» junto al nombre del almacén, menos espacio arriba.",
+                "module": "inventory",
+                "moduleLabel": "Inventario"
+            }
+        ],
+        "releasedAt": "2026-12-11T23:43:03.131Z"
+    },
+    {
+        "releaseKey": "backend:0.0.331:0.0.331-backend-1797032622464",
+        "version": "0.0.331",
+        "buildId": "0.0.331-backend-1797032622464",
+        "channel": "backend",
+        "title": "Versión 0.0.331",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-11T23:43:42.464Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.331 · 11 dic
+
+- Inventario · Mesa de Control · Almacén: «N por surtir» junto al nombre del almacén, menos espacio arriba.
+
 #### Versión 0.0.330 · 11 dic
 
 - Inventario · Mesa de Control · Almacén: tocar la tarima la abre en pantalla completa en el celular para trabajar solo esa (iOS y Android).
