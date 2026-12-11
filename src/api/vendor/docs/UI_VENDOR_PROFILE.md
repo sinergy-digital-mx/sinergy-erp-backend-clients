@@ -4,6 +4,10 @@ Contrato para Pollux. Listado y ficha de proveedores: **% de ficha completa**, *
 
 No usar la palabra "tenant" en copy.
 
+## 2026-12-11 — Cuentas: pagos al proveedor
+
+- `GET /tenant/vendors/:id/accounts` agrega `payments` (pagos de `inv_s_purchase_order_payments` de sus OC no canceladas: fecha, monto, moneda, método, referencia, folio) y `paid_total` en cada moneda.
+
 ## 2026-11-04 — Constancia SAT al crear
 
 En proveedor nacional, tab **Información Fiscal**, se puede subir el PDF de la constancia desde el alta. El detalle del contrato está en `src/api/vendor/docs/UI_VENDOR_FISCAL_CONSTANCIA.md`.

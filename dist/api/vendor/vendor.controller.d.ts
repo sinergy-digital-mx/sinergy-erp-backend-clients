@@ -34,17 +34,29 @@ export declare class VendorController {
             company_name: string | null;
         };
         mxn: {
+            paid_total: number;
             pending_order_count: number;
             amount_pending: number;
             credit_balance: number;
             net: number;
         };
         usd: {
+            paid_total: number;
             pending_order_count: number;
             amount_pending: number;
             credit_balance: number;
             net: number;
         };
+        payments: {
+            id: string;
+            payment_date: string;
+            amount: number;
+            currency: string;
+            payment_method: string | null;
+            reference_number: string | null;
+            folio: string | null;
+            purchase_order_id: string;
+        }[];
         ledger: {
             id: string;
             created_at: Date;

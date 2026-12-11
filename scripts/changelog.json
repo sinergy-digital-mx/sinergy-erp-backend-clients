@@ -5964,6 +5964,16 @@
       "version": "0.0.331",
       "shippedAt": "2026-12-11T15:44:07-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261211-155535",
+      "at": "2026-12-11T15:55:35-08:00",
+      "scope": "both",
+      "message": "Proveedores · Cuentas: rediseño por moneda (adeudado, a favor, pagado) y lista de todos los pagos al proveedor con fecha, OC, método, monto y moneda.",
+      "status": "shipped",
+      "version": "0.0.332",
+      "shippedAt": "2026-12-11T15:56:56-08:00",
+      "module": "vendors"
     }
   ]
 }

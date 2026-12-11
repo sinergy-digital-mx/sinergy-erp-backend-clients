@@ -223,6 +223,7 @@ export class VendorCreditLedgerService {
       order: { created_at: 'ASC' },
     });
     const ledger = withRunningVendorCreditBalance(entries).reverse().slice(0, 40);
+    const payments = await this.paymentsForVendor(tenantId, vendorId);
 
     return {
       vendor: {
@@ -231,8 +232,9 @@ export class VendorCreditLedgerService {
         razon_social: vendor.razon_social,
         company_name: vendor.company_name,
       },
-      mxn: this.currencyBucket(pending.mxn, credit.mxn),
-      usd: this.currencyBucket(pending.usd, credit.usd),
+      mxn: { ...this.currencyBucket(pending.mxn, credit.mxn), paid_total: payments.paid.mxn },
+      usd: { ...this.currencyBucket(pending.usd, credit.usd), paid_total: payments.paid.usd },
+      payments: payments.rows,
       ledger: ledger.map((entry) => ({
         id: entry.id,
         created_at: entry.created_at,
@@ -243,6 +245,49 @@ export class VendorCreditLedgerService {
         notes: entry.notes,
         balance_after: entry.balance_after,
       })),
+    };
+  }
+
+  /** Pagos hechos al proveedor (todas sus OC no canceladas), más reciente primero. */
+  private async paymentsForVendor(tenantId: string, vendorId: string) {
+    const rows: Array<{
+      id: string;
+      payment_date: string;
+      amount: string | number;
+      currency: string;
+      payment_method: string | null;
+      reference_number: string | null;
+      folio: string | null;
+      purchase_order_id: string;
+    }> = await this.purchaseOrderRepo.manager.query(
+      `SELECT p.id, DATE_FORMAT(p.payment_date, '%Y-%m-%d') AS payment_date, p.amount, p.currency,
+              p.payment_method, p.reference_number, b.folio, b.id AS purchase_order_id
+         FROM inv_s_purchase_order_payments p
+         JOIN inv_s_purchase_order_batch b ON b.id = p.purchase_order_batch_id
+        WHERE p.tenant_id = ? AND b.tenant_id = ? AND b.vendor_id = ? AND b.general_status <> 'Cancelada'
+        ORDER BY p.payment_date DESC, p.created_at DESC`,
+      [tenantId, tenantId, vendorId],
+    );
+    const paid = { mxn: 0, usd: 0 };
+    const mapped = rows.map((row) => {
+      const currency = row.currency === 'USD' ? 'USD' : 'MXN';
+      const amount = Number(row.amount || 0);
+      if (currency === 'USD') paid.usd += amount;
+      else paid.mxn += amount;
+      return {
+        id: row.id,
+        payment_date: row.payment_date,
+        amount,
+        currency,
+        payment_method: row.payment_method,
+        reference_number: row.reference_number,
+        folio: row.folio,
+        purchase_order_id: row.purchase_order_id,
+      };
+    });
+    return {
+      rows: mapped,
+      paid: { mxn: Number(paid.mxn.toFixed(2)), usd: Number(paid.usd.toFixed(2)) },
     };
   }
 

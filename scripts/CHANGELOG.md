@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.332 · 11 dic
+
+- Proveedores · Proveedores · Cuentas: rediseño por moneda (adeudado, a favor, pagado) y lista de todos los pagos al proveedor con fecha, OC, método, monto y moneda.
+
 #### Versión 0.0.331 · 11 dic
 
 - Inventario · Mesa de Control · Almacén: «N por surtir» junto al nombre del almacén, menos espacio arriba.
