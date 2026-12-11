@@ -5854,6 +5854,16 @@
       "version": "0.0.320",
       "shippedAt": "2026-12-10T23:10:08-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261210-234038",
+      "at": "2026-12-10T23:40:38-08:00",
+      "scope": "both",
+      "message": "Hora de entrega en la venta y en cada tarjeta del planificador; órdenes sin inventario (Creada) fuera de los envíos con aviso «Sin inventario»; en Viajes, valor de la mercancía por viaje y en el detalle la barra de entregadas.",
+      "status": "shipped",
+      "version": "0.0.321",
+      "shippedAt": "2026-12-10T23:42:19-08:00",
+      "module": "logistics"
     }
   ]
 }

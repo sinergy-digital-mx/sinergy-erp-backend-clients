@@ -131,6 +131,7 @@ class CreateSalesOrderDto {
     warehouse_id;
     customer_id;
     expected_delivery_date;
+    expected_delivery_time;
     sales_order_type;
     currency;
     seller_user_id;
@@ -184,6 +185,12 @@ __decorate([
     (0, class_validator_1.IsDateString)(),
     __metadata("design:type", String)
 ], CreateSalesOrderDto.prototype, "expected_delivery_date", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(({ value }) => (typeof value === 'string' && value.trim() === '' ? null : value)),
+    (0, class_validator_1.Matches)(/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/, { message: 'La hora de entrega no es válida.' }),
+    __metadata("design:type", Object)
+], CreateSalesOrderDto.prototype, "expected_delivery_time", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsEnum)(['POS', 'MANUAL']),

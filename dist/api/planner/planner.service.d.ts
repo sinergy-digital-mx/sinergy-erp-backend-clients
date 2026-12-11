@@ -46,6 +46,7 @@ export declare class PlannerService {
     }>;
     private anchorDate;
     private attachInvoices;
+    private detachStockShort;
     private toCard;
 }
 export declare function toPlannerShipment(row: PlannerShipmentRow): PlannerShipmentCard;

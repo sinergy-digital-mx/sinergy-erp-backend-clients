@@ -37,6 +37,7 @@ let SalesOrder = class SalesOrder {
     customer;
     customer_id;
     expected_delivery_date;
+    expected_delivery_time;
     sales_order_type;
     fiscal_razon_social;
     payment_status;
@@ -151,6 +152,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'date' }),
     __metadata("design:type", Date)
 ], SalesOrder.prototype, "expected_delivery_date", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'time', nullable: true }),
+    __metadata("design:type", Object)
+], SalesOrder.prototype, "expected_delivery_time", void 0);
 __decorate([
     (0, typeorm_1.Column)({
         type: 'enum',

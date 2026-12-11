@@ -410,6 +410,7 @@ export declare class SalesOrderController {
                 customer: import("../../../entities/customers/customer.entity").Customer;
                 customer_id: number;
                 expected_delivery_date: Date;
+                expected_delivery_time: string | null;
                 sales_order_type: string;
                 fiscal_razon_social: string;
                 payment_status: string;
@@ -943,6 +944,7 @@ export declare class SalesOrderController {
                 customer: import("../../../entities/customers/customer.entity").Customer;
                 customer_id: number;
                 expected_delivery_date: Date;
+                expected_delivery_time: string | null;
                 sales_order_type: string;
                 fiscal_razon_social: string;
                 payment_status: string;
@@ -1476,6 +1478,7 @@ export declare class SalesOrderController {
                 customer: import("../../../entities/customers/customer.entity").Customer;
                 customer_id: number;
                 expected_delivery_date: Date;
+                expected_delivery_time: string | null;
                 sales_order_type: string;
                 fiscal_razon_social: string;
                 payment_status: string;
@@ -2011,6 +2014,7 @@ export declare class SalesOrderController {
                 customer: import("../../../entities/customers/customer.entity").Customer;
                 customer_id: number;
                 expected_delivery_date: Date;
+                expected_delivery_time: string | null;
                 sales_order_type: string;
                 fiscal_razon_social: string;
                 payment_status: string;
@@ -2544,6 +2548,7 @@ export declare class SalesOrderController {
                 customer: import("../../../entities/customers/customer.entity").Customer;
                 customer_id: number;
                 expected_delivery_date: Date;
+                expected_delivery_time: string | null;
                 sales_order_type: string;
                 fiscal_razon_social: string;
                 payment_status: string;
@@ -3032,6 +3037,7 @@ export declare class SalesOrderController {
             customer: import("../../../entities/customers/customer.entity").Customer;
             customer_id: number;
             expected_delivery_date: Date;
+            expected_delivery_time: string | null;
             sales_order_type: string;
             fiscal_razon_social: string;
             payment_status: string;
@@ -3128,6 +3134,7 @@ export declare class SalesOrderController {
             customer: import("../../../entities/customers/customer.entity").Customer;
             customer_id: number;
             expected_delivery_date: Date;
+            expected_delivery_time: string | null;
             sales_order_type: string;
             fiscal_razon_social: string;
             payment_status: string;
@@ -3655,6 +3662,7 @@ export declare class SalesOrderController {
                 customer: import("../../../entities/customers/customer.entity").Customer;
                 customer_id: number;
                 expected_delivery_date: Date;
+                expected_delivery_time: string | null;
                 sales_order_type: string;
                 fiscal_razon_social: string;
                 payment_status: string;

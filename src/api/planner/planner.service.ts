@@ -31,6 +31,7 @@ interface PlannerSqlRow {
   planned_date: string | Date | null;
   has_placement: number | boolean | null;
   planner_shipment_id: string | null;
+  delivery_time?: string | null;
 }
 
 interface PlannerShipmentRow {
@@ -73,7 +74,8 @@ export class PlannerService {
       branch,
       branch,
     ]);
-    const cards = rows.map((row: PlannerSqlRow) => this.toCard(row));
+    const cards: PlannerCard[] = rows.map((row: PlannerSqlRow) => this.toCard(row));
+    await this.detachStockShort(tenantId, cards);
     await this.attachInvoices(tenantId, cards);
     const bucket = bucketPlannerWeek(cards, days);
     const { planner_shipments } = await this.settings.get(tenantId);
@@ -375,6 +377,11 @@ export class PlannerService {
         if (!ships || !eligible) {
           throw new BadRequestException('La orden ya no se puede acomodar en el planificador.');
         }
+        if (item.planner_shipment_id && order.general_status === 'Creada') {
+          throw new BadRequestException(
+            'La orden no tiene inventario suficiente (Creada): no puede ir en un envío.',
+          );
+        }
         if (item.planned_date && !isRealIsoDate(item.planned_date)) {
           throw new BadRequestException('La fecha del día no es válida.');
         }
@@ -507,6 +514,30 @@ export class PlannerService {
     }
   }
 
+  /**
+   * Una orden en Creada no tiene inventario suficiente: no puede ir en un envío.
+   * Si quedó en uno (p. ej. se deseleccionó), se saca del envío y de su viaje; se queda en su día
+   * con el aviso «Sin inventario».
+   */
+  private async detachStockShort(tenantId: string, cards: PlannerCard[]): Promise<void> {
+    const stuck = cards.filter((card) => card.stock_short && card.planner_shipment_id);
+    if (!stuck.length) return;
+    const shipmentIds = [...new Set(stuck.map((card) => card.planner_shipment_id as string))];
+    await this.dataSource.query(
+      `UPDATE planner_placements SET planner_shipment_id = NULL, updated_at = NOW()
+       WHERE tenant_id = ? AND sales_order_id IN (${stuck.map(() => '?').join(', ')})`,
+      [tenantId, ...stuck.map((card) => card.sales_order_id)],
+    );
+    for (const card of stuck) card.planner_shipment_id = null;
+    for (const shipmentId of shipmentIds) {
+      try {
+        await this.ensureShipping(tenantId, null, shipmentId);
+      } catch {
+        // Si el viaje ya no se puede tocar (en ruta), el planificador igual la muestra fuera.
+      }
+    }
+  }
+
   private toCard(row: PlannerSqlRow): PlannerCard {
     return {
       sales_order_id: row.sales_order_id,
@@ -522,6 +553,8 @@ export class PlannerService {
       planned_date: asIsoDate(row.planned_date),
       has_placement: Number(row.has_placement) === 1 || row.has_placement === true,
       planner_shipment_id: row.planner_shipment_id ?? null,
+      delivery_time: blankToNull(row.delivery_time ?? null),
+      stock_short: row.general_status === 'Creada',
     };
   }
 }
@@ -582,6 +615,7 @@ const WEEK_SQL = `
     DATE_FORMAT(pp.planned_date, '%Y-%m-%d') AS planned_date,
     pp.sort_order,
     pp.planner_shipment_id,
+    TIME_FORMAT(so.expected_delivery_time, '%H:%i') AS delivery_time,
     (pp.id IS NOT NULL) AS has_placement,
     lr.code AS route_code,
     lr.name AS route_name

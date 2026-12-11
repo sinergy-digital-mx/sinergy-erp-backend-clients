@@ -18,6 +18,7 @@ export declare class CreateSalesOrderDto {
     warehouse_id?: string;
     customer_id?: number;
     expected_delivery_date?: string;
+    expected_delivery_time?: string | null;
     sales_order_type?: 'POS' | 'MANUAL';
     currency?: 'MXN' | 'USD';
     seller_user_id?: string;

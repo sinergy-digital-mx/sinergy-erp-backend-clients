@@ -40,6 +40,7 @@ let PlannerService = class PlannerService {
             branch,
         ]);
         const cards = rows.map((row) => this.toCard(row));
+        await this.detachStockShort(tenantId, cards);
         await this.attachInvoices(tenantId, cards);
         const bucket = (0, planner_week_util_1.bucketPlannerWeek)(cards, days);
         const { planner_shipments } = await this.settings.get(tenantId);
@@ -236,6 +237,9 @@ let PlannerService = class PlannerService {
                 if (!ships || !eligible) {
                     throw new common_1.BadRequestException('La orden ya no se puede acomodar en el planificador.');
                 }
+                if (item.planner_shipment_id && order.general_status === 'Creada') {
+                    throw new common_1.BadRequestException('La orden no tiene inventario suficiente (Creada): no puede ir en un envío.');
+                }
                 if (item.planned_date && !(0, planner_week_util_1.isRealIsoDate)(item.planned_date)) {
                     throw new common_1.BadRequestException('La fecha del día no es válida.');
                 }
@@ -341,6 +345,23 @@ let PlannerService = class PlannerService {
             card.invoice = byOrder.get(card.sales_order_id) ?? null;
         }
     }
+    async detachStockShort(tenantId, cards) {
+        const stuck = cards.filter((card) => card.stock_short && card.planner_shipment_id);
+        if (!stuck.length)
+            return;
+        const shipmentIds = [...new Set(stuck.map((card) => card.planner_shipment_id))];
+        await this.dataSource.query(`UPDATE planner_placements SET planner_shipment_id = NULL, updated_at = NOW()
+       WHERE tenant_id = ? AND sales_order_id IN (${stuck.map(() => '?').join(', ')})`, [tenantId, ...stuck.map((card) => card.sales_order_id)]);
+        for (const card of stuck)
+            card.planner_shipment_id = null;
+        for (const shipmentId of shipmentIds) {
+            try {
+                await this.ensureShipping(tenantId, null, shipmentId);
+            }
+            catch {
+            }
+        }
+    }
     toCard(row) {
         return {
             sales_order_id: row.sales_order_id,
@@ -356,6 +377,8 @@ let PlannerService = class PlannerService {
             planned_date: asIsoDate(row.planned_date),
             has_placement: Number(row.has_placement) === 1 || row.has_placement === true,
             planner_shipment_id: row.planner_shipment_id ?? null,
+            delivery_time: blankToNull(row.delivery_time ?? null),
+            stock_short: row.general_status === 'Creada',
         };
     }
 };
@@ -422,6 +445,7 @@ const WEEK_SQL = `
     DATE_FORMAT(pp.planned_date, '%Y-%m-%d') AS planned_date,
     pp.sort_order,
     pp.planner_shipment_id,
+    TIME_FORMAT(so.expected_delivery_time, '%H:%i') AS delivery_time,
     (pp.id IS NOT NULL) AS has_placement,
     lr.code AS route_code,
     lr.name AS route_name

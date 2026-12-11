@@ -10,6 +10,10 @@ Contrato para Pollux. Igual que OC en la cascada **razón social → sucursal**.
 
 ---
 
+## 2026-12-10 — Hora de entrega
+
+- Columna `inv_s_sales_orders.expected_delivery_time` (TIME, opcional; migración `1799060000000-sales-order-delivery-time`). En el alta/edición: `expected_delivery_time` «HH:mm».
+
 ## 1. Modal — tab Información
 
 Dos combos en cascada (obligatorios), en este orden. **Quitar el dropdown Almacén.**

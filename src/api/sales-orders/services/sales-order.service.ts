@@ -715,6 +715,7 @@ export class SalesOrderService {
         expected_delivery_date: new Date(
           dto.expected_delivery_date || resolveDeliveryDateDefault('today'),
         ),
+        expected_delivery_time: dto.expected_delivery_time || null,
         sales_order_type: salesOrderType,
         fiscal_razon_social: dto.fiscal_razon_social,
         payment_status: paymentStatus,
@@ -2702,6 +2703,9 @@ export class SalesOrderService {
       so.expected_delivery_date = new Date(
         dto.expected_delivery_date || resolveDeliveryDateDefault('today'),
       );
+      if (dto.expected_delivery_time !== undefined) {
+        so.expected_delivery_time = dto.expected_delivery_time || null;
+      }
       so.sales_order_type = dto.sales_order_type || so.sales_order_type || 'MANUAL';
       if (dto.fiscal_razon_social !== undefined) {
         so.fiscal_razon_social = dto.fiscal_razon_social;

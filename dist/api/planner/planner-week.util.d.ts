@@ -15,6 +15,8 @@ export interface PlannerCard {
     has_placement: boolean;
     planner_shipment_id: string | null;
     invoice?: PlannerInvoiceSummary | null;
+    delivery_time?: string | null;
+    stock_short?: boolean;
 }
 export interface PlannerInvoiceSummary {
     series: string | null;

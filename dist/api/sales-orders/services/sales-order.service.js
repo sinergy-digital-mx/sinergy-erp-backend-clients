@@ -452,6 +452,7 @@ let SalesOrderService = class SalesOrderService {
                 warehouse_id: location.warehouseId,
                 customer_id: customerId,
                 expected_delivery_date: new Date(dto.expected_delivery_date || (0, sales_order_creation_settings_util_1.resolveDeliveryDateDefault)('today')),
+                expected_delivery_time: dto.expected_delivery_time || null,
                 sales_order_type: salesOrderType,
                 fiscal_razon_social: dto.fiscal_razon_social,
                 payment_status: paymentStatus,
@@ -1836,6 +1837,9 @@ let SalesOrderService = class SalesOrderService {
                 so.customer_id = dto.customer_id;
             }
             so.expected_delivery_date = new Date(dto.expected_delivery_date || (0, sales_order_creation_settings_util_1.resolveDeliveryDateDefault)('today'));
+            if (dto.expected_delivery_time !== undefined) {
+                so.expected_delivery_time = dto.expected_delivery_time || null;
+            }
             so.sales_order_type = dto.sales_order_type || so.sales_order_type || 'MANUAL';
             if (dto.fiscal_razon_social !== undefined) {
                 so.fiscal_razon_social = dto.fiscal_razon_social;

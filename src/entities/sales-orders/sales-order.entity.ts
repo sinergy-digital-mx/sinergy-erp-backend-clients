@@ -79,6 +79,10 @@ export class SalesOrder {
   @Column({ type: 'date' })
   expected_delivery_date: Date;
 
+  /** Hora de entrega (HH:mm:ss). Opcional; el planificador la muestra en la tarjeta. */
+  @Column({ type: 'time', nullable: true })
+  expected_delivery_time: string | null;
+
   @Column({
     type: 'enum',
     enum: ['POS', 'MANUAL'],

@@ -1,55 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.251:0.0.251-1796242792140",
-    "version": "0.0.251",
-    "buildId": "0.0.251-1796242792140",
-    "channel": "frontend",
-    "title": "Versión 0.0.251",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Tarjetas iguales en todas las listas en celular y letra nueva más legible, con negritas más ligeras.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "La app ya no hace zoom al tocar campos ni con pellizco (los PDF sí). En Android se puede instalar desde el menú.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "POS en celular: carrito como panel lateral desde la barra de arriba, lista por defecto y sin botón de pantalla completa.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "Detalle de cliente en celular: la información de arriba en tarjetas que se deslizan.",
-        "module": "customers",
-        "moduleLabel": "Clientes"
-      }
-    ],
-    "releasedAt": "2026-12-02T20:19:52.140Z"
-  },
-  {
-    "releaseKey": "backend:0.0.222:0.0.222-backend-1796242844129",
-    "version": "0.0.222",
-    "buildId": "0.0.222-backend-1796242844129",
-    "channel": "backend",
-    "title": "Versión 0.0.222",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En el planificador la tarjeta muestra el folio de la orden y la ruta, y el clic abre cliente, detalle o mover a la semana siguiente.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-12-02T20:20:44.129Z"
-  },
-  {
     "releaseKey": "frontend:0.0.252:0.0.252-1796244416727",
     "version": "0.0.252",
     "buildId": "0.0.252-1796244416727",
@@ -3940,5 +3890,39 @@
       }
     ],
     "releasedAt": "2026-12-11T07:09:46.701Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.355:0.0.355-1796974881306",
+    "version": "0.0.355",
+    "buildId": "0.0.355-1796974881306",
+    "channel": "frontend",
+    "title": "Versión 0.0.355",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Hora de entrega en la venta y en cada tarjeta del planificador; órdenes sin inventario (Creada) fuera de los envíos con aviso «Sin inventario»; en Viajes, valor de la mercancía por viaje y en el detalle la barra de entregadas.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-11T07:41:21.306Z"
+  },
+  {
+    "releaseKey": "backend:0.0.321:0.0.321-backend-1796974917850",
+    "version": "0.0.321",
+    "buildId": "0.0.321-backend-1796974917850",
+    "channel": "backend",
+    "title": "Versión 0.0.321",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en planner"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-11T07:41:57.850Z"
   }
 ]

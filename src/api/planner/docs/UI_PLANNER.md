@@ -1,5 +1,10 @@
 # UI — Planificador
 
+## 2026-12-10 — Hora de entrega y órdenes sin inventario
+
+- Cada orden trae `delivery_time` («HH:mm», de `inv_s_sales_orders.expected_delivery_time`) y `stock_short` (estatus Creada).
+- `GET /tenant/planner/week`: una orden en Creada que estaba en un envío se saca de él (`planner_placements.planner_shipment_id = NULL`) y de su viaje. `PATCH /tenant/planner/placements` rechaza meter una orden Creada en un envío.
+
 ## 2026-12-10 — Factura en la tarjeta y nombres cortos del envío
 
 - `GET /tenant/planner/week`: cada orden trae `invoice` (factura timbrada más reciente, sin notas de crédito: serie, folio, UUID, total, moneda, fecha, receptor y cuántas) o `null`.

@@ -149,6 +149,12 @@ export class CreateSalesOrderDto {
   @IsDateString()
   expected_delivery_date?: string;
 
+  /** Hora de entrega «HH:mm». Vacío = sin hora. */
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' && value.trim() === '' ? null : value))
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/, { message: 'La hora de entrega no es válida.' })
+  expected_delivery_time?: string | null;
+
   @IsOptional()
   @IsEnum(['POS', 'MANUAL'])
   sales_order_type?: 'POS' | 'MANUAL';
