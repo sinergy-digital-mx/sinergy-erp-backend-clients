@@ -5944,6 +5944,16 @@
       "version": "0.0.329",
       "shippedAt": "2026-12-11T15:33:37-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261211-153452",
+      "at": "2026-12-11T15:34:52-08:00",
+      "scope": "frontend",
+      "message": "Mesa de Control · Almacén: tocar la tarima la abre en pantalla completa en el celular para trabajar solo esa (iOS y Android).",
+      "status": "shipped",
+      "version": "0.0.330",
+      "shippedAt": "2026-12-11T15:36:09-08:00",
+      "module": "inventory"
     }
   ]
 }

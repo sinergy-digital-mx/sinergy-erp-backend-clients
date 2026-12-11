@@ -1,43 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.260:0.0.260-1796255966329",
-    "version": "0.0.260",
-    "buildId": "0.0.260-1796255966329",
-    "channel": "frontend",
-    "title": "Versión 0.0.260",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Detalle de cliente en celular tipo app: barra superior, editar como ícono y botones Llamar, WhatsApp y Correo.",
-        "module": "customers",
-        "moduleLabel": "Clientes"
-      },
-      {
-        "scope": "frontend",
-        "message": "Se corrigió el error al enviar recibos por WhatsApp.",
-        "module": "whatsapp",
-        "moduleLabel": "WhatsApp"
-      }
-    ],
-    "releasedAt": "2026-12-02T23:59:26.329Z"
-  },
-  {
-    "releaseKey": "backend:0.0.231:0.0.231-backend-1796256000668",
-    "version": "0.0.231",
-    "buildId": "0.0.231-backend-1796256000668",
-    "channel": "backend",
-    "title": "Versión 0.0.231",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "La mesa de control es por día: órdenes en cola, tarimas azul amarillo o verde, y abajo las armadas. Lo que no se armó de un día anterior suelta la tarima.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-03T00:00:00.668Z"
-  },
-  {
     "releaseKey": "frontend:0.0.261:0.0.261-1796258912015",
     "version": "0.0.261",
     "buildId": "0.0.261-1796258912015",
@@ -3850,5 +3812,35 @@
       }
     ],
     "releasedAt": "2026-12-11T23:33:12.102Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.364:0.0.364-1797032106268",
+    "version": "0.0.364",
+    "buildId": "0.0.364-1797032106268",
+    "channel": "frontend",
+    "title": "Versión 0.0.364",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Mesa de Control · Almacén: tocar la tarima la abre en pantalla completa en el celular para trabajar solo esa (iOS y Android).",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      }
+    ],
+    "releasedAt": "2026-12-11T23:35:06.268Z"
+  },
+  {
+    "releaseKey": "backend:0.0.330:0.0.330-backend-1797032145424",
+    "version": "0.0.330",
+    "buildId": "0.0.330-backend-1797032145424",
+    "channel": "backend",
+    "title": "Versión 0.0.330",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-11T23:35:45.424Z"
   }
 ]

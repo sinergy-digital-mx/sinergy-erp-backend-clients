@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.330 · 11 dic
+
+- Inventario · Mesa de Control · Almacén: tocar la tarima la abre en pantalla completa en el celular para trabajar solo esa (iOS y Android).
+
 #### Versión 0.0.329 · 11 dic
 
 - Inventario · Mesa de Control · Almacén: el campo de peso (kg) y el de «Hay» ya no toman el estilo global de formulario en celular.
