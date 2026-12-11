@@ -11,6 +11,7 @@ import { PaginatedProductDto } from './dto/paginated-product.dto';
 import { S3Service } from '../../common/services/s3.service';
 import { UoMCatalogService } from '../uom-catalog/uom-catalog.service';
 import { ProductUsageService } from './services/product-usage.service';
+import { SalePriceCurrency } from './utils/sale-price-currency.util';
 export declare class ProductService {
     private readonly productRepository;
     private readonly productUomRepository;
@@ -94,6 +95,9 @@ export declare class ProductService {
                 iva_percentage: string;
                 ieps_percentage: string;
                 total: string;
+                price_currency: SalePriceCurrency;
+                original_price: string | null;
+                exchange_rate: string | null;
             }[];
             product_uom_id: string;
             has_applicable_discounts: boolean;
@@ -144,6 +148,9 @@ export declare class ProductService {
                 iva_percentage: string;
                 ieps_percentage: string;
                 total: string;
+                price_currency: SalePriceCurrency;
+                original_price: string | null;
+                exchange_rate: string | null;
             }[];
             product_uom_id: string;
             has_applicable_discounts: boolean;

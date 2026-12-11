@@ -86,6 +86,12 @@ function omitInventoryBatchMargin(batch) {
         row['suggested_unit_price'] = null;
     if ('suggested_price_currency' in row)
         row['suggested_price_currency'] = null;
+    if ('suggested_price_original_currency' in row)
+        row['suggested_price_original_currency'] = null;
+    if ('suggested_price_original' in row)
+        row['suggested_price_original'] = null;
+    if ('suggested_price_exchange_rate' in row)
+        row['suggested_price_exchange_rate'] = null;
     return batch;
 }
 function omitInventoryStatsMargin(stats) {

@@ -40,6 +40,11 @@ export interface MarginPriceInput {
     listName: string | null;
     priceUomNames?: string[];
     lotUomName?: string | null;
+    conversion?: {
+        currency: 'USD';
+        amount: number;
+        exchangeRate: number;
+    } | null;
 }
 export interface MarginPurchaseInput {
     hasPurchase: boolean;

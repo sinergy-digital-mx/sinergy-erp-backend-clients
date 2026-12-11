@@ -192,6 +192,9 @@ class BatchDetailResponseDto {
     customs_exchange_rate;
     suggested_unit_price;
     suggested_price_currency;
+    suggested_price_original_currency;
+    suggested_price_original;
+    suggested_price_exchange_rate;
     price_uom_names;
     uom_id;
     uom_name;
@@ -359,6 +362,18 @@ __decorate([
     (0, swagger_1.ApiProperty)({ nullable: true, description: 'Moneda del precio sugerido.' }),
     __metadata("design:type", Object)
 ], BatchDetailResponseDto.prototype, "suggested_price_currency", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ nullable: true, description: 'Moneda original del precio de lista cuando no es MXN (USD).' }),
+    __metadata("design:type", Object)
+], BatchDetailResponseDto.prototype, "suggested_price_original_currency", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ nullable: true, description: 'Precio de lista en su moneda original (USD), antes de pasarlo a pesos.' }),
+    __metadata("design:type", Object)
+], BatchDetailResponseDto.prototype, "suggested_price_original", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ nullable: true, description: 'Tipo de cambio del día usado para pasar el precio USD a pesos.' }),
+    __metadata("design:type", Object)
+], BatchDetailResponseDto.prototype, "suggested_price_exchange_rate", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ type: [String], description: 'Unidades en las que el producto tiene precio cuando el lote está en otra unidad (vacío si coinciden)' }),
     __metadata("design:type", Array)

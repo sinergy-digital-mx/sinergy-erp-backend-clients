@@ -54,6 +54,8 @@ export interface MarginPriceInput {
   priceUomNames?: string[];
   /** Unidad del lote o del grupo que se está valuando. */
   lotUomName?: string | null;
+  /** Precio de lista en USD: `amount` ya viene en pesos con este T.C. */
+  conversion?: { currency: 'USD'; amount: number; exchangeRate: number } | null;
 }
 
 export interface MarginPurchaseInput {
@@ -132,10 +134,12 @@ function priceNote(price: MarginPriceInput): string {
     }
     return 'Este producto no tiene precio en una lista activa.';
   }
-  if (price.listName) {
-    return `Precio de la lista ${price.listName}.`;
+  const base = price.listName ? `Precio de la lista ${price.listName}.` : 'Precio de la primera lista activa.';
+  if (price.conversion) {
+    const { amount, exchangeRate } = price.conversion;
+    return `${base} Está en dólares: USD ${formatMarginAmount(amount)} × T.C. ${exchangeRate.toFixed(4).replace(/0{1,2}$/, '')} = ${formatMarginAmount(price.amount)} pesos (tipo de cambio de hoy).`;
   }
-  return 'Precio de la primera lista activa.';
+  return base;
 }
 
 function moneyOrNull(value: number | null): string | null {

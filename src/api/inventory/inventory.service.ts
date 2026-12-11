@@ -72,6 +72,12 @@ import {
   MarginPurchaseInput,
   resolveLotMargin,
 } from './utils/inventory-margin.util';
+import {
+  hasUsdSalePrice,
+  loadUsdSaleRate,
+  SalePriceCurrency,
+  toMxnSalePrice,
+} from '../products/utils/sale-price-currency.util';
 
 /** Costo unitario en UOM de inventario: precio OC × (qty original / qty convertida). */
 const UNIT_COST_SQL = `(
@@ -282,7 +288,7 @@ export class InventoryService {
     const productIds = Array.from(new Set(byProductUom.map((row) => row.product_id).filter(Boolean)));
     const uomIds = Array.from(new Set(byProductUom.map((row) => row.uom_id).filter(Boolean)));
     const [priceMap, costMaps] = await Promise.all([
-      this.buildPriceMap(productIds, uomIds),
+      this.buildPriceMap(tenantId, productIds, uomIds),
       this.buildCostMap(productIds),
     ]);
 
@@ -751,7 +757,7 @@ export class InventoryService {
           groups,
           filters.only_available,
         ),
-        this.buildPriceMap(productIds, uomIds),
+        this.buildPriceMap(tenantId, productIds, uomIds),
         this.buildProductUomMap(productIds, uomIds),
         this.buildDiscountsByProductMap(productIds),
         this.signPhotoMap(groups.map((row) => row.product_photo)),
@@ -1020,6 +1026,7 @@ export class InventoryService {
   }
 
   private async buildPriceMap(
+    tenantId: string,
     productIds: string[],
     uomIds: string[],
   ): Promise<
@@ -1034,6 +1041,9 @@ export class InventoryService {
         iva_percentage: string;
         ieps_percentage: string;
         total: string;
+        price_currency: SalePriceCurrency;
+        original_price: string | null;
+        exchange_rate: string | null;
       }>
     >
   > {
@@ -1048,6 +1058,9 @@ export class InventoryService {
         iva_percentage: string;
         ieps_percentage: string;
         total: string;
+        price_currency: SalePriceCurrency;
+        original_price: string | null;
+        exchange_rate: string | null;
       }>
     >();
 
@@ -1067,9 +1080,16 @@ export class InventoryService {
       .addOrderBy('pp.created_at', 'ASC')
       .getMany();
 
+    // Precio en USD: se vende en pesos con el T.C. del día. Sin T.C. no se ofrece.
+    const usdRate = hasUsdSalePrice(prices)
+      ? await loadUsdSaleRate(this.productPriceRepo.manager, tenantId)
+      : null;
+
     for (const price of prices) {
       const uomCatalogId = price.product_uom?.uom_catalog_id;
       if (!uomCatalogId) continue;
+      const converted = toMxnSalePrice(price, usdRate);
+      if (!converted) continue;
 
       const key = `${price.product_id}|${uomCatalogId}`;
       const options = priceMap.get(key) || [];
@@ -1080,10 +1100,13 @@ export class InventoryService {
         is_margin_default:
           price.price_list?.is_margin_default === true
           || Number(price.price_list?.is_margin_default) === 1,
-        price: Number(price.price ?? 0).toFixed(2),
+        price: converted.price.toFixed(2),
         iva_percentage: Number(price.iva_percentage ?? 0).toFixed(2),
         ieps_percentage: Number(price.ieps_percentage ?? 0).toFixed(2),
-        total: Number(price.total ?? 0).toFixed(2),
+        total: converted.total.toFixed(2),
+        price_currency: converted.currency,
+        original_price: converted.original_price != null ? String(converted.original_price) : null,
+        exchange_rate: converted.exchange_rate != null ? converted.exchange_rate.toFixed(4) : null,
       });
       priceMap.set(key, options);
     }
@@ -1687,7 +1710,7 @@ export class InventoryService {
       const productIds = Array.from(new Set(groups.map((row) => row.product_id)));
       const uomIds = Array.from(new Set(groups.map((row) => row.uom_id).filter(Boolean)));
       const [priceMap, photoMap, configLines] = await Promise.all([
-        this.buildPriceMap(productIds, uomIds),
+        this.buildPriceMap(tenantId, productIds, uomIds),
         this.signPhotoMap(groups.map((row) => row.product_photo)),
         this.loadMarginConfigLines(productIds),
       ]);
@@ -2113,6 +2136,9 @@ export class InventoryService {
       ),
       suggested_unit_price: null,
       suggested_price_currency: null,
+      suggested_price_original_currency: null,
+      suggested_price_original: null,
+      suggested_price_exchange_rate: null,
       uom_id: batch.uom_id,
       uom_name: batch.uom?.name ?? null,
       initial_quantity: initial.toFixed(3),
@@ -2191,7 +2217,12 @@ export class InventoryService {
     dto: BatchDetailBaseDto,
     batch: InventoryBatch,
   ): Promise<BatchDetailResponseDto> {
-    const priceInput = await this.marginPriceFor(batch.product_id, batch.uom_id, dto.uom_name ?? null);
+    const priceInput = await this.marginPriceFor(
+      batch.tenant_id,
+      batch.product_id,
+      batch.uom_id,
+      dto.uom_name ?? null,
+    );
     const lines = batch.product_id
       ? (await this.loadMarginConfigLines([batch.product_id])).byProductUom.get(
           `${batch.product_id}|${batch.uom_id}`,
@@ -2206,6 +2237,9 @@ export class InventoryService {
       ...dto,
       suggested_unit_price: priceInput.amount,
       suggested_price_currency: priceInput.amount != null ? 'MXN' : null,
+      suggested_price_original_currency: priceInput.conversion?.currency ?? null,
+      suggested_price_original: priceInput.conversion?.amount ?? null,
+      suggested_price_exchange_rate: priceInput.conversion?.exchangeRate ?? null,
       price_uom_names: priceInput.priceUomNames ?? [],
       margin_detail: explanation,
     };
@@ -2285,7 +2319,7 @@ export class InventoryService {
 
     const uomIds = Array.from(uomNames.keys());
     const [priceMap, configLines] = await Promise.all([
-      this.buildPriceMap([productId], uomIds),
+      this.buildPriceMap(tenantId, [productId], uomIds),
       this.loadMarginConfigLines([productId]),
     ]);
 
@@ -2357,6 +2391,7 @@ export class InventoryService {
   }
 
   private async marginPriceFor(
+    tenantId: string,
     productId: string | null | undefined,
     uomId: string | null | undefined,
     lotUomName: string | null = null,
@@ -2365,7 +2400,7 @@ export class InventoryService {
       return { amount: null, listName: null };
     }
     const suggested = pickMarginPriceOption(
-      (await this.buildPriceMap([productId], [uomId])).get(`${productId}|${uomId}`),
+      (await this.buildPriceMap(tenantId, [productId], [uomId])).get(`${productId}|${uomId}`),
     );
     if (!suggested) {
       const other = (await this.buildPriceUomNamesMap([productId])).get(productId) ?? [];
@@ -2374,6 +2409,14 @@ export class InventoryService {
     return {
       amount: this.parseDecimal(suggested.price),
       listName: suggested.price_list_name ?? null,
+      conversion:
+        suggested.price_currency === 'USD' && suggested.original_price != null && suggested.exchange_rate != null
+          ? {
+              currency: 'USD',
+              amount: this.parseDecimal(suggested.original_price),
+              exchangeRate: this.parseDecimal(suggested.exchange_rate),
+            }
+          : null,
     };
   }
 

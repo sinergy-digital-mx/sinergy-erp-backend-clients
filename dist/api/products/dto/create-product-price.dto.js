@@ -17,6 +17,7 @@ class CreateProductPriceDto {
     price_list_id;
     product_uom_id;
     price;
+    currency;
     iva_percentage;
     ieps_percentage;
 }
@@ -41,6 +42,17 @@ __decorate([
     (0, class_validator_1.Min)(0),
     __metadata("design:type", Number)
 ], CreateProductPriceDto.prototype, "price", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        example: 'MXN',
+        enum: ['MXN', 'USD'],
+        required: false,
+        description: 'Moneda del precio. USD se cobra en pesos con el tipo de cambio del día. Por omisión MXN.',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)(['MXN', 'USD']),
+    __metadata("design:type", String)
+], CreateProductPriceDto.prototype, "currency", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ example: 16, description: 'Porcentaje de IVA' }),
     (0, class_validator_1.IsNotEmpty)(),

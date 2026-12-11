@@ -69,6 +69,9 @@ export declare class BatchDetailResponseDto {
     customs_exchange_rate: number | null;
     suggested_unit_price: number | null;
     suggested_price_currency: string | null;
+    suggested_price_original_currency: string | null;
+    suggested_price_original: number | null;
+    suggested_price_exchange_rate: number | null;
     price_uom_names: string[];
     uom_id: string;
     uom_name: string;

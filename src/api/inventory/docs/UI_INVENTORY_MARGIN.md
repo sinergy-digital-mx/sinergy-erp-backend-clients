@@ -1,5 +1,10 @@
 # UI — Margen de inventario
 
+## 2026-12-10 — Precio de lista en USD
+
+- Si el precio de lista está en USD, el margen usa el precio ya en pesos con el T.C. del día y `price_note` lo explica ("USD 11.57 × T.C. 18.40 = 212.96 pesos").
+- El detalle de lote agrega `suggested_price_original_currency`, `suggested_price_original` y `suggested_price_exchange_rate`. `suggested_unit_price` sigue en pesos.
+
 ## 2026-12-02 — Precio en otra unidad
 
 - El precio sugerido y el margen se buscan en la misma unidad del lote. Si el producto solo tiene precio en otra unidad (p. ej. Pie Tabla y el lote en Pieza), la nota del margen ahora lo explica y el detalle de lote y el resumen de inventario mandan `price_uom_names` (unidades con precio). Nuevo helper `buildPriceUomNamesMap` (solo consulta productos sin precio en la unidad del grupo).

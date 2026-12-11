@@ -46,6 +46,14 @@ export class ProductPrice {
   @Column({ type: 'decimal', precision: 16, scale: 4 })
   price: number;
 
+  /** Moneda del precio. USD se cobra en pesos con el tipo de cambio del día. */
+  @Column({
+    type: 'enum',
+    enum: ['MXN', 'USD'],
+    default: 'MXN',
+  })
+  currency: 'MXN' | 'USD';
+
   @Column({ type: 'decimal', precision: 5, scale: 2, default: 0 })
   iva_percentage: number;
 
