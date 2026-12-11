@@ -1,3 +1,4 @@
+import { ModuleRef } from '@nestjs/core';
 import { DataSource, Repository } from 'typeorm';
 import { PurchaseOrderBatch } from '../../../entities/purchase-orders/purchase-order-batch.entity';
 import { PurchaseOrderBatchDetail } from '../../../entities/purchase-orders/purchase-order-batch-detail.entity';
@@ -25,8 +26,10 @@ export declare class ReceiptService {
     private readonly realCostService;
     private readonly wasteService;
     private readonly dataSource;
+    private readonly moduleRef;
     private readonly logger;
-    constructor(purchaseOrderRepository: Repository<PurchaseOrderBatch>, lineItemRepository: Repository<PurchaseOrderBatchDetail>, inventoryBatchRepository: Repository<InventoryBatch>, uomCatalogRepository: Repository<UoMCatalog>, receiptValidatorService: ReceiptValidatorService, batchCreatorService: BatchCreatorService, totalCalculatorService: TotalCalculatorService, tenantValidatorService: TenantValidatorService, activityService: PurchaseOrderActivityService, realCostService: PurchaseOrderRealCostService, wasteService: WasteService, dataSource: DataSource);
+    constructor(purchaseOrderRepository: Repository<PurchaseOrderBatch>, lineItemRepository: Repository<PurchaseOrderBatchDetail>, inventoryBatchRepository: Repository<InventoryBatch>, uomCatalogRepository: Repository<UoMCatalog>, receiptValidatorService: ReceiptValidatorService, batchCreatorService: BatchCreatorService, totalCalculatorService: TotalCalculatorService, tenantValidatorService: TenantValidatorService, activityService: PurchaseOrderActivityService, realCostService: PurchaseOrderRealCostService, wasteService: WasteService, dataSource: DataSource, moduleRef: ModuleRef);
+    private holdWaitingBackorders;
     receive(id: string, dto: ReceivePurchaseOrderDto, tenantId: string, userId: string): Promise<PurchaseOrderBatch>;
     private finalizeReceivedStatus;
     private applyReceivedTotals;

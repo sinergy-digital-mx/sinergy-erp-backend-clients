@@ -19,12 +19,14 @@ exports.CONTROL_DESK_SETTING_KEYS = [
     'confirm_assembly_start',
     'storage_positions',
     'realtime',
+    'backorder_on_shortage',
 ];
 exports.DEFAULT_CONTROL_DESK_SETTINGS = {
     planner_shipments: false,
     confirm_assembly_start: false,
     storage_positions: false,
     realtime: false,
+    backorder_on_shortage: false,
 };
 function normalizeControlDeskSettings(raw) {
     let source = {};

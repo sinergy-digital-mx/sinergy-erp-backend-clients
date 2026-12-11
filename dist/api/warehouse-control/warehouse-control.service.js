@@ -45,6 +45,12 @@ const WEIGHT_MAX_OVER = 1.5;
 function isWeightUomName(name) {
     return WEIGHT_UOM_NAMES.has((name ?? '').trim().toLowerCase());
 }
+function formatQty(value) {
+    return parseFloat(value.toFixed(3)).toString();
+}
+function shortageSummary(plan) {
+    return plan.map((item) => item.label).join(', ');
+}
 let WarehouseControlService = WarehouseControlService_1 = class WarehouseControlService {
     soRepo;
     jobRepo;
@@ -580,6 +586,22 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
     }
     async corroborate(jobId, dto, tenantId, actor) {
         this.assertAdminOrUnscoped(actor, await this.getAssignedWarehouses(tenantId, actor.userId));
+        const settings = await this.settingsService.get(tenantId);
+        const preview = await this.loadJobOrFail(jobId, tenantId);
+        const plan = settings.backorder_on_shortage ? this.shortagePlan(preview, dto) : [];
+        let backorder = null;
+        if (plan.length) {
+            if (preview.sales_order?.general_status !== sales_order_desk_status_1.SALES_ORDER_STATUS_SELECTING) {
+                throw new common_1.BadRequestException(`La orden no está pendiente de corroboración (estado: ${preview.sales_order?.general_status ?? '—'})`);
+            }
+            this.assertTasksTerminal(preview);
+            if (!dto.backorder_date) {
+                throw new common_1.BadRequestException('Elige la fecha de entrega de la orden por faltante.');
+            }
+            backorder = await this.createBackorder(preview.sales_order_id, plan, dto.backorder_date, tenantId, actor.userId);
+        }
+        let allMoved = false;
+        let releasedStock = false;
         const qr = this.dataSource.createQueryRunner();
         await qr.connect();
         await qr.startTransaction();
@@ -600,35 +622,196 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             const assemblyReady = job.status === 'assembling' ||
                 job.status === 'assembled' ||
                 job.status === 'waiting_assembly';
-            if (positionCount > 0 && !job.position_id && job.status !== 'assembled') {
-                throw new common_1.BadRequestException('Asigna una posición de piso antes de marcarla armada');
+            if (!plan.length || !plan.every((item) => item.keepBase <= 0.0005)) {
+                if (positionCount > 0 && !job.position_id && job.status !== 'assembled') {
+                    throw new common_1.BadRequestException('Asigna una posición de piso antes de marcarla armada');
+                }
+                if (!assemblyReady) {
+                    throw new common_1.BadRequestException('La orden todavía tiene almacenes pendientes de surtir');
+                }
             }
-            if (!assemblyReady) {
-                throw new common_1.BadRequestException('La orden todavía tiene almacenes pendientes de surtir');
+            let notes = dto.notes !== undefined ? dto.notes : so.notes;
+            if (plan.length && backorder) {
+                const result = await this.applyShortage(qr, so, plan, backorder, tenantId, actor.userId);
+                allMoved = result.allMoved;
+                releasedStock = result.released;
+                const line = `Faltante: ${shortageSummary(plan)} → ${backorder.folio}.`;
+                notes = notes?.trim() ? `${notes.trim()}\n${line}` : line;
             }
-            await qr.manager.update(control_desk_job_entity_1.ControlDeskJob, { id: job.id }, {
-                status: 'assembled',
-                updated_by: actor.userId,
-            });
-            await qr.manager.update(sales_order_entity_1.SalesOrder, { id: so.id, tenant_id: tenantId }, {
-                general_status: sales_order_desk_status_1.SALES_ORDER_STATUS_READY_TO_SHIP,
-                corroborated_by: actor.userId,
-                corroborated_at: new Date(),
-                ...(dto.notes !== undefined ? { notes: dto.notes } : {}),
-                updated_by: actor.userId,
-            });
+            if (allMoved) {
+                await this.lifecycle.cancelJob(qr.manager, job, actor.userId);
+                await qr.manager.update(sales_order_entity_1.SalesOrder, { id: so.id, tenant_id: tenantId }, { notes, updated_by: actor.userId });
+            }
+            else {
+                await qr.manager.update(control_desk_job_entity_1.ControlDeskJob, { id: job.id }, {
+                    status: 'assembled',
+                    updated_by: actor.userId,
+                });
+                await qr.manager.update(sales_order_entity_1.SalesOrder, { id: so.id, tenant_id: tenantId }, {
+                    general_status: sales_order_desk_status_1.SALES_ORDER_STATUS_READY_TO_SHIP,
+                    corroborated_by: actor.userId,
+                    corroborated_at: new Date(),
+                    notes,
+                    updated_by: actor.userId,
+                });
+            }
             await qr.commitTransaction();
-            this.logger.log(`OV ${so.folio} corroborada en Mesa de Control por ${actor.userId}`);
+            this.logger.log(`OV ${so.folio} corroborada en Mesa de Control por ${actor.userId}${backorder ? ` (faltante → ${backorder.folio})` : ''}`);
             this.notify(tenantId, job, 'corroborate');
-            return this.findOneJob(job.id, tenantId, actor);
         }
         catch (err) {
             await qr.rollbackTransaction();
+            if (backorder) {
+                const salesOrders = this.moduleRef.get(sales_order_service_1.SalesOrderService, { strict: false });
+                await salesOrders.cancel(backorder.id, tenantId, actor.userId).catch(() => undefined);
+            }
             throw err;
         }
         finally {
             await qr.release();
         }
+        const salesOrders = this.moduleRef.get(sales_order_service_1.SalesOrderService, { strict: false });
+        if (allMoved) {
+            await salesOrders.cancel(preview.sales_order_id, tenantId, actor.userId);
+        }
+        if (backorder && releasedStock) {
+            await salesOrders.holdCreatedOrder(backorder.id, tenantId, actor.userId).catch(() => undefined);
+        }
+        const result = allMoved ? null : await this.findOneJob(jobId, tenantId, actor);
+        return backorder
+            ? { ...(result ?? {}), backorder: { id: backorder.id, folio: backorder.folio }, original_cancelled: allMoved }
+            : result;
+    }
+    shortagePlan(job, dto) {
+        const decisions = new Map((dto.shortages ?? []).map((row) => [row.sales_order_detail_id, !!row.move_all]));
+        const byDetail = new Map();
+        for (const task of job.tasks ?? []) {
+            if (task.status === 'cancelled')
+                continue;
+            for (const line of task.lines ?? []) {
+                const detail = line.sales_order_detail;
+                if (!detail)
+                    continue;
+                const requested = this.toQty(line.quantity_base_requested);
+                const picked = line.quantity_base_picked != null
+                    ? this.toQty(line.quantity_base_picked)
+                    : line.status === 'short'
+                        ? 0
+                        : requested;
+                const current = byDetail.get(detail.id);
+                if (current) {
+                    current.requestedBase += requested;
+                    current.pickedBase += picked;
+                }
+                else {
+                    byDetail.set(detail.id, {
+                        detail,
+                        requestedBase: requested,
+                        pickedBase: picked,
+                        keepBase: 0,
+                        missingBase: 0,
+                        missingQty: 0,
+                        orderedQty: 0,
+                        ratio: 1,
+                        weighed: isWeightUomName(detail.product_uom?.uom?.name),
+                        moveAll: false,
+                        label: '',
+                    });
+                }
+            }
+        }
+        const plan = [];
+        for (const item of byDetail.values()) {
+            const short = item.weighed
+                ? item.pickedBase <= 0.0005
+                : item.pickedBase + 0.0005 < item.requestedBase;
+            if (!short)
+                continue;
+            const detail = item.detail;
+            item.orderedQty =
+                detail.quantity_ordered != null && this.toQty(detail.quantity_ordered) > 0
+                    ? this.toQty(detail.quantity_ordered)
+                    : this.toQty(detail.quantity);
+            item.ratio = item.requestedBase > 0 ? item.orderedQty / item.requestedBase : 1;
+            item.moveAll = item.weighed ? true : decisions.get(detail.id) === true;
+            item.keepBase = item.moveAll ? 0 : Math.max(0, item.pickedBase);
+            item.missingBase = parseFloat((item.requestedBase - item.keepBase).toFixed(3));
+            item.missingQty = parseFloat((item.missingBase * item.ratio).toFixed(3));
+            const uom = detail.product_uom?.uom?.name ?? '';
+            item.label = `${detail.product?.name ?? 'Producto'} ${formatQty(item.missingQty)}${uom ? ` ${uom}` : ''}`;
+            if (item.missingQty > 0.0005)
+                plan.push(item);
+        }
+        return plan;
+    }
+    async createBackorder(salesOrderId, plan, date, tenantId, userId) {
+        const so = await this.soRepo.findOne({ where: { id: salesOrderId, tenant_id: tenantId } });
+        if (!so)
+            throw new common_1.NotFoundException('Orden de venta no encontrada');
+        const salesOrders = this.moduleRef.get(sales_order_service_1.SalesOrderService, { strict: false });
+        let created;
+        try {
+            created = await salesOrders.create({
+                fiscal_configuration_id: so.fiscal_configuration_id,
+                billing_branch_id: so.billing_branch_id ?? undefined,
+                customer_id: so.customer_id,
+                expected_delivery_date: date,
+                expected_delivery_time: so.expected_delivery_time ?? null,
+                sales_order_type: 'MANUAL',
+                sale_scope: so.sale_scope,
+                requires_selection_assembly: true,
+                for_shipping: !!so.for_shipping,
+                requires_shipping: !!so.for_shipping,
+                currency: so.currency === 'USD' ? 'USD' : 'MXN',
+                notes: `Faltante de ${so.folio}: ${shortageSummary(plan)}.`,
+                line_items: plan.map((item) => ({
+                    product_id: item.detail.product_id,
+                    product_uom_id: item.detail.product_uom_id,
+                    quantity: item.missingQty,
+                    unit_price: this.toQty(item.detail.unit_price),
+                    discount_percentage: this.toQty(item.detail.discount_percentage),
+                    ...(item.detail.custom_description ? { custom_description: item.detail.custom_description } : {}),
+                    ...(item.detail.measure != null ? { measure: Number(item.detail.measure) } : {}),
+                })),
+            }, tenantId, userId);
+        }
+        catch (error) {
+            throw new common_1.BadRequestException(`No se pudo crear la orden por faltante: ${error.message}`);
+        }
+        await this.soRepo.update({ id: created.id, tenant_id: tenantId }, { backorder_of_id: so.id, backorder_reason: 'shortage' });
+        return created;
+    }
+    async applyShortage(qr, so, plan, backorder, tenantId, userId) {
+        let released = false;
+        const note = `Faltante en verificación ${so.folio} → ${backorder.folio}`;
+        for (const item of plan) {
+            const rows = await qr.manager.query(`SELECT COALESCE(SUM(quantity_allocated), 0) AS held
+           FROM inv_s_sales_order_batch_allocations WHERE sales_order_detail_id = ?`, [item.detail.id]);
+            const held = Number(rows[0]?.held ?? 0);
+            const picked = Math.min(held, item.pickedBase);
+            const writeOff = Math.max(0, held - picked);
+            const release = Math.max(0, picked - item.keepBase);
+            if (release > 0.0005)
+                released = true;
+            await this.fulfillmentService.trimAllocations(item.detail.id, writeOff, release, qr.manager, userId, note);
+            if (item.keepBase <= 0.0005) {
+                await qr.manager.delete(sales_order_detail_entity_1.SalesOrderDetail, { id: item.detail.id });
+            }
+            else {
+                await qr.manager.update(sales_order_detail_entity_1.SalesOrderDetail, { id: item.detail.id }, {
+                    quantity: parseFloat((item.keepBase * item.ratio).toFixed(3)),
+                    quantity_base_uom: parseFloat(item.keepBase.toFixed(3)),
+                    quantity_ordered: item.orderedQty,
+                    updated_by: userId,
+                });
+            }
+        }
+        const remaining = await qr.manager.count(sales_order_detail_entity_1.SalesOrderDetail, { where: { sales_order_id: so.id } });
+        if (remaining > 0) {
+            const salesOrders = this.moduleRef.get(sales_order_service_1.SalesOrderService, { strict: false });
+            await salesOrders.recomputeTotals(qr, so.id, tenantId, userId, { skipCreditCheck: true });
+        }
+        return { allMoved: remaining === 0, released };
     }
     async returnTask(jobId, taskId, dto, tenantId, actor) {
         this.assertAdminOrUnscoped(actor, await this.getAssignedWarehouses(tenantId, actor.userId));

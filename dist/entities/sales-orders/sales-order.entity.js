@@ -50,6 +50,8 @@ let SalesOrder = class SalesOrder {
     walk_in_rfc;
     is_special_order;
     special_order_parent_id;
+    backorder_of_id;
+    backorder_reason;
     special_order_purchased_at;
     special_order_purchased_by;
     converted_from_quotation_id;
@@ -230,6 +232,14 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
     __metadata("design:type", Object)
 ], SalesOrder.prototype, "special_order_parent_id", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], SalesOrder.prototype, "backorder_of_id", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 30, nullable: true }),
+    __metadata("design:type", Object)
+], SalesOrder.prototype, "backorder_reason", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
     __metadata("design:type", Object)

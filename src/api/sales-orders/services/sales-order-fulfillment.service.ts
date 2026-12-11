@@ -252,6 +252,103 @@ export class SalesOrderFulfillmentService {
     }
   }
 
+  /**
+   * Faltante al verificar: recorta lo apartado de una línea (de los lotes más nuevos a los más viejos).
+   * - `writeOffBase`: no estaba físicamente → sale del apartado sin volver al lote
+   *   (kardex: sale_reversal + audit_adjustment negativo; el disponible no cambia).
+   * - `releaseBase`: sí está y regresa al disponible (kardex sale_reversal).
+   */
+  async trimAllocations(
+    salesOrderDetailId: string,
+    writeOffBase: number,
+    releaseBase: number,
+    manager: EntityManager,
+    userId: string,
+    note: string,
+  ): Promise<void> {
+    let writeOff = Math.max(0, writeOffBase);
+    let release = Math.max(0, releaseBase);
+    if (writeOff <= 0.0005 && release <= 0.0005) return;
+
+    const allocations = await manager.find(SalesOrderBatchAllocation, {
+      where: { sales_order_detail_id: salesOrderDetailId },
+      order: { created_at: 'DESC' },
+    });
+    const detail = await manager.findOne(SalesOrderDetail, { where: { id: salesOrderDetailId } });
+    const unitPrice = parseFloat(String(detail?.unit_price ?? 0));
+    const discountUnit = parseFloat(String(detail?.discount_unit ?? 0));
+    const saleUnit = detail
+      ? roundStockMoney(Math.max(0, unitPrice - (Number.isFinite(discountUnit) ? discountUnit : 0)))
+      : null;
+
+    for (const alloc of allocations) {
+      if (writeOff <= 0.0005 && release <= 0.0005) break;
+      const allocated = parseFloat(alloc.quantity_allocated.toString());
+      const takeWriteOff = Math.min(allocated, writeOff);
+      const takeRelease = Math.min(allocated - takeWriteOff, release);
+      const taken = parseFloat((takeWriteOff + takeRelease).toFixed(3));
+      if (taken <= 0.0005) continue;
+
+      const batch = await manager.findOne(InventoryBatch, {
+        where: { id: alloc.inventory_batch_id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!batch) continue;
+      const meta = await this.resolveSalesMetaFromAllocation(alloc, manager);
+      const valuation = await this.stockLedgerValuation.resolveFromBatchId(
+        batch.tenant_id,
+        batch.id,
+        manager,
+      );
+      const base = {
+        tenantId: batch.tenant_id,
+        productId: batch.product_id,
+        warehouseId: batch.warehouse_id,
+        uomId: batch.uom_id,
+        inventoryBatchId: batch.id,
+        unitCostMxn: valuation.unitCostMxn,
+        unitSalePriceMxn: saleUnit,
+        occurredAt: new Date(),
+        referenceType: STOCK_LEDGER_REFERENCE.SALES_ORDER,
+        referenceId: meta.salesOrderId,
+        referenceFolio: meta.folio,
+        createdBy: userId,
+      };
+
+      // Todo lo recortado deja de ser venta de esta orden.
+      await this.stockLedger.append(
+        { ...base, movementType: InventoryStockLedgerMovementType.SALE_REVERSAL, quantityDelta: taken, notes: note },
+        manager,
+      );
+      if (takeWriteOff > 0.0005) {
+        // No estaba en el almacén: ajuste negativo (el lote no recupera disponible).
+        await this.stockLedger.append(
+          {
+            ...base,
+            movementType: InventoryStockLedgerMovementType.AUDIT_ADJUSTMENT,
+            quantityDelta: -parseFloat(takeWriteOff.toFixed(3)),
+            notes: note,
+          },
+          manager,
+        );
+      }
+      if (takeRelease > 0.0005) {
+        const current = parseFloat(batch.available_quantity.toString());
+        batch.available_quantity = parseFloat((current + takeRelease).toFixed(3)) as any;
+        await manager.save(InventoryBatch, batch);
+      }
+
+      const left = parseFloat((allocated - taken).toFixed(3));
+      if (left <= 0.0005) {
+        await manager.delete(SalesOrderBatchAllocation, [alloc.id]);
+      } else {
+        await manager.update(SalesOrderBatchAllocation, { id: alloc.id }, { quantity_allocated: left });
+      }
+      writeOff = parseFloat((writeOff - takeWriteOff).toFixed(3));
+      release = parseFloat((release - takeRelease).toFixed(3));
+    }
+  }
+
   /** Mensaje de stock para UI: nombre/SKU, nunca el id del producto. */
   private buildInsufficientStockMessage(
     product: Pick<Product, 'name' | 'sku'> | null | undefined,

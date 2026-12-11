@@ -195,6 +195,8 @@ export declare class SalesOrderService {
             walk_in_rfc: string | null;
             is_special_order: boolean;
             special_order_parent_id: string | null;
+            backorder_of_id: string | null;
+            backorder_reason: string | null;
             special_order_purchased_at: Date | null;
             special_order_purchased_by: string | null;
             converted_from_quotation_id: string | null;
@@ -292,6 +294,8 @@ export declare class SalesOrderService {
             walk_in_rfc: string | null;
             is_special_order: boolean;
             special_order_parent_id: string | null;
+            backorder_of_id: string | null;
+            backorder_reason: string | null;
             special_order_purchased_at: Date | null;
             special_order_purchased_by: string | null;
             converted_from_quotation_id: string | null;
@@ -708,6 +712,8 @@ export declare class SalesOrderService {
             walk_in_rfc: string | null;
             is_special_order: boolean;
             special_order_parent_id: string | null;
+            backorder_of_id: string | null;
+            backorder_reason: string | null;
             special_order_purchased_at: Date | null;
             special_order_purchased_by: string | null;
             converted_from_quotation_id: string | null;
@@ -815,6 +821,8 @@ export declare class SalesOrderService {
             walk_in_rfc: string | null;
             is_special_order: boolean;
             special_order_parent_id: string | null;
+            backorder_of_id: string | null;
+            backorder_reason: string | null;
             special_order_purchased_at: Date | null;
             special_order_purchased_by: string | null;
             converted_from_quotation_id: string | null;
@@ -1114,6 +1122,29 @@ export declare class SalesOrderService {
     addLineItem(orderId: string, dto: CreateSalesOrderLineItemDto, tenantId: string, userId: string): Promise<void>;
     updateLineItem(orderId: string, lineItemId: string, dto: UpdateSalesOrderLineItemDto, tenantId: string, userId: string): Promise<void>;
     removeLineItem(orderId: string, lineItemId: string, tenantId: string, userId: string): Promise<void>;
+    holdCreatedOrder(id: string, tenantId: string, userId: string): Promise<{
+        id: string;
+        folio: string;
+        general_status: string;
+        fully_held: boolean;
+    }>;
+    holdWaitingBackorders(tenantId: string, userId: string, productIds?: string[]): Promise<string[]>;
+    backorderLinks(id: string, tenantId: string): Promise<{
+        parent: {
+            id: string;
+            folio: string;
+            general_status: string;
+        } | null;
+        children: {
+            id: string;
+            folio: string;
+            general_status: string;
+        }[];
+    }>;
+    listWaitingBackorders(tenantId: string): Promise<{
+        count: number;
+        items: Record<string, unknown>[];
+    }>;
     private holdAvailableLines;
     private holdManualInventoryIfNeeded;
     private fulfillOrderLines;

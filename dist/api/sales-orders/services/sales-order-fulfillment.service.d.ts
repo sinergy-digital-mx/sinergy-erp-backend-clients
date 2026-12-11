@@ -15,6 +15,7 @@ export declare class SalesOrderFulfillmentService {
         billingBranchId?: string | null;
     }, quantityBase?: number, allowShortfall?: boolean): Promise<SalesOrderBatchAllocation[]>;
     releaseAllocations(allocations: SalesOrderBatchAllocation[], manager: EntityManager): Promise<void>;
+    trimAllocations(salesOrderDetailId: string, writeOffBase: number, releaseBase: number, manager: EntityManager, userId: string, note: string): Promise<void>;
     private buildInsufficientStockMessage;
     private formatProductLabel;
     private formatStockQty;

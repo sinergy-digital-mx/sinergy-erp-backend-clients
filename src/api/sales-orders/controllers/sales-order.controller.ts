@@ -921,6 +921,12 @@ export class SalesOrderController {
     res.send(buffer);
   }
 
+  @Get('backorders/waiting')
+  @ApiOperation({ summary: 'Órdenes por faltante que esperan inventario' })
+  async waitingBackorders(@Req() req: any) {
+    return this.salesOrderService.listWaitingBackorders(req.user.tenant_id);
+  }
+
   @Get(':id')
   @ApiOperation({
     summary: 'Get a single sales order with line items, documents and POS collection',
@@ -959,8 +965,19 @@ export class SalesOrderController {
         applied_line_discounts: detail.applied_line_discounts,
         applied_global_discount: detail.applied_global_discount,
         shipping,
+        backorder_links: await this.salesOrderService.backorderLinks(id, req.user.tenant_id),
       },
     };
+  }
+
+  @Post(':id/hold-stock')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Reservar ahora (OV en Creada)',
+    description: 'Aparta lo que haya (FIFO); si alcanza todo pasa a Reservada y entra a Mesa de Control.',
+  })
+  async holdStock(@Param('id') id: string, @Req() req: any) {
+    return this.salesOrderService.holdCreatedOrder(id, req.user.tenant_id, req.user.id);
   }
 
   @Post(':id/fulfill')

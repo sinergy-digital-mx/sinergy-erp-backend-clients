@@ -293,6 +293,9 @@ let SalesOrderController = class SalesOrderController {
         res.setHeader('Content-Disposition', `inline; filename="${fileName}"`);
         res.send(buffer);
     }
+    async waitingBackorders(req) {
+        return this.salesOrderService.listWaitingBackorders(req.user.tenant_id);
+    }
     async findOne(id, req, filters = {}) {
         if (id === 'sales-trend') {
             this.assertCanViewSalesStats(req.user);
@@ -319,8 +322,12 @@ let SalesOrderController = class SalesOrderController {
                 applied_line_discounts: detail.applied_line_discounts,
                 applied_global_discount: detail.applied_global_discount,
                 shipping,
+                backorder_links: await this.salesOrderService.backorderLinks(id, req.user.tenant_id),
             },
         };
+    }
+    async holdStock(id, req) {
+        return this.salesOrderService.holdCreatedOrder(id, req.user.tenant_id, req.user.id);
     }
     async fulfill(id, dto, req) {
         return this.salesOrderService.fulfill(id, dto, req.user.tenant_id, req.user.id);
@@ -970,6 +977,14 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], SalesOrderController.prototype, "downloadTicketReciboRaw", null);
 __decorate([
+    (0, common_1.Get)('backorders/waiting'),
+    (0, swagger_1.ApiOperation)({ summary: 'Órdenes por faltante que esperan inventario' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], SalesOrderController.prototype, "waitingBackorders", null);
+__decorate([
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOperation)({
         summary: 'Get a single sales order with line items, documents and POS collection',
@@ -981,6 +996,19 @@ __decorate([
     __metadata("design:paramtypes", [String, Object, dto_1.QuerySalesOrderDto]),
     __metadata("design:returntype", Promise)
 ], SalesOrderController.prototype, "findOne", null);
+__decorate([
+    (0, common_1.Post)(':id/hold-stock'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Reservar ahora (OV en Creada)',
+        description: 'Aparta lo que haya (FIFO); si alcanza todo pasa a Reservada y entra a Mesa de Control.',
+    }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], SalesOrderController.prototype, "holdStock", null);
 __decorate([
     (0, common_1.Post)(':id/fulfill'),
     (0, swagger_1.ApiOperation)({ summary: 'Fulfill (surtir) a sales order — runs FIFO batch allocation' }),

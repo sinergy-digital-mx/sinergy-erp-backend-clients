@@ -2,6 +2,12 @@
 
 Picking por almacén y armado de OV en **En Selección**. Mensajes al cliente hablan de **organización**, nunca de tenant.
 
+## 2026-12-11 — Corroborar con faltante (orden por faltante)
+
+- `POST /tenant/warehouse-control/:id/corroborate` acepta `shortages: [{ sales_order_detail_id, move_all }]` y `backorder_date`. Solo con `backorder_on_shortage` encendido; faltante = surtido < pedido (con peso: nada surtido).
+- Crea la OV por faltante (`SalesOrderService.create`, queda Creada si no hay inventario) con `backorder_of_id` y `backorder_reason = 'shortage'` y nota «Faltante de OSV-x: …». La original queda con lo surtido: lo que no estaba se da de baja del apartado (kardex `sale_reversal` + `audit_adjustment` negativo); con «todo a la otra», lo surtido regresa al disponible. Si no queda nada, la original se cancela.
+- Respuesta: el pedido de Mesa + `backorder: { id, folio }` y `original_cancelled`.
+
 ## 2026-12-10 — Pesaje real y verificación de tarima
 
 - `POST /tenant/warehouse-control/:jobId/tasks/:taskId/complete`: en líneas con unidad de peso (kg) `quantity_base_picked` puede ser mayor a lo pedido (hasta 1.5×) y menos kilos no marca faltante (solo 0).

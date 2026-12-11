@@ -1827,7 +1827,165 @@ export declare class WarehouseControlService {
             product_sku: string;
             quantity_base_missing: number;
         }[];
-    }>;
+    } | {
+        backorder: {
+            id: string;
+            folio: string;
+        };
+        original_cancelled: boolean;
+        id?: string | undefined;
+        sales_order_id?: string | undefined;
+        folio?: string | undefined;
+        customer_name?: string | null | undefined;
+        customer_display_name?: string | null | undefined;
+        expected_delivery_date?: Date | undefined;
+        status?: "cancelled" | "released" | "picking" | "waiting_assembly" | "assembling" | "assembled" | undefined;
+        has_shortage?: boolean | undefined;
+        assembly_started_at?: Date | null | undefined;
+        stored_at?: Date | null | undefined;
+        planned_shipment_id?: string | null | undefined;
+        created_at?: Date | undefined;
+        updated_at?: Date | undefined;
+        sales_order?: {
+            id: string;
+            folio: string;
+            general_status: string;
+            expected_delivery_date: Date;
+            notes: string | null;
+            total: number;
+            created_at: Date;
+            customer_display_name: string | null;
+            customer: {
+                id: number;
+                name: string;
+                lastname: string;
+                display_name: string | null;
+                phone: string;
+                company_name: string;
+            } | null;
+        } | null | undefined;
+        billing_branch?: {
+            id: string;
+            code: string;
+            display_name: string;
+        } | null | undefined;
+        position?: {
+            id: string;
+            code: string;
+            name: string | null;
+            row: number;
+            col: number;
+            kind: "assembly" | "storage";
+        } | null | undefined;
+        progress?: {
+            warehouses_done: number;
+            warehouses_total: number;
+        } | undefined;
+        tasks?: {
+            id: string;
+            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            warehouse: {
+                id: string;
+                name: string;
+                code: string;
+                storage_kind: string | null;
+            } | null;
+            started_at: Date | null;
+            completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
+            started_by_user: {
+                id: string;
+                first_name: string;
+                last_name: string;
+                pos_user_code: number | null;
+                pos_user_type: import("../../entities/users/pos-user-type.enum").PosUserType | null;
+            } | null;
+            completed_by_user: {
+                id: string;
+                first_name: string;
+                last_name: string;
+                pos_user_code: number | null;
+                pos_user_type: import("../../entities/users/pos-user-type.enum").PosUserType | null;
+            } | null;
+            lines_count: number;
+            quantity_requested_total: number;
+            lines: {
+                id: string;
+                sales_order_detail_id: string;
+                product_id: string;
+                product_name: string;
+                product_sku: string;
+                quantity: number;
+                quantity_picked: number;
+                uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
+                quantity_base_requested: number;
+                quantity_base_picked: number;
+                quantity_base_missing: number;
+                status: "pending" | "cancelled" | "short" | "picked";
+            }[];
+        }[] | undefined;
+        pick_tasks?: {
+            id: string;
+            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            warehouse: {
+                id: string;
+                name: string;
+                code: string;
+                storage_kind: string | null;
+            } | null;
+            started_at: Date | null;
+            completed_at: Date | null;
+            return_note: string | null;
+            returned_at: Date | null;
+            return_count: number;
+            started_by_user: {
+                id: string;
+                first_name: string;
+                last_name: string;
+                pos_user_code: number | null;
+                pos_user_type: import("../../entities/users/pos-user-type.enum").PosUserType | null;
+            } | null;
+            completed_by_user: {
+                id: string;
+                first_name: string;
+                last_name: string;
+                pos_user_code: number | null;
+                pos_user_type: import("../../entities/users/pos-user-type.enum").PosUserType | null;
+            } | null;
+            lines_count: number;
+            quantity_requested_total: number;
+            lines: {
+                id: string;
+                sales_order_detail_id: string;
+                product_id: string;
+                product_name: string;
+                product_sku: string;
+                quantity: number;
+                quantity_picked: number;
+                uom_name: string;
+                weighed: boolean;
+                verify_issue: string | null;
+                quantity_base_requested: number;
+                quantity_base_picked: number;
+                quantity_base_missing: number;
+                status: "pending" | "cancelled" | "short" | "picked";
+            }[];
+        }[] | undefined;
+        missing?: {
+            warehouse_id: string | null;
+            warehouse_name: string | null;
+            product_name: string;
+            product_sku: string;
+            quantity_base_missing: number;
+        }[] | undefined;
+    } | null>;
+    private shortagePlan;
+    private createBackorder;
+    private applyShortage;
     returnTask(jobId: string, taskId: string, dto: ReturnPickTaskDto, tenantId: string, actor: Actor): Promise<{
         id: string;
         sales_order_id: string;

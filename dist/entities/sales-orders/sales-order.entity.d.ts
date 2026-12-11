@@ -37,6 +37,8 @@ export declare class SalesOrder {
     walk_in_rfc: string | null;
     is_special_order: boolean;
     special_order_parent_id: string | null;
+    backorder_of_id: string | null;
+    backorder_reason: string | null;
     special_order_purchased_at: Date | null;
     special_order_purchased_by: string | null;
     converted_from_quotation_id: string | null;

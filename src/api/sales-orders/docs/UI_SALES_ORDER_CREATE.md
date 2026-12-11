@@ -10,6 +10,13 @@ Contrato para Pollux. Igual que OC en la cascada **razón social → sucursal**.
 
 ---
 
+## 2026-12-11 — Órdenes por faltante
+
+- Columnas `backorder_of_id` y `backorder_reason` (migración `1799070000000-sales-order-backorder`).
+- `POST /tenant/sales-orders/:id/hold-stock` («Reservar ahora»): aparta lo que haya; si alcanza todo pasa a Reservada y entra a Mesa de Control.
+- `GET /tenant/sales-orders/backorders/waiting`: órdenes por faltante en Creada. El detalle (`GET :id`) trae `backorder_links { parent, children }`.
+- Al recibir una OC (`ReceiptService.receive`), con el interruptor encendido se intentan apartar las órdenes por faltante que esperan esos productos (fecha de entrega más próxima primero).
+
 ## 2026-12-10 — Hora de entrega
 
 - Columna `inv_s_sales_orders.expected_delivery_time` (TIME, opcional; migración `1799060000000-sales-order-delivery-time`). En el alta/edición: `expected_delivery_time` «HH:mm».

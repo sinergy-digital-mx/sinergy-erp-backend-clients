@@ -423,6 +423,8 @@ export declare class SalesOrderController {
                 walk_in_rfc: string | null;
                 is_special_order: boolean;
                 special_order_parent_id: string | null;
+                backorder_of_id: string | null;
+                backorder_reason: string | null;
                 special_order_purchased_at: Date | null;
                 special_order_purchased_by: string | null;
                 converted_from_quotation_id: string | null;
@@ -593,6 +595,18 @@ export declare class SalesOrderController {
                     distance_km: number | null;
                     stops_count: number;
                 };
+            };
+            backorder_links: {
+                parent: {
+                    id: string;
+                    folio: string;
+                    general_status: string;
+                } | null;
+                children: {
+                    id: string;
+                    folio: string;
+                    general_status: string;
+                }[];
             };
         };
     }>;
@@ -957,6 +971,8 @@ export declare class SalesOrderController {
                 walk_in_rfc: string | null;
                 is_special_order: boolean;
                 special_order_parent_id: string | null;
+                backorder_of_id: string | null;
+                backorder_reason: string | null;
                 special_order_purchased_at: Date | null;
                 special_order_purchased_by: string | null;
                 converted_from_quotation_id: string | null;
@@ -1127,6 +1143,18 @@ export declare class SalesOrderController {
                     distance_km: number | null;
                     stops_count: number;
                 };
+            };
+            backorder_links: {
+                parent: {
+                    id: string;
+                    folio: string;
+                    general_status: string;
+                } | null;
+                children: {
+                    id: string;
+                    folio: string;
+                    general_status: string;
+                }[];
             };
         };
     }>;
@@ -1491,6 +1519,8 @@ export declare class SalesOrderController {
                 walk_in_rfc: string | null;
                 is_special_order: boolean;
                 special_order_parent_id: string | null;
+                backorder_of_id: string | null;
+                backorder_reason: string | null;
                 special_order_purchased_at: Date | null;
                 special_order_purchased_by: string | null;
                 converted_from_quotation_id: string | null;
@@ -1661,6 +1691,18 @@ export declare class SalesOrderController {
                     distance_km: number | null;
                     stops_count: number;
                 };
+            };
+            backorder_links: {
+                parent: {
+                    id: string;
+                    folio: string;
+                    general_status: string;
+                } | null;
+                children: {
+                    id: string;
+                    folio: string;
+                    general_status: string;
+                }[];
             };
         };
     }>;
@@ -2027,6 +2069,8 @@ export declare class SalesOrderController {
                 walk_in_rfc: string | null;
                 is_special_order: boolean;
                 special_order_parent_id: string | null;
+                backorder_of_id: string | null;
+                backorder_reason: string | null;
                 special_order_purchased_at: Date | null;
                 special_order_purchased_by: string | null;
                 converted_from_quotation_id: string | null;
@@ -2197,6 +2241,18 @@ export declare class SalesOrderController {
                     distance_km: number | null;
                     stops_count: number;
                 };
+            };
+            backorder_links: {
+                parent: {
+                    id: string;
+                    folio: string;
+                    general_status: string;
+                } | null;
+                children: {
+                    id: string;
+                    folio: string;
+                    general_status: string;
+                }[];
             };
         };
     }>;
@@ -2561,6 +2617,8 @@ export declare class SalesOrderController {
                 walk_in_rfc: string | null;
                 is_special_order: boolean;
                 special_order_parent_id: string | null;
+                backorder_of_id: string | null;
+                backorder_reason: string | null;
                 special_order_purchased_at: Date | null;
                 special_order_purchased_by: string | null;
                 converted_from_quotation_id: string | null;
@@ -2731,6 +2789,18 @@ export declare class SalesOrderController {
                     distance_km: number | null;
                     stops_count: number;
                 };
+            };
+            backorder_links: {
+                parent: {
+                    id: string;
+                    folio: string;
+                    general_status: string;
+                } | null;
+                children: {
+                    id: string;
+                    folio: string;
+                    general_status: string;
+                }[];
             };
         };
     }>;
@@ -3050,6 +3120,8 @@ export declare class SalesOrderController {
             walk_in_rfc: string | null;
             is_special_order: boolean;
             special_order_parent_id: string | null;
+            backorder_of_id: string | null;
+            backorder_reason: string | null;
             special_order_purchased_at: Date | null;
             special_order_purchased_by: string | null;
             converted_from_quotation_id: string | null;
@@ -3147,6 +3219,8 @@ export declare class SalesOrderController {
             walk_in_rfc: string | null;
             is_special_order: boolean;
             special_order_parent_id: string | null;
+            backorder_of_id: string | null;
+            backorder_reason: string | null;
             special_order_purchased_at: Date | null;
             special_order_purchased_by: string | null;
             converted_from_quotation_id: string | null;
@@ -3314,6 +3388,10 @@ export declare class SalesOrderController {
     }>;
     downloadTicketReciboPdf(id: string, req: any, res: any): Promise<void>;
     downloadTicketReciboRaw(id: string, req: any, res: any): Promise<void>;
+    waitingBackorders(req: any): Promise<{
+        count: number;
+        items: Record<string, unknown>[];
+    }>;
     findOne(id: string, req: any, filters?: QuerySalesOrderDto): Promise<{
         from: string;
         to: string;
@@ -3675,6 +3753,8 @@ export declare class SalesOrderController {
                 walk_in_rfc: string | null;
                 is_special_order: boolean;
                 special_order_parent_id: string | null;
+                backorder_of_id: string | null;
+                backorder_reason: string | null;
                 special_order_purchased_at: Date | null;
                 special_order_purchased_by: string | null;
                 converted_from_quotation_id: string | null;
@@ -3846,7 +3926,25 @@ export declare class SalesOrderController {
                     stops_count: number;
                 };
             };
+            backorder_links: {
+                parent: {
+                    id: string;
+                    folio: string;
+                    general_status: string;
+                } | null;
+                children: {
+                    id: string;
+                    folio: string;
+                    general_status: string;
+                }[];
+            };
         };
+    }>;
+    holdStock(id: string, req: any): Promise<{
+        id: string;
+        folio: string;
+        general_status: string;
+        fully_held: boolean;
     }>;
     fulfill(id: string, dto: FulfillSalesOrderDto, req: any): Promise<import("../../../entities/sales-orders").SalesOrder>;
     cancelPost(id: string, req: any): Promise<import("../../../entities/sales-orders").SalesOrder>;

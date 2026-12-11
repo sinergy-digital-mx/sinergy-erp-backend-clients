@@ -11,6 +11,8 @@ export interface ControlDeskSettings {
   storage_positions: boolean;
   /** Avisos en tiempo real (websockets) a la mesa y a los almacenes. */
   realtime: boolean;
+  /** Al verificar con faltante: lo que no había pasa a otra OV relacionada (queda Creada hasta que haya inventario). */
+  backorder_on_shortage: boolean;
 }
 
 export const CONTROL_DESK_SETTING_KEYS: (keyof ControlDeskSettings)[] = [
@@ -18,6 +20,7 @@ export const CONTROL_DESK_SETTING_KEYS: (keyof ControlDeskSettings)[] = [
   'confirm_assembly_start',
   'storage_positions',
   'realtime',
+  'backorder_on_shortage',
 ];
 
 export const DEFAULT_CONTROL_DESK_SETTINGS: ControlDeskSettings = {
@@ -25,6 +28,7 @@ export const DEFAULT_CONTROL_DESK_SETTINGS: ControlDeskSettings = {
   confirm_assembly_start: false,
   storage_positions: false,
   realtime: false,
+  backorder_on_shortage: false,
 };
 
 export function normalizeControlDeskSettings(raw: unknown): ControlDeskSettings {

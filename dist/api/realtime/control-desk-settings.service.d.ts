@@ -4,6 +4,7 @@ export interface ControlDeskSettings {
     confirm_assembly_start: boolean;
     storage_positions: boolean;
     realtime: boolean;
+    backorder_on_shortage: boolean;
 }
 export declare const CONTROL_DESK_SETTING_KEYS: (keyof ControlDeskSettings)[];
 export declare const DEFAULT_CONTROL_DESK_SETTINGS: ControlDeskSettings;

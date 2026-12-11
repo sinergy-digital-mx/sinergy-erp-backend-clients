@@ -3,6 +3,7 @@ export declare class UpdateControlDeskSettingsDto {
     confirm_assembly_start?: boolean;
     storage_positions?: boolean;
     realtime?: boolean;
+    backorder_on_shortage?: boolean;
 }
 export declare class UpdateWarehouseStorageKindDto {
     storage_kind?: 'cold' | 'dry' | null;

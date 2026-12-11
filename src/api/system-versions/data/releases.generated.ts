@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.252:0.0.252-1796244416727",
-    "version": "0.0.252",
-    "buildId": "0.0.252-1796244416727",
-    "channel": "frontend",
-    "title": "Versión 0.0.252",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "La app instalada vuelve a ocupar toda la pantalla y los modales no quedan debajo del reloj.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      }
-    ],
-    "releasedAt": "2026-12-02T20:46:56.727Z"
-  },
-  {
-    "releaseKey": "backend:0.0.223:0.0.223-backend-1796244456198",
-    "version": "0.0.223",
-    "buildId": "0.0.223-backend-1796244456198",
-    "channel": "backend",
-    "title": "Versión 0.0.223",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-02T20:47:36.198Z"
-  },
-  {
     "releaseKey": "frontend:0.0.253:0.0.253-1796249079219",
     "version": "0.0.253",
     "buildId": "0.0.253-1796249079219",
@@ -3933,5 +3903,47 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-11T07:41:57.850Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.356:0.0.356-1796978282608",
+    "version": "0.0.356",
+    "buildId": "0.0.356-1796978282608",
+    "channel": "frontend",
+    "title": "Versión 0.0.356",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Faltante al verificar en Mesa de Control: lo que no había pasa a una orden nueva relacionada (Creada) con su fecha de entrega; se aparta sola al recibir mercancía o con «Reservar ahora»; aviso en Órdenes de venta. Interruptor por organizaci",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-11T08:38:02.608Z"
+  },
+  {
+    "releaseKey": "backend:0.0.322:0.0.322-backend-1796978319207",
+    "version": "0.0.322",
+    "buildId": "0.0.322-backend-1796978319207",
+    "channel": "backend",
+    "title": "Versión 0.0.322",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en compras"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en realtime"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      }
+    ],
+    "releasedAt": "2026-12-11T08:38:39.207Z"
   }
 ];

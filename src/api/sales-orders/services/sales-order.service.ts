@@ -3051,6 +3051,148 @@ export class SalesOrderService {
   }
 
   /** Aparta por FIFO lo que haya en existencia. No falla si falta mercancía. */
+  /**
+   * OV en Creada que pasa por Mesa de Control: aparta lo que haya (FIFO). Si ya alcanza todo,
+   * pasa a Reservada y entra a Mesa de Control. Lo usa «Reservar ahora» y la llegada de inventario.
+   */
+  async holdCreatedOrder(
+    id: string,
+    tenantId: string,
+    userId: string,
+  ): Promise<{ id: string; folio: string; general_status: string; fully_held: boolean }> {
+    const so = await this.findOne(id, tenantId);
+    if (so.general_status !== 'Creada') {
+      throw new BadRequestException(`La orden ${so.folio} ya está ${so.general_status.toLowerCase()}.`);
+    }
+    if (!so.requires_selection_assembly) {
+      throw new BadRequestException(`La orden ${so.folio} no pasa por Mesa de Control: surtela desde su detalle.`);
+    }
+    const qr = this.dataSource.createQueryRunner();
+    await qr.connect();
+    await qr.startTransaction();
+    try {
+      const details = await qr.manager.find(SalesOrderDetail, { where: { sales_order_id: so.id } });
+      const goods = await this.filterGoodsDetails(qr, details);
+      let fullyHeld = true;
+      for (const detail of goods) {
+        const rows: { held: string | number | null }[] = await qr.manager.query(
+          `SELECT COALESCE(SUM(quantity_allocated), 0) AS held
+             FROM inv_s_sales_order_batch_allocations WHERE sales_order_detail_id = ?`,
+          [detail.id],
+        );
+        const held = Number(rows[0]?.held ?? 0);
+        const needed = Number(detail.quantity_base_uom || 0);
+        const remaining = parseFloat((needed - held).toFixed(3));
+        let added = 0;
+        if (remaining > 0.0005) {
+          const allocations = await this.fulfillmentService.allocateFifo(
+            detail,
+            userId,
+            qr.manager,
+            this.allocationScope(so),
+            remaining,
+            true,
+          );
+          added = allocations.reduce((sum, row) => sum + Number(row.quantity_allocated || 0), 0);
+        }
+        if (held + added + 0.001 < needed) fullyHeld = false;
+      }
+      const ready = goods.length === 0 || fullyHeld;
+      if (ready) {
+        await qr.manager.update(
+          SalesOrder,
+          { id: so.id, tenant_id: tenantId },
+          { general_status: 'Reservada', updated_by: userId },
+        );
+        await this.controlDeskLifecycle.syncJobForSalesOrder(qr.manager, {
+          tenantId,
+          userId,
+          salesOrder: { ...so, general_status: 'Reservada' } as SalesOrder,
+          details,
+          requiresSelection: true,
+        });
+      }
+      await qr.commitTransaction();
+      return { id: so.id, folio: so.folio, general_status: ready ? 'Reservada' : 'Creada', fully_held: ready };
+    } catch (error) {
+      await qr.rollbackTransaction();
+      throw error;
+    } finally {
+      await qr.release();
+    }
+  }
+
+  /**
+   * Llegó inventario: intenta apartar las órdenes por faltante que esperan (fecha de entrega más
+   * próxima primero). Solo en organizaciones con «Faltantes en otra orden» encendido.
+   */
+  async holdWaitingBackorders(tenantId: string, userId: string, productIds?: string[]): Promise<string[]> {
+    const params: unknown[] = [tenantId];
+    let productFilter = '';
+    if (productIds?.length) {
+      productFilter = `AND EXISTS (SELECT 1 FROM inv_s_sales_order_details d WHERE d.sales_order_id = so.id AND d.product_id IN (${productIds.map(() => '?').join(', ')}))`;
+      params.push(...productIds);
+    }
+    const waiting: { id: string }[] = await this.dataSource.query(
+      `SELECT so.id FROM inv_s_sales_orders so
+        WHERE so.tenant_id = ? AND so.general_status = 'Creada' AND so.backorder_of_id IS NOT NULL
+          AND so.requires_selection_assembly = 1 ${productFilter}
+        ORDER BY so.expected_delivery_date ASC, so.created_at ASC`,
+      params,
+    );
+    const reserved: string[] = [];
+    for (const row of waiting) {
+      try {
+        const result = await this.holdCreatedOrder(row.id, tenantId, userId);
+        if (result.fully_held) reserved.push(result.folio);
+      } catch (error) {
+        this.logger.warn(`No se pudo apartar la orden por faltante ${row.id}: ${(error as Error).message}`);
+      }
+    }
+    return reserved;
+  }
+
+  /** Relación por faltante: de qué orden salió esta y qué órdenes salieron de ella. */
+  async backorderLinks(id: string, tenantId: string) {
+    const rows: Array<{ id: string; folio: string; general_status: string; relation: string }> =
+      await this.dataSource.query(
+        `SELECT p.id, p.folio, p.general_status, 'parent' AS relation
+           FROM inv_s_sales_orders so JOIN inv_s_sales_orders p ON p.id = so.backorder_of_id
+          WHERE so.id = ? AND so.tenant_id = ?
+         UNION ALL
+         SELECT c.id, c.folio, c.general_status, 'child' AS relation
+           FROM inv_s_sales_orders c
+          WHERE c.backorder_of_id = ? AND c.tenant_id = ?`,
+        [id, tenantId, id, tenantId],
+      );
+    const pick = ({ id: rowId, folio, general_status }: { id: string; folio: string; general_status: string }) => ({
+      id: rowId,
+      folio,
+      general_status,
+    });
+    const parent = rows.find((row) => row.relation === 'parent');
+    return {
+      parent: parent ? pick(parent) : null,
+      children: rows.filter((row) => row.relation === 'child').map(pick),
+    };
+  }
+
+  /** Órdenes por faltante que esperan inventario (aviso en Órdenes de venta). */
+  async listWaitingBackorders(tenantId: string) {
+    const rows: Array<Record<string, unknown>> = await this.dataSource.query(
+      `SELECT so.id, so.folio, so.general_status, DATE_FORMAT(so.expected_delivery_date, '%Y-%m-%d') AS expected_delivery_date,
+              so.total, so.currency, parent.id AS backorder_of_id, parent.folio AS backorder_of_folio,
+              COALESCE(NULLIF(TRIM(CONCAT_WS(' ', c.name, c.lastname)), ''), NULLIF(c.company_name, ''), so.folio) AS customer_name
+         FROM inv_s_sales_orders so
+         LEFT JOIN inv_s_sales_orders parent ON parent.id = so.backorder_of_id
+         LEFT JOIN customers c ON c.id = so.customer_id
+        WHERE so.tenant_id = ? AND so.backorder_of_id IS NOT NULL AND so.general_status = 'Creada'
+        ORDER BY so.expected_delivery_date ASC, so.created_at ASC`,
+      [tenantId],
+    );
+    return { count: rows.length, items: rows };
+  }
+
   private async holdAvailableLines(
     qr: QueryRunner,
     so: SalesOrder,

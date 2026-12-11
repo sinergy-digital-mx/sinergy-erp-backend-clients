@@ -5864,6 +5864,16 @@
       "version": "0.0.321",
       "shippedAt": "2026-12-10T23:42:19-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261211-003750",
+      "at": "2026-12-11T00:37:50-08:00",
+      "scope": "both",
+      "message": "Faltante al verificar en Mesa de Control: lo que no había pasa a una orden nueva relacionada (Creada) con su fecha de entrega; se aparta sola al recibir mercancía o con «Reservar ahora»; aviso en Órdenes de venta. Interruptor por organizaci",
+      "status": "shipped",
+      "version": "0.0.322",
+      "shippedAt": "2026-12-11T00:39:01-08:00",
+      "module": "sales-orders"
     }
   ]
 }

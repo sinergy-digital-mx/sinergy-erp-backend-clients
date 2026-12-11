@@ -15,6 +15,9 @@ var ReceiptService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ReceiptService = void 0;
 const common_1 = require("@nestjs/common");
+const core_1 = require("@nestjs/core");
+const control_desk_settings_service_1 = require("../../realtime/control-desk-settings.service");
+const sales_order_service_1 = require("../../sales-orders/services/sales-order.service");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const purchase_order_batch_entity_1 = require("../../../entities/purchase-orders/purchase-order-batch.entity");
@@ -49,8 +52,9 @@ let ReceiptService = ReceiptService_1 = class ReceiptService {
     realCostService;
     wasteService;
     dataSource;
+    moduleRef;
     logger = new common_1.Logger(ReceiptService_1.name);
-    constructor(purchaseOrderRepository, lineItemRepository, inventoryBatchRepository, uomCatalogRepository, receiptValidatorService, batchCreatorService, totalCalculatorService, tenantValidatorService, activityService, realCostService, wasteService, dataSource) {
+    constructor(purchaseOrderRepository, lineItemRepository, inventoryBatchRepository, uomCatalogRepository, receiptValidatorService, batchCreatorService, totalCalculatorService, tenantValidatorService, activityService, realCostService, wasteService, dataSource, moduleRef) {
         this.purchaseOrderRepository = purchaseOrderRepository;
         this.lineItemRepository = lineItemRepository;
         this.inventoryBatchRepository = inventoryBatchRepository;
@@ -63,6 +67,22 @@ let ReceiptService = ReceiptService_1 = class ReceiptService {
         this.realCostService = realCostService;
         this.wasteService = wasteService;
         this.dataSource = dataSource;
+        this.moduleRef = moduleRef;
+    }
+    async holdWaitingBackorders(tenantId, userId, productIds) {
+        try {
+            const settings = this.moduleRef.get(control_desk_settings_service_1.ControlDeskSettingsService, { strict: false });
+            if (!(await settings.get(tenantId)).backorder_on_shortage)
+                return;
+            const salesOrders = this.moduleRef.get(sales_order_service_1.SalesOrderService, { strict: false });
+            const reserved = await salesOrders.holdWaitingBackorders(tenantId, userId, productIds);
+            if (reserved.length) {
+                this.logger.log(`Órdenes por faltante apartadas al recibir: ${reserved.join(', ')}`);
+            }
+        }
+        catch (error) {
+            this.logger.warn(`No se pudieron apartar órdenes por faltante: ${error.message}`);
+        }
     }
     async receive(id, dto, tenantId, userId) {
         try {
@@ -250,6 +270,7 @@ let ReceiptService = ReceiptService_1 = class ReceiptService {
             await this.realCostService.recalculateIfEnabled(tenantId, id);
             await this.recordReceivedStatus(id, tenantId, userId, dto.received_items.length, additionalReceipt);
             await this.recordReceptionActivity(id, tenantId, userId, dto, receptionPlan);
+            await this.holdWaitingBackorders(tenantId, userId, [...new Set(dto.received_items.map((item) => item.product_id))]);
             return this.loadReceivedPurchaseOrder(id);
         }
         catch (error) {
@@ -646,6 +667,7 @@ exports.ReceiptService = ReceiptService = ReceiptService_1 = __decorate([
         purchase_order_activity_service_1.PurchaseOrderActivityService,
         purchase_order_real_cost_service_1.PurchaseOrderRealCostService,
         waste_service_1.WasteService,
-        typeorm_2.DataSource])
+        typeorm_2.DataSource,
+        core_1.ModuleRef])
 ], ReceiptService);
 //# sourceMappingURL=receipt.service.js.map

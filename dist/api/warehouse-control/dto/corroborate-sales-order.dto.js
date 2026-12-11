@@ -9,10 +9,27 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CorroborateSalesOrderDto = void 0;
+exports.CorroborateSalesOrderDto = exports.ShortageDecisionDto = void 0;
+const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
+class ShortageDecisionDto {
+    sales_order_detail_id;
+    move_all;
+}
+exports.ShortageDecisionDto = ShortageDecisionDto;
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], ShortageDecisionDto.prototype, "sales_order_detail_id", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], ShortageDecisionDto.prototype, "move_all", void 0);
 class CorroborateSalesOrderDto {
     notes;
+    shortages;
+    backorder_date;
 }
 exports.CorroborateSalesOrderDto = CorroborateSalesOrderDto;
 __decorate([
@@ -20,4 +37,16 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CorroborateSalesOrderDto.prototype, "notes", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ValidateNested)({ each: true }),
+    (0, class_transformer_1.Type)(() => ShortageDecisionDto),
+    __metadata("design:type", Array)
+], CorroborateSalesOrderDto.prototype, "shortages", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsDateString)(),
+    __metadata("design:type", String)
+], CorroborateSalesOrderDto.prototype, "backorder_date", void 0);
 //# sourceMappingURL=corroborate-sales-order.dto.js.map

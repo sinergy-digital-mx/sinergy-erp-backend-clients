@@ -150,6 +150,14 @@ export class SalesOrder {
   @Column({ type: 'varchar', length: 36, nullable: true })
   special_order_parent_id: string | null;
 
+  /** Orden por faltante: OV original de la que salió esta (lo que no había al verificar). */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  backorder_of_id: string | null;
+
+  /** Motivo de la relación con `backorder_of_id` (`shortage` = faltante). */
+  @Column({ type: 'varchar', length: 30, nullable: true })
+  backorder_reason: string | null;
+
   /** Compras marcó que ya compró la mercancía. */
   @Column({ type: 'timestamp', nullable: true })
   special_order_purchased_at: Date | null;

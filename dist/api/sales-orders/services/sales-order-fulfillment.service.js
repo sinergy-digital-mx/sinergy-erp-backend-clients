@@ -192,6 +192,77 @@ let SalesOrderFulfillmentService = SalesOrderFulfillmentService_1 = class SalesO
             await manager.delete(sales_order_batch_allocation_entity_1.SalesOrderBatchAllocation, allocationIds);
         }
     }
+    async trimAllocations(salesOrderDetailId, writeOffBase, releaseBase, manager, userId, note) {
+        let writeOff = Math.max(0, writeOffBase);
+        let release = Math.max(0, releaseBase);
+        if (writeOff <= 0.0005 && release <= 0.0005)
+            return;
+        const allocations = await manager.find(sales_order_batch_allocation_entity_1.SalesOrderBatchAllocation, {
+            where: { sales_order_detail_id: salesOrderDetailId },
+            order: { created_at: 'DESC' },
+        });
+        const detail = await manager.findOne(sales_order_detail_entity_1.SalesOrderDetail, { where: { id: salesOrderDetailId } });
+        const unitPrice = parseFloat(String(detail?.unit_price ?? 0));
+        const discountUnit = parseFloat(String(detail?.discount_unit ?? 0));
+        const saleUnit = detail
+            ? (0, stock_ledger_valuation_util_1.roundStockMoney)(Math.max(0, unitPrice - (Number.isFinite(discountUnit) ? discountUnit : 0)))
+            : null;
+        for (const alloc of allocations) {
+            if (writeOff <= 0.0005 && release <= 0.0005)
+                break;
+            const allocated = parseFloat(alloc.quantity_allocated.toString());
+            const takeWriteOff = Math.min(allocated, writeOff);
+            const takeRelease = Math.min(allocated - takeWriteOff, release);
+            const taken = parseFloat((takeWriteOff + takeRelease).toFixed(3));
+            if (taken <= 0.0005)
+                continue;
+            const batch = await manager.findOne(inventory_batch_entity_1.InventoryBatch, {
+                where: { id: alloc.inventory_batch_id },
+                lock: { mode: 'pessimistic_write' },
+            });
+            if (!batch)
+                continue;
+            const meta = await this.resolveSalesMetaFromAllocation(alloc, manager);
+            const valuation = await this.stockLedgerValuation.resolveFromBatchId(batch.tenant_id, batch.id, manager);
+            const base = {
+                tenantId: batch.tenant_id,
+                productId: batch.product_id,
+                warehouseId: batch.warehouse_id,
+                uomId: batch.uom_id,
+                inventoryBatchId: batch.id,
+                unitCostMxn: valuation.unitCostMxn,
+                unitSalePriceMxn: saleUnit,
+                occurredAt: new Date(),
+                referenceType: inventory_stock_ledger_service_1.STOCK_LEDGER_REFERENCE.SALES_ORDER,
+                referenceId: meta.salesOrderId,
+                referenceFolio: meta.folio,
+                createdBy: userId,
+            };
+            await this.stockLedger.append({ ...base, movementType: inventory_stock_ledger_movement_type_enum_1.InventoryStockLedgerMovementType.SALE_REVERSAL, quantityDelta: taken, notes: note }, manager);
+            if (takeWriteOff > 0.0005) {
+                await this.stockLedger.append({
+                    ...base,
+                    movementType: inventory_stock_ledger_movement_type_enum_1.InventoryStockLedgerMovementType.AUDIT_ADJUSTMENT,
+                    quantityDelta: -parseFloat(takeWriteOff.toFixed(3)),
+                    notes: note,
+                }, manager);
+            }
+            if (takeRelease > 0.0005) {
+                const current = parseFloat(batch.available_quantity.toString());
+                batch.available_quantity = parseFloat((current + takeRelease).toFixed(3));
+                await manager.save(inventory_batch_entity_1.InventoryBatch, batch);
+            }
+            const left = parseFloat((allocated - taken).toFixed(3));
+            if (left <= 0.0005) {
+                await manager.delete(sales_order_batch_allocation_entity_1.SalesOrderBatchAllocation, [alloc.id]);
+            }
+            else {
+                await manager.update(sales_order_batch_allocation_entity_1.SalesOrderBatchAllocation, { id: alloc.id }, { quantity_allocated: left });
+            }
+            writeOff = parseFloat((writeOff - takeWriteOff).toFixed(3));
+            release = parseFloat((release - takeRelease).toFixed(3));
+        }
+    }
     buildInsufficientStockMessage(product, needed, available) {
         const label = this.formatProductLabel(product);
         const neededLabel = this.formatStockQty(needed);
