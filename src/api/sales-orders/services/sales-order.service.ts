@@ -2703,6 +2703,8 @@ export class SalesOrderService {
       so.expected_delivery_date = new Date(
         dto.expected_delivery_date || resolveDeliveryDateDefault('today'),
       );
+      // Ventas guardó la orden con su fecha: deja de estar «por definir».
+      if (dto.expected_delivery_date) so.delivery_date_pending = false;
       if (dto.expected_delivery_time !== undefined) {
         so.expected_delivery_time = dto.expected_delivery_time || null;
       }
@@ -3181,16 +3183,41 @@ export class SalesOrderService {
   async listWaitingBackorders(tenantId: string) {
     const rows: Array<Record<string, unknown>> = await this.dataSource.query(
       `SELECT so.id, so.folio, so.general_status, DATE_FORMAT(so.expected_delivery_date, '%Y-%m-%d') AS expected_delivery_date,
+              so.delivery_date_pending,
               so.total, so.currency, parent.id AS backorder_of_id, parent.folio AS backorder_of_folio,
               COALESCE(NULLIF(TRIM(CONCAT_WS(' ', c.name, c.lastname)), ''), NULLIF(c.company_name, ''), so.folio) AS customer_name
          FROM inv_s_sales_orders so
          LEFT JOIN inv_s_sales_orders parent ON parent.id = so.backorder_of_id
          LEFT JOIN customers c ON c.id = so.customer_id
         WHERE so.tenant_id = ? AND so.backorder_of_id IS NOT NULL AND so.general_status = 'Creada'
-        ORDER BY so.expected_delivery_date ASC, so.created_at ASC`,
+        ORDER BY so.delivery_date_pending DESC, so.expected_delivery_date ASC, so.created_at ASC`,
       [tenantId],
     );
-    return { count: rows.length, items: rows };
+    const items = rows.map((row) => ({ ...row, delivery_date_pending: Number(row.delivery_date_pending) === 1 }));
+    return {
+      count: items.length,
+      /** Sin fecha de entrega: Ventas tiene que ponerla (badge del menú Ventas). */
+      pending_date_count: items.filter((item) => item.delivery_date_pending).length,
+      items,
+    };
+  }
+
+  /** Ventas pone la fecha de entrega de una orden (p. ej. la de faltante «por definir»). */
+  async setDeliveryDate(id: string, date: string, tenantId: string, userId: string) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) {
+      throw new BadRequestException('Elige la fecha de entrega.');
+    }
+    const so = await this.soRepo.findOne({ where: { id, tenant_id: tenantId } });
+    if (!so) throw new NotFoundException('Orden de venta no encontrada');
+    if (['Cancelada', 'Entregada'].includes(so.general_status)) {
+      throw new BadRequestException(`La orden está ${so.general_status}: ya no se cambia la fecha.`);
+    }
+    await this.soRepo.update(
+      { id, tenant_id: tenantId },
+      { expected_delivery_date: new Date(`${date}T12:00:00`), delivery_date_pending: false, updated_by: userId } as never,
+    );
+    this.realtime.emitToTenant(tenantId, 'sales-order:backorder-dated', { id, folio: so.folio });
+    return { id, folio: so.folio, expected_delivery_date: date, delivery_date_pending: false };
   }
 
   private async holdAvailableLines(

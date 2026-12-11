@@ -2,6 +2,10 @@
 
 Picking por almacén y armado de OV en **En Selección**. Mensajes al cliente hablan de **organización**, nunca de tenant.
 
+## 2026-12-11 — Faltante sin fecha
+
+- `corroborate` ya no pide `backorder_date` (se ignora si llega). La OV por faltante nace con `delivery_date_pending = 1` (la columna de fecha queda con hoy por ser obligatoria) y se emite `sales-order:backorder` `{ id, folio, parent_folio, products }` al cuarto de la organización.
+
 ## 2026-12-11 — Corroborar con faltante (orden por faltante)
 
 - `POST /tenant/warehouse-control/:id/corroborate` acepta `shortages: [{ sales_order_detail_id, move_all }]` y `backorder_date`. Solo con `backorder_on_shortage` encendido; faltante = surtido < pedido (con peso: nada surtido).

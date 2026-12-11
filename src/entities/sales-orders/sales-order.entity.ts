@@ -158,6 +158,10 @@ export class SalesOrder {
   @Column({ type: 'varchar', length: 30, nullable: true })
   backorder_reason: string | null;
 
+  /** Fecha de entrega por definir: Ventas la pone (orden por faltante). */
+  @Column({ type: 'boolean', default: false })
+  delivery_date_pending: boolean;
+
   /** Compras marcó que ya compró la mercancía. */
   @Column({ type: 'timestamp', nullable: true })
   special_order_purchased_at: Date | null;

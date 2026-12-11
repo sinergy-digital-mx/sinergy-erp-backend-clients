@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.323 · 11 dic
+
+- Órdenes de venta · Faltante en Mesa de Control: la orden nueva ya no lleva fecha (la pone Ventas); aviso a Ventas, número en el menú y poner la fecha desde la orden. Solo con Faltantes en otra orden (Verdulería)
+
 #### Versión 0.0.322 · 11 dic
 
 - Órdenes de venta · Faltante al verificar en Mesa de Control: lo que no había pasa a una orden nueva relacionada (Creada) con su fecha de entrega; se aparta sola al recibir mercancía o con «Reservar ahora»; aviso en Órdenes de venta. Interruptor por organizaci

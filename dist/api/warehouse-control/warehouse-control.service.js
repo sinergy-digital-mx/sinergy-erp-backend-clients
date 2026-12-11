@@ -595,10 +595,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                 throw new common_1.BadRequestException(`La orden no está pendiente de corroboración (estado: ${preview.sales_order?.general_status ?? '—'})`);
             }
             this.assertTasksTerminal(preview);
-            if (!dto.backorder_date) {
-                throw new common_1.BadRequestException('Elige la fecha de entrega de la orden por faltante.');
-            }
-            backorder = await this.createBackorder(preview.sales_order_id, plan, dto.backorder_date, tenantId, actor.userId);
+            backorder = await this.createBackorder(preview.sales_order_id, plan, tenantId, actor.userId);
         }
         let allMoved = false;
         let releasedStock = false;
@@ -744,7 +741,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
         }
         return plan;
     }
-    async createBackorder(salesOrderId, plan, date, tenantId, userId) {
+    async createBackorder(salesOrderId, plan, tenantId, userId) {
         const so = await this.soRepo.findOne({ where: { id: salesOrderId, tenant_id: tenantId } });
         if (!so)
             throw new common_1.NotFoundException('Orden de venta no encontrada');
@@ -755,7 +752,6 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                 fiscal_configuration_id: so.fiscal_configuration_id,
                 billing_branch_id: so.billing_branch_id ?? undefined,
                 customer_id: so.customer_id,
-                expected_delivery_date: date,
                 expected_delivery_time: so.expected_delivery_time ?? null,
                 sales_order_type: 'MANUAL',
                 sale_scope: so.sale_scope,
@@ -778,7 +774,13 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
         catch (error) {
             throw new common_1.BadRequestException(`No se pudo crear la orden por faltante: ${error.message}`);
         }
-        await this.soRepo.update({ id: created.id, tenant_id: tenantId }, { backorder_of_id: so.id, backorder_reason: 'shortage' });
+        await this.soRepo.update({ id: created.id, tenant_id: tenantId }, { backorder_of_id: so.id, backorder_reason: 'shortage', delivery_date_pending: true });
+        this.realtime.emitToTenant(tenantId, 'sales-order:backorder', {
+            id: created.id,
+            folio: created.folio,
+            parent_folio: so.folio,
+            products: plan.length,
+        });
         return created;
     }
     async applyShortage(qr, so, plan, backorder, tenantId, userId) {

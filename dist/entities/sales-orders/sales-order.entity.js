@@ -52,6 +52,7 @@ let SalesOrder = class SalesOrder {
     special_order_parent_id;
     backorder_of_id;
     backorder_reason;
+    delivery_date_pending;
     special_order_purchased_at;
     special_order_purchased_by;
     converted_from_quotation_id;
@@ -240,6 +241,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 30, nullable: true }),
     __metadata("design:type", Object)
 ], SalesOrder.prototype, "backorder_reason", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'boolean', default: false }),
+    __metadata("design:type", Boolean)
+], SalesOrder.prototype, "delivery_date_pending", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
     __metadata("design:type", Object)

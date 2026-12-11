@@ -10,6 +10,11 @@ Contrato para Pollux. Igual que OC en la cascada **razón social → sucursal**.
 
 ---
 
+## 2026-12-11 — Fecha de entrega por definir
+
+- Columna `delivery_date_pending` (migración `1799080000000`). `PATCH /sales-orders/:id/delivery-date` `{ expected_delivery_date: AAAA-MM-DD }` pone la fecha y la quita de pendiente (no en Cancelada/Entregada); emite `sales-order:backorder-dated`. Guardar la orden completa con fecha también la quita.
+- `GET /sales-orders/backorders/waiting` agrega `delivery_date_pending` por orden y `pending_date_count` (badge de Ventas); las sin fecha van primero.
+
 ## 2026-12-11 — Órdenes por faltante
 
 - Columnas `backorder_of_id` y `backorder_reason` (migración `1799070000000-sales-order-backorder`).

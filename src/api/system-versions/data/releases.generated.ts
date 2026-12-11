@@ -9,80 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.253:0.0.253-1796249079219",
-    "version": "0.0.253",
-    "buildId": "0.0.253-1796249079219",
-    "channel": "frontend",
-    "title": "Versión 0.0.253",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Caja en celular: barra deslizable, tickets en tarjetas y panel para cobrar lateral.",
-        "module": "pos-cash",
-        "moduleLabel": "POS Caja"
-      },
-      {
-        "scope": "frontend",
-        "message": "Razones sociales y sucursales rediseñadas, con sello y timbrado en su propia pestaña.",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "Configuración renovada: menú principal, envío de correo, tipo de cambio, metas y versiones.",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "Crear orden de venta, cotización u orden de compra en una sola pantalla; en celular, productos en tarjetas.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "Crear cliente y crear o editar lead con el formulario nuevo; en celular a pantalla completa.",
-        "module": "customers",
-        "moduleLabel": "Clientes"
-      }
-    ],
-    "releasedAt": "2026-12-02T22:04:39.219Z"
-  },
-  {
-    "releaseKey": "backend:0.0.224:0.0.224-backend-1796249123248",
-    "version": "0.0.224",
-    "buildId": "0.0.224-backend-1796249123248",
-    "channel": "backend",
-    "title": "Versión 0.0.224",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En el planificador la columna Sin acomodar queda más angosta que los días.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el planificador la tarjeta muestra el nombre de la ruta, sin la ciudad.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el detalle de la orden, una pantalla de 1920 lo abre al 95% y un monitor más grande no lo pasa de ese tamaño.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el detalle de la orden la tabla de productos llega al botón Agregar producto, y el modal de ruta usa el mismo diálogo.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-02T22:05:23.248Z"
-  },
-  {
     "releaseKey": "frontend:0.0.254:0.0.254-1796250675826",
     "version": "0.0.254",
     "buildId": "0.0.254-1796250675826",
@@ -3945,5 +3871,39 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-11T08:38:39.207Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.357:0.0.357-1797014474839",
+    "version": "0.0.357",
+    "buildId": "0.0.357-1797014474839",
+    "channel": "frontend",
+    "title": "Versión 0.0.357",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Faltante en Mesa de Control: la orden nueva ya no lleva fecha (la pone Ventas); aviso a Ventas, número en el menú y poner la fecha desde la orden. Solo con Faltantes en otra orden (Verdulería)",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-11T18:41:14.839Z"
+  },
+  {
+    "releaseKey": "backend:0.0.323:0.0.323-backend-1797014510843",
+    "version": "0.0.323",
+    "buildId": "0.0.323-backend-1797014510843",
+    "channel": "backend",
+    "title": "Versión 0.0.323",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      }
+    ],
+    "releasedAt": "2026-12-11T18:41:50.843Z"
   }
 ];

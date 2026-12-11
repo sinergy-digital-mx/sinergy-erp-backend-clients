@@ -24,7 +24,7 @@ export class CorroborateSalesOrderDto {
   @Type(() => ShortageDecisionDto)
   shortages?: ShortageDecisionDto[];
 
-  /** Fecha de entrega de la orden por faltante («AAAA-MM-DD»). */
+  /** Ya no se usa: la fecha de la orden por faltante la pone Ventas. Se acepta por compatibilidad. */
   @IsOptional()
   @IsDateString()
   backorder_date?: string;

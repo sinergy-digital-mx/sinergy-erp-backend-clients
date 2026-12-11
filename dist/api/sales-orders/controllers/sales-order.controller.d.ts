@@ -425,6 +425,7 @@ export declare class SalesOrderController {
                 special_order_parent_id: string | null;
                 backorder_of_id: string | null;
                 backorder_reason: string | null;
+                delivery_date_pending: boolean;
                 special_order_purchased_at: Date | null;
                 special_order_purchased_by: string | null;
                 converted_from_quotation_id: string | null;
@@ -973,6 +974,7 @@ export declare class SalesOrderController {
                 special_order_parent_id: string | null;
                 backorder_of_id: string | null;
                 backorder_reason: string | null;
+                delivery_date_pending: boolean;
                 special_order_purchased_at: Date | null;
                 special_order_purchased_by: string | null;
                 converted_from_quotation_id: string | null;
@@ -1521,6 +1523,7 @@ export declare class SalesOrderController {
                 special_order_parent_id: string | null;
                 backorder_of_id: string | null;
                 backorder_reason: string | null;
+                delivery_date_pending: boolean;
                 special_order_purchased_at: Date | null;
                 special_order_purchased_by: string | null;
                 converted_from_quotation_id: string | null;
@@ -2071,6 +2074,7 @@ export declare class SalesOrderController {
                 special_order_parent_id: string | null;
                 backorder_of_id: string | null;
                 backorder_reason: string | null;
+                delivery_date_pending: boolean;
                 special_order_purchased_at: Date | null;
                 special_order_purchased_by: string | null;
                 converted_from_quotation_id: string | null;
@@ -2619,6 +2623,7 @@ export declare class SalesOrderController {
                 special_order_parent_id: string | null;
                 backorder_of_id: string | null;
                 backorder_reason: string | null;
+                delivery_date_pending: boolean;
                 special_order_purchased_at: Date | null;
                 special_order_purchased_by: string | null;
                 converted_from_quotation_id: string | null;
@@ -3122,6 +3127,7 @@ export declare class SalesOrderController {
             special_order_parent_id: string | null;
             backorder_of_id: string | null;
             backorder_reason: string | null;
+            delivery_date_pending: boolean;
             special_order_purchased_at: Date | null;
             special_order_purchased_by: string | null;
             converted_from_quotation_id: string | null;
@@ -3221,6 +3227,7 @@ export declare class SalesOrderController {
             special_order_parent_id: string | null;
             backorder_of_id: string | null;
             backorder_reason: string | null;
+            delivery_date_pending: boolean;
             special_order_purchased_at: Date | null;
             special_order_purchased_by: string | null;
             converted_from_quotation_id: string | null;
@@ -3390,7 +3397,10 @@ export declare class SalesOrderController {
     downloadTicketReciboRaw(id: string, req: any, res: any): Promise<void>;
     waitingBackorders(req: any): Promise<{
         count: number;
-        items: Record<string, unknown>[];
+        pending_date_count: number;
+        items: {
+            delivery_date_pending: boolean;
+        }[];
     }>;
     findOne(id: string, req: any, filters?: QuerySalesOrderDto): Promise<{
         from: string;
@@ -3755,6 +3765,7 @@ export declare class SalesOrderController {
                 special_order_parent_id: string | null;
                 backorder_of_id: string | null;
                 backorder_reason: string | null;
+                delivery_date_pending: boolean;
                 special_order_purchased_at: Date | null;
                 special_order_purchased_by: string | null;
                 converted_from_quotation_id: string | null;
@@ -3939,6 +3950,14 @@ export declare class SalesOrderController {
                 }[];
             };
         };
+    }>;
+    setDeliveryDate(id: string, body: {
+        expected_delivery_date?: string;
+    }, req: any): Promise<{
+        id: string;
+        folio: string;
+        expected_delivery_date: string;
+        delivery_date_pending: boolean;
     }>;
     holdStock(id: string, req: any): Promise<{
         id: string;

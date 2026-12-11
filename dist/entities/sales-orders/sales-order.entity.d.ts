@@ -39,6 +39,7 @@ export declare class SalesOrder {
     special_order_parent_id: string | null;
     backorder_of_id: string | null;
     backorder_reason: string | null;
+    delivery_date_pending: boolean;
     special_order_purchased_at: Date | null;
     special_order_purchased_by: string | null;
     converted_from_quotation_id: string | null;

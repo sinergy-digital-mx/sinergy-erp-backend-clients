@@ -1837,6 +1837,8 @@ let SalesOrderService = class SalesOrderService {
                 so.customer_id = dto.customer_id;
             }
             so.expected_delivery_date = new Date(dto.expected_delivery_date || (0, sales_order_creation_settings_util_1.resolveDeliveryDateDefault)('today'));
+            if (dto.expected_delivery_date)
+                so.delivery_date_pending = false;
             if (dto.expected_delivery_time !== undefined) {
                 so.expected_delivery_time = dto.expected_delivery_time || null;
             }
@@ -2197,14 +2199,34 @@ let SalesOrderService = class SalesOrderService {
     }
     async listWaitingBackorders(tenantId) {
         const rows = await this.dataSource.query(`SELECT so.id, so.folio, so.general_status, DATE_FORMAT(so.expected_delivery_date, '%Y-%m-%d') AS expected_delivery_date,
+              so.delivery_date_pending,
               so.total, so.currency, parent.id AS backorder_of_id, parent.folio AS backorder_of_folio,
               COALESCE(NULLIF(TRIM(CONCAT_WS(' ', c.name, c.lastname)), ''), NULLIF(c.company_name, ''), so.folio) AS customer_name
          FROM inv_s_sales_orders so
          LEFT JOIN inv_s_sales_orders parent ON parent.id = so.backorder_of_id
          LEFT JOIN customers c ON c.id = so.customer_id
         WHERE so.tenant_id = ? AND so.backorder_of_id IS NOT NULL AND so.general_status = 'Creada'
-        ORDER BY so.expected_delivery_date ASC, so.created_at ASC`, [tenantId]);
-        return { count: rows.length, items: rows };
+        ORDER BY so.delivery_date_pending DESC, so.expected_delivery_date ASC, so.created_at ASC`, [tenantId]);
+        const items = rows.map((row) => ({ ...row, delivery_date_pending: Number(row.delivery_date_pending) === 1 }));
+        return {
+            count: items.length,
+            pending_date_count: items.filter((item) => item.delivery_date_pending).length,
+            items,
+        };
+    }
+    async setDeliveryDate(id, date, tenantId, userId) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) {
+            throw new common_1.BadRequestException('Elige la fecha de entrega.');
+        }
+        const so = await this.soRepo.findOne({ where: { id, tenant_id: tenantId } });
+        if (!so)
+            throw new common_1.NotFoundException('Orden de venta no encontrada');
+        if (['Cancelada', 'Entregada'].includes(so.general_status)) {
+            throw new common_1.BadRequestException(`La orden está ${so.general_status}: ya no se cambia la fecha.`);
+        }
+        await this.soRepo.update({ id, tenant_id: tenantId }, { expected_delivery_date: new Date(`${date}T12:00:00`), delivery_date_pending: false, updated_by: userId });
+        this.realtime.emitToTenant(tenantId, 'sales-order:backorder-dated', { id, folio: so.folio });
+        return { id, folio: so.folio, expected_delivery_date: date, delivery_date_pending: false };
     }
     async holdAvailableLines(qr, so, details, userId) {
         const goods = await this.filterGoodsDetails(qr, details);

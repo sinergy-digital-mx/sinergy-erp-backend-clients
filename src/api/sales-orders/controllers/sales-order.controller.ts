@@ -970,6 +970,15 @@ export class SalesOrderController {
     };
   }
 
+  @Patch(':id/delivery-date')
+  @ApiOperation({
+    summary: 'Poner la fecha de entrega',
+    description: 'Ventas define la fecha (p. ej. orden por faltante «por definir»). Body { expected_delivery_date: AAAA-MM-DD }.',
+  })
+  async setDeliveryDate(@Param('id') id: string, @Body() body: { expected_delivery_date?: string }, @Req() req: any) {
+    return this.salesOrderService.setDeliveryDate(id, String(body?.expected_delivery_date || ''), req.user.tenant_id, req.user.id);
+  }
+
   @Post(':id/hold-stock')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

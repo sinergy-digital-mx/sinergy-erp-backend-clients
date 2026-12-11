@@ -836,10 +836,8 @@ export class WarehouseControlService {
         );
       }
       this.assertTasksTerminal(preview);
-      if (!dto.backorder_date) {
-        throw new BadRequestException('Elige la fecha de entrega de la orden por faltante.');
-      }
-      backorder = await this.createBackorder(preview.sales_order_id, plan, dto.backorder_date, tenantId, actor.userId);
+      // La fecha de entrega la pone Ventas (no se sabe cuándo llega el producto).
+      backorder = await this.createBackorder(preview.sales_order_id, plan, tenantId, actor.userId);
     }
 
     let allMoved = false;
@@ -1010,11 +1008,13 @@ export class WarehouseControlService {
     return plan;
   }
 
-  /** Crea la OV por faltante (Creada si no hay inventario) relacionada con la original. */
+  /**
+   * Crea la OV por faltante (Creada si no hay inventario) relacionada con la original.
+   * Fecha de entrega «por definir» (`delivery_date_pending`): Ventas la pone y recibe el aviso.
+   */
   private async createBackorder(
     salesOrderId: string,
     plan: ShortageItem[],
-    date: string,
     tenantId: string,
     userId: string,
   ): Promise<SalesOrder> {
@@ -1028,7 +1028,7 @@ export class WarehouseControlService {
           fiscal_configuration_id: so.fiscal_configuration_id,
           billing_branch_id: so.billing_branch_id ?? undefined,
           customer_id: so.customer_id,
-          expected_delivery_date: date,
+          // La columna es obligatoria: queda hoy, pero marcada «por definir» hasta que Ventas la ponga.
           expected_delivery_time: so.expected_delivery_time ?? null,
           sales_order_type: 'MANUAL',
           sale_scope: so.sale_scope,
@@ -1055,8 +1055,15 @@ export class WarehouseControlService {
     }
     await this.soRepo.update(
       { id: created.id, tenant_id: tenantId },
-      { backorder_of_id: so.id, backorder_reason: 'shortage' },
+      { backorder_of_id: so.id, backorder_reason: 'shortage', delivery_date_pending: true },
     );
+    // Aviso a Ventas (solo pasa con «Faltantes en otra orden» encendido).
+    this.realtime.emitToTenant(tenantId, 'sales-order:backorder', {
+      id: created.id,
+      folio: created.folio,
+      parent_folio: so.folio,
+      products: plan.length,
+    });
     return created;
   }
 

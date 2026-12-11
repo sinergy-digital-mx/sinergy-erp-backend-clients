@@ -326,6 +326,9 @@ let SalesOrderController = class SalesOrderController {
             },
         };
     }
+    async setDeliveryDate(id, body, req) {
+        return this.salesOrderService.setDeliveryDate(id, String(body?.expected_delivery_date || ''), req.user.tenant_id, req.user.id);
+    }
     async holdStock(id, req) {
         return this.salesOrderService.holdCreatedOrder(id, req.user.tenant_id, req.user.id);
     }
@@ -996,6 +999,19 @@ __decorate([
     __metadata("design:paramtypes", [String, Object, dto_1.QuerySalesOrderDto]),
     __metadata("design:returntype", Promise)
 ], SalesOrderController.prototype, "findOne", null);
+__decorate([
+    (0, common_1.Patch)(':id/delivery-date'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Poner la fecha de entrega',
+        description: 'Ventas define la fecha (p. ej. orden por faltante «por definir»). Body { expected_delivery_date: AAAA-MM-DD }.',
+    }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", Promise)
+], SalesOrderController.prototype, "setDeliveryDate", null);
 __decorate([
     (0, common_1.Post)(':id/hold-stock'),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),

@@ -197,6 +197,7 @@ export declare class SalesOrderService {
             special_order_parent_id: string | null;
             backorder_of_id: string | null;
             backorder_reason: string | null;
+            delivery_date_pending: boolean;
             special_order_purchased_at: Date | null;
             special_order_purchased_by: string | null;
             converted_from_quotation_id: string | null;
@@ -296,6 +297,7 @@ export declare class SalesOrderService {
             special_order_parent_id: string | null;
             backorder_of_id: string | null;
             backorder_reason: string | null;
+            delivery_date_pending: boolean;
             special_order_purchased_at: Date | null;
             special_order_purchased_by: string | null;
             converted_from_quotation_id: string | null;
@@ -714,6 +716,7 @@ export declare class SalesOrderService {
             special_order_parent_id: string | null;
             backorder_of_id: string | null;
             backorder_reason: string | null;
+            delivery_date_pending: boolean;
             special_order_purchased_at: Date | null;
             special_order_purchased_by: string | null;
             converted_from_quotation_id: string | null;
@@ -823,6 +826,7 @@ export declare class SalesOrderService {
             special_order_parent_id: string | null;
             backorder_of_id: string | null;
             backorder_reason: string | null;
+            delivery_date_pending: boolean;
             special_order_purchased_at: Date | null;
             special_order_purchased_by: string | null;
             converted_from_quotation_id: string | null;
@@ -1143,7 +1147,16 @@ export declare class SalesOrderService {
     }>;
     listWaitingBackorders(tenantId: string): Promise<{
         count: number;
-        items: Record<string, unknown>[];
+        pending_date_count: number;
+        items: {
+            delivery_date_pending: boolean;
+        }[];
+    }>;
+    setDeliveryDate(id: string, date: string, tenantId: string, userId: string): Promise<{
+        id: string;
+        folio: string;
+        expected_delivery_date: string;
+        delivery_date_pending: boolean;
     }>;
     private holdAvailableLines;
     private holdManualInventoryIfNeeded;
