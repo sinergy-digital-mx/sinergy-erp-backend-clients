@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.329 · 11 dic
+
+- Inventario · Mesa de Control · Almacén: el campo de peso (kg) y el de «Hay» ya no toman el estilo global de formulario en celular.
+
 #### Versión 0.0.328 · 11 dic
 
 - Inventario · Mesa de Control · Almacén en celular: título con el nombre del almacén, día en la misma fila y campo de peso en kg más claro.

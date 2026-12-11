@@ -5934,6 +5934,16 @@
       "version": "0.0.328",
       "shippedAt": "2026-12-11T15:25:37-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261211-153219",
+      "at": "2026-12-11T15:32:19-08:00",
+      "scope": "frontend",
+      "message": "Mesa de Control · Almacén: el campo de peso (kg) y el de «Hay» ya no toman el estilo global de formulario en celular.",
+      "status": "shipped",
+      "version": "0.0.329",
+      "shippedAt": "2026-12-11T15:33:37-08:00",
+      "module": "inventory"
     }
   ]
 }
