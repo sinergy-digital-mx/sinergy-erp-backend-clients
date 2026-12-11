@@ -5824,6 +5824,16 @@
       "version": "0.0.317",
       "shippedAt": "2026-12-10T22:41:21-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261210-225925",
+      "at": "2026-12-10T22:59:25-08:00",
+      "scope": "frontend",
+      "message": "Planificador: la vista del día a pantalla completa ahora usa el estilo del sistema, compacta, con folio, estado, F de facturada y abre la orden al tocarla",
+      "status": "shipped",
+      "version": "0.0.318",
+      "shippedAt": "2026-12-10T23:01:16-08:00",
+      "module": "logistics"
     }
   ]
 }

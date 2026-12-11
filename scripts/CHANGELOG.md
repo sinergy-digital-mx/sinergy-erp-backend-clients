@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.318 · 10 dic
+
+- Logística · Planificador: la vista del día a pantalla completa ahora usa el estilo del sistema, compacta, con folio, estado, F de facturada y abre la orden al tocarla
+
 #### Versión 0.0.317 · 10 dic
 
 - Órdenes de compra · Crear orden de compra: sin almacén (se elige por producto al recibir), razón social y sucursal por defecto, y pestaña Productos como en órdenes de venta

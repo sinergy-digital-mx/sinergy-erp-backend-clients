@@ -9,74 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.246:0.0.246-1796239367893",
-    "version": "0.0.246",
-    "buildId": "0.0.246-1796239367893",
-    "channel": "frontend",
-    "title": "Versión 0.0.246",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "El menú no cambia de tamaño al abrirse y en celular ocupa menos espacio.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Las tablas anchas tienen su propio scroll: la barra horizontal siempre se ve abajo.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Contratos, lotes y clientes se usan mejor en celular: encabezado ordenado y tarjetas más compactas.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      },
-      {
-        "scope": "frontend",
-        "message": "El detalle de órdenes de venta, compra y cotizaciones funciona en celular: Resumen primero y productos en tarjetas.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "Carrito del POS más claro: cliente en una fila, IVA dentro del total y total más visible.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-02T19:22:47.893Z"
-  },
-  {
-    "releaseKey": "backend:0.0.219:0.0.219-backend-1796239422265",
-    "version": "0.0.219",
-    "buildId": "0.0.219-backend-1796239422265",
-    "channel": "backend",
-    "title": "Versión 0.0.219",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "La migración de transferencias copia los permisos de inventario sin duplicarlos.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "El planificador muestra la semana en una sola franja, sin huecos entre los días.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      },
-      {
-        "scope": "frontend",
-        "message": "En transferencias el folio ya no va subrayado, varios productos se resumen con lista al pasar el cursor, la ruta es sucursal a sucursal con la razón social corta, el estado usa badge y la fecha es Ago 23 26.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-12-02T19:23:42.265Z"
-  },
-  {
     "releaseKey": "frontend:0.0.247:0.0.247-1796240229524",
     "version": "0.0.247",
     "buildId": "0.0.247-1796240229524",
@@ -4045,5 +3977,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-11T06:40:56.458Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.352:0.0.352-1796972407878",
+    "version": "0.0.352",
+    "buildId": "0.0.352-1796972407878",
+    "channel": "frontend",
+    "title": "Versión 0.0.352",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Planificador: la vista del día a pantalla completa ahora usa el estilo del sistema, compacta, con folio, estado, F de facturada y abre la orden al tocarla",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-11T07:00:07.878Z"
+  },
+  {
+    "releaseKey": "backend:0.0.318:0.0.318-backend-1796972449337",
+    "version": "0.0.318",
+    "buildId": "0.0.318-backend-1796972449337",
+    "channel": "backend",
+    "title": "Versión 0.0.318",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-11T07:00:49.337Z"
   }
 ];
