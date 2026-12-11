@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.317 · 10 dic
+
+- Órdenes de compra · Crear orden de compra: sin almacén (se elige por producto al recibir), razón social y sucursal por defecto, y pestaña Productos como en órdenes de venta
+- Logística · Planificador: clic en el día lo abre a pantalla completa con los envíos en columnas (unidad y chofer), flechita para cerrar cada envío, «F» en pedidos facturados con detalle, encabezados con solo unidad y chofer, y sin selección de texto en
+
 #### Versión 0.0.314 · 10 dic
 
 - Órdenes de venta · Corrección: se quitó Sobreventa. Los productos Sobre pedido se separan en otra orden marcada Sobre pedido y Compras las ve en el botón Sobre pedido.

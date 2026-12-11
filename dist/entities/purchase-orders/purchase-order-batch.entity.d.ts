@@ -1,6 +1,7 @@
 import { RBACTenant } from '../rbac/tenant.entity';
 import { FiscalConfiguration } from '../billing/fiscal-configuration.entity';
 import { Warehouse } from '../warehouse/warehouse.entity';
+import { BillingBranch } from '../billing/billing-branch.entity';
 import { Vendor } from '../vendor/vendor.entity';
 import { User } from '../users/user.entity';
 import { PurchaseOrderBatchDetail } from './purchase-order-batch-detail.entity';
@@ -13,8 +14,10 @@ export declare class PurchaseOrderBatch {
     tenant_id: string;
     fiscal_configuration: FiscalConfiguration;
     fiscal_configuration_id: string;
-    warehouse: Warehouse;
-    warehouse_id: string;
+    billing_branch: BillingBranch | null;
+    billing_branch_id: string | null;
+    warehouse: Warehouse | null;
+    warehouse_id: string | null;
     vendor: Vendor;
     vendor_id: string;
     folio: string;

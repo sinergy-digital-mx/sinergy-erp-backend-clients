@@ -51,6 +51,7 @@ export declare class ReceiptService {
         }[];
         waste: import("../../waste/waste.service").WasteRow[];
     }>;
+    private assertReceiptWarehouses;
     private buildReceptionPlan;
     private registerReceptionWaste;
     private saveReception;

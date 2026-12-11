@@ -89,7 +89,7 @@ let PurchaseOrderExportService = class PurchaseOrderExportService {
                 : '',
             vendor_invoice_number: (0, purchase_order_vendor_invoice_util_1.formatVendorInvoiceNumbers)((0, purchase_order_vendor_invoice_util_1.parseStoredVendorInvoiceNumbers)(po.vendor_invoice_numbers, po.vendor_invoice_number)) ?? '',
             razon_social: po.fiscal_configuration?.razon_social ?? '',
-            billing_branch_code: po.warehouse?.billing_branch?.code ?? '',
+            billing_branch_code: po.billing_branch?.code ?? '',
             warehouse_name: po.warehouse?.name ?? '',
             general_status: po.general_status,
             payment_status: po.payment_status,
@@ -130,7 +130,7 @@ let PurchaseOrderExportService = class PurchaseOrderExportService {
             .leftJoinAndSelect('po.vendor', 'vendor')
             .leftJoinAndSelect('po.fiscal_configuration', 'fiscal_configuration')
             .leftJoinAndSelect('po.warehouse', 'warehouse')
-            .leftJoinAndSelect('warehouse.billing_branch', 'billing_branch')
+            .leftJoinAndSelect('po.billing_branch', 'billing_branch')
             .leftJoinAndSelect('d.product', 'product')
             .leftJoinAndSelect('d.product_uom', 'product_uom')
             .leftJoinAndSelect('product_uom.uom', 'uom')
@@ -154,7 +154,7 @@ let PurchaseOrderExportService = class PurchaseOrderExportService {
                 general_status: d.purchase_order_batch?.general_status ?? '',
                 vendor_name: (0, vendor_profile_util_1.vendorCompanyName)(d.purchase_order_batch?.vendor),
                 razon_social: d.purchase_order_batch?.fiscal_configuration?.razon_social ?? '',
-                billing_branch_code: d.purchase_order_batch?.warehouse?.billing_branch?.code ?? '',
+                billing_branch_code: d.purchase_order_batch?.billing_branch?.code ?? '',
                 warehouse_name: d.purchase_order_batch?.warehouse?.name ?? '',
                 product_sku: d.product?.sku ?? '',
                 product_name: d.product?.name ?? '',
@@ -198,7 +198,7 @@ let PurchaseOrderExportService = class PurchaseOrderExportService {
             .leftJoinAndSelect('po.vendor', 'vendor')
             .leftJoinAndSelect('po.fiscal_configuration', 'fiscal_configuration')
             .leftJoinAndSelect('po.warehouse', 'warehouse')
-            .leftJoinAndSelect('warehouse.billing_branch', 'billing_branch')
+            .leftJoinAndSelect('po.billing_branch', 'billing_branch')
             .where('po.tenant_id = :tenantId', { tenantId });
         this.applyOrderFilters(qb, filters);
         if (filters.created_from) {
@@ -232,7 +232,7 @@ let PurchaseOrderExportService = class PurchaseOrderExportService {
             });
         }
         if (filters.billing_branch_id) {
-            qb.andWhere('warehouse.billing_branch_id = :billing_branch_id', {
+            qb.andWhere('po.billing_branch_id = :billing_branch_id', {
                 billing_branch_id: filters.billing_branch_id,
             });
         }
@@ -266,7 +266,7 @@ let PurchaseOrderExportService = class PurchaseOrderExportService {
                 return false;
             }
             if (filters.billing_branch_id &&
-                po.warehouse?.billing_branch_id !== filters.billing_branch_id) {
+                po.billing_branch_id !== filters.billing_branch_id) {
                 return false;
             }
             if (filters.warehouse_id && po.warehouse_id !== filters.warehouse_id)

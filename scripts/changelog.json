@@ -5804,6 +5804,26 @@
       "version": "0.0.314",
       "shippedAt": "2026-12-10T13:36:59-08:00",
       "module": "purchase-orders"
+    },
+    {
+      "id": "20261210-223753",
+      "at": "2026-12-10T22:37:53-08:00",
+      "scope": "both",
+      "message": "Crear orden de compra: sin almacén (se elige por producto al recibir), razón social y sucursal por defecto, y pestaña Productos como en órdenes de venta",
+      "status": "shipped",
+      "version": "0.0.317",
+      "shippedAt": "2026-12-10T22:41:21-08:00",
+      "module": "purchase-orders"
+    },
+    {
+      "id": "20261210-223944",
+      "at": "2026-12-10T22:39:44-08:00",
+      "scope": "both",
+      "message": "Planificador: clic en el día lo abre a pantalla completa con los envíos en columnas (unidad y chofer), flechita para cerrar cada envío, «F» en pedidos facturados con detalle, encabezados con solo unidad y chofer, y sin selección de texto en",
+      "status": "shipped",
+      "version": "0.0.317",
+      "shippedAt": "2026-12-10T22:41:21-08:00",
+      "module": "logistics"
     }
   ]
 }

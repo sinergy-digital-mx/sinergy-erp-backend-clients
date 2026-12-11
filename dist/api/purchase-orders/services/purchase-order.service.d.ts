@@ -84,11 +84,12 @@ export declare class PurchaseOrderService {
     findAll(tenantId: string, filters: QueryPurchaseOrderDto, options?: {
         includeStats?: boolean;
     }): Promise<{
-        data: PurchaseOrderBatch[];
+        data: any[];
         total: number;
         stats?: PurchaseOrderListStats;
     }>;
     findOne(id: string, tenantId: string): Promise<any>;
+    private resolveOrderBranch;
     private assertWarehouseMatchesFiscal;
     private mapLineItemForUi;
     private mapPurchaseOrderLocation;

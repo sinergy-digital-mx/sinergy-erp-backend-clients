@@ -3,50 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.245:0.0.245-1796233949428",
-        "version": "0.0.245",
-        "buildId": "0.0.245-1796233949428",
-        "channel": "frontend",
-        "title": "Versión 0.0.245",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Inventario, Existencia, Transferencias y Auditorías con la estructura nueva: filtros compactos, avisos arriba y tablas más claras.",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            },
-            {
-                "scope": "frontend",
-                "message": "Detalle del lote más claro: disponible arriba, detalles en una lista y movimientos resumidos.",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            },
-            {
-                "scope": "frontend",
-                "message": "Detalle de contrato reorganizado: números neutros, formulario compacto y pagos más legibles.",
-                "module": "contracts",
-                "moduleLabel": "Contratos"
-            }
-        ],
-        "releasedAt": "2026-12-02T17:52:29.428Z"
-    },
-    {
-        "releaseKey": "backend:0.0.218:0.0.218-backend-1796233982763",
-        "version": "0.0.218",
-        "buildId": "0.0.218-backend-1796233982763",
-        "channel": "backend",
-        "title": "Versión 0.0.218",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "El planificador semanal acomoda las órdenes de envío por día y orden de armado, y queda prendido en Verdulería.",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            }
-        ],
-        "releasedAt": "2026-12-02T17:53:02.763Z"
-    },
-    {
         "releaseKey": "frontend:0.0.246:0.0.246-1796239367893",
         "version": "0.0.246",
         "buildId": "0.0.246-1796239367893",
@@ -4039,6 +3995,50 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-10T23:34:55.873Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.351:0.0.351-1796971216801",
+        "version": "0.0.351",
+        "buildId": "0.0.351-1796971216801",
+        "channel": "frontend",
+        "title": "Versión 0.0.351",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Crear orden de compra: sin almacén (se elige por producto al recibir), razón social y sucursal por defecto, y pestaña Productos como en órdenes de venta",
+                "module": "purchase-orders",
+                "moduleLabel": "Órdenes de compra"
+            },
+            {
+                "scope": "frontend",
+                "message": "Planificador: clic en el día lo abre a pantalla completa con los envíos en columnas (unidad y chofer), flechita para cerrar cada envío, «F» en pedidos facturados con detalle, encabezados con solo unidad y chofer, y sin selección de texto en",
+                "module": "logistics",
+                "moduleLabel": "Logística"
+            }
+        ],
+        "releasedAt": "2026-12-11T06:40:16.801Z"
+    },
+    {
+        "releaseKey": "backend:0.0.317:0.0.317-backend-1796971256458",
+        "version": "0.0.317",
+        "buildId": "0.0.317-backend-1796971256458",
+        "channel": "backend",
+        "title": "Versión 0.0.317",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "feat(precios): precio de venta en USD que se cobra en pesos con el T.C. del día"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en planner"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en compras"
+            }
+        ],
+        "releasedAt": "2026-12-11T06:40:56.458Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

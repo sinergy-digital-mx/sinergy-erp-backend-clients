@@ -300,7 +300,10 @@ export class PurchaseOrderPdfService {
       [purchaseOrder.vendor?.street, purchaseOrder.vendor?.city, purchaseOrder.vendor?.state]
         .filter(Boolean)
         .join(', ') || 'N/A';
-    const warehouseLocation = `${purchaseOrder.warehouse?.city || 'N/A'}, ${purchaseOrder.warehouse?.state || 'N/A'}`;
+    // La OC ya no trae almacén (se elige por artículo al recibir): se muestra la sucursal.
+    const branch = purchaseOrder.billing_branch ?? purchaseOrder.warehouse?.billing_branch ?? null;
+    const place = purchaseOrder.warehouse ?? branch;
+    const warehouseLocation = `${place?.city || 'N/A'}, ${place?.state || 'N/A'}`;
 
     return {
       table: {
@@ -336,14 +339,14 @@ export class PurchaseOrderPdfService {
             this.gapCell(),
             this.partyCell(labels.destinationWarehouse, [
               {
-                text: purchaseOrder.warehouse?.name || 'N/A',
+                text: purchaseOrder.warehouse?.name || 'Almacén: se asigna al recibir',
                 fontSize: 10,
                 bold: true,
                 color: COLORS.text,
                 margin: [0, 0, 0, 3],
               },
               {
-                text: `${labels.branchPrefix}: ${purchaseOrder.warehouse?.billing_branch?.code || 'N/A'}`,
+                text: `${labels.branchPrefix}: ${branch?.code || 'N/A'}`,
                 fontSize: 8,
                 color: COLORS.muted,
                 margin: [0, 0, 0, 1],

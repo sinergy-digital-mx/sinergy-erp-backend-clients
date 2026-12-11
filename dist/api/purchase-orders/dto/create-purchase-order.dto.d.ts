@@ -13,7 +13,7 @@ export declare class CreateLineItemDto {
 export declare class CreatePurchaseOrderDto {
     fiscal_configuration_id: string;
     billing_branch_id?: string;
-    warehouse_id: string;
+    warehouse_id?: string;
     vendor_id: string;
     expected_delivery_date: string;
     payment_status?: string;

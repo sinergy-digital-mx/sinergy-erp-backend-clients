@@ -15,7 +15,7 @@ export declare class PurchaseOrderController {
     constructor(purchaseOrderService: PurchaseOrderService, documentsService: PurchaseOrderDocumentsService, exportService: PurchaseOrderExportService, movementsService: PurchaseOrderMovementsService, locationsService: PurchaseOrderLocationsService, specialOrderLines: SpecialOrderLinesService);
     create(dto: CreatePurchaseOrderDto, req: any): Promise<import("../../../entities/purchase-orders").PurchaseOrderBatch>;
     findAll(filters: QueryPurchaseOrderDto, req: any): Promise<{
-        data: import("../../../entities/purchase-orders").PurchaseOrderBatch[];
+        data: any[];
         total: number;
         stats?: import("../services/purchase-order.service").PurchaseOrderListStats;
     }>;

@@ -8,6 +8,7 @@ import { ShippingsService } from '../shippings/shippings.service';
 import {
   PLANNER_ELIGIBLE_STATUSES,
   PlannerCard,
+  PlannerInvoiceSummary,
   PlannerShipmentCard,
   PlannerWeekBucket,
   bucketPlannerWeek,
@@ -45,6 +46,10 @@ interface PlannerShipmentRow {
   shipping_id: string | null;
   shipping_status: string | null;
   shipping_folio?: string | null;
+  truck_code?: string | null;
+  truck_plain_name?: string | null;
+  driver_first_name?: string | null;
+  driver_last_name?: string | null;
 }
 
 @Injectable()
@@ -68,7 +73,9 @@ export class PlannerService {
       branch,
       branch,
     ]);
-    const bucket = bucketPlannerWeek(rows.map((row: PlannerSqlRow) => this.toCard(row)), days);
+    const cards = rows.map((row: PlannerSqlRow) => this.toCard(row));
+    await this.attachInvoices(tenantId, cards);
+    const bucket = bucketPlannerWeek(cards, days);
     const { planner_shipments } = await this.settings.get(tenantId);
     bucket.shipments_enabled = planner_shipments;
     if (planner_shipments) {
@@ -453,6 +460,53 @@ export class PlannerService {
     return from;
   }
 
+  /** Marca las órdenes facturadas (factura timbrada, no nota de crédito) con el resumen de la más reciente. */
+  private async attachInvoices(tenantId: string, cards: PlannerCard[]): Promise<void> {
+    if (!cards.length) return;
+    const ids = cards.map((card) => card.sales_order_id);
+    const rows: Array<{
+      source_id: string;
+      series: string | null;
+      folio: string | null;
+      uuid: string | null;
+      total: string | number;
+      currency: string | null;
+      stamped_at: Date | string | null;
+      receptor_nombre: string | null;
+    }> = await this.dataSource.query(
+      `SELECT source_id, series, folio, uuid, total, currency, stamped_at, receptor_nombre
+         FROM electronic_invoices
+        WHERE tenant_id = ?
+          AND source_module = 'sales_orders'
+          AND source_id IN (${ids.map(() => '?').join(', ')})
+          AND stamp_status IN ('stamped', 'cancel_pending', 'cancel_error')
+          AND invoice_role <> 'credit_note'
+        ORDER BY stamped_at DESC, created_at DESC`,
+      [tenantId, ...ids],
+    );
+    const byOrder = new Map<string, PlannerInvoiceSummary>();
+    for (const row of rows) {
+      const current = byOrder.get(row.source_id);
+      if (current) {
+        current.count += 1;
+        continue;
+      }
+      byOrder.set(row.source_id, {
+        series: blankToNull(row.series),
+        folio: blankToNull(row.folio),
+        uuid: blankToNull(row.uuid),
+        total: Number(row.total) || 0,
+        currency: row.currency || 'MXN',
+        stamped_at: row.stamped_at ? new Date(row.stamped_at).toISOString() : null,
+        receptor: blankToNull(row.receptor_nombre),
+        count: 1,
+      });
+    }
+    for (const card of cards) {
+      card.invoice = byOrder.get(card.sales_order_id) ?? null;
+    }
+  }
+
   private toCard(row: PlannerSqlRow): PlannerCard {
     return {
       sales_order_id: row.sales_order_id,
@@ -558,8 +612,15 @@ export function toPlannerShipment(row: PlannerShipmentRow): PlannerShipmentCard 
     billing_branch_id: row.billing_branch_id,
     truck_id: row.truck_id,
     truck_name: blankToNull(row.truck_name),
+    truck_label: blankToNull(row.truck_code) ?? blankToNull(row.truck_plain_name) ?? blankToNull(row.truck_name),
     driver_id: row.driver_id,
     driver_name: blankToNull(row.driver_name),
+    driver_short:
+      blankToNull(
+        [blankToNull(row.driver_first_name)?.split(/\s+/)[0], blankToNull(row.driver_last_name)?.split(/\s+/)[0]]
+          .filter(Boolean)
+          .join(' '),
+      ) ?? blankToNull(row.driver_name),
     shipping_id: row.shipping_id,
     shipping_status: row.shipping_status,
     shipping_folio: row.shipping_folio ?? null,
@@ -575,6 +636,10 @@ export const SHIPMENT_SQL = `
     ps.billing_branch_id,
     ps.truck_id,
     COALESCE(NULLIF(TRIM(CONCAT_WS(' ', t.name, NULLIF(t.placa, ''))), ''), t.code) AS truck_name,
+    t.code AS truck_code,
+    t.name AS truck_plain_name,
+    u.first_name AS driver_first_name,
+    u.last_name AS driver_last_name,
     ps.driver_id,
     NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), '') AS driver_name,
     ps.shipping_id,

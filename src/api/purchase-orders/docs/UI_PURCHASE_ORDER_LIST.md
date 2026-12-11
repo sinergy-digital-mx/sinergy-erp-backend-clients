@@ -2,6 +2,7 @@
 
 ## Cambios
 
+- 2026-12-10: La OC guarda su sucursal (`billing_branch_id`, migración `1799050000000`, llenada desde el almacén en las OC existentes) y el almacén pasa a opcional. Alta y edición validan que la sucursal sea de la razón social. Filtros, Excel y PDF usan la sucursal de la OC; el PDF muestra «Almacén: se asigna al recibir».
 - 2026-11-24: Las cartas del resumen, incluida Deuda, muestran pesos y dólares en renglones separados. Ver `UI_PURCHASE_ORDER_STATS.md`.
 - 2026-11-10: Al abrir el listado, **Razón social** y **Sucursal** quedan en la sucursal principal del usuario. Limpiar filtros muestra todas.
 - 2026-11-02: El pedimento de la OC se valida con 15 dígitos y se guarda con la máscara `26  47  3807  6000123`.

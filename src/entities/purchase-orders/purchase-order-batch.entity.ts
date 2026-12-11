@@ -12,6 +12,7 @@ import {
 import { RBACTenant } from '../rbac/tenant.entity';
 import { FiscalConfiguration } from '../billing/fiscal-configuration.entity';
 import { Warehouse } from '../warehouse/warehouse.entity';
+import { BillingBranch } from '../billing/billing-branch.entity';
 import { Vendor } from '../vendor/vendor.entity';
 import { User } from '../users/user.entity';
 import { PurchaseOrderBatchDetail } from './purchase-order-batch-detail.entity';
@@ -45,12 +46,21 @@ export class PurchaseOrderBatch {
   @Column()
   fiscal_configuration_id: string;
 
-  @ManyToOne(() => Warehouse, { onDelete: 'RESTRICT', nullable: false })
-  @JoinColumn({ name: 'warehouse_id' })
-  warehouse: Warehouse;
+  /** Sucursal de la OC. El almacén se elige por artículo en la recepción. */
+  @ManyToOne(() => BillingBranch, { onDelete: 'RESTRICT', nullable: true })
+  @JoinColumn({ name: 'billing_branch_id' })
+  billing_branch: BillingBranch | null;
 
-  @Column()
-  warehouse_id: string;
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  billing_branch_id: string | null;
+
+  /** Solo OC anteriores al cambio: el almacén ahora va por artículo en la recepción. */
+  @ManyToOne(() => Warehouse, { onDelete: 'RESTRICT', nullable: true })
+  @JoinColumn({ name: 'warehouse_id' })
+  warehouse: Warehouse | null;
+
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  warehouse_id: string | null;
 
   @ManyToOne(() => Vendor, { onDelete: 'RESTRICT', nullable: false })
   @JoinColumn({ name: 'vendor_id' })

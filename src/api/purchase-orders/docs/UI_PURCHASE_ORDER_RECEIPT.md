@@ -1,5 +1,11 @@
 # UI — Recibo de mercancía (tamaño opcional)
 
+## 2026-12-10 — Almacén por artículo
+
+- `received_items[].warehouse_id` (UUID, opcional en el DTO). La OC ya no trae almacén: cada artículo que entra lo necesita (400 «Elige el almacén de cada producto que recibes»). Debe ser de la sucursal de la OC y de su razón social. Las OC viejas con almacén lo usan si no viene.
+- El lote (`inventory_batches.warehouse_id`) y su folio de lote salen de ese almacén.
+- La recepción vieja `POST /purchase-orders/:id/receive` responde 400 si la OC no tiene almacén.
+
 ## 2026-12-08 — Recepción parcial, merma por lote y bitácora de recepciones
 
 Antes la recepción no guardaba por qué faltó mercancía ni qué llegó mal. Ahora:

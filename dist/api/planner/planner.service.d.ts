@@ -18,6 +18,10 @@ interface PlannerShipmentRow {
     shipping_id: string | null;
     shipping_status: string | null;
     shipping_folio?: string | null;
+    truck_code?: string | null;
+    truck_plain_name?: string | null;
+    driver_first_name?: string | null;
+    driver_last_name?: string | null;
 }
 export declare class PlannerService {
     private readonly dataSource;
@@ -41,8 +45,9 @@ export declare class PlannerService {
         updated: number;
     }>;
     private anchorDate;
+    private attachInvoices;
     private toCard;
 }
 export declare function toPlannerShipment(row: PlannerShipmentRow): PlannerShipmentCard;
-export declare const SHIPMENT_SQL = "\n  SELECT\n    ps.id,\n    DATE_FORMAT(ps.planned_date, '%Y-%m-%d') AS planned_date,\n    ps.name,\n    ps.sort_order,\n    ps.billing_branch_id,\n    ps.truck_id,\n    COALESCE(NULLIF(TRIM(CONCAT_WS(' ', t.name, NULLIF(t.placa, ''))), ''), t.code) AS truck_name,\n    ps.driver_id,\n    NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), '') AS driver_name,\n    ps.shipping_id,\n    sh.status AS shipping_status,\n    sh.folio AS shipping_folio\n  FROM planner_shipments ps\n  LEFT JOIN trucks t ON t.id = ps.truck_id\n  LEFT JOIN users u ON u.id = ps.driver_id\n  LEFT JOIN shippings sh ON sh.id = ps.shipping_id\n";
+export declare const SHIPMENT_SQL = "\n  SELECT\n    ps.id,\n    DATE_FORMAT(ps.planned_date, '%Y-%m-%d') AS planned_date,\n    ps.name,\n    ps.sort_order,\n    ps.billing_branch_id,\n    ps.truck_id,\n    COALESCE(NULLIF(TRIM(CONCAT_WS(' ', t.name, NULLIF(t.placa, ''))), ''), t.code) AS truck_name,\n    t.code AS truck_code,\n    t.name AS truck_plain_name,\n    u.first_name AS driver_first_name,\n    u.last_name AS driver_last_name,\n    ps.driver_id,\n    NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), '') AS driver_name,\n    ps.shipping_id,\n    sh.status AS shipping_status,\n    sh.folio AS shipping_folio\n  FROM planner_shipments ps\n  LEFT JOIN trucks t ON t.id = ps.truck_id\n  LEFT JOIN users u ON u.id = ps.driver_id\n  LEFT JOIN shippings sh ON sh.id = ps.shipping_id\n";
 export {};

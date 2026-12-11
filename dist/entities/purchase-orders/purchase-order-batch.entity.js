@@ -14,6 +14,7 @@ const typeorm_1 = require("typeorm");
 const tenant_entity_1 = require("../rbac/tenant.entity");
 const fiscal_configuration_entity_1 = require("../billing/fiscal-configuration.entity");
 const warehouse_entity_1 = require("../warehouse/warehouse.entity");
+const billing_branch_entity_1 = require("../billing/billing-branch.entity");
 const vendor_entity_1 = require("../vendor/vendor.entity");
 const user_entity_1 = require("../users/user.entity");
 const purchase_order_batch_detail_entity_1 = require("./purchase-order-batch-detail.entity");
@@ -26,6 +27,8 @@ let PurchaseOrderBatch = class PurchaseOrderBatch {
     tenant_id;
     fiscal_configuration;
     fiscal_configuration_id;
+    billing_branch;
+    billing_branch_id;
     warehouse;
     warehouse_id;
     vendor;
@@ -89,13 +92,22 @@ __decorate([
     __metadata("design:type", String)
 ], PurchaseOrderBatch.prototype, "fiscal_configuration_id", void 0);
 __decorate([
-    (0, typeorm_1.ManyToOne)(() => warehouse_entity_1.Warehouse, { onDelete: 'RESTRICT', nullable: false }),
+    (0, typeorm_1.ManyToOne)(() => billing_branch_entity_1.BillingBranch, { onDelete: 'RESTRICT', nullable: true }),
+    (0, typeorm_1.JoinColumn)({ name: 'billing_branch_id' }),
+    __metadata("design:type", Object)
+], PurchaseOrderBatch.prototype, "billing_branch", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], PurchaseOrderBatch.prototype, "billing_branch_id", void 0);
+__decorate([
+    (0, typeorm_1.ManyToOne)(() => warehouse_entity_1.Warehouse, { onDelete: 'RESTRICT', nullable: true }),
     (0, typeorm_1.JoinColumn)({ name: 'warehouse_id' }),
-    __metadata("design:type", warehouse_entity_1.Warehouse)
+    __metadata("design:type", Object)
 ], PurchaseOrderBatch.prototype, "warehouse", void 0);
 __decorate([
-    (0, typeorm_1.Column)(),
-    __metadata("design:type", String)
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
 ], PurchaseOrderBatch.prototype, "warehouse_id", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => vendor_entity_1.Vendor, { onDelete: 'RESTRICT', nullable: false }),

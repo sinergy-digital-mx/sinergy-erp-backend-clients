@@ -72,14 +72,15 @@ export class CreatePurchaseOrderDto {
   @IsNotEmpty()
   fiscal_configuration_id: string;
 
-  /** Sucursal de la razón. Opcional: si no se envía, se toma del almacén. */
+  /** Sucursal de la razón. Obligatoria si no se manda almacén. */
   @IsUUID()
   @IsOptional()
   billing_branch_id?: string;
 
+  /** Ya no se pide: el almacén se elige por artículo en la recepción. Se acepta por compatibilidad. */
   @IsUUID()
-  @IsNotEmpty()
-  warehouse_id: string;
+  @IsOptional()
+  warehouse_id?: string;
 
   @IsUUID()
   @IsNotEmpty()

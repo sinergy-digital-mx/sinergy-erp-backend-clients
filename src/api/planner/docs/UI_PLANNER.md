@@ -1,5 +1,10 @@
 # UI — Planificador
 
+## 2026-12-10 — Factura en la tarjeta y nombres cortos del envío
+
+- `GET /tenant/planner/week`: cada orden trae `invoice` (factura timbrada más reciente, sin notas de crédito: serie, folio, UUID, total, moneda, fecha, receptor y cuántas) o `null`.
+- Cada envío trae `truck_label` (código de la unidad o su nombre sin placas) y `driver_short` (nombre y primer apellido) para el encabezado corto.
+
 ## 2026-12-09 — El envío planeado es el viaje
 
 - Con unidad y chofer, `planner_shipments` crea el viaje (`shippings`, Creado, sin órdenes al nacer) y guarda `shipping_id`. `GET /week` crea los que faltan de envíos viejos.

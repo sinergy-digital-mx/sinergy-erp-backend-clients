@@ -141,6 +141,7 @@ let ReceiptService = ReceiptService_1 = class ReceiptService {
                     : Number(item.received_weight) * (Number(kgUom.factor) || 1);
                 item.weight_factor = weightBase / lineQty;
             }
+            await this.assertReceiptWarehouses(purchaseOrder, dto, tenantId);
             const receptionId = (0, uuid_1.v4)();
             const receptionPlan = await this.buildReceptionPlan(purchaseOrder, dto, additionalReceipt);
             const batchNumbersByLine = new Map();
@@ -424,6 +425,34 @@ let ReceiptService = ReceiptService_1 = class ReceiptService {
             })),
             waste,
         };
+    }
+    async assertReceiptWarehouses(purchaseOrder, dto, tenantId) {
+        const incoming = (dto.received_items || []).filter((item) => {
+            const lots = item.lots;
+            const lotQty = (lots || []).reduce((sum, lot) => sum + Number(lot?.quantity || 0), 0);
+            return Number(item.quantity || 0) > 0 || lotQty > 0;
+        });
+        if (!purchaseOrder.warehouse_id && incoming.some((item) => !item.warehouse_id)) {
+            throw new common_1.BadRequestException('Elige el almacén de cada producto que recibes');
+        }
+        const ids = [...new Set(incoming.map((item) => item.warehouse_id).filter(Boolean))];
+        if (!ids.length)
+            return;
+        const rows = await this.dataSource.query(`SELECT w.id, w.billing_branch_id, b.fiscal_configuration_id
+           FROM warehouses w
+           LEFT JOIN billing_branches b ON b.id = w.billing_branch_id
+          WHERE w.tenant_id = ? AND w.id IN (${ids.map(() => '?').join(',')})`, [tenantId, ...ids]);
+        for (const id of ids) {
+            const row = rows.find((r) => r.id === id);
+            if (!row)
+                throw new common_1.BadRequestException('Almacén no encontrado');
+            if (purchaseOrder.billing_branch_id && row.billing_branch_id !== purchaseOrder.billing_branch_id) {
+                throw new common_1.BadRequestException('El almacén no es de la sucursal de la orden de compra');
+            }
+            if (row.fiscal_configuration_id !== purchaseOrder.fiscal_configuration_id) {
+                throw new common_1.BadRequestException('El almacén no es de la razón social de la orden de compra');
+            }
+        }
     }
     async buildReceptionPlan(purchaseOrder, dto, additionalReceipt) {
         const lines = purchaseOrder.line_items || [];

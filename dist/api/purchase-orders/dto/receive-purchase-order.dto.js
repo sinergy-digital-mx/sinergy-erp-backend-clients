@@ -78,6 +78,7 @@ class ReceivedItemDto {
     line_item_id;
     received_weight;
     weight_factor;
+    warehouse_id;
     product_id;
     product_uom_id;
     quantity;
@@ -109,6 +110,11 @@ __decorate([
     (0, class_validator_1.Max)(9999999.999),
     __metadata("design:type", Number)
 ], ReceivedItemDto.prototype, "received_weight", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], ReceivedItemDto.prototype, "warehouse_id", void 0);
 __decorate([
     (0, class_validator_1.IsUUID)(),
     (0, class_validator_1.IsNotEmpty)(),

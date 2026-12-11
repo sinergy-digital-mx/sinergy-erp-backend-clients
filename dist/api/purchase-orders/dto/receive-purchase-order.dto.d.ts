@@ -15,6 +15,7 @@ export declare class ReceivedItemDto {
     line_item_id: string;
     received_weight?: number;
     weight_factor?: number;
+    warehouse_id?: string;
     product_id: string;
     product_uom_id: string;
     quantity: number;

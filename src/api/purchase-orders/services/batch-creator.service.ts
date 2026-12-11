@@ -43,8 +43,13 @@ export class BatchCreatorService {
     manager?: EntityManager,
   ): Promise<InventoryBatch> {
     try {
+      // Almacén por artículo (recepción). Las OC viejas traen el suyo.
+      const warehouseId = receivedItem.warehouse_id || purchaseOrder.warehouse_id;
+      if (!warehouseId) {
+        throw new BadRequestException('Elige el almacén de cada producto que recibes');
+      }
       const batchNumber = await this.batchNumberGeneratorService.generateBatchNumber(
-        purchaseOrder.warehouse_id,
+        warehouseId,
         purchaseOrder.tenant_id,
         manager,
       );
@@ -83,7 +88,7 @@ export class BatchCreatorService {
         source_tag_identifier: sourceTagIdentifier || null,
         measure,
         measure_uom_id: measure ? receivedItem.measure_uom_id || null : null,
-        warehouse_id: purchaseOrder.warehouse_id,
+        warehouse_id: warehouseId,
         product_id: receivedItem.product_id,
         uom_id: baseUom.uom_catalog_id,
         initial_quantity: convertedQuantity,

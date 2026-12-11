@@ -14,6 +14,17 @@ export interface PlannerCard {
     planned_date: string | null;
     has_placement: boolean;
     planner_shipment_id: string | null;
+    invoice?: PlannerInvoiceSummary | null;
+}
+export interface PlannerInvoiceSummary {
+    series: string | null;
+    folio: string | null;
+    uuid: string | null;
+    total: number;
+    currency: string;
+    stamped_at: string | null;
+    receptor: string | null;
+    count: number;
 }
 export interface PlannerShipmentCard {
     id: string;
@@ -23,8 +34,10 @@ export interface PlannerShipmentCard {
     billing_branch_id: string | null;
     truck_id: string | null;
     truck_name: string | null;
+    truck_label?: string | null;
     driver_id: string | null;
     driver_name: string | null;
+    driver_short?: string | null;
     shipping_id: string | null;
     shipping_status: string | null;
     shipping_folio?: string | null;

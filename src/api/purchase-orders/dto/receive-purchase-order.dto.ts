@@ -91,6 +91,11 @@ export class ReceivedItemDto {
   /** Interno: factor real (unidad base por unidad de la línea) que sale del peso. No lo manda el cliente. */
   weight_factor?: number;
 
+  /** Almacén donde entra este artículo. Si no viene, el de la OC (solo OC viejas). */
+  @IsOptional()
+  @IsUUID()
+  warehouse_id?: string;
+
   @IsUUID()
   @IsNotEmpty()
   product_id: string;

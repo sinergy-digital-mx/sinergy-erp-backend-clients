@@ -27,6 +27,20 @@ export interface PlannerCard {
   has_placement: boolean;
   /** Envío planeado del día donde va la orden. */
   planner_shipment_id: string | null;
+  /** Factura timbrada vigente de la orden (la más reciente). Null si no está facturada. */
+  invoice?: PlannerInvoiceSummary | null;
+}
+
+export interface PlannerInvoiceSummary {
+  series: string | null;
+  folio: string | null;
+  uuid: string | null;
+  total: number;
+  currency: string;
+  stamped_at: string | null;
+  receptor: string | null;
+  /** Cuántas facturas timbradas tiene la orden. */
+  count: number;
 }
 
 /** Envío planeado: agrupa órdenes de un día; al subir la primera orden se crea el envío logístico. */
@@ -38,8 +52,12 @@ export interface PlannerShipmentCard {
   billing_branch_id: string | null;
   truck_id: string | null;
   truck_name: string | null;
+  /** Nomenclatura corta de la unidad: código, o el nombre sin placas. */
+  truck_label?: string | null;
   driver_id: string | null;
   driver_name: string | null;
+  /** Nombre y primer apellido del chofer. */
+  driver_short?: string | null;
   shipping_id: string | null;
   shipping_status: string | null;
   shipping_folio?: string | null;

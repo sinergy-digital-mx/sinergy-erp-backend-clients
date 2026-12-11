@@ -39,7 +39,9 @@ let PlannerService = class PlannerService {
             branch,
             branch,
         ]);
-        const bucket = (0, planner_week_util_1.bucketPlannerWeek)(rows.map((row) => this.toCard(row)), days);
+        const cards = rows.map((row) => this.toCard(row));
+        await this.attachInvoices(tenantId, cards);
+        const bucket = (0, planner_week_util_1.bucketPlannerWeek)(cards, days);
         const { planner_shipments } = await this.settings.get(tenantId);
         bucket.shipments_enabled = planner_shipments;
         if (planner_shipments) {
@@ -305,6 +307,40 @@ let PlannerService = class PlannerService {
         }
         return from;
     }
+    async attachInvoices(tenantId, cards) {
+        if (!cards.length)
+            return;
+        const ids = cards.map((card) => card.sales_order_id);
+        const rows = await this.dataSource.query(`SELECT source_id, series, folio, uuid, total, currency, stamped_at, receptor_nombre
+         FROM electronic_invoices
+        WHERE tenant_id = ?
+          AND source_module = 'sales_orders'
+          AND source_id IN (${ids.map(() => '?').join(', ')})
+          AND stamp_status IN ('stamped', 'cancel_pending', 'cancel_error')
+          AND invoice_role <> 'credit_note'
+        ORDER BY stamped_at DESC, created_at DESC`, [tenantId, ...ids]);
+        const byOrder = new Map();
+        for (const row of rows) {
+            const current = byOrder.get(row.source_id);
+            if (current) {
+                current.count += 1;
+                continue;
+            }
+            byOrder.set(row.source_id, {
+                series: blankToNull(row.series),
+                folio: blankToNull(row.folio),
+                uuid: blankToNull(row.uuid),
+                total: Number(row.total) || 0,
+                currency: row.currency || 'MXN',
+                stamped_at: row.stamped_at ? new Date(row.stamped_at).toISOString() : null,
+                receptor: blankToNull(row.receptor_nombre),
+                count: 1,
+            });
+        }
+        for (const card of cards) {
+            card.invoice = byOrder.get(card.sales_order_id) ?? null;
+        }
+    }
     toCard(row) {
         return {
             sales_order_id: row.sales_order_id,
@@ -414,8 +450,12 @@ function toPlannerShipment(row) {
         billing_branch_id: row.billing_branch_id,
         truck_id: row.truck_id,
         truck_name: blankToNull(row.truck_name),
+        truck_label: blankToNull(row.truck_code) ?? blankToNull(row.truck_plain_name) ?? blankToNull(row.truck_name),
         driver_id: row.driver_id,
         driver_name: blankToNull(row.driver_name),
+        driver_short: blankToNull([blankToNull(row.driver_first_name)?.split(/\s+/)[0], blankToNull(row.driver_last_name)?.split(/\s+/)[0]]
+            .filter(Boolean)
+            .join(' ')) ?? blankToNull(row.driver_name),
         shipping_id: row.shipping_id,
         shipping_status: row.shipping_status,
         shipping_folio: row.shipping_folio ?? null,
@@ -430,6 +470,10 @@ exports.SHIPMENT_SQL = `
     ps.billing_branch_id,
     ps.truck_id,
     COALESCE(NULLIF(TRIM(CONCAT_WS(' ', t.name, NULLIF(t.placa, ''))), ''), t.code) AS truck_name,
+    t.code AS truck_code,
+    t.name AS truck_plain_name,
+    u.first_name AS driver_first_name,
+    u.last_name AS driver_last_name,
     ps.driver_id,
     NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), '') AS driver_name,
     ps.shipping_id,

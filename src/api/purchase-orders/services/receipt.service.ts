@@ -193,6 +193,8 @@ export class ReceiptService {
         item.weight_factor = weightBase / lineQty;
       }
 
+      await this.assertReceiptWarehouses(purchaseOrder, dto, tenantId);
+
       // Recepción: valida merma/faltante antes de tocar inventario
       const receptionId = uuidv4();
       const receptionPlan = await this.buildReceptionPlan(purchaseOrder, dto, additionalReceipt);
@@ -645,6 +647,45 @@ export class ReceiptService {
    * Calcula la recepción por línea (UOM de la línea) y valida reglas:
    * merma <= recibido, merma con motivo, faltante con motivo.
    */
+  /**
+   * Cada artículo que entra necesita almacén (la OC ya no lo trae). Debe ser de la
+   * sucursal de la OC, o al menos de su razón social si la OC no tiene sucursal.
+   */
+  private async assertReceiptWarehouses(
+    purchaseOrder: PurchaseOrderBatch,
+    dto: ReceivePurchaseOrderDto,
+    tenantId: string,
+  ): Promise<void> {
+    const incoming = (dto.received_items || []).filter((item) => {
+      const lots = (item as any).lots as Array<{ quantity?: number }> | undefined;
+      const lotQty = (lots || []).reduce((sum, lot) => sum + Number(lot?.quantity || 0), 0);
+      return Number(item.quantity || 0) > 0 || lotQty > 0;
+    });
+    if (!purchaseOrder.warehouse_id && incoming.some((item) => !item.warehouse_id)) {
+      throw new BadRequestException('Elige el almacén de cada producto que recibes');
+    }
+    const ids = [...new Set(incoming.map((item) => item.warehouse_id).filter(Boolean))] as string[];
+    if (!ids.length) return;
+    const rows: Array<{ id: string; billing_branch_id: string | null; fiscal_configuration_id: string | null }> =
+      await this.dataSource.query(
+        `SELECT w.id, w.billing_branch_id, b.fiscal_configuration_id
+           FROM warehouses w
+           LEFT JOIN billing_branches b ON b.id = w.billing_branch_id
+          WHERE w.tenant_id = ? AND w.id IN (${ids.map(() => '?').join(',')})`,
+        [tenantId, ...ids],
+      );
+    for (const id of ids) {
+      const row = rows.find((r) => r.id === id);
+      if (!row) throw new BadRequestException('Almacén no encontrado');
+      if (purchaseOrder.billing_branch_id && row.billing_branch_id !== purchaseOrder.billing_branch_id) {
+        throw new BadRequestException('El almacén no es de la sucursal de la orden de compra');
+      }
+      if (row.fiscal_configuration_id !== purchaseOrder.fiscal_configuration_id) {
+        throw new BadRequestException('El almacén no es de la razón social de la orden de compra');
+      }
+    }
+  }
+
   private async buildReceptionPlan(
     purchaseOrder: PurchaseOrderBatch,
     dto: ReceivePurchaseOrderDto,

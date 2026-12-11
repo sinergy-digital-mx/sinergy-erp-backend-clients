@@ -223,7 +223,7 @@ let PurchaseOrderService = class PurchaseOrderService {
         await queryRunner.connect();
         await queryRunner.startTransaction();
         try {
-            await this.assertWarehouseMatchesFiscal(tenantId, dto.warehouse_id, dto.fiscal_configuration_id, dto.billing_branch_id);
+            const billingBranchId = await this.resolveOrderBranch(tenantId, dto);
             const vendor = await this.getVendorOrFail(dto.vendor_id, tenantId);
             const pedimentoNumber = this.resolvePedimentoForVendor(vendor, dto.pedimento_number);
             const vendorInvoiceNumbers = (0, purchase_order_vendor_invoice_util_1.resolveVendorInvoiceInput)(dto) ?? [];
@@ -233,7 +233,8 @@ let PurchaseOrderService = class PurchaseOrderService {
                 tenant_id: tenantId,
                 folio: folio,
                 fiscal_configuration_id: dto.fiscal_configuration_id,
-                warehouse_id: dto.warehouse_id,
+                billing_branch_id: billingBranchId,
+                warehouse_id: dto.warehouse_id || null,
                 vendor_id: dto.vendor_id,
                 expected_delivery_date: new Date(dto.expected_delivery_date),
                 payment_status: dto.payment_status || 'Pendiente',
@@ -312,7 +313,7 @@ let PurchaseOrderService = class PurchaseOrderService {
             .where('po.tenant_id = :tenantId', { tenantId })
             .leftJoinAndSelect('po.fiscal_configuration', 'fiscal_config')
             .leftJoinAndSelect('po.warehouse', 'warehouse')
-            .leftJoinAndSelect('warehouse.billing_branch', 'billing_branch')
+            .leftJoinAndSelect('po.billing_branch', 'billing_branch')
             .leftJoinAndSelect('po.vendor', 'vendor');
         this.applyListFilters(query, filters);
         const page = filters.page || 1;
@@ -333,7 +334,7 @@ let PurchaseOrderService = class PurchaseOrderService {
             .where('po.id = :id AND po.tenant_id = :tenantId', { id, tenantId })
             .leftJoinAndSelect('po.fiscal_configuration', 'fiscal_config')
             .leftJoinAndSelect('po.warehouse', 'warehouse')
-            .leftJoinAndSelect('warehouse.billing_branch', 'billing_branch')
+            .leftJoinAndSelect('po.billing_branch', 'billing_branch')
             .leftJoinAndSelect('po.vendor', 'vendor')
             .leftJoinAndSelect('po.creator', 'creator')
             .leftJoinAndSelect('po.updater', 'updater')
@@ -393,6 +394,28 @@ let PurchaseOrderService = class PurchaseOrderService {
         }
         return this.withLotTree(purchaseOrder);
     }
+    async resolveOrderBranch(tenantId, dto) {
+        if (dto.warehouse_id) {
+            await this.assertWarehouseMatchesFiscal(tenantId, dto.warehouse_id, dto.fiscal_configuration_id, dto.billing_branch_id);
+            if (dto.billing_branch_id)
+                return dto.billing_branch_id;
+            const warehouse = await this.warehouseRepository.findOne({
+                where: { id: dto.warehouse_id, tenant_id: tenantId },
+            });
+            return warehouse.billing_branch_id;
+        }
+        if (!dto.billing_branch_id) {
+            throw new common_1.BadRequestException('Selecciona la sucursal');
+        }
+        const rows = await this.dataSource.query(`SELECT fiscal_configuration_id FROM billing_branches WHERE id = ? AND tenant_id = ? LIMIT 1`, [dto.billing_branch_id, tenantId]);
+        if (!rows.length) {
+            throw new common_1.BadRequestException('Sucursal no encontrada');
+        }
+        if (rows[0].fiscal_configuration_id !== dto.fiscal_configuration_id) {
+            throw new common_1.BadRequestException('La sucursal no pertenece a la razón social seleccionada');
+        }
+        return dto.billing_branch_id;
+    }
     async assertWarehouseMatchesFiscal(tenantId, warehouseId, fiscalConfigurationId, billingBranchId) {
         const warehouse = await this.warehouseRepository.findOne({
             where: { id: warehouseId, tenant_id: tenantId },
@@ -451,7 +474,7 @@ let PurchaseOrderService = class PurchaseOrderService {
         };
     }
     mapPurchaseOrderLocation(po) {
-        const branch = po.warehouse?.billing_branch ?? null;
+        const branch = po.billing_branch ?? null;
         const fiscal = po.fiscal_configuration ?? null;
         const isInternationalVendor = po.vendor?.vendor_type === vendor_type_enum_1.VendorType.INTERNATIONAL;
         const extraCosts = [...(po.landed_cost_lines ?? [])]
@@ -516,7 +539,7 @@ let PurchaseOrderService = class PurchaseOrderService {
             payable_total: Number((0, purchase_order_payable_total_util_1.resolvePurchaseOrderPayableTotal)(po).toFixed(2)),
             razon_social: fiscal?.razon_social ?? null,
             sucursal: branch?.code ?? null,
-            billing_branch_id: po.warehouse?.billing_branch_id ?? branch?.id ?? null,
+            billing_branch_id: po.billing_branch_id ?? branch?.id ?? null,
             billing_branch: branch
                 ? {
                     id: branch.id,
@@ -607,7 +630,7 @@ let PurchaseOrderService = class PurchaseOrderService {
             });
         }
         if (filters.billing_branch_id) {
-            query.andWhere('warehouse.billing_branch_id = :billing_branch_id', {
+            query.andWhere('po.billing_branch_id = :billing_branch_id', {
                 billing_branch_id: filters.billing_branch_id,
             });
         }
@@ -832,6 +855,9 @@ let PurchaseOrderService = class PurchaseOrderService {
             if (purchaseOrder.general_status === 'Recibida') {
                 return purchaseOrder;
             }
+            if (!purchaseOrder.warehouse_id) {
+                throw new common_1.BadRequestException('Recibe esta orden desde Recepción: ahí eliges el almacén de cada producto');
+            }
             if (purchaseOrder.general_status !== 'Creada') {
                 throw new common_1.BadRequestException(`No se puede recibir la orden de compra. Estado actual: ${purchaseOrder.general_status}`);
             }
@@ -1033,7 +1059,7 @@ let PurchaseOrderService = class PurchaseOrderService {
         if (existing.general_status !== 'Creada') {
             throw new common_1.BadRequestException(`No se puede reemplazar la orden de compra con estado: ${existing.general_status}`);
         }
-        await this.assertWarehouseMatchesFiscal(tenantId, dto.warehouse_id, dto.fiscal_configuration_id, dto.billing_branch_id);
+        const billingBranchId = await this.resolveOrderBranch(tenantId, dto);
         const vendor = await this.getVendorOrFail(dto.vendor_id, tenantId);
         const pedimentoNumber = this.resolvePedimentoForVendor(vendor, dto.pedimento_number !== undefined
             ? dto.pedimento_number
@@ -1056,7 +1082,8 @@ let PurchaseOrderService = class PurchaseOrderService {
                 throw new common_1.NotFoundException(`Orden de compra no encontrada: ${id}`);
             }
             batch.fiscal_configuration_id = dto.fiscal_configuration_id;
-            batch.warehouse_id = dto.warehouse_id;
+            batch.billing_branch_id = billingBranchId;
+            batch.warehouse_id = dto.warehouse_id || null;
             batch.vendor_id = dto.vendor_id;
             batch.expected_delivery_date = new Date(dto.expected_delivery_date);
             if (dto.payment_status !== undefined) {
@@ -1089,7 +1116,7 @@ let PurchaseOrderService = class PurchaseOrderService {
         }
         const replaceChanges = (0, purchase_order_activity_change_util_1.compactActivityChanges)([
             (0, purchase_order_activity_change_util_1.activityChange)('vendor_id', 'Proveedor', existing.vendor_id, dto.vendor_id),
-            (0, purchase_order_activity_change_util_1.activityChange)('warehouse_id', 'Almacén', existing.warehouse_id, dto.warehouse_id),
+            (0, purchase_order_activity_change_util_1.activityChange)('billing_branch_id', 'Sucursal', existing.billing_branch_id, billingBranchId),
             (0, purchase_order_activity_change_util_1.activityChange)('fiscal_configuration_id', 'Razón social', existing.fiscal_configuration_id, dto.fiscal_configuration_id),
             (0, purchase_order_activity_change_util_1.activityChange)('payment_currency', 'Moneda', existing.payment_currency, dto.payment_currency || existing.payment_currency),
             (0, purchase_order_activity_change_util_1.activityChange)('notes', 'Notas', existing.notes, dto.notes ?? existing.notes),
