@@ -24,6 +24,7 @@ const pos_partial_shift_denomination_entity_1 = require("../../entities/pos/pos-
 const pos_daily_shift_status_enum_1 = require("../../entities/pos/pos-daily-shift-status.enum");
 const pos_sale_collection_entity_1 = require("../../entities/pos/pos-sale-collection.entity");
 const pos_shift_abono_entity_1 = require("../../entities/pos/pos-shift-abono.entity");
+const pos_cash_outflow_entity_1 = require("../../entities/pos/pos-cash-outflow.entity");
 const pos_sale_payment_method_enum_1 = require("../../entities/pos/pos-sale-payment-method.enum");
 const user_entity_1 = require("../../entities/users/user.entity");
 const user_billing_branch_entity_1 = require("../../entities/users/user-billing-branch.entity");
@@ -52,6 +53,7 @@ const unclosed_shift_alert_1 = require("./utils/unclosed-shift-alert");
 const customer_credit_service_1 = require("../customers/services/customer-credit.service");
 const customer_credit_util_1 = require("../customers/utils/customer-credit.util");
 const advance_shift_payment_service_1 = require("./services/advance-shift-payment.service");
+const pos_shift_ledger_service_1 = require("./services/pos-shift-ledger.service");
 const exchange_rate_service_1 = require("../exchange-rate/exchange-rate.service");
 const fiscal_invoice_readiness_util_1 = require("../customers/utils/fiscal-invoice-readiness.util");
 const quotation_service_1 = require("../quotations/services/quotation.service");
@@ -76,10 +78,12 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
     advanceCfdi;
     customerCreditService;
     advanceShiftPayments;
+    ledger;
+    outflowRepo;
     exchangeRateService;
     cajaRecallHub;
     logger = new common_1.Logger(PosShiftsService_1.name);
-    constructor(dailyShiftRepo, partialShiftRepo, userRepo, branchAssignmentRepo, salesOrderRepo, quotationRepo, customerRepo, warehouseRepo, collectionRepo, abonoRepo, posReceiptService, salesOrderService, quotationService, advanceCfdi, customerCreditService, advanceShiftPayments, exchangeRateService, cajaRecallHub) {
+    constructor(dailyShiftRepo, partialShiftRepo, userRepo, branchAssignmentRepo, salesOrderRepo, quotationRepo, customerRepo, warehouseRepo, collectionRepo, abonoRepo, posReceiptService, salesOrderService, quotationService, advanceCfdi, customerCreditService, advanceShiftPayments, ledger, outflowRepo, exchangeRateService, cajaRecallHub) {
         this.dailyShiftRepo = dailyShiftRepo;
         this.partialShiftRepo = partialShiftRepo;
         this.userRepo = userRepo;
@@ -96,6 +100,8 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
         this.advanceCfdi = advanceCfdi;
         this.customerCreditService = customerCreditService;
         this.advanceShiftPayments = advanceShiftPayments;
+        this.ledger = ledger;
+        this.outflowRepo = outflowRepo;
         this.exchangeRateService = exchangeRateService;
         this.cajaRecallHub = cajaRecallHub;
     }
@@ -298,7 +304,9 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
             where: { daily_shift_id: shift.id },
             order: { partial_number: 'DESC' },
         });
+        const usdExchangeRate = await this.resolveUsdExchangeRate(tenantId);
         const partial = this.partialShiftRepo.create({
+            usd_exchange_rate: usdExchangeRate,
             tenant_id: tenantId,
             daily_shift_id: shift.id,
             partial_number: (lastPartial?.partial_number ?? 0) + 1,
@@ -325,7 +333,12 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
     async closeDailyShift(tenantId, terminalUserId, dailyShiftId, dto) {
         const shift = await this.requireOpenDailyShift(tenantId, terminalUserId, dailyShiftId);
         const cashTotals = await this.getShiftCashTotals(shift.id);
-        const removed = await this.getShiftRemovedTotals(shift.id);
+        const removedPartials = await this.getShiftRemovedTotals(shift.id);
+        const outflowTotals = await this.ledger.outflowTotals(shift.id);
+        const removed = {
+            mxn: removedPartials.mxn + outflowTotals.mxn,
+            usd: removedPartials.usd + outflowTotals.usd,
+        };
         const countedFromDenoms = dto.denominations?.length
             ? this.computeDenominations(dto.denominations)
             : null;
@@ -2702,16 +2715,39 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
         const removedMxn = partialShifts.reduce((sum, partial) => sum + partial.removed_total_mxn, 0);
         const removedUsd = partialShifts.reduce((sum, partial) => sum + partial.removed_total_usd, 0);
         const cashTotals = await this.getShiftCashTotals(shift.id);
+        const ledger = await this.ledger.build({
+            id: shift.id,
+            opening_cash_mxn: Number(shift.opening_cash_mxn),
+            opening_cash_usd: Number(shift.opening_cash_usd),
+            created_at: shift.created_at,
+            closed_at: shift.closed_at,
+            closing_cash_mxn: shift.closing_cash_mxn == null ? null : Number(shift.closing_cash_mxn),
+            closing_cash_usd: shift.closing_cash_usd == null ? null : Number(shift.closing_cash_usd),
+        }, partialShifts.map((partial) => ({
+            partial_number: partial.partial_number,
+            created_at: partial.created_at,
+            removed_total_mxn: partial.removed_total_mxn,
+            removed_total_usd: partial.removed_total_usd,
+            notes: partial.notes,
+            performed_by_name: [partial.performed_by_user?.first_name, partial.performed_by_user?.last_name].filter(Boolean).join(' ') || null,
+        })));
+        const outflowMxn = ledger.outflow_total_mxn;
+        const outflowUsd = ledger.outflow_total_usd;
         const expectedMxn = (0, cash_drawer_1.expectedCashInDrawer)({
             opening: Number(shift.opening_cash_mxn),
             collectedCash: cashTotals.cash_mxn,
-            removed: removedMxn,
+            removed: removedMxn + outflowMxn,
         });
         const expectedUsd = (0, cash_drawer_1.expectedCashInDrawer)({
             opening: Number(shift.opening_cash_usd),
             collectedCash: cashTotals.cash_usd,
-            removed: removedUsd,
+            removed: removedUsd + outflowUsd,
         });
+        const dayRate = await this.exchangeRateService.getDailyRate(shift.tenant_id, (0, unclosed_shift_alert_1.toDateOnlyString)(shift.shift_date) ?? undefined);
+        const usdRate = Number(dayRate?.exchange_rate ?? 0) > 0 ? Number(dayRate.exchange_rate) : null;
+        const toMxn = (mxn, usd) => (0, cash_drawer_1.roundPosMoney)(mxn + usd * (usdRate ?? 0));
+        const balanceMxn = (0, cash_drawer_1.roundPosMoney)(cashTotals.cash_mxn - removedMxn - outflowMxn);
+        const balanceUsd = (0, cash_drawer_1.roundPosMoney)(cashTotals.cash_usd - removedUsd - outflowUsd);
         const closingMxn = shift.closing_cash_mxn == null ? null : Number(shift.closing_cash_mxn);
         const closingUsd = shift.closing_cash_usd == null ? null : Number(shift.closing_cash_usd);
         return {
@@ -2786,8 +2822,77 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
                     ? null
                     : Number(shift.cash_difference_usd),
                 closing_denominations: shift.closing_denominations ?? null,
+                outflow_total_mxn: outflowMxn,
+                outflow_total_usd: outflowUsd,
             },
+            usd_exchange_rate: usdRate,
+            opening_fund: {
+                mxn: Number(shift.opening_cash_mxn),
+                usd: Number(shift.opening_cash_usd),
+                total_in_mxn: toMxn(Number(shift.opening_cash_mxn), Number(shift.opening_cash_usd)),
+            },
+            cash_balance: {
+                collected_mxn: (0, cash_drawer_1.roundPosMoney)(cashTotals.cash_mxn),
+                collected_usd: (0, cash_drawer_1.roundPosMoney)(cashTotals.cash_usd),
+                collected_in_mxn: toMxn(cashTotals.cash_mxn, cashTotals.cash_usd),
+                removed_mxn: (0, cash_drawer_1.roundPosMoney)(removedMxn),
+                removed_usd: (0, cash_drawer_1.roundPosMoney)(removedUsd),
+                removed_in_mxn: toMxn(removedMxn, removedUsd),
+                outflow_mxn: outflowMxn,
+                outflow_usd: outflowUsd,
+                outflow_in_mxn: toMxn(outflowMxn, outflowUsd),
+                mxn: balanceMxn,
+                usd: balanceUsd,
+                total_in_mxn: toMxn(balanceMxn, balanceUsd),
+            },
+            closing_summary: closingMxn == null
+                ? null
+                : {
+                    counted_mxn: closingMxn,
+                    counted_usd: closingUsd ?? 0,
+                    counted_in_mxn: toMxn(closingMxn, closingUsd ?? 0),
+                    delivered_mxn: (0, cash_drawer_1.roundPosMoney)(closingMxn - Number(shift.opening_cash_mxn)),
+                    delivered_usd: (0, cash_drawer_1.roundPosMoney)((closingUsd ?? 0) - Number(shift.opening_cash_usd)),
+                    delivered_in_mxn: toMxn(closingMxn - Number(shift.opening_cash_mxn), (closingUsd ?? 0) - Number(shift.opening_cash_usd)),
+                },
+            segments: ledger.segments.map((segment) => {
+                const partial = partialShifts.find((item) => item.partial_number === segment.partial_number) ?? null;
+                const rate = partial?.usd_exchange_rate ?? usdRate;
+                return {
+                    ...segment,
+                    cash_in_total_mxn: (0, cash_drawer_1.roundPosMoney)(segment.cash_in_mxn + segment.cash_in_usd * (rate ?? 0)),
+                    usd_exchange_rate: rate,
+                };
+            }),
+            abonos: ledger.abonos,
+            outflows: ledger.outflows,
+            movements: ledger.movements,
             advance_payments: await this.advanceShiftPayments.listActive(shift.id),
+        };
+    }
+    async createCashOutflow(tenantId, terminalUserId, dailyShiftId, dto, userId) {
+        const shift = await this.requireOpenDailyShift(tenantId, terminalUserId, dailyShiftId);
+        const comment = String(dto.comment ?? '').trim();
+        if (comment.length < 3) {
+            throw new common_1.BadRequestException('Escribe un comentario (para qué fue el dinero).');
+        }
+        const saved = await this.outflowRepo.save(this.outflowRepo.create({
+            tenant_id: tenantId,
+            pos_daily_shift_id: shift.id,
+            currency: dto.currency === 'USD' ? 'USD' : 'MXN',
+            amount: (0, cash_drawer_1.roundPosMoney)(Number(dto.amount)),
+            reason: dto.reason === 'voucher' ? 'voucher' : 'expense',
+            comment,
+            created_by: userId,
+        }));
+        return {
+            id: saved.id,
+            currency: saved.currency,
+            amount: Number(saved.amount),
+            reason: saved.reason,
+            reason_label: saved.reason === 'voucher' ? 'Vale' : 'Gasto',
+            comment: saved.comment,
+            created_at: saved.created_at,
         };
     }
     mapPartialShift(partial) {
@@ -2815,6 +2920,10 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
             removed_total_usd: totalUsd,
             total_mxn: totalMxn,
             total_usd: totalUsd,
+            usd_exchange_rate: partial.usd_exchange_rate == null ? null : Number(partial.usd_exchange_rate),
+            total_in_mxn: partial.usd_exchange_rate == null
+                ? null
+                : (0, cash_drawer_1.roundPosMoney)(totalMxn + totalUsd * Number(partial.usd_exchange_rate)),
             sales_total_mxn: Number(partial.sales_total_mxn),
             sales_count: partial.sales_count,
             notes: partial.notes,
@@ -2842,6 +2951,7 @@ exports.PosShiftsService = PosShiftsService = PosShiftsService_1 = __decorate([
     __param(10, (0, common_1.Inject)((0, common_1.forwardRef)(() => sales_order_pos_receipt_service_1.SalesOrderPosReceiptService))),
     __param(11, (0, common_1.Inject)((0, common_1.forwardRef)(() => sales_order_service_1.SalesOrderService))),
     __param(12, (0, common_1.Inject)((0, common_1.forwardRef)(() => quotation_service_1.QuotationService))),
+    __param(17, (0, typeorm_1.InjectRepository)(pos_cash_outflow_entity_1.PosCashOutflow)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,
@@ -2858,6 +2968,8 @@ exports.PosShiftsService = PosShiftsService = PosShiftsService_1 = __decorate([
         advance_cfdi_service_1.AdvanceCfdiService,
         customer_credit_service_1.CustomerCreditService,
         advance_shift_payment_service_1.AdvanceShiftPaymentService,
+        pos_shift_ledger_service_1.PosShiftLedgerService,
+        typeorm_2.Repository,
         exchange_rate_service_1.ExchangeRateService,
         pos_caja_recall_hub_1.PosCajaRecallHub])
 ], PosShiftsService);

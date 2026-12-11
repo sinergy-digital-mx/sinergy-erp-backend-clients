@@ -13,6 +13,7 @@ export declare class PosPartialShift {
     removed_total_usd: number;
     sales_total_mxn: number;
     sales_count: number;
+    usd_exchange_rate: number | null;
     performed_by_user_id: string | null;
     performed_by_user: User | null;
     notes: string | null;

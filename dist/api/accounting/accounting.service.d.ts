@@ -301,6 +301,8 @@ export declare class AccountingService {
             removed_total_usd: number;
             total_mxn: number;
             total_usd: number;
+            usd_exchange_rate: number | null;
+            total_in_mxn: number | null;
             sales_total_mxn: number;
             sales_count: number;
             notes: string | null;
@@ -350,7 +352,49 @@ export declare class AccountingService {
                 bill_count: number;
                 amount: number;
             }[] | null;
+            outflow_total_mxn: number;
+            outflow_total_usd: number;
         };
+        usd_exchange_rate: number | null;
+        opening_fund: {
+            mxn: number;
+            usd: number;
+            total_in_mxn: number;
+        };
+        cash_balance: {
+            collected_mxn: number;
+            collected_usd: number;
+            collected_in_mxn: number;
+            removed_mxn: number;
+            removed_usd: number;
+            removed_in_mxn: number;
+            outflow_mxn: number;
+            outflow_usd: number;
+            outflow_in_mxn: number;
+            mxn: number;
+            usd: number;
+            total_in_mxn: number;
+        };
+        closing_summary: {
+            counted_mxn: number;
+            counted_usd: number;
+            counted_in_mxn: number;
+            delivered_mxn: number;
+            delivered_usd: number;
+            delivered_in_mxn: number;
+        } | null;
+        segments: {
+            cash_in_total_mxn: number;
+            usd_exchange_rate: number | null;
+            partial_number: number | null;
+            entries: import("../pos-shifts/services/pos-shift-ledger.service").PosLedgerEntry[];
+            outflows: import("../pos-shifts/services/pos-shift-ledger.service").PosLedgerOutflow[];
+            cash_in_mxn: number;
+            cash_in_usd: number;
+        }[];
+        abonos: import("../pos-shifts/services/pos-shift-ledger.service").PosLedgerEntry[];
+        outflows: import("../pos-shifts/services/pos-shift-ledger.service").PosLedgerOutflow[];
+        movements: import("../pos-shifts/services/pos-shift-ledger.service").PosCashMovement[];
         advance_payments: {
             id: string;
             folio: string;

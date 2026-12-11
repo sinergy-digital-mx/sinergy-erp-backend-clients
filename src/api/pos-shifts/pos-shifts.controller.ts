@@ -45,6 +45,7 @@ import { SendQuotationToCajaDto } from './dto/send-quotation-to-caja.dto';
 import { UpdatePosCustomerDto } from './dto/update-pos-customer.dto';
 import { RecallFromCajaDto } from './dto/recall-from-caja.dto';
 import { PosCajaRecallHub } from './pos-caja-recall.hub';
+import { CreateCashOutflowDto } from './dto/create-cash-outflow.dto';
 import { interval, merge, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -194,6 +195,27 @@ export class PosShiftsController {
       message: 'Corte parcial registrado correctamente',
       partial_shift: partial,
     };
+  }
+
+  @Post('daily-shift/:id/cash-outflows')
+  @RequireAnyPermissions(
+    { entityType: 'PosShift', action: 'Update' },
+    { entityType: 'pos', action: 'Update' },
+  )
+  @ApiOperation({ summary: 'Salida de dinero de caja (Gasto o Vale, con comentario)' })
+  async createCashOutflow(
+    @Param('id') id: string,
+    @Body() dto: CreateCashOutflowDto,
+    @Req() req: any,
+  ) {
+    const outflow = await this.posShiftsService.createCashOutflow(
+      req.user.tenant_id,
+      req.user.id,
+      id,
+      dto,
+      req.user.id,
+    );
+    return { message: 'Salida de dinero registrada', outflow };
   }
 
   @Patch('daily-shift/:id/close')

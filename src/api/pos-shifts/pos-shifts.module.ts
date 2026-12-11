@@ -9,6 +9,8 @@ import { SalesOrder } from '../../entities/sales-orders/sales-order.entity';
 import { Quotation } from '../../entities/quotations/quotation.entity';
 import { PosSaleCollection } from '../../entities/pos/pos-sale-collection.entity';
 import { PosShiftAbono } from '../../entities/pos/pos-shift-abono.entity';
+import { PosCashOutflow } from '../../entities/pos/pos-cash-outflow.entity';
+import { PosShiftLedgerService } from './services/pos-shift-ledger.service';
 import { AdvanceShiftPayment } from '../../entities/pos/advance-shift-payment.entity';
 import { SalesOrderPayment } from '../../entities/sales-orders/sales-order-payment.entity';
 import { AdvanceShiftPaymentService } from './services/advance-shift-payment.service';
@@ -37,6 +39,7 @@ import { PosCajaRecallHub } from './pos-caja-recall.hub';
       Customer,
       PosSaleCollection,
       PosShiftAbono,
+      PosCashOutflow,
       AdvanceShiftPayment,
       SalesOrderPayment,
       Warehouse,
@@ -49,7 +52,7 @@ import { PosCajaRecallHub } from './pos-caja-recall.hub';
     ElectronicInvoicingModule,
   ],
   controllers: [PosShiftsController],
-  providers: [PosShiftsService, AdvanceShiftPaymentService, PosCajaRecallHub],
-  exports: [PosShiftsService, AdvanceShiftPaymentService, PosCajaRecallHub],
+  providers: [PosShiftsService, AdvanceShiftPaymentService, PosCajaRecallHub, PosShiftLedgerService],
+  exports: [PosShiftsService, AdvanceShiftPaymentService, PosCajaRecallHub, PosShiftLedgerService],
 })
 export class PosShiftsModule {}

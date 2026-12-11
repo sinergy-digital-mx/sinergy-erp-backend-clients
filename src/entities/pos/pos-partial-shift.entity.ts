@@ -50,6 +50,10 @@ export class PosPartialShift {
   @Column({ type: 'int', default: 0 })
   sales_count: number;
 
+  /** Tipo de cambio del día al hacer el parcial: total en pesos = MXN + USD × tipo de cambio. */
+  @Column({ type: 'decimal', precision: 12, scale: 4, nullable: true })
+  usd_exchange_rate: number | null;
+
   @Column({ nullable: true })
   performed_by_user_id: string | null;
 

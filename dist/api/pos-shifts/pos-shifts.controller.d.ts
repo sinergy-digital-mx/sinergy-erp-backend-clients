@@ -16,6 +16,7 @@ import { SendQuotationToCajaDto } from './dto/send-quotation-to-caja.dto';
 import { UpdatePosCustomerDto } from './dto/update-pos-customer.dto';
 import { RecallFromCajaDto } from './dto/recall-from-caja.dto';
 import { PosCajaRecallHub } from './pos-caja-recall.hub';
+import { CreateCashOutflowDto } from './dto/create-cash-outflow.dto';
 import { Observable } from 'rxjs';
 export declare class PosShiftsController {
     private readonly posShiftsService;
@@ -143,6 +144,8 @@ export declare class PosShiftsController {
                 removed_total_usd: number;
                 total_mxn: number;
                 total_usd: number;
+                usd_exchange_rate: number | null;
+                total_in_mxn: number | null;
                 sales_total_mxn: number;
                 sales_count: number;
                 notes: string | null;
@@ -192,7 +195,49 @@ export declare class PosShiftsController {
                     bill_count: number;
                     amount: number;
                 }[] | null;
+                outflow_total_mxn: number;
+                outflow_total_usd: number;
             };
+            usd_exchange_rate: number | null;
+            opening_fund: {
+                mxn: number;
+                usd: number;
+                total_in_mxn: number;
+            };
+            cash_balance: {
+                collected_mxn: number;
+                collected_usd: number;
+                collected_in_mxn: number;
+                removed_mxn: number;
+                removed_usd: number;
+                removed_in_mxn: number;
+                outflow_mxn: number;
+                outflow_usd: number;
+                outflow_in_mxn: number;
+                mxn: number;
+                usd: number;
+                total_in_mxn: number;
+            };
+            closing_summary: {
+                counted_mxn: number;
+                counted_usd: number;
+                counted_in_mxn: number;
+                delivered_mxn: number;
+                delivered_usd: number;
+                delivered_in_mxn: number;
+            } | null;
+            segments: {
+                cash_in_total_mxn: number;
+                usd_exchange_rate: number | null;
+                partial_number: number | null;
+                entries: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
+                outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+                cash_in_mxn: number;
+                cash_in_usd: number;
+            }[];
+            abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
+            outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+            movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
             advance_payments: {
                 id: string;
                 folio: string;
@@ -263,6 +308,8 @@ export declare class PosShiftsController {
                 removed_total_usd: number;
                 total_mxn: number;
                 total_usd: number;
+                usd_exchange_rate: number | null;
+                total_in_mxn: number | null;
                 sales_total_mxn: number;
                 sales_count: number;
                 notes: string | null;
@@ -312,7 +359,49 @@ export declare class PosShiftsController {
                     bill_count: number;
                     amount: number;
                 }[] | null;
+                outflow_total_mxn: number;
+                outflow_total_usd: number;
             };
+            usd_exchange_rate: number | null;
+            opening_fund: {
+                mxn: number;
+                usd: number;
+                total_in_mxn: number;
+            };
+            cash_balance: {
+                collected_mxn: number;
+                collected_usd: number;
+                collected_in_mxn: number;
+                removed_mxn: number;
+                removed_usd: number;
+                removed_in_mxn: number;
+                outflow_mxn: number;
+                outflow_usd: number;
+                outflow_in_mxn: number;
+                mxn: number;
+                usd: number;
+                total_in_mxn: number;
+            };
+            closing_summary: {
+                counted_mxn: number;
+                counted_usd: number;
+                counted_in_mxn: number;
+                delivered_mxn: number;
+                delivered_usd: number;
+                delivered_in_mxn: number;
+            } | null;
+            segments: {
+                cash_in_total_mxn: number;
+                usd_exchange_rate: number | null;
+                partial_number: number | null;
+                entries: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
+                outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+                cash_in_mxn: number;
+                cash_in_usd: number;
+            }[];
+            abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
+            outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+            movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
             advance_payments: {
                 id: string;
                 folio: string;
@@ -379,6 +468,8 @@ export declare class PosShiftsController {
                 removed_total_usd: number;
                 total_mxn: number;
                 total_usd: number;
+                usd_exchange_rate: number | null;
+                total_in_mxn: number | null;
                 sales_total_mxn: number;
                 sales_count: number;
                 notes: string | null;
@@ -428,7 +519,49 @@ export declare class PosShiftsController {
                     bill_count: number;
                     amount: number;
                 }[] | null;
+                outflow_total_mxn: number;
+                outflow_total_usd: number;
             };
+            usd_exchange_rate: number | null;
+            opening_fund: {
+                mxn: number;
+                usd: number;
+                total_in_mxn: number;
+            };
+            cash_balance: {
+                collected_mxn: number;
+                collected_usd: number;
+                collected_in_mxn: number;
+                removed_mxn: number;
+                removed_usd: number;
+                removed_in_mxn: number;
+                outflow_mxn: number;
+                outflow_usd: number;
+                outflow_in_mxn: number;
+                mxn: number;
+                usd: number;
+                total_in_mxn: number;
+            };
+            closing_summary: {
+                counted_mxn: number;
+                counted_usd: number;
+                counted_in_mxn: number;
+                delivered_mxn: number;
+                delivered_usd: number;
+                delivered_in_mxn: number;
+            } | null;
+            segments: {
+                cash_in_total_mxn: number;
+                usd_exchange_rate: number | null;
+                partial_number: number | null;
+                entries: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
+                outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+                cash_in_mxn: number;
+                cash_in_usd: number;
+            }[];
+            abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
+            outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+            movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
             advance_payments: {
                 id: string;
                 folio: string;
@@ -494,6 +627,8 @@ export declare class PosShiftsController {
                 removed_total_usd: number;
                 total_mxn: number;
                 total_usd: number;
+                usd_exchange_rate: number | null;
+                total_in_mxn: number | null;
                 sales_total_mxn: number;
                 sales_count: number;
                 notes: string | null;
@@ -543,7 +678,49 @@ export declare class PosShiftsController {
                     bill_count: number;
                     amount: number;
                 }[] | null;
+                outflow_total_mxn: number;
+                outflow_total_usd: number;
             };
+            usd_exchange_rate: number | null;
+            opening_fund: {
+                mxn: number;
+                usd: number;
+                total_in_mxn: number;
+            };
+            cash_balance: {
+                collected_mxn: number;
+                collected_usd: number;
+                collected_in_mxn: number;
+                removed_mxn: number;
+                removed_usd: number;
+                removed_in_mxn: number;
+                outflow_mxn: number;
+                outflow_usd: number;
+                outflow_in_mxn: number;
+                mxn: number;
+                usd: number;
+                total_in_mxn: number;
+            };
+            closing_summary: {
+                counted_mxn: number;
+                counted_usd: number;
+                counted_in_mxn: number;
+                delivered_mxn: number;
+                delivered_usd: number;
+                delivered_in_mxn: number;
+            } | null;
+            segments: {
+                cash_in_total_mxn: number;
+                usd_exchange_rate: number | null;
+                partial_number: number | null;
+                entries: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
+                outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+                cash_in_mxn: number;
+                cash_in_usd: number;
+            }[];
+            abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
+            outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+            movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
             advance_payments: {
                 id: string;
                 folio: string;
@@ -565,6 +742,8 @@ export declare class PosShiftsController {
             removed_total_usd: number;
             total_mxn: number;
             total_usd: number;
+            usd_exchange_rate: number | null;
+            total_in_mxn: number | null;
             sales_total_mxn: number;
             sales_count: number;
             notes: string | null;
@@ -583,6 +762,18 @@ export declare class PosShiftsController {
                 bill_count: number;
                 amount: number;
             }[];
+        };
+    }>;
+    createCashOutflow(id: string, dto: CreateCashOutflowDto, req: any): Promise<{
+        message: string;
+        outflow: {
+            id: string;
+            currency: "USD" | "MXN";
+            amount: number;
+            reason: import("../../entities/pos/pos-cash-outflow.entity").PosCashOutflowReason;
+            reason_label: string;
+            comment: string | null;
+            created_at: Date;
         };
     }>;
     closeDailyShift(id: string, dto: CloseDailyShiftDto, req: any): Promise<{
@@ -639,6 +830,8 @@ export declare class PosShiftsController {
                 removed_total_usd: number;
                 total_mxn: number;
                 total_usd: number;
+                usd_exchange_rate: number | null;
+                total_in_mxn: number | null;
                 sales_total_mxn: number;
                 sales_count: number;
                 notes: string | null;
@@ -688,7 +881,49 @@ export declare class PosShiftsController {
                     bill_count: number;
                     amount: number;
                 }[] | null;
+                outflow_total_mxn: number;
+                outflow_total_usd: number;
             };
+            usd_exchange_rate: number | null;
+            opening_fund: {
+                mxn: number;
+                usd: number;
+                total_in_mxn: number;
+            };
+            cash_balance: {
+                collected_mxn: number;
+                collected_usd: number;
+                collected_in_mxn: number;
+                removed_mxn: number;
+                removed_usd: number;
+                removed_in_mxn: number;
+                outflow_mxn: number;
+                outflow_usd: number;
+                outflow_in_mxn: number;
+                mxn: number;
+                usd: number;
+                total_in_mxn: number;
+            };
+            closing_summary: {
+                counted_mxn: number;
+                counted_usd: number;
+                counted_in_mxn: number;
+                delivered_mxn: number;
+                delivered_usd: number;
+                delivered_in_mxn: number;
+            } | null;
+            segments: {
+                cash_in_total_mxn: number;
+                usd_exchange_rate: number | null;
+                partial_number: number | null;
+                entries: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
+                outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+                cash_in_mxn: number;
+                cash_in_usd: number;
+            }[];
+            abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
+            outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+            movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
             advance_payments: {
                 id: string;
                 folio: string;

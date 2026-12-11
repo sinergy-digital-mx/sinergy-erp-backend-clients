@@ -35,6 +35,7 @@ const send_quotation_to_caja_dto_1 = require("./dto/send-quotation-to-caja.dto")
 const update_pos_customer_dto_1 = require("./dto/update-pos-customer.dto");
 const recall_from_caja_dto_1 = require("./dto/recall-from-caja.dto");
 const pos_caja_recall_hub_1 = require("./pos-caja-recall.hub");
+const create_cash_outflow_dto_1 = require("./dto/create-cash-outflow.dto");
 const rxjs_1 = require("rxjs");
 const operators_1 = require("rxjs/operators");
 let PosShiftsController = class PosShiftsController {
@@ -78,6 +79,10 @@ let PosShiftsController = class PosShiftsController {
             message: 'Corte parcial registrado correctamente',
             partial_shift: partial,
         };
+    }
+    async createCashOutflow(id, dto, req) {
+        const outflow = await this.posShiftsService.createCashOutflow(req.user.tenant_id, req.user.id, id, dto, req.user.id);
+        return { message: 'Salida de dinero registrada', outflow };
     }
     async closeDailyShift(id, dto, req) {
         const shift = await this.posShiftsService.closeDailyShift(req.user.tenant_id, req.user.id, id, dto);
@@ -262,6 +267,17 @@ __decorate([
     __metadata("design:paramtypes", [String, create_partial_shift_dto_1.CreatePartialShiftDto, Object]),
     __metadata("design:returntype", Promise)
 ], PosShiftsController.prototype, "createPartialShift", null);
+__decorate([
+    (0, common_1.Post)('daily-shift/:id/cash-outflows'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'PosShift', action: 'Update' }, { entityType: 'pos', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Salida de dinero de caja (Gasto o Vale, con comentario)' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, create_cash_outflow_dto_1.CreateCashOutflowDto, Object]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "createCashOutflow", null);
 __decorate([
     (0, common_1.Patch)('daily-shift/:id/close'),
     (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'PosShift', action: 'Update' }, { entityType: 'pos', action: 'Update' }),

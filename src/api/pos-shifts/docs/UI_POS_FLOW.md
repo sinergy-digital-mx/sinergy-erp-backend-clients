@@ -1,5 +1,12 @@
 # Flujo POS — Guía para UI
 
+**2026-12-11 — Cortes: fondo aparte, dólares, salidas de dinero y movimientos.**
+- Fondo de caja: el inicial ($1,000 y USD 100 por defecto al abrir) va aparte. `cash_balance` = efectivo cobrado − parciales − salidas, **sin fondo**, en MXN, USD y total en pesos (USD × tipo de cambio del día, `usd_exchange_rate`).
+- Salida de dinero: `POST tenant/pos/daily-shift/:id/cash-outflows` `{ currency: MXN|USD, amount, reason: expense (Gasto) | voucher (Vale), comment }`. Sin autorización. Tabla `pos_cash_outflows`. Resta del esperado en caja y del saldo; el cierre también la resta.
+- Corte parcial: guarda `usd_exchange_rate`; devuelve `total_in_mxn` (pesos + dólares × TC, como el ticket).
+- Detalle del corte agrega `opening_fund`, `cash_balance`, `closing_summary` (contado y lo que se entrega = contado − fondo), `segments` (órdenes que recogió cada parcial por hora; `partial_number: null` = después del último), `abonos`, `outflows` y `movements` (apertura, cobros, abonos, anticipos, salidas, parciales, cierre en orden de hora). Servicio: `services/pos-shift-ledger.service.ts`.
+- Migración `1799090000000-pos-cash-outflows`.
+
 **2026-11-26 — Quién cobra en caja.** En POS Caja, **Cajero** pide un código. Lo puede meter la persona de caja o un compañero de ventas, si está activo y tiene permiso de ventas o de caja (vendedor con código, terminal de ventas, terminal de caja o ambas). La terminal sigue siendo la sesión. El cobro, el anticipo, el abono y el corte parcial quedan a nombre de esa persona (`collected_by_user_id` / `performed_by_user_id`). El ticket imprime ese cajero.
 
 ```

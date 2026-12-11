@@ -17,6 +17,7 @@ import { PosPartialShiftDenomination } from '../../entities/pos/pos-partial-shif
 import { PosDailyShiftStatus } from '../../entities/pos/pos-daily-shift-status.enum';
 import { PosSaleCollection } from '../../entities/pos/pos-sale-collection.entity';
 import { PosShiftAbono } from '../../entities/pos/pos-shift-abono.entity';
+import { PosCashOutflow } from '../../entities/pos/pos-cash-outflow.entity';
 import { PosSalePaymentMethod } from '../../entities/pos/pos-sale-payment-method.enum';
 import { User } from '../../entities/users/user.entity';
 import { UserBillingBranch } from '../../entities/users/user-billing-branch.entity';
@@ -32,6 +33,7 @@ import { Customer } from '../../entities/customers/customer.entity';
 import { Warehouse } from '../../entities/warehouse/warehouse.entity';
 import { OpenDailyShiftDto } from './dto/open-daily-shift.dto';
 import { CreatePartialShiftDto } from './dto/create-partial-shift.dto';
+import { CreateCashOutflowDto } from './dto/create-cash-outflow.dto';
 import { QueryDailyShiftDto } from './dto/query-daily-shift.dto';
 import { CloseDailyShiftDto } from './dto/close-daily-shift.dto';
 import { CollectPosSaleDto } from './dto/collect-pos-sale.dto';
@@ -102,6 +104,7 @@ import {
 import { CustomerCreditService } from '../customers/services/customer-credit.service';
 import { creditChargeUsesExceedWaiver } from '../customers/utils/customer-credit.util';
 import { AdvanceShiftPaymentService } from './services/advance-shift-payment.service';
+import { PosShiftLedgerService } from './services/pos-shift-ledger.service';
 import { ExchangeRateService } from '../exchange-rate/exchange-rate.service';
 import { getFiscalInvoiceReadiness } from '../customers/utils/fiscal-invoice-readiness.util';
 import { QuotationService } from '../quotations/services/quotation.service';
@@ -151,6 +154,9 @@ export class PosShiftsService {
     private readonly advanceCfdi: AdvanceCfdiService,
     private readonly customerCreditService: CustomerCreditService,
     private readonly advanceShiftPayments: AdvanceShiftPaymentService,
+    private readonly ledger: PosShiftLedgerService,
+    @InjectRepository(PosCashOutflow)
+    private readonly outflowRepo: Repository<PosCashOutflow>,
     private readonly exchangeRateService: ExchangeRateService,
     private readonly cajaRecallHub: PosCajaRecallHub,
   ) {}
@@ -477,8 +483,10 @@ export class PosShiftsService {
       where: { daily_shift_id: shift.id },
       order: { partial_number: 'DESC' },
     });
+    const usdExchangeRate = await this.resolveUsdExchangeRate(tenantId);
 
     const partial = this.partialShiftRepo.create({
+      usd_exchange_rate: usdExchangeRate,
       tenant_id: tenantId,
       daily_shift_id: shift.id,
       partial_number: (lastPartial?.partial_number ?? 0) + 1,
@@ -520,7 +528,13 @@ export class PosShiftsService {
     );
 
     const cashTotals = await this.getShiftCashTotals(shift.id);
-    const removed = await this.getShiftRemovedTotals(shift.id);
+    const removedPartials = await this.getShiftRemovedTotals(shift.id);
+    const outflowTotals = await this.ledger.outflowTotals(shift.id);
+    // Lo que salió de la caja: cortes parciales + salidas de dinero (Gasto / Vale).
+    const removed = {
+      mxn: removedPartials.mxn + outflowTotals.mxn,
+      usd: removedPartials.usd + outflowTotals.usd,
+    };
 
     const countedFromDenoms = dto.denominations?.length
       ? this.computeDenominations(dto.denominations)
@@ -3391,16 +3405,47 @@ export class PosShiftsService {
     );
 
     const cashTotals = await this.getShiftCashTotals(shift.id);
+    const ledger = await this.ledger.build(
+      {
+        id: shift.id,
+        opening_cash_mxn: Number(shift.opening_cash_mxn),
+        opening_cash_usd: Number(shift.opening_cash_usd),
+        created_at: shift.created_at,
+        closed_at: shift.closed_at,
+        closing_cash_mxn: shift.closing_cash_mxn == null ? null : Number(shift.closing_cash_mxn),
+        closing_cash_usd: shift.closing_cash_usd == null ? null : Number(shift.closing_cash_usd),
+      },
+      partialShifts.map((partial) => ({
+        partial_number: partial.partial_number,
+        created_at: partial.created_at,
+        removed_total_mxn: partial.removed_total_mxn,
+        removed_total_usd: partial.removed_total_usd,
+        notes: partial.notes,
+        performed_by_name: [partial.performed_by_user?.first_name, partial.performed_by_user?.last_name].filter(Boolean).join(' ') || null,
+      })),
+    );
+    const outflowMxn = ledger.outflow_total_mxn;
+    const outflowUsd = ledger.outflow_total_usd;
     const expectedMxn = expectedCashInDrawer({
       opening: Number(shift.opening_cash_mxn),
       collectedCash: cashTotals.cash_mxn,
-      removed: removedMxn,
+      removed: removedMxn + outflowMxn,
     });
     const expectedUsd = expectedCashInDrawer({
       opening: Number(shift.opening_cash_usd),
       collectedCash: cashTotals.cash_usd,
-      removed: removedUsd,
+      removed: removedUsd + outflowUsd,
     });
+    // Tipo de cambio del día del corte: para mostrar todo en pesos (USD × tipo de cambio).
+    const dayRate = await this.exchangeRateService.getDailyRate(
+      shift.tenant_id,
+      toDateOnlyString(shift.shift_date) ?? undefined,
+    );
+    const usdRate = Number(dayRate?.exchange_rate ?? 0) > 0 ? Number(dayRate!.exchange_rate) : null;
+    const toMxn = (mxn: number, usd: number) => roundPosMoney(mxn + usd * (usdRate ?? 0));
+    // Saldo de caja SIN el fondo inicial: cobrado − parciales − salidas.
+    const balanceMxn = roundPosMoney(cashTotals.cash_mxn - removedMxn - outflowMxn);
+    const balanceUsd = roundPosMoney(cashTotals.cash_usd - removedUsd - outflowUsd);
     const closingMxn =
       shift.closing_cash_mxn == null ? null : Number(shift.closing_cash_mxn);
     const closingUsd =
@@ -3483,8 +3528,95 @@ export class PosShiftsService {
             ? null
             : Number(shift.cash_difference_usd),
         closing_denominations: shift.closing_denominations ?? null,
+        outflow_total_mxn: outflowMxn,
+        outflow_total_usd: outflowUsd,
       },
+      usd_exchange_rate: usdRate,
+      /** Fondo de caja: aparte, no cuenta para el saldo. */
+      opening_fund: {
+        mxn: Number(shift.opening_cash_mxn),
+        usd: Number(shift.opening_cash_usd),
+        total_in_mxn: toMxn(Number(shift.opening_cash_mxn), Number(shift.opening_cash_usd)),
+      },
+      /** Saldo de caja sin el fondo: cobrado en efectivo − parciales − salidas de dinero. */
+      cash_balance: {
+        collected_mxn: roundPosMoney(cashTotals.cash_mxn),
+        collected_usd: roundPosMoney(cashTotals.cash_usd),
+        collected_in_mxn: toMxn(cashTotals.cash_mxn, cashTotals.cash_usd),
+        removed_mxn: roundPosMoney(removedMxn),
+        removed_usd: roundPosMoney(removedUsd),
+        removed_in_mxn: toMxn(removedMxn, removedUsd),
+        outflow_mxn: outflowMxn,
+        outflow_usd: outflowUsd,
+        outflow_in_mxn: toMxn(outflowMxn, outflowUsd),
+        mxn: balanceMxn,
+        usd: balanceUsd,
+        total_in_mxn: toMxn(balanceMxn, balanceUsd),
+      },
+      /** Al cierre: lo contado menos el fondo = lo que se entrega. */
+      closing_summary:
+        closingMxn == null
+          ? null
+          : {
+              counted_mxn: closingMxn,
+              counted_usd: closingUsd ?? 0,
+              counted_in_mxn: toMxn(closingMxn, closingUsd ?? 0),
+              delivered_mxn: roundPosMoney(closingMxn - Number(shift.opening_cash_mxn)),
+              delivered_usd: roundPosMoney((closingUsd ?? 0) - Number(shift.opening_cash_usd)),
+              delivered_in_mxn: toMxn(
+                closingMxn - Number(shift.opening_cash_mxn),
+                (closingUsd ?? 0) - Number(shift.opening_cash_usd),
+              ),
+            },
+      /** Parciales con lo que recogió cada uno (por hora) y el tramo actual (`partial_number` null). */
+      segments: ledger.segments.map((segment) => {
+        const partial = partialShifts.find((item) => item.partial_number === segment.partial_number) ?? null;
+        const rate = partial?.usd_exchange_rate ?? usdRate;
+        return {
+          ...segment,
+          cash_in_total_mxn: roundPosMoney(segment.cash_in_mxn + segment.cash_in_usd * (rate ?? 0)),
+          usd_exchange_rate: rate,
+        };
+      }),
+      abonos: ledger.abonos,
+      outflows: ledger.outflows,
+      movements: ledger.movements,
       advance_payments: await this.advanceShiftPayments.listActive(shift.id),
+    };
+  }
+
+  /** Salida de dinero de la caja (Gasto o Vale, con comentario). Resta del saldo del corte. */
+  async createCashOutflow(
+    tenantId: string,
+    terminalUserId: string,
+    dailyShiftId: string,
+    dto: CreateCashOutflowDto,
+    userId: string,
+  ) {
+    const shift = await this.requireOpenDailyShift(tenantId, terminalUserId, dailyShiftId);
+    const comment = String(dto.comment ?? '').trim();
+    if (comment.length < 3) {
+      throw new BadRequestException('Escribe un comentario (para qué fue el dinero).');
+    }
+    const saved = await this.outflowRepo.save(
+      this.outflowRepo.create({
+        tenant_id: tenantId,
+        pos_daily_shift_id: shift.id,
+        currency: dto.currency === 'USD' ? 'USD' : 'MXN',
+        amount: roundPosMoney(Number(dto.amount)),
+        reason: dto.reason === 'voucher' ? 'voucher' : 'expense',
+        comment,
+        created_by: userId,
+      }),
+    );
+    return {
+      id: saved.id,
+      currency: saved.currency,
+      amount: Number(saved.amount),
+      reason: saved.reason,
+      reason_label: saved.reason === 'voucher' ? 'Vale' : 'Gasto',
+      comment: saved.comment,
+      created_at: saved.created_at,
     };
   }
 
@@ -3516,6 +3648,12 @@ export class PosShiftsService {
       removed_total_usd: totalUsd,
       total_mxn: totalMxn,
       total_usd: totalUsd,
+      usd_exchange_rate: partial.usd_exchange_rate == null ? null : Number(partial.usd_exchange_rate),
+      /** Pesos + dólares convertidos al tipo de cambio del parcial (como el ticket de retiro). */
+      total_in_mxn:
+        partial.usd_exchange_rate == null
+          ? null
+          : roundPosMoney(totalMxn + totalUsd * Number(partial.usd_exchange_rate)),
       sales_total_mxn: Number(partial.sales_total_mxn),
       sales_count: partial.sales_count,
       notes: partial.notes,

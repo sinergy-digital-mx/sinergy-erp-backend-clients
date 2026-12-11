@@ -26,6 +26,7 @@ let PosPartialShift = class PosPartialShift {
     removed_total_usd;
     sales_total_mxn;
     sales_count;
+    usd_exchange_rate;
     performed_by_user_id;
     performed_by_user;
     notes;
@@ -77,6 +78,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'int', default: 0 }),
     __metadata("design:type", Number)
 ], PosPartialShift.prototype, "sales_count", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'decimal', precision: 12, scale: 4, nullable: true }),
+    __metadata("design:type", Object)
+], PosPartialShift.prototype, "usd_exchange_rate", void 0);
 __decorate([
     (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", Object)
