@@ -5844,6 +5844,16 @@
       "version": "0.0.319",
       "shippedAt": "2026-12-10T23:04:40-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261210-230900",
+      "at": "2026-12-10T23:09:00-08:00",
+      "scope": "frontend",
+      "message": "Planificador: en la vista del día los envíos se acomodan como notas, uno debajo de otro en la columna que quieras, y se guarda el acomodo",
+      "status": "shipped",
+      "version": "0.0.320",
+      "shippedAt": "2026-12-10T23:10:08-08:00",
+      "module": "logistics"
     }
   ]
 }

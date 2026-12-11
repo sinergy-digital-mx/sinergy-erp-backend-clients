@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.320 · 10 dic
+
+- Logística · Planificador: en la vista del día los envíos se acomodan como notas, uno debajo de otro en la columna que quieras, y se guarda el acomodo
+
 #### Versión 0.0.319 · 10 dic
 
 - Logística · Planificador: vuelve el arrastrar en la vista del día a pantalla completa y las tarjetas muestran solo folio y estado a la derecha (sin ruta ni fecha)

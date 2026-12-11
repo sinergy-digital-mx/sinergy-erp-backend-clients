@@ -1,41 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.248:0.0.248-1796240348144",
-    "version": "0.0.248",
-    "buildId": "0.0.248-1796240348144",
-    "channel": "frontend",
-    "title": "Versión 0.0.248",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-02T19:39:08.144Z"
-  },
-  {
-    "releaseKey": "backend:0.0.221:0.0.221-backend-1796240386752",
-    "version": "0.0.221",
-    "buildId": "0.0.221-backend-1796240386752",
-    "channel": "backend",
-    "title": "Versión 0.0.221",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En logística el catálogo de rutas separa el alta, la lista y los clientes de cada ruta.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      },
-      {
-        "scope": "frontend",
-        "message": "En el planificador el número de orden de la tarjeta va en una bolita, separado del nombre.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-12-02T19:39:46.752Z"
-  },
-  {
     "releaseKey": "frontend:0.0.251:0.0.251-1796242792140",
     "version": "0.0.251",
     "buildId": "0.0.251-1796242792140",
@@ -3946,5 +3910,35 @@
       }
     ],
     "releasedAt": "2026-12-11T07:04:15.440Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.354:0.0.354-1796972952963",
+    "version": "0.0.354",
+    "buildId": "0.0.354-1796972952963",
+    "channel": "frontend",
+    "title": "Versión 0.0.354",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Planificador: en la vista del día los envíos se acomodan como notas, uno debajo de otro en la columna que quieras, y se guarda el acomodo",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-11T07:09:12.963Z"
+  },
+  {
+    "releaseKey": "backend:0.0.320:0.0.320-backend-1796972986701",
+    "version": "0.0.320",
+    "buildId": "0.0.320-backend-1796972986701",
+    "channel": "backend",
+    "title": "Versión 0.0.320",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-11T07:09:46.701Z"
   }
 ]
