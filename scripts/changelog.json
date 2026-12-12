@@ -6054,6 +6054,16 @@
       "version": "0.0.338",
       "shippedAt": "2026-12-11T18:27:24-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261211-182935",
+      "at": "2026-12-11T18:29:35-08:00",
+      "scope": "frontend",
+      "message": "Alta de orden de venta: atajos con Ctrl (Ctrl+B buscar cliente, Ctrl+I nuevo cliente, Ctrl+1/Ctrl+2 pestañas); se quitan F2/F4 que en algunas laptops abren funciones de Windows",
+      "status": "shipped",
+      "version": "0.0.339",
+      "shippedAt": "2026-12-11T18:30:53-08:00",
+      "module": "sales-orders"
     }
   ]
 }

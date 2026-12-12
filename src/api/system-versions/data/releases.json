@@ -1,53 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.269:0.0.269-1796276335628",
-    "version": "0.0.269",
-    "buildId": "0.0.269-1796276335628",
-    "channel": "frontend",
-    "title": "Versión 0.0.269",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En celular el aviso de nueva versión ocupa todo el ancho y llega hasta abajo.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Inventario en celular ya no se sale de lado: header, avisos y stats acomodados.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "En iPhone con la app instalada ya no queda una franja gris abajo.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Paginador en celular más claro: página al centro y botones con flecha.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      }
-    ],
-    "releasedAt": "2026-12-03T05:38:55.628Z"
-  },
-  {
-    "releaseKey": "backend:0.0.240:0.0.240-backend-1796276371750",
-    "version": "0.0.240",
-    "buildId": "0.0.240-backend-1796276371750",
-    "channel": "backend",
-    "title": "Versión 0.0.240",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-03T05:39:31.750Z"
-  },
-  {
     "releaseKey": "frontend:0.0.270:0.0.270-1796278922507",
     "version": "0.0.270",
     "buildId": "0.0.270-1796278922507",
@@ -3646,5 +3598,35 @@
       }
     ],
     "releasedAt": "2026-12-12T02:26:56.823Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.373:0.0.373-1797042584374",
+    "version": "0.0.373",
+    "buildId": "0.0.373-1797042584374",
+    "channel": "frontend",
+    "title": "Versión 0.0.373",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Alta de orden de venta: atajos con Ctrl (Ctrl+B buscar cliente, Ctrl+I nuevo cliente, Ctrl+1/Ctrl+2 pestañas); se quitan F2/F4 que en algunas laptops abren funciones de Windows",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-12T02:29:44.374Z"
+  },
+  {
+    "releaseKey": "backend:0.0.339:0.0.339-backend-1797042627512",
+    "version": "0.0.339",
+    "buildId": "0.0.339-backend-1797042627512",
+    "channel": "backend",
+    "title": "Versión 0.0.339",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-12T02:30:27.512Z"
   }
 ]
