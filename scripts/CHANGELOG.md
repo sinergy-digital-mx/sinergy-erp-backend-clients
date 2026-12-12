@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.334 · 11 dic
+
+- Proveedores · Proveedores · Cuentas: OC pendientes, a favor y pagado en renglones legibles (sin textos cortados).
+
 #### Versión 0.0.333 · 11 dic
 
 - Inventario · Mesa de Control: vista del verificador para celular con el avance de cada almacén por tarima y botón «Verificar tarima» cuando todos terminan.

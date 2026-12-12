@@ -5984,6 +5984,16 @@
       "version": "0.0.333",
       "shippedAt": "2026-12-11T16:00:02-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261211-160649",
+      "at": "2026-12-11T16:06:49-08:00",
+      "scope": "frontend",
+      "message": "Proveedores · Cuentas: OC pendientes, a favor y pagado en renglones legibles (sin textos cortados).",
+      "status": "shipped",
+      "version": "0.0.334",
+      "shippedAt": "2026-12-11T16:08:05-08:00",
+      "module": "vendors"
     }
   ]
 }
