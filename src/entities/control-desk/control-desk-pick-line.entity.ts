@@ -66,6 +66,10 @@ export class ControlDeskPickLine {
   @Column({ type: 'varchar', length: 16, nullable: true })
   verify_issue: string | null;
 
+  /** Verificación: cuánto falta o sobra (unidad de la OV). Null = no lo indicó. */
+  @Column({ type: 'decimal', precision: 14, scale: 4, nullable: true })
+  verify_qty: string | null;
+
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Date;
 

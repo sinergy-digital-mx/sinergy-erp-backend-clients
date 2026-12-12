@@ -2,6 +2,11 @@
 
 Picking por almacén y armado de OV en **En Selección**. Mensajes al cliente hablan de **organización**, nunca de tenant.
 
+## 2026-12-11 — Cuánto falta o sobra · Subir a unidad solo Logística
+
+- `control_desk_pick_lines.verify_qty` (migración 1799100000000): cuánto falta/sobra según el verificador. `POST :jobId/tasks/:taskId/return` acepta `lines[].qty`; se limpia al volver a surtir. La línea expone `verify_qty`.
+- `POST :jobId/dispatch` con `action: 'load'` exige admin o `Shipping:Update` (Logística); si no, 403 «Subir a la unidad lo hace Logística.». `store` sigue con `WarehouseControl:Update`.
+
 ## 2026-12-11 — Faltante sin fecha
 
 - `corroborate` ya no pide `backorder_date` (se ignora si llega). La OV por faltante nace con `delivery_date_pending = 1` (la columna de fecha queda con hoy por ser obligatoria) y se emite `sales-order:backorder` `{ id, folio, parent_folio, products }` al cuarto de la organización.

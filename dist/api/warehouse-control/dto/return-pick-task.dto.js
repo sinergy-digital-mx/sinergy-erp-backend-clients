@@ -16,6 +16,7 @@ exports.VERIFY_ISSUES = ['missing', 'excess', 'qty'];
 class ReturnPickLineDto {
     id;
     issue;
+    qty;
 }
 exports.ReturnPickLineDto = ReturnPickLineDto;
 __decorate([
@@ -26,6 +27,12 @@ __decorate([
     (0, class_validator_1.IsIn)(exports.VERIFY_ISSUES),
     __metadata("design:type", String)
 ], ReturnPickLineDto.prototype, "issue", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.Min)(0),
+    __metadata("design:type", Number)
+], ReturnPickLineDto.prototype, "qty", void 0);
 class ReturnPickTaskDto {
     notes;
     lines;

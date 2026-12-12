@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.335 · 11 dic
+
+- Inventario · Mesa de Control: el verificador indica cuánto falta o sobra (el almacén ve «Agrega/Retira»), sin filtro por unidad; «Subir a la unidad» solo Logística, Mesa de Control lo ve apagado y guarda en resguardo.
+
 #### Versión 0.0.334 · 11 dic
 
 - Proveedores · Proveedores · Cuentas: OC pendientes, a favor y pagado en renglones legibles (sin textos cortados).

@@ -5994,6 +5994,16 @@
       "version": "0.0.334",
       "shippedAt": "2026-12-11T16:08:05-08:00",
       "module": "vendors"
+    },
+    {
+      "id": "20261211-175235",
+      "at": "2026-12-11T17:52:35-08:00",
+      "scope": "both",
+      "message": "Mesa de Control: el verificador indica cuánto falta o sobra (el almacén ve «Agrega/Retira»), sin filtro por unidad; «Subir a la unidad» solo Logística, Mesa de Control lo ve apagado y guarda en resguardo.",
+      "status": "shipped",
+      "version": "0.0.335",
+      "shippedAt": "2026-12-11T17:53:56-08:00",
+      "module": "inventory"
     }
   ]
 }

@@ -20,6 +20,7 @@ const tenant_module_validation_guard_1 = require("../auth/tenant-module-validati
 const permission_guard_1 = require("../rbac/guards/permission.guard");
 const require_permissions_decorator_1 = require("../rbac/decorators/require-permissions.decorator");
 const warehouse_control_service_1 = require("./warehouse-control.service");
+const permission_service_1 = require("../rbac/services/permission.service");
 const control_desk_process_dto_1 = require("./dto/control-desk-process.dto");
 const query_control_desk_board_dto_1 = require("./dto/query-control-desk-board.dto");
 const assign_position_dto_1 = require("./dto/assign-position.dto");
@@ -31,8 +32,10 @@ const update_control_desk_position_dto_1 = require("./dto/update-control-desk-po
 const query_control_desk_positions_dto_1 = require("./dto/query-control-desk-positions.dto");
 let WarehouseControlController = class WarehouseControlController {
     service;
-    constructor(service) {
+    permissionService;
+    constructor(service, permissionService) {
         this.service = service;
+        this.permissionService = permissionService;
     }
     getBoard(query, req) {
         return this.service.getBoard(req.user.tenant_id, this.actor(req), query);
@@ -88,7 +91,15 @@ let WarehouseControlController = class WarehouseControlController {
     corroborate(jobId, dto, req) {
         return this.service.corroborate(jobId, dto, req.user.tenant_id, this.actor(req));
     }
-    dispatch(jobId, dto, req) {
+    async dispatch(jobId, dto, req) {
+        if (dto.action !== 'store' && !req.user.hasAdminRole) {
+            const canLoad = await this.permissionService
+                .hasPermission(req.user.id, req.user.tenant_id, 'Shipping', 'Update')
+                .catch(() => false);
+            if (!canLoad) {
+                throw new common_1.ForbiddenException('Subir a la unidad lo hace Logística.');
+            }
+        }
         return this.service.dispatch(jobId, dto, req.user.tenant_id, this.actor(req));
     }
     actor(req) {
@@ -296,13 +307,14 @@ __decorate([
     __param(2, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, control_desk_process_dto_1.DispatchControlDeskJobDto, Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], WarehouseControlController.prototype, "dispatch", null);
 exports.WarehouseControlController = WarehouseControlController = __decorate([
     (0, swagger_1.ApiTags)('Mesa de Control'),
     (0, common_1.Controller)('tenant/warehouse-control'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, tenant_module_validation_guard_1.TenantModuleValidationGuard, permission_guard_1.PermissionGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    __metadata("design:paramtypes", [warehouse_control_service_1.WarehouseControlService])
+    __metadata("design:paramtypes", [warehouse_control_service_1.WarehouseControlService,
+        permission_service_1.PermissionService])
 ], WarehouseControlController);
 //# sourceMappingURL=warehouse-control.controller.js.map

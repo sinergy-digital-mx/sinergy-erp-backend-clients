@@ -505,6 +505,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                     quantity_base_picked: parseFloat(picked.toFixed(3)),
                     status: short ? 'short' : 'picked',
                     verify_issue: null,
+                    verify_qty: null,
                 });
                 if (weighed) {
                     const detailQty = this.toQty(detail.quantity);
@@ -831,6 +832,9 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                 throw new common_1.BadRequestException('Ese almacén todavía no termina de surtir.');
             }
             const issues = new Map((dto.lines ?? []).map((line) => [line.id, line.issue]));
+            const issueQty = new Map((dto.lines ?? [])
+                .filter((line) => line.issue !== 'qty' && Number(line.qty) > 0)
+                .map((line) => [line.id, Number(line.qty).toFixed(4)]));
             const lineIds = new Set((task.lines ?? []).map((line) => line.id));
             for (const id of issues.keys()) {
                 if (!lineIds.has(id)) {
@@ -850,7 +854,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                 return_count: (task.return_count ?? 0) + 1,
             });
             for (const line of task.lines ?? []) {
-                await qr.manager.update(control_desk_pick_line_entity_1.ControlDeskPickLine, { id: line.id }, { status: 'pending', verify_issue: issues.get(line.id) ?? null });
+                await qr.manager.update(control_desk_pick_line_entity_1.ControlDeskPickLine, { id: line.id }, { status: 'pending', verify_issue: issues.get(line.id) ?? null, verify_qty: issueQty.get(line.id) ?? null });
             }
             await this.lifecycle.refreshJobProgress(qr.manager, job.id, actor.userId);
             await qr.commitTransaction();
@@ -1535,6 +1539,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                 uom_name: uom?.name ?? null,
                 weighed: isWeightUomName(uom?.name),
                 verify_issue: line.verify_issue ?? null,
+                verify_qty: line.verify_qty != null ? Number(line.verify_qty) : null,
                 quantity_base_requested: requested,
                 quantity_base_picked: picked,
                 quantity_base_missing: Math.max(parseFloat((requested - picked).toFixed(3)), 0),

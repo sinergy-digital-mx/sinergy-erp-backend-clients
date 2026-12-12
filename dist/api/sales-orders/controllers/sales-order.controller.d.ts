@@ -334,6 +334,7 @@ export declare class SalesOrderController {
                             uom_name: string;
                             weighed: boolean;
                             verify_issue: string | null;
+                            verify_qty: number | null;
                             quantity_base_requested: number;
                             quantity_base_picked: number;
                             quantity_base_missing: number;
@@ -381,6 +382,7 @@ export declare class SalesOrderController {
                             uom_name: string;
                             weighed: boolean;
                             verify_issue: string | null;
+                            verify_qty: number | null;
                             quantity_base_requested: number;
                             quantity_base_picked: number;
                             quantity_base_missing: number;
@@ -883,6 +885,7 @@ export declare class SalesOrderController {
                             uom_name: string;
                             weighed: boolean;
                             verify_issue: string | null;
+                            verify_qty: number | null;
                             quantity_base_requested: number;
                             quantity_base_picked: number;
                             quantity_base_missing: number;
@@ -930,6 +933,7 @@ export declare class SalesOrderController {
                             uom_name: string;
                             weighed: boolean;
                             verify_issue: string | null;
+                            verify_qty: number | null;
                             quantity_base_requested: number;
                             quantity_base_picked: number;
                             quantity_base_missing: number;
@@ -1432,6 +1436,7 @@ export declare class SalesOrderController {
                             uom_name: string;
                             weighed: boolean;
                             verify_issue: string | null;
+                            verify_qty: number | null;
                             quantity_base_requested: number;
                             quantity_base_picked: number;
                             quantity_base_missing: number;
@@ -1479,6 +1484,7 @@ export declare class SalesOrderController {
                             uom_name: string;
                             weighed: boolean;
                             verify_issue: string | null;
+                            verify_qty: number | null;
                             quantity_base_requested: number;
                             quantity_base_picked: number;
                             quantity_base_missing: number;
@@ -1983,6 +1989,7 @@ export declare class SalesOrderController {
                             uom_name: string;
                             weighed: boolean;
                             verify_issue: string | null;
+                            verify_qty: number | null;
                             quantity_base_requested: number;
                             quantity_base_picked: number;
                             quantity_base_missing: number;
@@ -2030,6 +2037,7 @@ export declare class SalesOrderController {
                             uom_name: string;
                             weighed: boolean;
                             verify_issue: string | null;
+                            verify_qty: number | null;
                             quantity_base_requested: number;
                             quantity_base_picked: number;
                             quantity_base_missing: number;
@@ -2532,6 +2540,7 @@ export declare class SalesOrderController {
                             uom_name: string;
                             weighed: boolean;
                             verify_issue: string | null;
+                            verify_qty: number | null;
                             quantity_base_requested: number;
                             quantity_base_picked: number;
                             quantity_base_missing: number;
@@ -2579,6 +2588,7 @@ export declare class SalesOrderController {
                             uom_name: string;
                             weighed: boolean;
                             verify_issue: string | null;
+                            verify_qty: number | null;
                             quantity_base_requested: number;
                             quantity_base_picked: number;
                             quantity_base_missing: number;
@@ -3674,6 +3684,7 @@ export declare class SalesOrderController {
                             uom_name: string;
                             weighed: boolean;
                             verify_issue: string | null;
+                            verify_qty: number | null;
                             quantity_base_requested: number;
                             quantity_base_picked: number;
                             quantity_base_missing: number;
@@ -3721,6 +3732,7 @@ export declare class SalesOrderController {
                             uom_name: string;
                             weighed: boolean;
                             verify_issue: string | null;
+                            verify_qty: number | null;
                             quantity_base_requested: number;
                             quantity_base_picked: number;
                             quantity_base_missing: number;

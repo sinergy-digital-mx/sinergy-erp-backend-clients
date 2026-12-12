@@ -2,6 +2,8 @@ import { Type } from 'class-transformer';
 import {
   IsArray,
   IsIn,
+  IsNumber,
+  Min,
   IsOptional,
   IsString,
   IsUUID,
@@ -19,6 +21,12 @@ export class ReturnPickLineDto {
 
   @IsIn(VERIFY_ISSUES as unknown as string[])
   issue: VerifyIssue;
+
+  /** Cuánto falta o sobra (en la unidad de la orden). Opcional. */
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  qty?: number;
 }
 
 /** Verificación: regresar la tarea de un almacén (frío/seco) para que corrija. */

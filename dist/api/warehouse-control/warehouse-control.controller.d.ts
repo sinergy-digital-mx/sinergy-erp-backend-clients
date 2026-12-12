@@ -1,4 +1,5 @@
 import { WarehouseControlService } from './warehouse-control.service';
+import { PermissionService } from '../rbac/services/permission.service';
 import { DispatchControlDeskJobDto, UpdateControlDeskSettingsDto, UpdateWarehouseStorageKindDto } from './dto/control-desk-process.dto';
 import { QueryControlDeskBoardDto } from './dto/query-control-desk-board.dto';
 import { AssignPositionDto } from './dto/assign-position.dto';
@@ -10,7 +11,8 @@ import { UpdateControlDeskPositionDto } from './dto/update-control-desk-position
 import { QueryControlDeskPositionsDto } from './dto/query-control-desk-positions.dto';
 export declare class WarehouseControlController {
     private readonly service;
-    constructor(service: WarehouseControlService);
+    private readonly permissionService;
+    constructor(service: WarehouseControlService, permissionService: PermissionService);
     getBoard(query: QueryControlDeskBoardDto, req: any): Promise<{
         view: string;
         scope_label: string | null;
@@ -156,6 +158,7 @@ export declare class WarehouseControlController {
                         uom_name: string;
                         weighed: boolean;
                         verify_issue: string | null;
+                        verify_qty: number | null;
                         quantity_base_requested: number;
                         quantity_base_picked: number;
                         quantity_base_missing: number;
@@ -203,6 +206,7 @@ export declare class WarehouseControlController {
                         uom_name: string;
                         weighed: boolean;
                         verify_issue: string | null;
+                        verify_qty: number | null;
                         quantity_base_requested: number;
                         quantity_base_picked: number;
                         quantity_base_missing: number;
@@ -308,6 +312,7 @@ export declare class WarehouseControlController {
                     uom_name: string;
                     weighed: boolean;
                     verify_issue: string | null;
+                    verify_qty: number | null;
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
@@ -355,6 +360,7 @@ export declare class WarehouseControlController {
                     uom_name: string;
                     weighed: boolean;
                     verify_issue: string | null;
+                    verify_qty: number | null;
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
@@ -459,6 +465,7 @@ export declare class WarehouseControlController {
                     uom_name: string;
                     weighed: boolean;
                     verify_issue: string | null;
+                    verify_qty: number | null;
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
@@ -506,6 +513,7 @@ export declare class WarehouseControlController {
                     uom_name: string;
                     weighed: boolean;
                     verify_issue: string | null;
+                    verify_qty: number | null;
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
@@ -669,6 +677,7 @@ export declare class WarehouseControlController {
                     uom_name: string;
                     weighed: boolean;
                     verify_issue: string | null;
+                    verify_qty: number | null;
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
@@ -716,6 +725,7 @@ export declare class WarehouseControlController {
                     uom_name: string;
                     weighed: boolean;
                     verify_issue: string | null;
+                    verify_qty: number | null;
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
@@ -844,6 +854,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -891,6 +902,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -995,6 +1007,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1042,6 +1055,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1146,6 +1160,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1193,6 +1208,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1297,6 +1313,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1344,6 +1361,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1448,6 +1466,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1495,6 +1514,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1599,6 +1619,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1646,6 +1667,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1750,6 +1772,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1797,6 +1820,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1901,6 +1925,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -1948,6 +1973,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -2056,6 +2082,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -2103,6 +2130,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -2207,6 +2235,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
@@ -2254,6 +2283,7 @@ export declare class WarehouseControlController {
                 uom_name: string;
                 weighed: boolean;
                 verify_issue: string | null;
+                verify_qty: number | null;
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;

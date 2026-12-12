@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   Delete,
   Get,
   Param,
@@ -16,6 +17,7 @@ import { TenantModuleValidationGuard } from '../auth/tenant-module-validation.gu
 import { PermissionGuard } from '../rbac/guards/permission.guard';
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
 import { WarehouseControlService } from './warehouse-control.service';
+import { PermissionService } from '../rbac/services/permission.service';
 import {
   DispatchControlDeskJobDto,
   UpdateControlDeskSettingsDto,
@@ -35,7 +37,10 @@ import { QueryControlDeskPositionsDto } from './dto/query-control-desk-positions
 @UseGuards(JwtAuthGuard, TenantModuleValidationGuard, PermissionGuard)
 @ApiBearerAuth()
 export class WarehouseControlController {
-  constructor(private readonly service: WarehouseControlService) {}
+  constructor(
+    private readonly service: WarehouseControlService,
+    private readonly permissionService: PermissionService,
+  ) {}
 
   @Get()
   @RequirePermissions({ entityType: 'WarehouseControl', action: 'Read' })
@@ -212,11 +217,20 @@ export class WarehouseControlController {
   @Post(':jobId/dispatch')
   @RequirePermissions({ entityType: 'WarehouseControl', action: 'Update' })
   @ApiOperation({ summary: 'Pedido armado: subir a la unidad del envío o guardar en resguardo' })
-  dispatch(
+  async dispatch(
     @Param('jobId') jobId: string,
     @Body() dto: DispatchControlDeskJobDto,
     @Req() req: any,
   ) {
+    // Subir a la unidad lo hace Logística (permiso de Envíos); Mesa de Control solo guarda en resguardo.
+    if (dto.action !== 'store' && !req.user.hasAdminRole) {
+      const canLoad = await this.permissionService
+        .hasPermission(req.user.id, req.user.tenant_id, 'Shipping', 'Update')
+        .catch(() => false);
+      if (!canLoad) {
+        throw new ForbiddenException('Subir a la unidad lo hace Logística.');
+      }
+    }
     return this.service.dispatch(jobId, dto, req.user.tenant_id, this.actor(req));
   }
 

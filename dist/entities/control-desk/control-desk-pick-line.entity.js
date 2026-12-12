@@ -29,6 +29,7 @@ let ControlDeskPickLine = class ControlDeskPickLine {
     quantity_base_picked;
     status;
     verify_issue;
+    verify_qty;
     created_at;
     updated_at;
 };
@@ -92,6 +93,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 16, nullable: true }),
     __metadata("design:type", Object)
 ], ControlDeskPickLine.prototype, "verify_issue", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'decimal', precision: 14, scale: 4, nullable: true }),
+    __metadata("design:type", Object)
+], ControlDeskPickLine.prototype, "verify_qty", void 0);
 __decorate([
     (0, typeorm_1.CreateDateColumn)({ type: 'timestamp' }),
     __metadata("design:type", Date)

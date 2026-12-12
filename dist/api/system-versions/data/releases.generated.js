@@ -3,48 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.265:0.0.265-1796267031497",
-        "version": "0.0.265",
-        "buildId": "0.0.265-1796267031497",
-        "channel": "frontend",
-        "title": "Versión 0.0.265",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Logística sin menú lateral: secciones como pestañas arriba.",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            },
-            {
-                "scope": "frontend",
-                "message": "En el mapa del viaje, la transferencia muestra una tarjeta con sus productos y destino.",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            },
-            {
-                "scope": "frontend",
-                "message": "La barra de avance de la transferencia llega completa al recibirse.",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            }
-        ],
-        "releasedAt": "2026-12-03T03:03:51.497Z"
-    },
-    {
-        "releaseKey": "backend:0.0.236:0.0.236-backend-1796267074818",
-        "version": "0.0.236",
-        "buildId": "0.0.236-backend-1796267074818",
-        "channel": "backend",
-        "title": "Versión 0.0.236",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-03T03:04:34.818Z"
-    },
-    {
         "releaseKey": "frontend:0.0.266:0.0.266-1796269842654",
         "version": "0.0.266",
         "buildId": "0.0.266-1796269842654",
@@ -3653,6 +3611,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-12T00:07:41.698Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.369:0.0.369-1797040368725",
+        "version": "0.0.369",
+        "buildId": "0.0.369-1797040368725",
+        "channel": "frontend",
+        "title": "Versión 0.0.369",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Mesa de Control: el verificador indica cuánto falta o sobra (el almacén ve «Agrega/Retira»), sin filtro por unidad; «Subir a la unidad» solo Logística, Mesa de Control lo ve apagado y guarda en resguardo.",
+                "module": "inventory",
+                "moduleLabel": "Inventario"
+            }
+        ],
+        "releasedAt": "2026-12-12T01:52:48.725Z"
+    },
+    {
+        "releaseKey": "backend:0.0.335:0.0.335-backend-1797040410144",
+        "version": "0.0.335",
+        "buildId": "0.0.335-backend-1797040410144",
+        "channel": "backend",
+        "title": "Versión 0.0.335",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en inventario"
+            }
+        ],
+        "releasedAt": "2026-12-12T01:53:30.144Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
