@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.336 · 11 dic
+
+- Órdenes de venta · Alta de orden de venta: Mesa de control y Requiere envío nacen con el valor de cada razón social (configurable), switches compactos, atajos F2 buscar cliente, F4 nuevo cliente, Alt+1/Alt+2 pestañas; el cliente recién creado queda selecciona
+- Clientes · Crear cliente: botón Cargar constancia SAT en Información Fiscal que llena RFC, razón social y domicilio
+
 #### Versión 0.0.335 · 11 dic
 
 - Inventario · Mesa de Control: el verificador indica cuánto falta o sobra (el almacén ve «Agrega/Retira»), sin filtro por unidad; «Subir a la unidad» solo Logística, Mesa de Control lo ve apagado y guarda en resguardo.

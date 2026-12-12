@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsArray, IsBoolean, IsUUID, ValidateNested } from 'class-validator';
+import { IsArray, IsBoolean, IsOptional, IsUUID, ValidateNested } from 'class-validator';
 
 export class ManualCajaItemDto {
   @IsUUID()
@@ -8,6 +8,16 @@ export class ManualCajaItemDto {
 
   @IsBoolean()
   manual_orders_to_caja: boolean;
+
+  /** Mesa de control encendida al crear la orden. null = valor general. */
+  @IsOptional()
+  @IsBoolean()
+  default_selection_assembly?: boolean | null;
+
+  /** Requiere envío encendido al crear la orden. null = valor general. */
+  @IsOptional()
+  @IsBoolean()
+  default_for_shipping?: boolean | null;
 }
 
 export class UpdateManualCajaSettingsDto {

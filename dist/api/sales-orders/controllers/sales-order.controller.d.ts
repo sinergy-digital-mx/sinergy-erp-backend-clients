@@ -44,20 +44,12 @@ export declare class SalesOrderController {
             name: string;
             code: string;
         }[];
-        manual_caja: {
-            id: string;
-            razon_social: string;
-            manual_orders_to_caja: boolean;
-        }[];
+        manual_caja: import("../services/sales-order-creation-settings.service").FiscalOrderDefaults[];
     }>;
     updateCreationSettings(dto: UpdateSalesOrderCreationSettingsDto, req: any): Promise<{
         fields: import("../utils/sales-order-creation-settings.util").SalesOrderCreationFields;
     }>;
-    updateManualCajaSettings(dto: UpdateManualCajaSettingsDto, req: any): Promise<{
-        id: string;
-        razon_social: string;
-        manual_orders_to_caja: boolean;
-    }[]>;
+    updateManualCajaSettings(dto: UpdateManualCajaSettingsDto, req: any): Promise<import("../services/sales-order-creation-settings.service").FiscalOrderDefaults[]>;
     create(dto: CreateSalesOrderDto, req: any): Promise<import("../../../entities/sales-orders").SalesOrder & {
         special_order?: {
             id: string;

@@ -175,6 +175,14 @@ export class FiscalConfiguration {
   @Column({ type: 'tinyint', width: 1, default: 1 })
   manual_orders_to_caja: boolean;
 
+  /** Alta de orden de venta: «Mesa de control» encendida por defecto. NULL = valor general. */
+  @Column({ type: 'tinyint', width: 1, nullable: true, default: null })
+  so_default_selection_assembly: boolean | null;
+
+  /** Alta de orden de venta: «Requiere envío» encendido por defecto. NULL = valor general. */
+  @Column({ type: 'tinyint', width: 1, nullable: true, default: null })
+  so_default_for_shipping: boolean | null;
+
   @Column({ type: 'tinyint', width: 1, default: 0 })
   global_invoice_block_after_month: boolean;
 

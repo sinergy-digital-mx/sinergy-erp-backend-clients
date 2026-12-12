@@ -247,6 +247,10 @@ let CustomersService = class CustomersService {
         return enriched;
     }
     async applySatConstancia(id, file, tenantId, currentUserId) {
+        const fiscal = await this.readSatConstancia(file);
+        return this.update(id, fiscal, tenantId, currentUserId);
+    }
+    async readSatConstancia(file) {
         if (!file?.buffer?.length) {
             throw new common_1.BadRequestException('Sube el PDF de la constancia del SAT.');
         }
@@ -261,8 +265,7 @@ let CustomersService = class CustomersService {
         }
         try {
             const items = await (0, sat_csf_pdf_util_1.extractSatCsfTextItems)(file.buffer);
-            const parsed = (0, sat_csf_util_1.parseSatCsfTextItems)(items);
-            return await this.update(id, toSatConstanciaUpdate(parsed), tenantId, currentUserId);
+            return toSatConstanciaUpdate((0, sat_csf_util_1.parseSatCsfTextItems)(items));
         }
         catch (error) {
             if (error instanceof sat_csf_util_1.SatCsfParseError) {

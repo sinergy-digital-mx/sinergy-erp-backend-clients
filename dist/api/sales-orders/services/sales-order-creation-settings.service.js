@@ -41,17 +41,33 @@ let SalesOrderCreationSettingsService = class SalesOrderCreationSettingsService 
         return { fields, routes_enabled: routesEnabled, routes, manual_caja: manualCaja };
     }
     async getManualCaja(tenantId) {
-        const rows = await this.repo.manager.query(`SELECT id, razon_social, manual_orders_to_caja AS flag FROM fiscal_configurations
+        const rows = await this.repo.manager.query(`SELECT id, razon_social, manual_orders_to_caja AS flag,
+              so_default_selection_assembly AS assembly, so_default_for_shipping AS shipping
+         FROM fiscal_configurations
         WHERE tenant_id = ? ORDER BY is_default DESC, razon_social`, [tenantId]);
+        const tri = (value) => (value === null || value === undefined ? null : Number(value) === 1);
         return rows.map((row) => ({
             id: row.id,
             razon_social: row.razon_social,
             manual_orders_to_caja: Number(row.flag) === 1,
+            default_selection_assembly: tri(row.assembly),
+            default_for_shipping: tri(row.shipping),
         }));
     }
     async updateManualCaja(tenantId, items) {
+        const tri = (value) => (value === null ? null : value ? 1 : 0);
         for (const item of items) {
-            await this.repo.manager.query(`UPDATE fiscal_configurations SET manual_orders_to_caja = ? WHERE id = ? AND tenant_id = ?`, [item.manual_orders_to_caja ? 1 : 0, item.fiscal_configuration_id, tenantId]);
+            const sets = ['manual_orders_to_caja = ?'];
+            const params = [item.manual_orders_to_caja ? 1 : 0];
+            if (item.default_selection_assembly !== undefined) {
+                sets.push('so_default_selection_assembly = ?');
+                params.push(tri(item.default_selection_assembly));
+            }
+            if (item.default_for_shipping !== undefined) {
+                sets.push('so_default_for_shipping = ?');
+                params.push(tri(item.default_for_shipping));
+            }
+            await this.repo.manager.query(`UPDATE fiscal_configurations SET ${sets.join(', ')} WHERE id = ? AND tenant_id = ?`, [...params, item.fiscal_configuration_id, tenantId]);
         }
         return this.getManualCaja(tenantId);
     }

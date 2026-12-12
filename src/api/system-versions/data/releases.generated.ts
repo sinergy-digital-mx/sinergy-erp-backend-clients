@@ -9,42 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.266:0.0.266-1796269842654",
-    "version": "0.0.266",
-    "buildId": "0.0.266-1796269842654",
-    "channel": "frontend",
-    "title": "Versión 0.0.266",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En iPad y celular los PDF (tickets, órdenes, recibos) se ven ajustados a la pantalla, con zoom.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "En celular la barra del catálogo ya no se aprieta: la sucursal pasó a Filtros.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-03T03:50:42.654Z"
-  },
-  {
-    "releaseKey": "backend:0.0.237:0.0.237-backend-1796269882076",
-    "version": "0.0.237",
-    "buildId": "0.0.237-backend-1796269882076",
-    "channel": "backend",
-    "title": "Versión 0.0.237",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-03T03:51:22.076Z"
-  },
-  {
     "releaseKey": "frontend:0.0.267:0.0.267-1796271413814",
     "version": "0.0.267",
     "buildId": "0.0.267-1796271413814",
@@ -3647,5 +3611,49 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-12T01:53:30.144Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.370:0.0.370-1797041823560",
+    "version": "0.0.370",
+    "buildId": "0.0.370-1797041823560",
+    "channel": "frontend",
+    "title": "Versión 0.0.370",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Alta de orden de venta: Mesa de control y Requiere envío nacen con el valor de cada razón social (configurable), switches compactos, atajos F2 buscar cliente, F4 nuevo cliente, Alt+1/Alt+2 pestañas; el cliente recién creado queda selecciona",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "Crear cliente: botón Cargar constancia SAT en Información Fiscal que llena RFC, razón social y domicilio",
+        "module": "customers",
+        "moduleLabel": "Clientes"
+      }
+    ],
+    "releasedAt": "2026-12-12T02:17:03.560Z"
+  },
+  {
+    "releaseKey": "backend:0.0.336:0.0.336-backend-1797041858846",
+    "version": "0.0.336",
+    "buildId": "0.0.336-backend-1797041858846",
+    "channel": "backend",
+    "title": "Versión 0.0.336",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en clientes"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en facturación"
+      }
+    ],
+    "releasedAt": "2026-12-12T02:17:38.846Z"
   }
 ];

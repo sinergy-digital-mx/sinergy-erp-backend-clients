@@ -16,6 +16,8 @@ const class_validator_1 = require("class-validator");
 class ManualCajaItemDto {
     fiscal_configuration_id;
     manual_orders_to_caja;
+    default_selection_assembly;
+    default_for_shipping;
 }
 exports.ManualCajaItemDto = ManualCajaItemDto;
 __decorate([
@@ -26,6 +28,16 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], ManualCajaItemDto.prototype, "manual_orders_to_caja", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Object)
+], ManualCajaItemDto.prototype, "default_selection_assembly", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Object)
+], ManualCajaItemDto.prototype, "default_for_shipping", void 0);
 class UpdateManualCajaSettingsDto {
     items;
 }

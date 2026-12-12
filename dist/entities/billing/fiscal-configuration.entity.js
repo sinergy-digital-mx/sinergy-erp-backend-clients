@@ -50,6 +50,8 @@ let FiscalConfiguration = class FiscalConfiguration {
     is_default;
     global_invoice_auto_enabled;
     manual_orders_to_caja;
+    so_default_selection_assembly;
+    so_default_for_shipping;
     global_invoice_block_after_month;
     global_invoice_hour;
     global_invoice_timezone;
@@ -244,6 +246,14 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'tinyint', width: 1, default: 1 }),
     __metadata("design:type", Boolean)
 ], FiscalConfiguration.prototype, "manual_orders_to_caja", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'tinyint', width: 1, nullable: true, default: null }),
+    __metadata("design:type", Object)
+], FiscalConfiguration.prototype, "so_default_selection_assembly", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'tinyint', width: 1, nullable: true, default: null }),
+    __metadata("design:type", Object)
+], FiscalConfiguration.prototype, "so_default_for_shipping", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'tinyint', width: 1, default: 0 }),
     __metadata("design:type", Boolean)

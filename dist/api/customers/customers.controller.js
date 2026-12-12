@@ -93,6 +93,12 @@ let CustomersController = class CustomersController {
     update(id, dto, req) {
         return this.customersService.update(Number(id), dto, req.user.tenantId, req.user.id ?? req.user.user_id);
     }
+    readSatConstancia(file) {
+        if (!file) {
+            throw new common_1.BadRequestException('Sube el PDF de la constancia del SAT.');
+        }
+        return this.customersService.readSatConstancia(file);
+    }
     applySatConstancia(id, file, req) {
         if (!file) {
             throw new common_1.BadRequestException('Sube el PDF de la constancia del SAT.');
@@ -244,6 +250,26 @@ __decorate([
     __metadata("design:paramtypes", [String, update_customer_dto_1.UpdateCustomerDto, Object]),
     __metadata("design:returntype", void 0)
 ], CustomersController.prototype, "update", null);
+__decorate([
+    (0, common_1.Post)('fiscal-constancia'),
+    (0, common_1.HttpCode)(200),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customers', action: 'Create' }),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiOperation)({ summary: 'Leer la constancia del SAT (PDF) sin guardar: datos fiscales para el alta' }),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            properties: { file: { type: 'string', format: 'binary' } },
+        },
+    }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'RFC, razón social y domicilio fiscal leídos de la constancia' }),
+    (0, swagger_1.ApiResponse)({ status: 400, description: 'El PDF no es una constancia legible' }),
+    __param(0, (0, common_1.UploadedFile)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], CustomersController.prototype, "readSatConstancia", null);
 __decorate([
     (0, common_1.Post)(':id/fiscal-constancia'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customers', action: 'Update' }),

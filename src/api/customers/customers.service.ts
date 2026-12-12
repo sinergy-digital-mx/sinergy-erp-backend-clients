@@ -361,6 +361,14 @@ export class CustomersService {
         tenantId: string,
         currentUserId?: string,
     ) {
+        const fiscal = await this.readSatConstancia(file);
+        return this.update(id, fiscal, tenantId, currentUserId);
+    }
+
+    /** Lee la constancia del SAT y devuelve los datos fiscales sin guardar (alta de cliente). */
+    async readSatConstancia(
+        file: { buffer?: Buffer; mimetype?: string; originalname?: string; size?: number },
+    ): Promise<UpdateCustomerDto> {
         if (!file?.buffer?.length) {
             throw new BadRequestException('Sube el PDF de la constancia del SAT.');
         }
@@ -376,8 +384,7 @@ export class CustomersService {
 
         try {
             const items = await extractSatCsfTextItems(file.buffer);
-            const parsed = parseSatCsfTextItems(items);
-            return await this.update(id, toSatConstanciaUpdate(parsed), tenantId, currentUserId);
+            return toSatConstanciaUpdate(parseSatCsfTextItems(items));
         } catch (error) {
             if (error instanceof SatCsfParseError) {
                 throw new BadRequestException(error.message);

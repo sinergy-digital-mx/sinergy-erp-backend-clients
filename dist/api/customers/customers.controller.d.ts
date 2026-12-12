@@ -99,6 +99,12 @@ export declare class CustomersController {
         fiscal_ready_for_invoice: boolean;
         fiscal_missing_fields: ("fiscal_rfc" | "fiscal_razon_social" | "fiscal_postal_code")[];
     }>;
+    readSatConstancia(file: {
+        buffer?: Buffer;
+        mimetype?: string;
+        originalname?: string;
+        size?: number;
+    }): Promise<UpdateCustomerDto>;
     applySatConstancia(id: string, file: {
         buffer?: Buffer;
         mimetype?: string;

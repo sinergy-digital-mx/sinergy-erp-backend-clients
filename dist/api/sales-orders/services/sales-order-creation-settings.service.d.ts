@@ -2,6 +2,13 @@ import { Repository } from 'typeorm';
 import { SalesOrderCreationSettings } from '../../../entities/sales-orders/sales-order-creation-settings.entity';
 import { LogisticsRoutesService } from '../../logistics-routes/logistics-routes.service';
 import { SalesOrderCreationFields } from '../utils/sales-order-creation-settings.util';
+export interface FiscalOrderDefaults {
+    id: string;
+    razon_social: string;
+    manual_orders_to_caja: boolean;
+    default_selection_assembly: boolean | null;
+    default_for_shipping: boolean | null;
+}
 export declare class SalesOrderCreationSettingsService {
     private readonly repo;
     private readonly logisticsRoutes;
@@ -14,25 +21,15 @@ export declare class SalesOrderCreationSettingsService {
             name: string;
             code: string;
         }[];
-        manual_caja: {
-            id: string;
-            razon_social: string;
-            manual_orders_to_caja: boolean;
-        }[];
+        manual_caja: FiscalOrderDefaults[];
     }>;
-    getManualCaja(tenantId: string): Promise<{
-        id: string;
-        razon_social: string;
-        manual_orders_to_caja: boolean;
-    }[]>;
+    getManualCaja(tenantId: string): Promise<FiscalOrderDefaults[]>;
     updateManualCaja(tenantId: string, items: {
         fiscal_configuration_id: string;
         manual_orders_to_caja: boolean;
-    }[]): Promise<{
-        id: string;
-        razon_social: string;
-        manual_orders_to_caja: boolean;
-    }[]>;
+        default_selection_assembly?: boolean | null;
+        default_for_shipping?: boolean | null;
+    }[]): Promise<FiscalOrderDefaults[]>;
     update(tenantId: string, userId: string, rawFields: unknown): Promise<{
         fields: SalesOrderCreationFields;
     }>;

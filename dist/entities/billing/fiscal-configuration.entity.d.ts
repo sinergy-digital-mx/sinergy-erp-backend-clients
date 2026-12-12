@@ -36,6 +36,8 @@ export declare class FiscalConfiguration {
     is_default: boolean;
     global_invoice_auto_enabled: boolean;
     manual_orders_to_caja: boolean;
+    so_default_selection_assembly: boolean | null;
+    so_default_for_shipping: boolean | null;
     global_invoice_block_after_month: boolean;
     global_invoice_hour: number | null;
     global_invoice_timezone: string | null;

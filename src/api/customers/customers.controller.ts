@@ -15,6 +15,7 @@ import {
     ForbiddenException,
     UseInterceptors,
     UploadedFile,
+    HttpCode,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody, ApiBearerAuth, ApiQuery, ApiConsumes } from '@nestjs/swagger';
@@ -158,6 +159,30 @@ export class CustomersController {
             req.user.tenantId,
             req.user.id ?? req.user.user_id,
         );
+    }
+
+    @Post('fiscal-constancia')
+    @HttpCode(200)
+    @RequirePermissions({ entityType: 'customers', action: 'Create' })
+    @UseInterceptors(FileInterceptor('file'))
+    @ApiConsumes('multipart/form-data')
+    @ApiOperation({ summary: 'Leer la constancia del SAT (PDF) sin guardar: datos fiscales para el alta' })
+    @ApiBody({
+        schema: {
+            type: 'object',
+            properties: { file: { type: 'string', format: 'binary' } },
+        },
+    })
+    @ApiResponse({ status: 200, description: 'RFC, razón social y domicilio fiscal leídos de la constancia' })
+    @ApiResponse({ status: 400, description: 'El PDF no es una constancia legible' })
+    readSatConstancia(
+        @UploadedFile()
+        file: { buffer?: Buffer; mimetype?: string; originalname?: string; size?: number },
+    ) {
+        if (!file) {
+            throw new BadRequestException('Sube el PDF de la constancia del SAT.');
+        }
+        return this.customersService.readSatConstancia(file);
     }
 
     @Post(':id/fiscal-constancia')

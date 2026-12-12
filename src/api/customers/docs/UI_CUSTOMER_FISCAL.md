@@ -2,6 +2,7 @@
 
 ## Cambios
 
+- 2026-12-11: `POST /tenant/customers/fiscal-constancia` lee la constancia sin guardar (alta de cliente). Crear cliente tiene el botón **Cargar constancia SAT**.
 - 2026-11-23: En el detalle del cliente, junto a **Cargar constancia SAT** hay una **i**. Al pasar el cursor explica que el PDF se lee y se llenan solos RFC, razón social y domicilio.
 - 2026-11-23: En Crear / Editar cliente, el RFC pasa a mayúsculas al escribir. El modal de dirección deja de cortarse por la derecha.
 

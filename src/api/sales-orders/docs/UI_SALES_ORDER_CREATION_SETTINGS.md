@@ -1,5 +1,11 @@
 # UI — Configuración del alta de órdenes de venta
 
+## 2026-12-11 — Valores iniciales por razón social
+
+- `fiscal_configurations.so_default_selection_assembly` y `so_default_for_shipping` (TINYINT NULL; NULL = valor general). Migración `1799110000000-fiscal-sales-order-defaults`.
+- `GET creation-settings` devuelve en `manual_caja[]` también `default_selection_assembly` y `default_for_shipping`; `PUT creation-settings/manual-caja` los acepta (opcionales, `null` = general).
+- Se configuró La Verdulería de Tijuana con ambos encendidos (dato, no código).
+
 ## 2026-11-18 — Fecha de entrega
 
 El valor por defecto de la fecha de entrega y de la fecha tentativa puede ser `today` o un día `YYYY-MM-DD`. En configuración se elige Hoy o Fecha fija. Si ya había un día guardado, se muestra esa fecha.

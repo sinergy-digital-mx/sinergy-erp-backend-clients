@@ -6004,6 +6004,26 @@
       "version": "0.0.335",
       "shippedAt": "2026-12-11T17:53:56-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261211-181657",
+      "at": "2026-12-11T18:16:57-08:00",
+      "scope": "both",
+      "message": "Alta de orden de venta: Mesa de control y Requiere envío nacen con el valor de cada razón social (configurable), switches compactos, atajos F2 buscar cliente, F4 nuevo cliente, Alt+1/Alt+2 pestañas; el cliente recién creado queda selecciona",
+      "status": "shipped",
+      "version": "0.0.336",
+      "shippedAt": "2026-12-11T18:18:00-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261211-181657-2",
+      "at": "2026-12-11T18:16:57-08:00",
+      "scope": "both",
+      "message": "Crear cliente: botón Cargar constancia SAT en Información Fiscal que llena RFC, razón social y domicilio",
+      "status": "shipped",
+      "version": "0.0.336",
+      "shippedAt": "2026-12-11T18:18:00-08:00",
+      "module": "customers"
     }
   ]
 }
