@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.268:0.0.268-1796271964044",
-        "version": "0.0.268",
-        "buildId": "0.0.268-1796271964044",
-        "channel": "frontend",
-        "title": "Versión 0.0.268",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Productos con varias medidas dicen \"N medidas\" y al expandir lotes la lista sube para verlos.",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            }
-        ],
-        "releasedAt": "2026-12-03T04:26:04.044Z"
-    },
-    {
-        "releaseKey": "backend:0.0.239:0.0.239-backend-1796271998813",
-        "version": "0.0.239",
-        "buildId": "0.0.239-backend-1796271998813",
-        "channel": "backend",
-        "title": "Versión 0.0.239",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-03T04:26:38.813Z"
-    },
-    {
         "releaseKey": "frontend:0.0.269:0.0.269-1796276335628",
         "version": "0.0.269",
         "buildId": "0.0.269-1796276335628",
@@ -3649,6 +3619,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-12T02:20:57.720Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.372:0.0.372-1797042375094",
+        "version": "0.0.372",
+        "buildId": "0.0.372-1797042375094",
+        "channel": "frontend",
+        "title": "Versión 0.0.372",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Almacén en celular: cada tarima muestra solo folio y cliente, sin unidad ni ruta.",
+                "module": "inventory",
+                "moduleLabel": "Inventario"
+            }
+        ],
+        "releasedAt": "2026-12-12T02:26:15.094Z"
+    },
+    {
+        "releaseKey": "backend:0.0.338:0.0.338-backend-1797042416823",
+        "version": "0.0.338",
+        "buildId": "0.0.338-backend-1797042416823",
+        "channel": "backend",
+        "title": "Versión 0.0.338",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-12T02:26:56.823Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

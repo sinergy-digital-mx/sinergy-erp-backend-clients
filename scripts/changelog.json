@@ -6044,6 +6044,16 @@
       "version": "0.0.337",
       "shippedAt": "2026-12-11T18:21:20-08:00",
       "module": "platform"
+    },
+    {
+      "id": "20261211-182603",
+      "at": "2026-12-11T18:26:03-08:00",
+      "scope": "frontend",
+      "message": "Almacén en celular: cada tarima muestra solo folio y cliente, sin unidad ni ruta.",
+      "status": "shipped",
+      "version": "0.0.338",
+      "shippedAt": "2026-12-11T18:27:24-08:00",
+      "module": "inventory"
     }
   ]
 }

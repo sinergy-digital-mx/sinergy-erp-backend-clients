@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.338 · 11 dic
+
+- Inventario · Almacén en celular: cada tarima muestra solo folio y cliente, sin unidad ni ruta.
+
 #### Versión 0.0.337 · 11 dic
 
 - Inventario · Almacén y verificador en celular con estilo de app: lista de tarimas, pestañas, tarima en pantalla completa con avance y botón fijo «Listo».
