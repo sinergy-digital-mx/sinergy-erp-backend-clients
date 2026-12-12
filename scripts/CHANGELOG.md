@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.333 · 11 dic
+
+- Inventario · Mesa de Control: vista del verificador para celular con el avance de cada almacén por tarima y botón «Verificar tarima» cuando todos terminan.
+
 #### Versión 0.0.332 · 11 dic
 
 - Proveedores · Proveedores · Cuentas: rediseño por moneda (adeudado, a favor, pagado) y lista de todos los pagos al proveedor con fecha, OC, método, monto y moneda.
