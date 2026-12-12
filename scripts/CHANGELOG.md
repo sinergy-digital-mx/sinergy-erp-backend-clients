@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.337 · 11 dic
+
+- Inventario · Almacén y verificador en celular con estilo de app: lista de tarimas, pestañas, tarima en pantalla completa con avance y botón fijo «Listo».
+- Plataforma · Celular: «Pólux» a la izquierda y menú a la derecha (abre desde la derecha).
+
 #### Versión 0.0.336 · 11 dic
 
 - Órdenes de venta · Alta de orden de venta: Mesa de control y Requiere envío nacen con el valor de cada razón social (configurable), switches compactos, atajos F2 buscar cliente, F4 nuevo cliente, Alt+1/Alt+2 pestañas; el cliente recién creado queda selecciona

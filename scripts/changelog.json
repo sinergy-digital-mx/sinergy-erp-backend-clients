@@ -6024,6 +6024,26 @@
       "version": "0.0.336",
       "shippedAt": "2026-12-11T18:18:00-08:00",
       "module": "customers"
+    },
+    {
+      "id": "20261211-181959",
+      "at": "2026-12-11T18:19:59-08:00",
+      "scope": "frontend",
+      "message": "Almacén y verificador en celular con estilo de app: lista de tarimas, pestañas, tarima en pantalla completa con avance y botón fijo «Listo».",
+      "status": "shipped",
+      "version": "0.0.337",
+      "shippedAt": "2026-12-11T18:21:20-08:00",
+      "module": "inventory"
+    },
+    {
+      "id": "20261211-181959-2",
+      "at": "2026-12-11T18:19:59-08:00",
+      "scope": "frontend",
+      "message": "Celular: «Pólux» a la izquierda y menú a la derecha (abre desde la derecha).",
+      "status": "shipped",
+      "version": "0.0.337",
+      "shippedAt": "2026-12-11T18:21:20-08:00",
+      "module": "platform"
     }
   ]
 }

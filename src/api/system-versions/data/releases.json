@@ -1,41 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.267:0.0.267-1796271413814",
-    "version": "0.0.267",
-    "buildId": "0.0.267-1796271413814",
-    "channel": "frontend",
-    "title": "Versión 0.0.267",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Aviso cuando el precio del producto está en otra unidad que el lote (por eso no hay margen).",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "Pestaña Lotes de la orden de compra más clara y adaptada a iPad y celular.",
-        "module": "purchase-orders",
-        "moduleLabel": "Órdenes de compra"
-      }
-    ],
-    "releasedAt": "2026-12-03T04:16:53.814Z"
-  },
-  {
-    "releaseKey": "backend:0.0.238:0.0.238-backend-1796271444235",
-    "version": "0.0.238",
-    "buildId": "0.0.238-backend-1796271444235",
-    "channel": "backend",
-    "title": "Versión 0.0.238",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      }
-    ],
-    "releasedAt": "2026-12-03T04:17:24.235Z"
-  },
-  {
     "releaseKey": "frontend:0.0.268:0.0.268-1796271964044",
     "version": "0.0.268",
     "buildId": "0.0.268-1796271964044",
@@ -3646,5 +3610,41 @@
       }
     ],
     "releasedAt": "2026-12-12T02:17:38.846Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.371:0.0.371-1797042021021",
+    "version": "0.0.371",
+    "buildId": "0.0.371-1797042021021",
+    "channel": "frontend",
+    "title": "Versión 0.0.371",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Almacén y verificador en celular con estilo de app: lista de tarimas, pestañas, tarima en pantalla completa con avance y botón fijo «Listo».",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      },
+      {
+        "scope": "frontend",
+        "message": "Celular: «Pólux» a la izquierda y menú a la derecha (abre desde la derecha).",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      }
+    ],
+    "releasedAt": "2026-12-12T02:20:21.021Z"
+  },
+  {
+    "releaseKey": "backend:0.0.337:0.0.337-backend-1797042057720",
+    "version": "0.0.337",
+    "buildId": "0.0.337-backend-1797042057720",
+    "channel": "backend",
+    "title": "Versión 0.0.337",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-12T02:20:57.720Z"
   }
 ]
