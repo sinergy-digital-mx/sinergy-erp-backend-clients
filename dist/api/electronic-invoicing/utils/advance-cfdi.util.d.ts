@@ -4,6 +4,7 @@ export declare const ADVANCE_UNIT_NAME = "Actividad";
 export declare const ADVANCE_DESCRIPTION = "Anticipo del bien o servicio";
 export declare const ADVANCE_APPLICATION_DESCRIPTION = "Aplicaci\u00F3n de anticipo";
 export declare const ADVANCE_IDENTIFICATION = "anticipo_CFDI";
+export declare function isAdvanceConceptSku(sku: string | null | undefined): boolean;
 export declare const ADVANCE_RELATION_TYPE = "07";
 export type AdvanceInvoiceRole = 'standard' | 'advance' | 'merchandise' | 'advance_application';
 export interface AdvanceParty {

@@ -8,6 +8,11 @@ export const ADVANCE_UNIT_NAME = 'Actividad';
 export const ADVANCE_DESCRIPTION = 'Anticipo del bien o servicio';
 export const ADVANCE_APPLICATION_DESCRIPTION = 'Aplicación de anticipo';
 export const ADVANCE_IDENTIFICATION = 'anticipo_CFDI';
+
+/** El SKU del concepto puede estar guardado en mayúsculas (ANTICIPO_CFDI): comparar sin distinguir. */
+export function isAdvanceConceptSku(sku: string | null | undefined): boolean {
+  return String(sku ?? '').trim().toLowerCase() === ADVANCE_IDENTIFICATION.toLowerCase();
+}
 export const ADVANCE_RELATION_TYPE = '07';
 
 export type AdvanceInvoiceRole = 'standard' | 'advance' | 'merchandise' | 'advance_application';

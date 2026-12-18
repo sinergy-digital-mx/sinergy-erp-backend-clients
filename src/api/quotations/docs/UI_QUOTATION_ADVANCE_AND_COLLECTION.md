@@ -1,5 +1,9 @@
 # UI — Anticipo, cobro al convertir y reversas
 
+## 2026-12-18 — Concepto de anticipo en mayúsculas
+- El producto del concepto está guardado como `ANTICIPO_CFDI`; las comparaciones usaban `anticipo_CFDI` exacto y el concepto se colaba al carrito/venta del caso 2. Ahora `isAdvanceConceptSku` compara sin distinguir mayúsculas.
+- Caja y Folios reciben `walk_in_name` del anticipo para mostrar el nombre de la persona.
+
 ## 2026-12-18 — Anticipo a público en general desde Cotizar
 - `requestAdvance` ya no rechaza clientes sin RFC/razón social/CP: el receptor se resuelve al timbrar (`resolveAdvanceReceptor`) y sale a XAXX010101000 / 616 / S01 con el nombre de la persona.
 - El cobro en caja (`collectAdvance`) tampoco exige datos fiscales: sin ellos timbra a público en general.

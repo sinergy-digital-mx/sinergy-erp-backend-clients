@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ADVANCE_RELATION_TYPE = exports.ADVANCE_IDENTIFICATION = exports.ADVANCE_APPLICATION_DESCRIPTION = exports.ADVANCE_DESCRIPTION = exports.ADVANCE_UNIT_NAME = exports.ADVANCE_UNIT_CODE = exports.ADVANCE_SAT_CLAVE = void 0;
+exports.isAdvanceConceptSku = isAdvanceConceptSku;
 exports.advanceCfdiFecha = advanceCfdiFecha;
 exports.inferIvaPercentage = inferIvaPercentage;
 exports.taxableBaseOfDocument = taxableBaseOfDocument;
@@ -17,6 +18,9 @@ exports.ADVANCE_UNIT_NAME = 'Actividad';
 exports.ADVANCE_DESCRIPTION = 'Anticipo del bien o servicio';
 exports.ADVANCE_APPLICATION_DESCRIPTION = 'Aplicación de anticipo';
 exports.ADVANCE_IDENTIFICATION = 'anticipo_CFDI';
+function isAdvanceConceptSku(sku) {
+    return String(sku ?? '').trim().toLowerCase() === exports.ADVANCE_IDENTIFICATION.toLowerCase();
+}
 exports.ADVANCE_RELATION_TYPE = '07';
 function cents(value) {
     return Math.round((Number(value) || 0) * 100);

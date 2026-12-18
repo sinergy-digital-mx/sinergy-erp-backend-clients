@@ -72,6 +72,7 @@ import {
   ADVANCE_DESCRIPTION,
   ADVANCE_IDENTIFICATION,
   ADVANCE_SAT_CLAVE,
+  isAdvanceConceptSku,
 } from '../../electronic-invoicing/utils/advance-cfdi.util';
 import { inferReceptorRegimen } from '../../electronic-invoicing/utils/cfdi-regimen-person.util';
 import { CloseAdvanceQuotationDto } from '../dto/close-advance-quotation.dto';
@@ -1822,7 +1823,7 @@ export class QuotationService {
       throw new BadRequestException('Indica el IVA del anticipo');
     }
     const realLines = (existing.line_items ?? []).filter(
-      (line) => line.product?.sku !== ADVANCE_IDENTIFICATION,
+      (line) => !isAdvanceConceptSku(line.product?.sku),
     );
     if (advanceCase === 'unknown' && realLines.length > 0) {
       throw new BadRequestException(
@@ -2017,7 +2018,7 @@ export class QuotationService {
       if (products.length !== productIds.length) {
         throw new BadRequestException('Hay un producto que no existe');
       }
-      if (products.some((product) => product.sku === ADVANCE_IDENTIFICATION)) {
+      if (products.some((product) => isAdvanceConceptSku(product.sku))) {
         throw new BadRequestException(
           'La venta no lleva el concepto de anticipo. Agrega la mercancía que se va a llevar.',
         );

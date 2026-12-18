@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.359:0.0.359-1797018310198",
-        "version": "0.0.359",
-        "buildId": "0.0.359-1797018310198",
-        "channel": "frontend",
-        "title": "Versión 0.0.359",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Cortes de caja: el fondo inicial va aparte (no cuenta en el saldo), pesos y dólares con total en pesos al tipo de cambio, cada corte parcial muestra sus órdenes, nueva Salida de dinero (Gasto o Vale con comentario) y en Contabilidad > Caja",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-11T19:45:10.198Z"
-    },
-    {
-        "releaseKey": "backend:0.0.325:0.0.325-backend-1797018347445",
-        "version": "0.0.325",
-        "buildId": "0.0.325-backend-1797018347445",
-        "channel": "backend",
-        "title": "Versión 0.0.325",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en ventas"
-            }
-        ],
-        "releasedAt": "2026-12-11T19:45:47.445Z"
-    },
-    {
         "releaseKey": "frontend:0.0.360:0.0.360-1797020758246",
         "version": "0.0.360",
         "buildId": "0.0.360-1797020758246",
@@ -3243,6 +3213,44 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-18T22:59:53.776Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.461:0.0.461-1797635077575",
+        "version": "0.0.461",
+        "buildId": "0.0.461-1797635077575",
+        "channel": "frontend",
+        "title": "Versión 0.0.461",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Anticipo sin productos: el concepto ya no se carga como producto al continuar; caja y folios muestran el nombre de la persona",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-18T23:04:37.575Z"
+    },
+    {
+        "releaseKey": "backend:0.0.425:0.0.425-backend-1797635118774",
+        "version": "0.0.425",
+        "buildId": "0.0.425-backend-1797635118774",
+        "channel": "backend",
+        "title": "Versión 0.0.425",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en facturación electrónica"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en ventas"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en cotizaciones"
+            }
+        ],
+        "releasedAt": "2026-12-18T23:05:18.774Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

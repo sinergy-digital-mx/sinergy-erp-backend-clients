@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.425 · 18 dic
+
+- POS Ventas · Anticipo sin productos: el concepto ya no se carga como producto al continuar; caja y folios muestran el nombre de la persona
+
 #### Versión 0.0.424 · 18 dic
 
 - POS Ventas · Caja cobra y timbra el anticipo a público en general cuando el cliente no tiene datos fiscales

@@ -949,7 +949,7 @@ export class PosShiftsService {
       created_at: quotation.created_at,
       updated_at: quotation.updated_at,
       notes: quotation.notes,
-      walk_in_name: null,
+      walk_in_name: quotation.walk_in_name ?? null,
       walk_in_rfc: null,
       fiscal_configuration_id: quotation.fiscal_configuration_id,
       customer: quotation.customer
@@ -2892,6 +2892,7 @@ export class PosShiftsService {
       total: Number(quotation.total),
       subtotal: Number(quotation.subtotal),
       amount_pending: Number(quotation.advance_requested_total ?? 0),
+      walk_in_name: quotation.walk_in_name ?? null,
       advance_uso_cfdi: quotation.advance_uso_cfdi ?? 'G03',
       advance_metodo_pago: quotation.advance_metodo_pago ?? 'PUE',
       created_at: quotation.created_at,

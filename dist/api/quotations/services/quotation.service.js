@@ -1229,7 +1229,7 @@ let QuotationService = class QuotationService {
         if (advanceCase === 'unknown' && dto.advance_iva_percentage == null) {
             throw new common_1.BadRequestException('Indica el IVA del anticipo');
         }
-        const realLines = (existing.line_items ?? []).filter((line) => line.product?.sku !== advance_cfdi_util_1.ADVANCE_IDENTIFICATION);
+        const realLines = (existing.line_items ?? []).filter((line) => !(0, advance_cfdi_util_1.isAdvanceConceptSku)(line.product?.sku));
         if (advanceCase === 'unknown' && realLines.length > 0) {
             throw new common_1.BadRequestException('Esta cotización ya tiene productos. El anticipo se pide sobre ese total.');
         }
@@ -1357,7 +1357,7 @@ let QuotationService = class QuotationService {
             if (products.length !== productIds.length) {
                 throw new common_1.BadRequestException('Hay un producto que no existe');
             }
-            if (products.some((product) => product.sku === advance_cfdi_util_1.ADVANCE_IDENTIFICATION)) {
+            if (products.some((product) => (0, advance_cfdi_util_1.isAdvanceConceptSku)(product.sku))) {
                 throw new common_1.BadRequestException('La venta no lleva el concepto de anticipo. Agrega la mercancía que se va a llevar.');
             }
             await qr.manager.delete(quotation_detail_entity_1.QuotationDetail, { quotation_id: id });

@@ -1088,7 +1088,7 @@ export declare class PosShiftsService {
         created_at: Date;
         updated_at: Date;
         notes: string | null;
-        walk_in_name: null;
+        walk_in_name: string | null;
         walk_in_rfc: null;
         fiscal_configuration_id: string;
         customer: {
@@ -1189,7 +1189,7 @@ export declare class PosShiftsService {
         created_at: Date;
         updated_at: Date;
         notes: string | null;
-        walk_in_name: null;
+        walk_in_name: string | null;
         walk_in_rfc: null;
         fiscal_configuration_id: string;
         customer: {
@@ -1654,6 +1654,7 @@ export declare class PosShiftsService {
             total: number;
             subtotal: number;
             amount_pending: number;
+            walk_in_name: string | null;
             advance_uso_cfdi: string;
             advance_metodo_pago: "PUE" | "PPD";
             created_at: Date;
@@ -1727,6 +1728,7 @@ export declare class PosShiftsService {
             total: number;
             subtotal: number;
             amount_pending: number;
+            walk_in_name: string | null;
             advance_uso_cfdi: string;
             advance_metodo_pago: "PUE" | "PPD";
             created_at: Date;
@@ -2013,6 +2015,7 @@ export declare class PosShiftsService {
         total: number;
         subtotal: number;
         amount_pending: number;
+        walk_in_name: string | null;
         advance_uso_cfdi: string;
         advance_metodo_pago: "PUE" | "PPD";
         created_at: Date;
@@ -2149,6 +2152,7 @@ export declare class PosShiftsService {
             total: number;
             subtotal: number;
             amount_pending: number;
+            walk_in_name: string | null;
             advance_uso_cfdi: string;
             advance_metodo_pago: "PUE" | "PPD";
             created_at: Date;

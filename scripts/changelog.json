@@ -7054,6 +7054,16 @@
       "version": "0.0.424",
       "shippedAt": "2026-12-18T15:00:17-08:00",
       "module": "settings"
+    },
+    {
+      "id": "20261218-150354",
+      "at": "2026-12-18T15:03:54-08:00",
+      "scope": "both",
+      "message": "Anticipo sin productos: el concepto ya no se carga como producto al continuar; caja y folios muestran el nombre de la persona",
+      "status": "shipped",
+      "version": "0.0.425",
+      "shippedAt": "2026-12-18T15:05:45-08:00",
+      "module": "pos"
     }
   ]
 }
