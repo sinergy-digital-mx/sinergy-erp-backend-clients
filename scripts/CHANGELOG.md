@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.419 · 18 dic
+
+- Configuración · Clientes: elegir régimen fiscal (catálogo SAT completo); la constancia lo llena y se usa al timbrar facturas y anticipos
+
 #### Versión 0.0.418 · 18 dic
 
 - POS Ventas · Anticipos a público en general con el nombre de la persona; botón Cancelar en caja y en Folios → Anticipos que cancela facturas, cobro, venta y cotización

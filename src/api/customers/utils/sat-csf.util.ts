@@ -8,6 +8,7 @@ export interface PdfTextItem {
 export interface SatCsfFiscalData {
   fiscal_rfc: string;
   fiscal_person_type: 'fisica' | 'moral';
+  fiscal_regimen?: string | null;
   fiscal_razon_social: string;
   fiscal_postal_code: string;
   fiscal_country: 'MEX';
@@ -186,7 +187,56 @@ export function parseSatCsfTextItems(items: PdfTextItem[]): SatCsfFiscalData {
   assignAddress(data, 'fiscal_municipio', values.get('municipio'), 120);
   assignAddress(data, 'fiscal_state', values.get('estado'), 255);
 
+  const regimen = regimenFromConstancia(blob, personType);
+  if (regimen) {
+    data.fiscal_regimen = regimen;
+  }
+
   return data;
+}
+
+/** Nombres SAT de c_RegimenFiscal (sin acentos, mayúsculas) tal como salen en la sección «Regímenes». */
+const CSF_REGIMEN_NAMES: Array<{ code: string; pattern: RegExp }> = [
+  { code: '626', pattern: /SIMPLIFICADO DE CONFIANZA/ },
+  { code: '601', pattern: /GENERAL DE LEY,? PERSONAS MORALES/ },
+  { code: '603', pattern: /PERSONAS MORALES CON FINES NO LUCRATIVOS/ },
+  { code: '605', pattern: /SUELDOS Y SALARIOS/ },
+  { code: '606', pattern: /ARRENDAMIENTO/ },
+  { code: '607', pattern: /ENAJENACION O ADQUISICION DE BIENES/ },
+  { code: '608', pattern: /DEMAS INGRESOS/ },
+  { code: '610', pattern: /RESIDENTES EN EL EXTRANJERO/ },
+  { code: '611', pattern: /INGRESOS POR DIVIDENDOS/ },
+  { code: '612', pattern: /PERSONAS FISICAS CON ACTIVIDADES EMPRESARIALES Y PROFESIONALES/ },
+  { code: '614', pattern: /INGRESOS POR INTERESES/ },
+  { code: '615', pattern: /OBTENCION DE PREMIOS/ },
+  { code: '616', pattern: /SIN OBLIGACIONES FISCALES/ },
+  { code: '620', pattern: /SOCIEDADES COOPERATIVAS DE PRODUCCION/ },
+  { code: '621', pattern: /INCORPORACION FISCAL/ },
+  { code: '622', pattern: /ACTIVIDADES AGRICOLAS, GANADERAS, SILVICOLAS Y PESQUERAS/ },
+  { code: '623', pattern: /OPCIONAL PARA GRUPOS DE SOCIEDADES/ },
+  { code: '624', pattern: /COORDINADOS/ },
+  { code: '625', pattern: /PLATAFORMAS TECNOLOGICAS/ },
+];
+
+const CSF_MORAL_ONLY = new Set(['601', '603', '620', '622', '623', '624']);
+
+/** Primer régimen vigente de la constancia que corresponda al tipo de persona. */
+function regimenFromConstancia(blob: string, personType: 'fisica' | 'moral'): string | null {
+  const start = blob.search(/REGIMENES\s*:/);
+  if (start < 0) return null;
+  const tail = blob.slice(start);
+  const end = tail.search(/OBLIGACIONES\s*:/);
+  const section = (end > 0 ? tail.slice(0, end) : tail.slice(0, 1500)).replace(/\s+/g, ' ');
+  let best: { code: string; index: number } | null = null;
+  for (const { code, pattern } of CSF_REGIMEN_NAMES) {
+    const match = pattern.exec(section);
+    if (!match) continue;
+    const moral = CSF_MORAL_ONLY.has(code);
+    if (personType === 'fisica' && moral) continue;
+    if (personType === 'moral' && !moral && code !== '626' && code !== '610') continue;
+    if (!best || match.index < best.index) best = { code, index: match.index };
+  }
+  return best?.code ?? null;
 }
 
 function readPage(items: PdfTextItem[]): Map<LabelKey, string> {

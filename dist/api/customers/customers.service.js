@@ -1012,6 +1012,7 @@ function toSatConstanciaUpdate(data) {
         fiscal_razon_social: data.fiscal_razon_social,
         fiscal_postal_code: data.fiscal_postal_code,
         fiscal_country: data.fiscal_country,
+        ...(data.fiscal_regimen ? { fiscal_regimen: data.fiscal_regimen } : {}),
     };
     const optional = [
         'fiscal_street',

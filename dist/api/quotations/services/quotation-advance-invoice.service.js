@@ -142,7 +142,7 @@ let QuotationAdvanceInvoiceService = class QuotationAdvanceInvoiceService {
         const taxable = (0, advance_cfdi_util_2.taxableBaseOfDocument)(Number(quotation.subtotal), Number(quotation.discount_total), Number(quotation.global_discount_amount));
         const iva = (0, advance_cfdi_util_2.inferIvaPercentage)(Number(quotation.iva_total), taxable);
         const base = iva > 0 ? Number((requested / (1 + iva / 100)).toFixed(2)) : requested;
-        const regimen = (0, cfdi_regimen_person_util_1.inferReceptorRegimen)(quotation.customer?.fiscal_rfc, quotation.customer?.fiscal_person_type);
+        const regimen = (0, cfdi_regimen_person_util_1.inferReceptorRegimen)(quotation.customer?.fiscal_rfc, quotation.customer?.fiscal_person_type, quotation.customer?.fiscal_regimen);
         const saved = await this.stamp(id, tenantId, collectorId, {
             base_amount: base,
             iva_percentage: iva,

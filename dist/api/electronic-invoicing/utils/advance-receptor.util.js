@@ -37,7 +37,7 @@ function resolveAdvanceReceptor(customer, lugarExpedicion, options = {}) {
     return {
         rfc,
         nombre: customer?.fiscal_razon_social?.trim() || personName(customer, false) || exports.PUBLIC_NAME,
-        regimen: (0, cfdi_regimen_person_util_1.inferReceptorRegimen)(rfc, customer?.fiscal_person_type),
+        regimen: (0, cfdi_regimen_person_util_1.inferReceptorRegimen)(rfc, customer?.fiscal_person_type, customer?.fiscal_regimen),
         postalCode: postal,
         generic: false,
     };

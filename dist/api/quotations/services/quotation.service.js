@@ -1328,7 +1328,7 @@ let QuotationService = class QuotationService {
             throw new common_1.BadRequestException(`Sobran ${(paid - saleTotal).toFixed(2)}. Agrega otro producto.`);
         }
         const difference = Number(Math.max(saleTotal - paid, 0).toFixed(2));
-        const regimen = (0, cfdi_regimen_person_util_1.inferReceptorRegimen)(quotation.customer?.fiscal_rfc, quotation.customer?.fiscal_person_type);
+        const regimen = (0, cfdi_regimen_person_util_1.inferReceptorRegimen)(quotation.customer?.fiscal_rfc, quotation.customer?.fiscal_person_type, quotation.customer?.fiscal_regimen);
         await this.advanceInvoices.attachToSalesOrder(tenantId, userId, quotation.id, orderId, { applyPayment: false });
         await this.orderInvoicing.applyAdvance(orderId, tenantId, userId, {
             uso_cfdi: difference <= 0.01 ? 'S01' : 'G01',
@@ -1401,7 +1401,7 @@ let QuotationService = class QuotationService {
         const order = converted.sales_order;
         const paid = Number(advance.total || 0);
         const difference = Number(Math.max(saleTotal - paid, 0).toFixed(2));
-        const regimen = (0, cfdi_regimen_person_util_1.inferReceptorRegimen)(quotation.customer?.fiscal_rfc, quotation.customer?.fiscal_person_type);
+        const regimen = (0, cfdi_regimen_person_util_1.inferReceptorRegimen)(quotation.customer?.fiscal_rfc, quotation.customer?.fiscal_person_type, quotation.customer?.fiscal_regimen);
         try {
             await this.orderInvoicing.applyAdvance(order.id, tenantId, userId, {
                 uso_cfdi: difference <= 0.01 ? 'S01' : 'G01',

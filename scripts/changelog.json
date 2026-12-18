@@ -6984,6 +6984,16 @@
       "version": "0.0.418",
       "shippedAt": "2026-12-18T13:32:47-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261218-141147",
+      "at": "2026-12-18T14:11:47-08:00",
+      "scope": "both",
+      "message": "Clientes: elegir régimen fiscal (catálogo SAT completo); la constancia lo llena y se usa al timbrar facturas y anticipos",
+      "status": "shipped",
+      "version": "0.0.419",
+      "shippedAt": "2026-12-18T14:12:55-08:00",
+      "module": "settings"
     }
   ]
 }

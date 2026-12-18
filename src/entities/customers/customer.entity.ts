@@ -99,6 +99,10 @@ export class Customer {
     @Column({ nullable: true, length: 20 })
     fiscal_person_type: string;
 
+    /** Régimen fiscal SAT del cliente (c_RegimenFiscal, p. ej. 601, 612, 626). Null = se infiere del RFC. */
+    @Column({ name: 'fiscal_regimen', type: 'varchar', length: 3, nullable: true })
+    fiscal_regimen: string | null;
+
     /** Legado: calle + números + colonia concatenados. Preferir campos SAT. */
     @Column({ nullable: true })
     fiscal_address: string;

@@ -33,6 +33,7 @@ class UpdateCustomerDto {
     fiscal_rfc;
     fiscal_razon_social;
     fiscal_person_type;
+    fiscal_regimen;
     fiscal_address;
     fiscal_street;
     fiscal_exterior_number;
@@ -182,6 +183,13 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], UpdateCustomerDto.prototype, "fiscal_person_type", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Régimen fiscal SAT (c_RegimenFiscal)', example: '601', required: false, nullable: true }),
+    (0, class_transformer_1.Transform)(({ value }) => (value === '' ? null : value)),
+    (0, class_validator_1.ValidateIf)((_, value) => value !== null && value !== undefined),
+    (0, class_validator_1.Matches)(/^\d{3}$/, { message: 'El régimen fiscal debe ser un código SAT de 3 dígitos' }),
+    __metadata("design:type", Object)
+], UpdateCustomerDto.prototype, "fiscal_regimen", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ description: 'Direccion fiscal', example: 'Av. Reforma 100', required: false }),
     (0, class_validator_1.IsString)(),

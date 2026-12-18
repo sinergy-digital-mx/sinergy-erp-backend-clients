@@ -225,6 +225,7 @@ export class QuotationAdvanceInvoiceService {
     const regimen = inferReceptorRegimen(
       quotation.customer?.fiscal_rfc,
       quotation.customer?.fiscal_person_type,
+      quotation.customer?.fiscal_regimen,
     );
     const saved = await this.stamp(
       id,

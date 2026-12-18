@@ -1,5 +1,10 @@
 # UI — Tab Información Fiscal (domicilio SAT)
 
+## 2026-12-18 — Régimen fiscal del cliente
+- Nueva columna `customers.fiscal_regimen` (c_RegimenFiscal, 3 dígitos, nullable; migración `1799270000000`). Create/Update aceptan `fiscal_regimen` (`''` → null).
+- La constancia del SAT lo llena con el primer régimen de la sección «Regímenes» que corresponda al tipo de persona.
+- `inferReceptorRegimen(rfc, personType, storedRegimen)`: usa el capturado si es compatible con el RFC (12 = moral, 13 = física); si no, 601 / 612 como antes.
+
 ## Cambios
 
 - 2026-12-11: `POST /tenant/customers/fiscal-constancia` lee la constancia sin guardar (alta de cliente). Crear cliente tiene el botón **Cargar constancia SAT**.

@@ -34,6 +34,7 @@ export declare class Customer {
     fiscal_rfc: string;
     fiscal_razon_social: string;
     fiscal_person_type: string;
+    fiscal_regimen: string | null;
     fiscal_address: string;
     fiscal_street: string;
     fiscal_exterior_number: string;

@@ -10,6 +10,7 @@ export interface AdvanceReceptorCustomer {
     fiscal_razon_social?: string | null;
     fiscal_postal_code?: string | null;
     fiscal_person_type?: string | null;
+    fiscal_regimen?: string | null;
 }
 export interface AdvanceReceptor {
     rfc: string;

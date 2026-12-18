@@ -15,6 +15,7 @@ export interface AdvanceReceptorCustomer {
     fiscal_razon_social?: string | null;
     fiscal_postal_code?: string | null;
     fiscal_person_type?: string | null;
+    fiscal_regimen?: string | null;
 }
 
 export interface AdvanceReceptor {
@@ -65,7 +66,7 @@ export function resolveAdvanceReceptor(
     return {
         rfc,
         nombre: customer?.fiscal_razon_social?.trim() || personName(customer, false) || PUBLIC_NAME,
-        regimen: inferReceptorRegimen(rfc, customer?.fiscal_person_type),
+        regimen: inferReceptorRegimen(rfc, customer?.fiscal_person_type, customer?.fiscal_regimen),
         postalCode: postal!,
         generic: false,
     };

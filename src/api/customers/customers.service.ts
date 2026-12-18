@@ -1372,6 +1372,7 @@ function toSatConstanciaUpdate(data: SatCsfFiscalData): UpdateCustomerDto {
         fiscal_razon_social: data.fiscal_razon_social,
         fiscal_postal_code: data.fiscal_postal_code,
         fiscal_country: data.fiscal_country,
+        ...(data.fiscal_regimen ? { fiscal_regimen: data.fiscal_regimen } : {}),
     };
     const optional: Array<keyof SatCsfFiscalData & keyof UpdateCustomerDto> = [
         'fiscal_street',

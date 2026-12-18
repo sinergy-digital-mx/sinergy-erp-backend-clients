@@ -47,6 +47,7 @@ let Customer = class Customer {
     fiscal_rfc;
     fiscal_razon_social;
     fiscal_person_type;
+    fiscal_regimen;
     fiscal_address;
     fiscal_street;
     fiscal_exterior_number;
@@ -183,6 +184,10 @@ __decorate([
     (0, typeorm_1.Column)({ nullable: true, length: 20 }),
     __metadata("design:type", String)
 ], Customer.prototype, "fiscal_person_type", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ name: 'fiscal_regimen', type: 'varchar', length: 3, nullable: true }),
+    __metadata("design:type", Object)
+], Customer.prototype, "fiscal_regimen", void 0);
 __decorate([
     (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", String)

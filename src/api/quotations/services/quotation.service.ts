@@ -1970,6 +1970,7 @@ export class QuotationService {
     const regimen = inferReceptorRegimen(
       quotation.customer?.fiscal_rfc,
       quotation.customer?.fiscal_person_type,
+      quotation.customer?.fiscal_regimen,
     );
     await this.advanceInvoices.attachToSalesOrder(
       tenantId,
@@ -2086,6 +2087,7 @@ export class QuotationService {
     const regimen = inferReceptorRegimen(
       quotation.customer?.fiscal_rfc,
       quotation.customer?.fiscal_person_type,
+      quotation.customer?.fiscal_regimen,
     );
     try {
       await this.orderInvoicing.applyAdvance(order.id, tenantId, userId, {

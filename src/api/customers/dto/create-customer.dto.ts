@@ -12,6 +12,7 @@ import {
     MaxLength,
     Matches,
     IsBoolean,
+    ValidateIf,
 } from 'class-validator';
 
 export class CreateCustomerDto {
@@ -125,6 +126,12 @@ export class CreateCustomerDto {
     @IsIn(['fisica', 'moral', 'otro'])
     @IsOptional()
     fiscal_person_type?: 'fisica' | 'moral' | 'otro';
+
+    @ApiProperty({ description: 'Régimen fiscal SAT (c_RegimenFiscal)', example: '601', required: false, nullable: true })
+    @Transform(({ value }) => (value === '' ? null : value))
+    @ValidateIf((_, value) => value !== null && value !== undefined)
+    @Matches(/^\d{3}$/, { message: 'El régimen fiscal debe ser un código SAT de 3 dígitos' })
+    fiscal_regimen?: string | null;
 
     @ApiProperty({ description: 'Direccion fiscal', example: 'Av. Reforma 100', required: false })
     @IsString()

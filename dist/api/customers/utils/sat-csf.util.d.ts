@@ -7,6 +7,7 @@ export interface PdfTextItem {
 export interface SatCsfFiscalData {
     fiscal_rfc: string;
     fiscal_person_type: 'fisica' | 'moral';
+    fiscal_regimen?: string | null;
     fiscal_razon_social: string;
     fiscal_postal_code: string;
     fiscal_country: 'MEX';

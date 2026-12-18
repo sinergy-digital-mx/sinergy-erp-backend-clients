@@ -59,6 +59,7 @@ export declare class CustomersController {
         fiscal_rfc?: string;
         fiscal_razon_social?: string;
         fiscal_person_type?: "fisica" | "moral" | "otro";
+        fiscal_regimen?: string | null;
         fiscal_address?: string;
         fiscal_street?: string;
         fiscal_exterior_number?: string;

@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.353:0.0.353-1796972620170",
-    "version": "0.0.353",
-    "buildId": "0.0.353-1796972620170",
-    "channel": "frontend",
-    "title": "Versión 0.0.353",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Planificador: vuelve el arrastrar en la vista del día a pantalla completa y las tarjetas muestran solo folio y estado a la derecha (sin ruta ni fecha)",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-12-11T07:03:40.170Z"
-  },
-  {
-    "releaseKey": "backend:0.0.319:0.0.319-backend-1796972655440",
-    "version": "0.0.319",
-    "buildId": "0.0.319-backend-1796972655440",
-    "channel": "backend",
-    "title": "Versión 0.0.319",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-11T07:04:15.440Z"
-  },
-  {
     "releaseKey": "frontend:0.0.354:0.0.354-1796972952963",
     "version": "0.0.354",
     "buildId": "0.0.354-1796972952963",
@@ -3234,5 +3204,43 @@
       }
     ],
     "releasedAt": "2026-12-18T21:32:22.205Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.455:0.0.455-1797631920582",
+    "version": "0.0.455",
+    "buildId": "0.0.455-1797631920582",
+    "channel": "frontend",
+    "title": "Versión 0.0.455",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Clientes: elegir régimen fiscal (catálogo SAT completo); la constancia lo llena y se usa al timbrar facturas y anticipos",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      }
+    ],
+    "releasedAt": "2026-12-18T22:12:00.582Z"
+  },
+  {
+    "releaseKey": "backend:0.0.419:0.0.419-backend-1797631954306",
+    "version": "0.0.419",
+    "buildId": "0.0.419-backend-1797631954306",
+    "channel": "backend",
+    "title": "Versión 0.0.419",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en clientes"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en facturación electrónica"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en cotizaciones"
+      }
+    ],
+    "releasedAt": "2026-12-18T22:12:34.306Z"
   }
 ]
