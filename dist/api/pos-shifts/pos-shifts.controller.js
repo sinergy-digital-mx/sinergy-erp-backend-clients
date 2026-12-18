@@ -132,6 +132,9 @@ let PosShiftsController = class PosShiftsController {
     async cancelPendingSale(salesOrderId, req) {
         return this.posShiftsService.cancelPendingSale(req.user.tenant_id, req.user.id, salesOrderId);
     }
+    async cancelPendingQuotation(quotationId, req) {
+        return this.posShiftsService.cancelPendingQuotation(req.user.tenant_id, req.user.id, quotationId);
+    }
     async returnSaleToVentas(salesOrderId, req) {
         return this.posShiftsService.returnSaleToVentas(req.user.tenant_id, req.user.id, salesOrderId);
     }
@@ -475,6 +478,19 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], PosShiftsController.prototype, "cancelPendingSale", null);
+__decorate([
+    (0, common_1.Post)('quotations/:quotationId/cancel'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'pos', action: 'Update' }, { entityType: 'pos', action: 'CreateSale' }, { entityType: 'pos', action: 'ReturnToSales' }, { entityType: 'PosShift', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Cancelar anticipo desde POS',
+        description: 'Cancela facturas del anticipo, el cobro del corte, la venta ligada (libera existencia) y la cotización.',
+    }),
+    __param(0, (0, common_1.Param)('quotationId')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "cancelPendingQuotation", null);
 __decorate([
     (0, common_1.Post)('sales/:salesOrderId/return-to-sales'),
     (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'pos', action: 'Read' }, { entityType: 'pos', action: 'Create' }, { entityType: 'pos', action: 'Update' }, { entityType: 'pos', action: 'CreateSale' }, { entityType: 'pos', action: 'ReturnToSales' }, { entityType: 'PosShift', action: 'Read' }, { entityType: 'PosShift', action: 'Update' }),

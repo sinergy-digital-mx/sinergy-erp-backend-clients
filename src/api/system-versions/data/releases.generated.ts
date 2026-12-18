@@ -9,40 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.355:0.0.355-1796974881306",
-    "version": "0.0.355",
-    "buildId": "0.0.355-1796974881306",
-    "channel": "frontend",
-    "title": "Versión 0.0.355",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Hora de entrega en la venta y en cada tarjeta del planificador; órdenes sin inventario (Creada) fuera de los envíos con aviso «Sin inventario»; en Viajes, valor de la mercancía por viaje y en el detalle la barra de entregadas.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-12-11T07:41:21.306Z"
-  },
-  {
-    "releaseKey": "backend:0.0.321:0.0.321-backend-1796974917850",
-    "version": "0.0.321",
-    "buildId": "0.0.321-backend-1796974917850",
-    "channel": "backend",
-    "title": "Versión 0.0.321",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en planner"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      }
-    ],
-    "releasedAt": "2026-12-11T07:41:57.850Z"
-  },
-  {
     "releaseKey": "frontend:0.0.356:0.0.356-1796978282608",
     "version": "0.0.356",
     "buildId": "0.0.356-1796978282608",
@@ -3259,5 +3225,39 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-18T22:19:47.867Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.457:0.0.457-1797632940560",
+    "version": "0.0.457",
+    "buildId": "0.0.457-1797632940560",
+    "channel": "frontend",
+    "title": "Versión 0.0.457",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Caja: cancelar un anticipo ya no marca «Cotización no encontrada» cuando el cajero no es el vendedor",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-18T22:29:00.560Z"
+  },
+  {
+    "releaseKey": "backend:0.0.421:0.0.421-backend-1797632984145",
+    "version": "0.0.421",
+    "buildId": "0.0.421-backend-1797632984145",
+    "channel": "backend",
+    "title": "Versión 0.0.421",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en cotizaciones"
+      }
+    ],
+    "releasedAt": "2026-12-18T22:29:44.145Z"
   }
 ];

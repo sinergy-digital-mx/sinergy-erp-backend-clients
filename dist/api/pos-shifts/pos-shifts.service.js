@@ -1800,6 +1800,10 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
         }
         return { released: true };
     }
+    async cancelPendingQuotation(tenantId, userId, quotationId) {
+        const quotation = await this.quotationService.cancelAdvance(quotationId, tenantId, userId, '03');
+        return { cancelled: true, folio: quotation.folio, advance: true };
+    }
     async cancelPendingSale(tenantId, userId, salesOrderId) {
         const order = await this.salesOrderRepo.findOne({
             where: { id: salesOrderId, tenant_id: tenantId },

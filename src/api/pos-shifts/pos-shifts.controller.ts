@@ -494,6 +494,29 @@ export class PosShiftsController {
     );
   }
 
+  @Post('quotations/:quotationId/cancel')
+  @RequireAnyPermissions(
+    { entityType: 'pos', action: 'Update' },
+    { entityType: 'pos', action: 'CreateSale' },
+    { entityType: 'pos', action: 'ReturnToSales' },
+    { entityType: 'PosShift', action: 'Update' },
+  )
+  @ApiOperation({
+    summary: 'Cancelar anticipo desde POS',
+    description:
+      'Cancela facturas del anticipo, el cobro del corte, la venta ligada (libera existencia) y la cotización.',
+  })
+  async cancelPendingQuotation(
+    @Param('quotationId') quotationId: string,
+    @Req() req: any,
+  ) {
+    return this.posShiftsService.cancelPendingQuotation(
+      req.user.tenant_id,
+      req.user.id,
+      quotationId,
+    );
+  }
+
   @Post('sales/:salesOrderId/return-to-sales')
   @RequireAnyPermissions(
     { entityType: 'pos', action: 'Read' },

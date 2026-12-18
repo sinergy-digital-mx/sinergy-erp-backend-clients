@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.421 · 18 dic
+
+- POS Ventas · Caja: cancelar un anticipo ya no marca «Cotización no encontrada» cuando el cajero no es el vendedor
+
 #### Versión 0.0.420 · 18 dic
 
 - POS Ventas · Anticipos: al registrar la venta solo se timbra la factura de la mercancía con el anticipo descontado y relacionado; ya no se hace nota de crédito

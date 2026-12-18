@@ -2281,6 +2281,12 @@ export class PosShiftsService {
    * Cancela un ticket que está esperando en caja. Si es la venta de un anticipo (con su factura),
    * cancela todo el anticipo: nota de crédito, mercancía, anticipo, cobro y cotización.
    */
+  /** Cancela un anticipo desde POS (caja o Ventas). No filtra por vendedor: el cajero no suele serlo. */
+  async cancelPendingQuotation(tenantId: string, userId: string, quotationId: string) {
+    const quotation = await this.quotationService.cancelAdvance(quotationId, tenantId, userId, '03');
+    return { cancelled: true, folio: quotation.folio, advance: true };
+  }
+
   async cancelPendingSale(tenantId: string, userId: string, salesOrderId: string) {
     const order = await this.salesOrderRepo.findOne({
       where: { id: salesOrderId, tenant_id: tenantId },

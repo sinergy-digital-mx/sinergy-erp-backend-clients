@@ -1,5 +1,8 @@
 # UI — Anticipo, cobro al convertir y reversas
 
+## 2026-12-18 — Cancelar anticipo desde caja sin ser el vendedor
+- `POST pos/quotations/:id/cancel` hace lo mismo que `cancel-advance` pero sin filtro de vendedor (el cajero no es el vendedor; antes salía «Cotización no encontrada»). POS (caja y Folios) usa esta ruta.
+
 ## 2026-12-18 — Sin nota de crédito al aplicar el anticipo
 - Al registrar la venta solo se timbra la factura real de la mercancía: descuento = base del anticipo y relación `07` al UUID del anticipo (método del remanente). Ya no se timbra el egreso «-ANT».
 - Antes se hacían las dos cosas (descuento y egreso), así el anticipo se restaba dos veces.

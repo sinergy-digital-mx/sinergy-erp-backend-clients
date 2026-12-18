@@ -1780,6 +1780,11 @@ export declare class PosShiftsService {
     releaseQuotationCajaPresence(tenantId: string, terminalUserId: string, quotationId: string): Promise<{
         released: boolean;
     }>;
+    cancelPendingQuotation(tenantId: string, userId: string, quotationId: string): Promise<{
+        cancelled: boolean;
+        folio: string;
+        advance: boolean;
+    }>;
     cancelPendingSale(tenantId: string, userId: string, salesOrderId: string): Promise<{
         cancelled: boolean;
         folio: string;

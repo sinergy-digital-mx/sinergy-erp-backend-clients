@@ -1657,6 +1657,11 @@ export declare class PosShiftsController {
         folio: string;
         advance: boolean;
     }>;
+    cancelPendingQuotation(quotationId: string, req: any): Promise<{
+        cancelled: boolean;
+        folio: string;
+        advance: boolean;
+    }>;
     returnSaleToVentas(salesOrderId: string, req: any): Promise<{
         message: string;
         sales_order: {
