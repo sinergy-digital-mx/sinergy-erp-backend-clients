@@ -3,48 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.356:0.0.356-1796978282608",
-        "version": "0.0.356",
-        "buildId": "0.0.356-1796978282608",
-        "channel": "frontend",
-        "title": "Versión 0.0.356",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Faltante al verificar en Mesa de Control: lo que no había pasa a una orden nueva relacionada (Creada) con su fecha de entrega; se aparta sola al recibir mercancía o con «Reservar ahora»; aviso en Órdenes de venta. Interruptor por organizaci",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            }
-        ],
-        "releasedAt": "2026-12-11T08:38:02.608Z"
-    },
-    {
-        "releaseKey": "backend:0.0.322:0.0.322-backend-1796978319207",
-        "version": "0.0.322",
-        "buildId": "0.0.322-backend-1796978319207",
-        "channel": "backend",
-        "title": "Versión 0.0.322",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en compras"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en realtime"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en ventas"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en inventario"
-            }
-        ],
-        "releasedAt": "2026-12-11T08:38:39.207Z"
-    },
-    {
         "releaseKey": "frontend:0.0.357:0.0.357-1797014474839",
         "version": "0.0.357",
         "buildId": "0.0.357-1797014474839",
@@ -3253,6 +3211,40 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-18T22:29:44.145Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.458:0.0.458-1797634091733",
+        "version": "0.0.458",
+        "buildId": "0.0.458-1797634091733",
+        "channel": "frontend",
+        "title": "Versión 0.0.458",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Anticipos: la venta queda al cliente del anticipo, la factura hereda su uso de CFDI y el anticipo regresado se reenvía desde Folios con el mismo folio",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-18T22:48:11.733Z"
+    },
+    {
+        "releaseKey": "backend:0.0.422:0.0.422-backend-1797634137580",
+        "version": "0.0.422",
+        "buildId": "0.0.422-backend-1797634137580",
+        "channel": "backend",
+        "title": "Versión 0.0.422",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en facturación electrónica"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en cotizaciones"
+            }
+        ],
+        "releasedAt": "2026-12-18T22:48:57.580Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

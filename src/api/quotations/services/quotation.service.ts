@@ -1951,9 +1951,10 @@ export class QuotationService {
         { customer_id: quotation.customer_id, walk_in_name: null, walk_in_rfc: null, walk_in_phone: null },
       );
     }
+    // Sin customer_id, replacePosCart pone al cliente de mostrador: la venta debe quedar al del anticipo.
     await this.salesOrderService.replacePosCart(
       orderId,
-      { line_items: dto.line_items },
+      { line_items: dto.line_items, customer_id: quotation.customer_id ?? undefined },
       tenantId,
       userId,
       { holdAvailable: true },
@@ -1980,7 +1981,7 @@ export class QuotationService {
       { applyPayment: false },
     );
     await this.orderInvoicing.applyAdvance(orderId, tenantId, userId, {
-      uso_cfdi: difference <= 0.01 ? 'S01' : 'G01',
+      uso_cfdi: difference <= 0.01 ? 'S01' : quotation.advance_uso_cfdi || 'G01',
       uso_cfdi_aplicacion: 'G02',
       metodo_pago: 'PUE',
       regimen_fiscal_receptor: regimen,
@@ -2091,7 +2092,7 @@ export class QuotationService {
     );
     try {
       await this.orderInvoicing.applyAdvance(order.id, tenantId, userId, {
-        uso_cfdi: difference <= 0.01 ? 'S01' : 'G01',
+        uso_cfdi: difference <= 0.01 ? 'S01' : quotation.advance_uso_cfdi || 'G01',
         uso_cfdi_aplicacion: 'G02',
         metodo_pago: 'PUE',
         regimen_fiscal_receptor: regimen,

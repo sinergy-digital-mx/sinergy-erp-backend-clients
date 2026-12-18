@@ -1320,7 +1320,7 @@ let QuotationService = class QuotationService {
         if (quotation.customer_id) {
             await this.dataSource.getRepository(sales_order_entity_1.SalesOrder).update({ id: orderId, tenant_id: tenantId }, { customer_id: quotation.customer_id, walk_in_name: null, walk_in_rfc: null, walk_in_phone: null });
         }
-        await this.salesOrderService.replacePosCart(orderId, { line_items: dto.line_items }, tenantId, userId, { holdAvailable: true });
+        await this.salesOrderService.replacePosCart(orderId, { line_items: dto.line_items, customer_id: quotation.customer_id ?? undefined }, tenantId, userId, { holdAvailable: true });
         const order = await this.salesOrderService.findOne(orderId, tenantId);
         const saleTotal = Number(order.total || 0);
         const paid = Number(advance.total || 0);
@@ -1331,7 +1331,7 @@ let QuotationService = class QuotationService {
         const regimen = (0, cfdi_regimen_person_util_1.inferReceptorRegimen)(quotation.customer?.fiscal_rfc, quotation.customer?.fiscal_person_type, quotation.customer?.fiscal_regimen);
         await this.advanceInvoices.attachToSalesOrder(tenantId, userId, quotation.id, orderId, { applyPayment: false });
         await this.orderInvoicing.applyAdvance(orderId, tenantId, userId, {
-            uso_cfdi: difference <= 0.01 ? 'S01' : 'G01',
+            uso_cfdi: difference <= 0.01 ? 'S01' : quotation.advance_uso_cfdi || 'G01',
             uso_cfdi_aplicacion: 'G02',
             metodo_pago: 'PUE',
             regimen_fiscal_receptor: regimen,
@@ -1404,7 +1404,7 @@ let QuotationService = class QuotationService {
         const regimen = (0, cfdi_regimen_person_util_1.inferReceptorRegimen)(quotation.customer?.fiscal_rfc, quotation.customer?.fiscal_person_type, quotation.customer?.fiscal_regimen);
         try {
             await this.orderInvoicing.applyAdvance(order.id, tenantId, userId, {
-                uso_cfdi: difference <= 0.01 ? 'S01' : 'G01',
+                uso_cfdi: difference <= 0.01 ? 'S01' : quotation.advance_uso_cfdi || 'G01',
                 uso_cfdi_aplicacion: 'G02',
                 metodo_pago: 'PUE',
                 regimen_fiscal_receptor: regimen,

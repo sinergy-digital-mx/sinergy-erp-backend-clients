@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.422 · 18 dic
+
+- POS Ventas · Anticipos: la venta queda al cliente del anticipo, la factura hereda su uso de CFDI y el anticipo regresado se reenvía desde Folios con el mismo folio
+
 #### Versión 0.0.421 · 18 dic
 
 - POS Ventas · Caja: cancelar un anticipo ya no marca «Cotización no encontrada» cuando el cajero no es el vendedor

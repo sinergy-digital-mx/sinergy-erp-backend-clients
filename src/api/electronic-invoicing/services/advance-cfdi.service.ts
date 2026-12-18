@@ -226,7 +226,7 @@ export class AdvanceCfdiService {
           lines: document.lines,
           globalDiscount: document.globalDiscount,
           advanceBase: Number(advance.subtotal),
-          usoCfdi: generic ? PUBLIC_USO_CFDI : dto.uso_cfdi ?? 'G01',
+          usoCfdi: generic ? PUBLIC_USO_CFDI : dto.uso_cfdi ?? this.usoOfAdvance(advance) ?? 'G01',
           formaPago,
           metodoPago,
           emisor: document.emisor,
@@ -261,6 +261,17 @@ export class AdvanceCfdiService {
   }
 
   /** Receptor tal como quedó timbrado en el anticipo. */
+  /** Uso de CFDI con el que se timbró el anticipo: la factura de la mercancía usa el mismo. */
+  private usoOfAdvance(advance: ElectronicInvoice): string | null {
+    const xml = advance.xml_stamped || advance.xml_unsigned;
+    if (!xml) return null;
+    try {
+      return parseCfdiXmlForPdf(xml).receptor.usoCfdi || null;
+    } catch {
+      return null;
+    }
+  }
+
   private receptorOfAdvance(advance: ElectronicInvoice): AdvanceParty | null {
     const xml = advance.xml_stamped || advance.xml_unsigned;
     if (!xml) return null;

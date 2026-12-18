@@ -7014,6 +7014,16 @@
       "version": "0.0.421",
       "shippedAt": "2026-12-18T14:30:13-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261218-144716",
+      "at": "2026-12-18T14:47:16-08:00",
+      "scope": "both",
+      "message": "Anticipos: la venta queda al cliente del anticipo, la factura hereda su uso de CFDI y el anticipo regresado se reenvía desde Folios con el mismo folio",
+      "status": "shipped",
+      "version": "0.0.422",
+      "shippedAt": "2026-12-18T14:49:26-08:00",
+      "module": "pos"
     }
   ]
 }

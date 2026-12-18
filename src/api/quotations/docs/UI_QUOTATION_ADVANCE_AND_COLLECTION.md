@@ -1,5 +1,9 @@
 # UI — Anticipo, cobro al convertir y reversas
 
+## 2026-12-18 — Pruebas de punta a punta: correcciones
+- Al registrar la venta del anticipo la orden quedaba al cliente de mostrador (`replacePosCart` sin `customer_id`). Ahora se manda el cliente de la cotización.
+- La factura de la mercancía usa el uso de CFDI del anticipo (`advance_uso_cfdi`, o el del XML del anticipo); antes salía G01.
+
 ## 2026-12-18 — Cancelar anticipo desde caja sin ser el vendedor
 - `POST pos/quotations/:id/cancel` hace lo mismo que `cancel-advance` pero sin filtro de vendedor (el cajero no es el vendedor; antes salía «Cotización no encontrada»). POS (caja y Folios) usa esta ruta.
 

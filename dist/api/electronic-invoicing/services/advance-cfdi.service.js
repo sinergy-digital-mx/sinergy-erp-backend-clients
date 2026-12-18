@@ -135,7 +135,7 @@ let AdvanceCfdiService = class AdvanceCfdiService {
                     lines: document.lines,
                     globalDiscount: document.globalDiscount,
                     advanceBase: Number(advance.subtotal),
-                    usoCfdi: generic ? advance_receptor_util_1.PUBLIC_USO_CFDI : dto.uso_cfdi ?? 'G01',
+                    usoCfdi: generic ? advance_receptor_util_1.PUBLIC_USO_CFDI : dto.uso_cfdi ?? this.usoOfAdvance(advance) ?? 'G01',
                     formaPago,
                     metodoPago,
                     emisor: document.emisor,
@@ -166,6 +166,17 @@ let AdvanceCfdiService = class AdvanceCfdiService {
             });
         }
         return { merchandise, application };
+    }
+    usoOfAdvance(advance) {
+        const xml = advance.xml_stamped || advance.xml_unsigned;
+        if (!xml)
+            return null;
+        try {
+            return (0, cfdi_xml_parser_1.parseCfdiXmlForPdf)(xml).receptor.usoCfdi || null;
+        }
+        catch {
+            return null;
+        }
     }
     receptorOfAdvance(advance) {
         const xml = advance.xml_stamped || advance.xml_unsigned;
