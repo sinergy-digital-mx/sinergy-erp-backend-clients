@@ -425,6 +425,27 @@ export class QuotationController {
     );
   }
 
+  @Post(':id/cancel-advance')
+  @ApiOperation({
+    summary: 'Cancelar un anticipo completo',
+    description:
+      'Cancela nota de crédito, factura de mercancía y factura del anticipo, anula el cobro del corte, cancela la venta ligada (libera existencia) y la cotización.',
+  })
+  cancelWholeAdvance(
+    @Param('id') id: string,
+    @Body() body: { motivo?: string },
+    @Req() req: any,
+  ) {
+    const motivo = body?.motivo === '02' ? '02' : '03';
+    return this.quotationService.cancelAdvance(
+      id,
+      req.user.tenant_id,
+      resolveRequestUserId(req.user),
+      motivo,
+      this.sellerAccess(req),
+    );
+  }
+
   @Post(':id/cancel')
   @ApiOperation({ summary: 'Cancelar cotización (solo Creada)' })
   cancel(@Param('id') id: string, @Req() req: any) {

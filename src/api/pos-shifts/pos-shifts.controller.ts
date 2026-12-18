@@ -471,6 +471,29 @@ export class PosShiftsController {
     );
   }
 
+  @Post('sales/:salesOrderId/cancel')
+  @RequireAnyPermissions(
+    { entityType: 'pos', action: 'Update' },
+    { entityType: 'pos', action: 'CreateSale' },
+    { entityType: 'pos', action: 'ReturnToSales' },
+    { entityType: 'PosShift', action: 'Update' },
+  )
+  @ApiOperation({
+    summary: 'Cancelar ticket en caja',
+    description:
+      'Cancela la venta (regresa existencia). Si viene de un anticipo, cancela también sus facturas, el cobro y la cotización.',
+  })
+  async cancelPendingSale(
+    @Param('salesOrderId') salesOrderId: string,
+    @Req() req: any,
+  ) {
+    return this.posShiftsService.cancelPendingSale(
+      req.user.tenant_id,
+      req.user.id,
+      salesOrderId,
+    );
+  }
+
   @Post('sales/:salesOrderId/return-to-sales')
   @RequireAnyPermissions(
     { entityType: 'pos', action: 'Read' },

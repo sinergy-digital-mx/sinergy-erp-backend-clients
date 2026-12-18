@@ -13,6 +13,12 @@ export class StartAdvanceQuotationDto {
   @IsIn(['unknown', 'products'])
   advance_case: 'unknown' | 'products';
 
+  @ApiPropertyOptional({ description: 'Nombre de la persona para un anticipo a público en general' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  walk_in_name?: string;
+
   @ApiPropertyOptional({ description: 'IVA cuando el caso es unknown: 0, 8 o 16.' })
   @IsOptional()
   @Type(() => Number)

@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.418 · 18 dic
+
+- POS Ventas · Anticipos a público en general con el nombre de la persona; botón Cancelar en caja y en Folios → Anticipos que cancela facturas, cobro, venta y cotización
+
 #### Versión 0.0.417 · 18 dic
 
 - POS Ventas · Anticipos con productos: al continuar, el carrito carga el cliente de la cotización del anticipo.

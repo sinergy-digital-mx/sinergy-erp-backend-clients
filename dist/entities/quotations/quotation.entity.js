@@ -36,6 +36,7 @@ let Quotation = class Quotation {
     expected_delivery_date;
     quotation_type;
     fiscal_razon_social;
+    walk_in_name;
     general_status;
     notes;
     subtotal;
@@ -138,6 +139,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 255, nullable: true }),
     __metadata("design:type", Object)
 ], Quotation.prototype, "fiscal_razon_social", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 150, nullable: true }),
+    __metadata("design:type", Object)
+], Quotation.prototype, "walk_in_name", void 0);
 __decorate([
     (0, typeorm_1.Column)({
         type: 'enum',

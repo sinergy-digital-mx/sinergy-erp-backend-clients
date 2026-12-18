@@ -134,6 +134,10 @@ let QuotationController = class QuotationController {
     sendEmail(id, dto, req) {
         return this.emailService.send(id, dto ?? {}, req.user.tenant_id, req.user.id, this.sellerAccess(req));
     }
+    cancelWholeAdvance(id, body, req) {
+        const motivo = body?.motivo === '02' ? '02' : '03';
+        return this.quotationService.cancelAdvance(id, req.user.tenant_id, (0, request_user_util_1.resolveRequestUserId)(req.user), motivo, this.sellerAccess(req));
+    }
     cancel(id, req) {
         return this.quotationService.cancel(id, req.user.tenant_id, req.user.id, this.sellerAccess(req));
     }
@@ -400,6 +404,19 @@ __decorate([
     __metadata("design:paramtypes", [String, dto_1.SendQuotationEmailDto, Object]),
     __metadata("design:returntype", void 0)
 ], QuotationController.prototype, "sendEmail", null);
+__decorate([
+    (0, common_1.Post)(':id/cancel-advance'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Cancelar un anticipo completo',
+        description: 'Cancela nota de crédito, factura de mercancía y factura del anticipo, anula el cobro del corte, cancela la venta ligada (libera existencia) y la cotización.',
+    }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", void 0)
+], QuotationController.prototype, "cancelWholeAdvance", null);
 __decorate([
     (0, common_1.Post)(':id/cancel'),
     (0, swagger_1.ApiOperation)({ summary: 'Cancelar cotización (solo Creada)' }),

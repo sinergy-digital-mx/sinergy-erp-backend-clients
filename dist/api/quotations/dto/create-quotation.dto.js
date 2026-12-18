@@ -104,6 +104,7 @@ class CreateQuotationDto {
     seller_user_id;
     assigned_seller_user_id;
     fiscal_razon_social;
+    walk_in_name;
     notes;
     global_discount_id;
     advance_amount;
@@ -175,6 +176,13 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateQuotationDto.prototype, "fiscal_razon_social", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Nombre de la persona para un anticipo a público en general' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(150),
+    __metadata("design:type", String)
+], CreateQuotationDto.prototype, "walk_in_name", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),

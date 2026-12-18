@@ -16,6 +16,8 @@ import {
   taxableBaseOfDocument,
 } from '../utils/advance-cfdi.util';
 import { StampAdvanceInvoiceDto } from '../dto/stamp-advance-invoice.dto';
+import { parseCfdiXmlForPdf } from '../utils/cfdi-xml.parser';
+import { isGenericRfc, PUBLIC_REGIMEN, PUBLIC_USO_CFDI } from '../utils/advance-receptor.util';
 
 export interface AdvanceDocumentContext {
   sourceModule: 'quotations' | 'sales_orders';
@@ -126,16 +128,21 @@ export class AdvanceCfdiService {
       dto.iva_percentage ??
       inferIvaPercentage(document.ivaTotal, defaultBase);
 
+    // Público en general: el SAT pide régimen 616 y uso S01.
+    const generic = isGenericRfc(document.receptor.rfc);
     const built = buildAdvanceConceptCfdi({
       series: dto.series ?? document.series,
       folio: dto.folio ?? document.folio,
       baseAmount: base,
       ivaPercentage: iva,
-      usoCfdi: dto.uso_cfdi ?? 'G01',
+      usoCfdi: generic ? PUBLIC_USO_CFDI : dto.uso_cfdi ?? 'G01',
       formaPago: dto.forma_pago ?? '03',
       metodoPago: dto.metodo_pago ?? 'PUE',
       emisor: document.emisor,
-      receptor: { ...document.receptor, regimen: dto.regimen_fiscal_receptor },
+      receptor: {
+        ...document.receptor,
+        regimen: generic ? PUBLIC_REGIMEN : dto.regimen_fiscal_receptor,
+      },
       tipoComprobante: 'I',
       descripcion: ADVANCE_DESCRIPTION,
     });
@@ -197,10 +204,15 @@ export class AdvanceCfdiService {
           this.electronicInvoiceService.isCfdiVigente(row),
       ) ?? null;
 
-    const receptor: AdvanceParty = {
+    // La mercancía y la nota de crédito van al mismo receptor que el anticipo (CFDI relacionado).
+    const receptor = this.receptorOfAdvance(advance) ?? {
       ...document.receptor,
       regimen: dto.regimen_fiscal_receptor,
     };
+    const generic = isGenericRfc(receptor.rfc);
+    if (generic) {
+      receptor.regimen = PUBLIC_REGIMEN;
+    }
     const formaPago = dto.forma_pago ?? '03';
     const metodoPago = dto.metodo_pago ?? 'PUE';
 
@@ -213,7 +225,7 @@ export class AdvanceCfdiService {
           lines: document.lines,
           globalDiscount: document.globalDiscount,
           advanceBase: Number(advance.subtotal),
-          usoCfdi: dto.uso_cfdi ?? 'G01',
+          usoCfdi: generic ? PUBLIC_USO_CFDI : dto.uso_cfdi ?? 'G01',
           formaPago,
           metodoPago,
           emisor: document.emisor,
@@ -230,8 +242,8 @@ export class AdvanceCfdiService {
         source_module: 'sales_orders',
         source_id: document.sourceId,
         xml: built.xml,
-        rfc_receptor: document.receptor.rfc,
-        receptor_nombre: document.receptor.nombre,
+        rfc_receptor: receptor.rfc,
+        receptor_nombre: receptor.nombre,
         subtotal: built.subtotal,
         total: built.total,
         series: dto.series ?? document.series ?? undefined,
@@ -250,7 +262,7 @@ export class AdvanceCfdiService {
         folio: `${document.folio}-ANT`,
         baseAmount: Number(advance.subtotal),
         ivaPercentage: this.rateFromInvoice(advance),
-        usoCfdi: dto.uso_cfdi_aplicacion ?? 'G02',
+        usoCfdi: generic ? PUBLIC_USO_CFDI : dto.uso_cfdi_aplicacion ?? 'G02',
         formaPago,
         metodoPago,
         emisor: document.emisor,
@@ -265,8 +277,8 @@ export class AdvanceCfdiService {
           source_module: 'sales_orders',
           source_id: document.sourceId,
           xml: built.xml,
-          rfc_receptor: document.receptor.rfc,
-          receptor_nombre: document.receptor.nombre,
+          rfc_receptor: receptor.rfc,
+          receptor_nombre: receptor.nombre,
           subtotal: built.subtotal,
           total: built.total,
           series: dto.series ?? document.series ?? undefined,
@@ -286,6 +298,26 @@ export class AdvanceCfdiService {
     }
 
     return { merchandise, application: application! };
+  }
+
+  /** Receptor tal como quedó timbrado en el anticipo. */
+  private receptorOfAdvance(advance: ElectronicInvoice): AdvanceParty | null {
+    const xml = advance.xml_stamped || advance.xml_unsigned;
+    if (!xml) return null;
+    try {
+      const parsed = parseCfdiXmlForPdf(xml).receptor;
+      if (!parsed.rfc || !parsed.nombre || !parsed.domicilioFiscalReceptor || !parsed.regimenFiscalReceptor) {
+        return null;
+      }
+      return {
+        rfc: parsed.rfc,
+        nombre: parsed.nombre,
+        postalCode: parsed.domicilioFiscalReceptor,
+        regimen: parsed.regimenFiscalReceptor,
+      };
+    } catch {
+      return null;
+    }
   }
 
   async assertAdvanceCancellable(tenantId: string, invoice: ElectronicInvoice): Promise<void> {

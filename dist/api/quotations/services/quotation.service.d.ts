@@ -113,6 +113,7 @@ export declare class QuotationService {
             expected_delivery_date: Date;
             quotation_type: string;
             fiscal_razon_social: string | null;
+            walk_in_name: string | null;
             general_status: string;
             notes: string | null;
             subtotal: number;
@@ -199,6 +200,7 @@ export declare class QuotationService {
             expected_delivery_date: Date;
             quotation_type: string;
             fiscal_razon_social: string | null;
+            walk_in_name: string | null;
             general_status: string;
             notes: string | null;
             subtotal: number;
@@ -376,6 +378,7 @@ export declare class QuotationService {
             expected_delivery_date: Date;
             quotation_type: string;
             fiscal_razon_social: string | null;
+            walk_in_name: string | null;
             general_status: string;
             notes: string | null;
             subtotal: number;
@@ -617,6 +620,7 @@ export declare class QuotationService {
             expected_delivery_date: Date;
             quotation_type: string;
             fiscal_razon_social: string | null;
+            walk_in_name: string | null;
             general_status: string;
             notes: string | null;
             subtotal: number;
@@ -733,6 +737,7 @@ export declare class QuotationService {
     updateLineItem(id: string, lineItemId: string, dto: UpdateQuotationLineItemDto, tenantId: string, userId: string, access?: QuotationSellerAccess): Promise<void>;
     removeLineItem(id: string, lineItemId: string, tenantId: string, userId: string, access?: QuotationSellerAccess): Promise<void>;
     cancel(id: string, tenantId: string, userId: string, access?: QuotationSellerAccess): Promise<Quotation>;
+    cancelAdvance(id: string, tenantId: string, userId: string, motivo?: string, access?: QuotationSellerAccess): Promise<Quotation>;
     convert(id: string, dto: ConvertQuotationDto, tenantId: string, userId: string, access?: QuotationSellerAccess): Promise<{
         quotation: {
             header: {
@@ -864,6 +869,7 @@ export declare class QuotationService {
                 expected_delivery_date: Date;
                 quotation_type: string;
                 fiscal_razon_social: string | null;
+                walk_in_name: string | null;
                 general_status: string;
                 notes: string | null;
                 subtotal: number;

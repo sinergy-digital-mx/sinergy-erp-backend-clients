@@ -180,6 +180,7 @@ export class QuotationService {
         expected_delivery_date: new Date(dto.expected_delivery_date),
         quotation_type: dto.quotation_type || 'MANUAL',
         fiscal_razon_social: dto.fiscal_razon_social ?? null,
+        walk_in_name: dto.walk_in_name?.trim() || null,
         general_status: 'Creada',
         notes: dto.notes ?? null,
         created_by: userId,
@@ -1028,6 +1029,55 @@ export class QuotationService {
   }
 
   /**
+   * Cancela un anticipo completo (cobrado o no): facturas (nota de crédito, mercancía y anticipo),
+   * cobro en el corte, la venta ligada (libera existencia) y la cotización. Sale de la fila de caja.
+   */
+  async cancelAdvance(
+    id: string,
+    tenantId: string,
+    userId: string,
+    motivo = '03',
+    access?: QuotationSellerAccess,
+  ): Promise<Quotation> {
+    const quotation = await this.findOne(id, tenantId, access);
+    if (quotation.general_status === 'Cancelada') {
+      throw new BadRequestException('La cotización ya está cancelada');
+    }
+    const orderId = quotation.converted_to_sales_order_id;
+    if (orderId) {
+      const [collected] = await this.dataSource.query(
+        `SELECT COUNT(*) AS n FROM pos_sale_collections WHERE sales_order_id = ? AND tenant_id = ?`,
+        [orderId, tenantId],
+      );
+      if (Number(collected?.n ?? 0) > 0) {
+        throw new BadRequestException(
+          'La venta ya se cobró en caja. Para regresar el dinero haz una devolución de la venta.',
+        );
+      }
+    }
+    await this.advanceInvoices.cancelAdvanceChain(quotation, tenantId, userId, motivo);
+    if (orderId) {
+      const order = await this.dataSource.getRepository(SalesOrder).findOne({
+        where: { id: orderId, tenant_id: tenantId },
+      });
+      if (order && order.general_status !== 'Cancelada') {
+        await this.salesOrderService.cancel(orderId, tenantId, userId);
+      }
+    }
+    await this.quotationRepo.update(
+      { id, tenant_id: tenantId },
+      {
+        general_status: 'Cancelada',
+        pos_stage: null,
+        pos_caja_opened_at: null,
+        pos_caja_opened_by: null,
+        updated_by: userId,
+      },
+    );
+    return this.findOne(id, tenantId, access);
+  }
+
+  /**
    * Convierte la cotización a OV reusando unit_price, impuestos y descuentos persistidos.
    * No consulta listas de precios ni revalida descuentos vigentes del catálogo.
    * POS auto-surtirá inventario; MANUAL queda Creada.
@@ -1798,6 +1848,12 @@ export class QuotationService {
     }
     if (advanceCase === 'products' && realLines.length === 0) {
       throw new BadRequestException('Agrega los productos antes de pedir el anticipo');
+    }
+    if (dto.walk_in_name !== undefined) {
+      await this.quotationRepo.update(
+        { id, tenant_id: tenantId },
+        { walk_in_name: dto.walk_in_name?.trim() || null },
+      );
     }
 
     if (advanceCase === 'products') {

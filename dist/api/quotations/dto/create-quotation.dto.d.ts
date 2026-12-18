@@ -20,6 +20,7 @@ export declare class CreateQuotationDto {
     seller_user_id?: string;
     assigned_seller_user_id?: string;
     fiscal_razon_social?: string;
+    walk_in_name?: string;
     notes?: string;
     global_discount_id?: string;
     advance_amount?: number;

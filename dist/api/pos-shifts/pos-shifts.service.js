@@ -1800,6 +1800,25 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
         }
         return { released: true };
     }
+    async cancelPendingSale(tenantId, userId, salesOrderId) {
+        const order = await this.salesOrderRepo.findOne({
+            where: { id: salesOrderId, tenant_id: tenantId },
+        });
+        if (!order) {
+            throw new common_1.NotFoundException('Orden de venta no encontrada');
+        }
+        if (order.advance_invoice_id && order.converted_from_quotation_id) {
+            const quotation = await this.quotationRepo.findOne({
+                where: { id: order.converted_from_quotation_id, tenant_id: tenantId },
+            });
+            if (quotation && quotation.general_status !== 'Cancelada') {
+                await this.quotationService.cancelAdvance(quotation.id, tenantId, userId, '03');
+                return { cancelled: true, folio: order.folio, advance: true };
+            }
+        }
+        await this.salesOrderService.cancel(salesOrderId, tenantId, userId);
+        return { cancelled: true, folio: order.folio, advance: false };
+    }
     async updateSaleCustomer(tenantId, terminalUserId, salesOrderId, dto) {
         const terminalUser = await this.requirePosTerminal(tenantId, terminalUserId);
         const order = await this.salesOrderRepo.findOne({

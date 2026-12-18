@@ -146,6 +146,7 @@ export declare class QuotationController {
             expected_delivery_date: Date;
             quotation_type: string;
             fiscal_razon_social: string | null;
+            walk_in_name: string | null;
             general_status: string;
             notes: string | null;
             subtotal: number;
@@ -388,6 +389,7 @@ export declare class QuotationController {
                 expected_delivery_date: Date;
                 quotation_type: string;
                 fiscal_razon_social: string | null;
+                walk_in_name: string | null;
                 general_status: string;
                 notes: string | null;
                 subtotal: number;
@@ -609,6 +611,7 @@ export declare class QuotationController {
                 expected_delivery_date: Date;
                 quotation_type: string;
                 fiscal_razon_social: string | null;
+                walk_in_name: string | null;
                 general_status: string;
                 notes: string | null;
                 subtotal: number;
@@ -830,6 +833,7 @@ export declare class QuotationController {
                 expected_delivery_date: Date;
                 quotation_type: string;
                 fiscal_razon_social: string | null;
+                walk_in_name: string | null;
                 general_status: string;
                 notes: string | null;
                 subtotal: number;
@@ -973,6 +977,7 @@ export declare class QuotationController {
             expected_delivery_date: Date;
             quotation_type: string;
             fiscal_razon_social: string | null;
+            walk_in_name: string | null;
             general_status: string;
             notes: string | null;
             subtotal: number;
@@ -1150,6 +1155,7 @@ export declare class QuotationController {
                 expected_delivery_date: Date;
                 quotation_type: string;
                 fiscal_razon_social: string | null;
+                walk_in_name: string | null;
                 general_status: string;
                 notes: string | null;
                 subtotal: number;
@@ -1382,6 +1388,7 @@ export declare class QuotationController {
                 expected_delivery_date: Date;
                 quotation_type: string;
                 fiscal_razon_social: string | null;
+                walk_in_name: string | null;
                 general_status: string;
                 notes: string | null;
                 subtotal: number;
@@ -1539,6 +1546,9 @@ export declare class QuotationController {
             display_name: string | null;
         } | null;
     }>;
+    cancelWholeAdvance(id: string, body: {
+        motivo?: string;
+    }, req: any): Promise<import("../../../entities/quotations").Quotation>;
     cancel(id: string, req: any): Promise<import("../../../entities/quotations").Quotation>;
     remove(id: string, req: any): Promise<import("../../../entities/quotations").Quotation>;
     private sellerAccess;

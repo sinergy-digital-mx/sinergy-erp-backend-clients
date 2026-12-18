@@ -30,10 +30,9 @@ const pos_sale_payment_method_enum_1 = require("../../../entities/pos/pos-sale-p
 const fiscal_invoice_readiness_util_1 = require("../../customers/utils/fiscal-invoice-readiness.util");
 const advance_cfdi_util_2 = require("../../electronic-invoicing/utils/advance-cfdi.util");
 const pos_sale_collection_mapper_1 = require("../../pos-shifts/mappers/pos-sale-collection.mapper");
+const advance_receptor_util_1 = require("../../electronic-invoicing/utils/advance-receptor.util");
 const cfdi_regimen_person_util_1 = require("../../electronic-invoicing/utils/cfdi-regimen-person.util");
 const tenant_submodule_util_1 = require("../../rbac/utils/tenant-submodule.util");
-const PUBLIC_RFC = 'XAXX010101000';
-const PUBLIC_NAME = 'PUBLICO EN GENERAL';
 let QuotationAdvanceInvoiceService = class QuotationAdvanceInvoiceService {
     quotationRepo;
     salesOrderRepo;
@@ -258,8 +257,38 @@ let QuotationAdvanceInvoiceService = class QuotationAdvanceInvoiceService {
         await this.advanceCfdi.assertAdvanceCancellable(tenantId, invoice);
         await this.advancePayments.assertVoidable(tenantId, invoiceId);
         const cancelled = await this.electronicInvoiceService.cancel(invoiceId, tenantId, userId, dto);
+        this.assertCancelled(cancelled, 'la factura del anticipo');
         await this.advancePayments.voidByInvoice(tenantId, userId, invoiceId);
+        await this.quotationRepo.update({ id, tenant_id: tenantId }, { pos_stage: sales_order_pos_stage_enum_1.SalesOrderPosStage.Ventas, pos_caja_opened_at: null, pos_caja_opened_by: null });
         return cancelled;
+    }
+    async cancelAdvanceChain(quotation, tenantId, userId, motivo) {
+        const advance = await this.advanceCfdi.findVigenteAdvance(tenantId, 'quotations', quotation.id);
+        if (!advance)
+            return;
+        await this.advancePayments.assertVoidable(tenantId, advance.id);
+        const orderId = quotation.converted_to_sales_order_id;
+        if (orderId) {
+            const vigentes = await this.electronicInvoiceService.findVigenteBySource(tenantId, 'sales_orders', orderId);
+            const chain = vigentes.filter((row) => row.related_advance_invoice_id === advance.id);
+            const ordered = [
+                ...chain.filter((row) => row.invoice_role === 'advance_application'),
+                ...chain.filter((row) => row.invoice_role !== 'advance_application'),
+            ];
+            for (const invoice of ordered) {
+                const result = await this.electronicInvoiceService.cancel(invoice.id, tenantId, userId, { motivo });
+                this.assertCancelled(result, invoice.invoice_role === 'advance_application' ? 'la nota de crédito' : 'la factura de la mercancía');
+            }
+        }
+        await this.cancel(quotation.id, advance.id, tenantId, userId, { motivo });
+    }
+    assertCancelled(invoice, label) {
+        if (!this.electronicInvoiceService.isCfdiVigente(invoice))
+            return;
+        if (invoice.stamp_status === 'cancel_pending') {
+            throw new common_1.BadRequestException(`El SAT dejó ${label} en espera de que el cliente acepte la cancelación. Vuelve a intentar cuando la acepte.`);
+        }
+        throw new common_1.BadRequestException(`No se pudo cancelar ${label}: ${invoice.stamp_error_message || 'Finkok no la canceló'}`);
     }
     async requireCloseableAdvance(quotation) {
         if (quotation.general_status !== 'Creada') {
@@ -321,15 +350,10 @@ let QuotationAdvanceInvoiceService = class QuotationAdvanceInvoiceService {
             throw new common_1.BadRequestException('La sucursal no tiene código postal de expedición');
         }
         const customer = quotation.customer;
-        const generic = !customer?.fiscal_rfc || (0, pos_sale_collection_mapper_1.isWalkInCustomer)(customer) && !customer.fiscal_rfc;
-        const rfc = generic ? PUBLIC_RFC : customer.fiscal_rfc;
-        if (!rfc) {
-            throw new common_1.BadRequestException('El cliente debe tener RFC');
-        }
-        const domicilio = generic ? lugar : (0, advance_cfdi_util_1.fiveDigitPostalCode)(customer.fiscal_postal_code);
-        if (!domicilio) {
-            throw new common_1.BadRequestException('El cliente debe tener código postal fiscal de 5 dígitos');
-        }
+        const receptor = (0, advance_receptor_util_1.resolveAdvanceReceptor)(customer, lugar, {
+            walkIn: !!customer && (0, pos_sale_collection_mapper_1.isWalkInCustomer)(customer),
+            walkInName: quotation.walk_in_name,
+        });
         return {
             emisor: {
                 rfc: fiscal.rfc,
@@ -338,12 +362,10 @@ let QuotationAdvanceInvoiceService = class QuotationAdvanceInvoiceService {
                 postalCode: lugar,
             },
             receptor: {
-                rfc,
-                nombre: generic
-                    ? PUBLIC_NAME
-                    : customer.fiscal_razon_social || customer.name || PUBLIC_NAME,
-                regimen: (0, cfdi_regimen_person_util_1.inferReceptorRegimen)(rfc, customer?.fiscal_person_type),
-                postalCode: domicilio,
+                rfc: receptor.rfc,
+                nombre: receptor.nombre,
+                regimen: receptor.regimen,
+                postalCode: receptor.postalCode,
             },
         };
     }

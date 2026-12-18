@@ -1251,6 +1251,7 @@ export declare class PosShiftsController {
             expected_delivery_date: Date;
             quotation_type: string;
             fiscal_razon_social: string | null;
+            walk_in_name: string | null;
             general_status: string;
             notes: string | null;
             subtotal: number;
@@ -1650,6 +1651,11 @@ export declare class PosShiftsController {
         change_cash_usd: number;
         usd_exchange_rate: number | null;
         invoice_id: string;
+    }>;
+    cancelPendingSale(salesOrderId: string, req: any): Promise<{
+        cancelled: boolean;
+        folio: string;
+        advance: boolean;
     }>;
     returnSaleToVentas(salesOrderId: string, req: any): Promise<{
         message: string;

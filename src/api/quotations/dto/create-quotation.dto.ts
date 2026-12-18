@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsArray,
   IsDateString,
@@ -134,6 +134,12 @@ export class CreateQuotationDto {
   @IsOptional()
   @IsString()
   fiscal_razon_social?: string;
+
+  @ApiPropertyOptional({ description: 'Nombre de la persona para un anticipo a público en general' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  walk_in_name?: string;
 
   @IsOptional()
   @IsString()

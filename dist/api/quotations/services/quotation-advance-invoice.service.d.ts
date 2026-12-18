@@ -1,6 +1,7 @@
 import { Repository } from 'typeorm';
 import { Quotation } from '../../../entities/quotations/quotation.entity';
 import { SalesOrder } from '../../../entities/sales-orders/sales-order.entity';
+import { ElectronicInvoice } from '../../../entities/electronic-invoicing/electronic-invoice.entity';
 import { CancelElectronicInvoiceDto } from '../../electronic-invoicing/dto/cancel-electronic-invoice.dto';
 import { StampAdvanceInvoiceDto } from '../../electronic-invoicing/dto/stamp-advance-invoice.dto';
 import { AdvanceCfdiService } from '../../electronic-invoicing/services/advance-cfdi.service';
@@ -44,7 +45,7 @@ export declare class QuotationAdvanceInvoiceService {
             shift_date: string;
         } | null;
     }>;
-    list(id: string, tenantId: string): Promise<import("../../../entities/electronic-invoicing").ElectronicInvoice[]>;
+    list(id: string, tenantId: string): Promise<ElectronicInvoice[]>;
     collectFromPos(id: string, tenantId: string, userId: string, dto: CollectPosSaleDto): Promise<{
         folio: string;
         customer_name: string | null;
@@ -62,14 +63,16 @@ export declare class QuotationAdvanceInvoiceService {
         cardPayments?: PosCardPayment[];
         transferPayments?: PosTransferPayment[];
         payer?: PayerContact;
-    }): Promise<import("../../../entities/electronic-invoicing").ElectronicInvoice>;
+    }): Promise<ElectronicInvoice>;
     getPdf(id: string, invoiceId: string, tenantId: string, regenerate?: boolean, preview?: boolean): Promise<import("../../electronic-invoicing/services/electronic-invoice-pdf.service").ElectronicInvoicePdfUploadResult>;
     getXml(id: string, invoiceId: string, tenantId: string): Promise<{
         xml: string;
         fileName: string;
     }>;
-    cancel(id: string, invoiceId: string, tenantId: string, userId: string, dto: CancelElectronicInvoiceDto): Promise<import("../../../entities/electronic-invoicing").ElectronicInvoice>;
-    requireCloseableAdvance(quotation: Quotation): Promise<import("../../../entities/electronic-invoicing").ElectronicInvoice>;
+    cancel(id: string, invoiceId: string, tenantId: string, userId: string, dto: CancelElectronicInvoiceDto): Promise<ElectronicInvoice>;
+    cancelAdvanceChain(quotation: Quotation, tenantId: string, userId: string, motivo: string): Promise<void>;
+    private assertCancelled;
+    requireCloseableAdvance(quotation: Quotation): Promise<ElectronicInvoice>;
     assertQuotationCancellable(quotation: Quotation): Promise<void>;
     attachToSalesOrder(tenantId: string, userId: string, quotationId: string, salesOrderId: string, options?: {
         applyPayment?: boolean;

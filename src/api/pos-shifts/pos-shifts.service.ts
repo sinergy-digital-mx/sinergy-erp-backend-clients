@@ -2277,6 +2277,30 @@ export class PosShiftsService {
     return { released: true };
   }
 
+  /**
+   * Cancela un ticket que está esperando en caja. Si es la venta de un anticipo (con su factura),
+   * cancela todo el anticipo: nota de crédito, mercancía, anticipo, cobro y cotización.
+   */
+  async cancelPendingSale(tenantId: string, userId: string, salesOrderId: string) {
+    const order = await this.salesOrderRepo.findOne({
+      where: { id: salesOrderId, tenant_id: tenantId },
+    });
+    if (!order) {
+      throw new NotFoundException('Orden de venta no encontrada');
+    }
+    if (order.advance_invoice_id && order.converted_from_quotation_id) {
+      const quotation = await this.quotationRepo.findOne({
+        where: { id: order.converted_from_quotation_id, tenant_id: tenantId },
+      });
+      if (quotation && quotation.general_status !== 'Cancelada') {
+        await this.quotationService.cancelAdvance(quotation.id, tenantId, userId, '03');
+        return { cancelled: true, folio: order.folio, advance: true };
+      }
+    }
+    await this.salesOrderService.cancel(salesOrderId, tenantId, userId);
+    return { cancelled: true, folio: order.folio, advance: false };
+  }
+
   async updateSaleCustomer(
     tenantId: string,
     terminalUserId: string,

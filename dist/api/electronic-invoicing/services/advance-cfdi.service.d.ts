@@ -52,6 +52,7 @@ export declare class AdvanceCfdiService {
         merchandise: ElectronicInvoice;
         application: ElectronicInvoice;
     }>;
+    private receptorOfAdvance;
     assertAdvanceCancellable(tenantId: string, invoice: ElectronicInvoice): Promise<void>;
     private rateFromInvoice;
 }

@@ -16,6 +16,7 @@ const class_validator_1 = require("class-validator");
 class StartAdvanceQuotationDto {
     advance_amount;
     advance_case;
+    walk_in_name;
     advance_iva_percentage;
     advance_uso_cfdi;
     advance_metodo_pago;
@@ -34,6 +35,13 @@ __decorate([
     (0, class_validator_1.IsIn)(['unknown', 'products']),
     __metadata("design:type", String)
 ], StartAdvanceQuotationDto.prototype, "advance_case", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Nombre de la persona para un anticipo a público en general' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(150),
+    __metadata("design:type", String)
+], StartAdvanceQuotationDto.prototype, "walk_in_name", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ description: 'IVA cuando el caso es unknown: 0, 8 o 16.' }),
     (0, class_validator_1.IsOptional)(),

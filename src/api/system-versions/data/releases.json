@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.352:0.0.352-1796972407878",
-    "version": "0.0.352",
-    "buildId": "0.0.352-1796972407878",
-    "channel": "frontend",
-    "title": "Versión 0.0.352",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Planificador: la vista del día a pantalla completa ahora usa el estilo del sistema, compacta, con folio, estado, F de facturada y abre la orden al tocarla",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-12-11T07:00:07.878Z"
-  },
-  {
-    "releaseKey": "backend:0.0.318:0.0.318-backend-1796972449337",
-    "version": "0.0.318",
-    "buildId": "0.0.318-backend-1796972449337",
-    "channel": "backend",
-    "title": "Versión 0.0.318",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-11T07:00:49.337Z"
-  },
-  {
     "releaseKey": "frontend:0.0.353:0.0.353-1796972620170",
     "version": "0.0.353",
     "buildId": "0.0.353-1796972620170",
@@ -3226,5 +3196,43 @@
       }
     ],
     "releasedAt": "2026-12-18T21:10:55.064Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.454:0.0.454-1797629500611",
+    "version": "0.0.454",
+    "buildId": "0.0.454-1797629500611",
+    "channel": "frontend",
+    "title": "Versión 0.0.454",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Anticipos a público en general con el nombre de la persona; botón Cancelar en caja y en Folios → Anticipos que cancela facturas, cobro, venta y cotización",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-18T21:31:40.611Z"
+  },
+  {
+    "releaseKey": "backend:0.0.418:0.0.418-backend-1797629542205",
+    "version": "0.0.418",
+    "buildId": "0.0.418-backend-1797629542205",
+    "channel": "backend",
+    "title": "Versión 0.0.418",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en facturación electrónica"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en cotizaciones"
+      }
+    ],
+    "releasedAt": "2026-12-18T21:32:22.205Z"
   }
 ]

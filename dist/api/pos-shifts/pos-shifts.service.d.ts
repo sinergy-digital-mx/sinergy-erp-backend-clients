@@ -1780,6 +1780,11 @@ export declare class PosShiftsService {
     releaseQuotationCajaPresence(tenantId: string, terminalUserId: string, quotationId: string): Promise<{
         released: boolean;
     }>;
+    cancelPendingSale(tenantId: string, userId: string, salesOrderId: string): Promise<{
+        cancelled: boolean;
+        folio: string;
+        advance: boolean;
+    }>;
     updateSaleCustomer(tenantId: string, terminalUserId: string, salesOrderId: string, dto: UpdatePosCustomerDto): Promise<{
         message: string;
         customer_id: number;
@@ -1862,6 +1867,7 @@ export declare class PosShiftsService {
             expected_delivery_date: Date;
             quotation_type: string;
             fiscal_razon_social: string | null;
+            walk_in_name: string | null;
             general_status: string;
             notes: string | null;
             subtotal: number;

@@ -83,6 +83,10 @@ export class Quotation {
   @Column({ type: 'varchar', length: 255, nullable: true })
   fiscal_razon_social: string | null;
 
+  /** Nombre de la persona cuando el anticipo se timbra a público en general. */
+  @Column({ type: 'varchar', length: 150, nullable: true })
+  walk_in_name: string | null;
+
   @Column({
     type: 'enum',
     enum: ['Creada', 'Convertida', 'Cancelada'],

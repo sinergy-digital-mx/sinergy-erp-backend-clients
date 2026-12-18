@@ -6974,6 +6974,16 @@
       "version": "0.0.417",
       "shippedAt": "2026-12-18T13:11:16-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261218-133019",
+      "at": "2026-12-18T13:30:19-08:00",
+      "scope": "both",
+      "message": "Anticipos a público en general con el nombre de la persona; botón Cancelar en caja y en Folios → Anticipos que cancela facturas, cobro, venta y cotización",
+      "status": "shipped",
+      "version": "0.0.418",
+      "shippedAt": "2026-12-18T13:32:47-08:00",
+      "module": "pos"
     }
   ]
 }

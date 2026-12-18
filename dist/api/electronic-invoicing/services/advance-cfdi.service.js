@@ -19,6 +19,8 @@ const typeorm_2 = require("typeorm");
 const electronic_invoice_entity_1 = require("../../../entities/electronic-invoicing/electronic-invoice.entity");
 const electronic_invoice_service_1 = require("./electronic-invoice.service");
 const advance_cfdi_util_1 = require("../utils/advance-cfdi.util");
+const cfdi_xml_parser_1 = require("../utils/cfdi-xml.parser");
+const advance_receptor_util_1 = require("../utils/advance-receptor.util");
 let AdvanceCfdiService = class AdvanceCfdiService {
     invoiceRepo;
     electronicInvoiceService;
@@ -65,16 +67,20 @@ let AdvanceCfdiService = class AdvanceCfdiService {
         const base = dto.base_amount ?? defaultBase;
         const iva = dto.iva_percentage ??
             (0, advance_cfdi_util_1.inferIvaPercentage)(document.ivaTotal, defaultBase);
+        const generic = (0, advance_receptor_util_1.isGenericRfc)(document.receptor.rfc);
         const built = (0, advance_cfdi_util_1.buildAdvanceConceptCfdi)({
             series: dto.series ?? document.series,
             folio: dto.folio ?? document.folio,
             baseAmount: base,
             ivaPercentage: iva,
-            usoCfdi: dto.uso_cfdi ?? 'G01',
+            usoCfdi: generic ? advance_receptor_util_1.PUBLIC_USO_CFDI : dto.uso_cfdi ?? 'G01',
             formaPago: dto.forma_pago ?? '03',
             metodoPago: dto.metodo_pago ?? 'PUE',
             emisor: document.emisor,
-            receptor: { ...document.receptor, regimen: dto.regimen_fiscal_receptor },
+            receptor: {
+                ...document.receptor,
+                regimen: generic ? advance_receptor_util_1.PUBLIC_REGIMEN : dto.regimen_fiscal_receptor,
+            },
             tipoComprobante: 'I',
             descripcion: advance_cfdi_util_1.ADVANCE_DESCRIPTION,
         });
@@ -110,10 +116,14 @@ let AdvanceCfdiService = class AdvanceCfdiService {
             this.electronicInvoiceService.isCfdiVigente(row)) ?? null;
         let application = related.find((row) => row.invoice_role === 'advance_application' &&
             this.electronicInvoiceService.isCfdiVigente(row)) ?? null;
-        const receptor = {
+        const receptor = this.receptorOfAdvance(advance) ?? {
             ...document.receptor,
             regimen: dto.regimen_fiscal_receptor,
         };
+        const generic = (0, advance_receptor_util_1.isGenericRfc)(receptor.rfc);
+        if (generic) {
+            receptor.regimen = advance_receptor_util_1.PUBLIC_REGIMEN;
+        }
         const formaPago = dto.forma_pago ?? '03';
         const metodoPago = dto.metodo_pago ?? 'PUE';
         if (!merchandise) {
@@ -125,7 +135,7 @@ let AdvanceCfdiService = class AdvanceCfdiService {
                     lines: document.lines,
                     globalDiscount: document.globalDiscount,
                     advanceBase: Number(advance.subtotal),
-                    usoCfdi: dto.uso_cfdi ?? 'G01',
+                    usoCfdi: generic ? advance_receptor_util_1.PUBLIC_USO_CFDI : dto.uso_cfdi ?? 'G01',
                     formaPago,
                     metodoPago,
                     emisor: document.emisor,
@@ -142,8 +152,8 @@ let AdvanceCfdiService = class AdvanceCfdiService {
                 source_module: 'sales_orders',
                 source_id: document.sourceId,
                 xml: built.xml,
-                rfc_receptor: document.receptor.rfc,
-                receptor_nombre: document.receptor.nombre,
+                rfc_receptor: receptor.rfc,
+                receptor_nombre: receptor.nombre,
                 subtotal: built.subtotal,
                 total: built.total,
                 series: dto.series ?? document.series ?? undefined,
@@ -161,7 +171,7 @@ let AdvanceCfdiService = class AdvanceCfdiService {
                 folio: `${document.folio}-ANT`,
                 baseAmount: Number(advance.subtotal),
                 ivaPercentage: this.rateFromInvoice(advance),
-                usoCfdi: dto.uso_cfdi_aplicacion ?? 'G02',
+                usoCfdi: generic ? advance_receptor_util_1.PUBLIC_USO_CFDI : dto.uso_cfdi_aplicacion ?? 'G02',
                 formaPago,
                 metodoPago,
                 emisor: document.emisor,
@@ -176,8 +186,8 @@ let AdvanceCfdiService = class AdvanceCfdiService {
                     source_module: 'sales_orders',
                     source_id: document.sourceId,
                     xml: built.xml,
-                    rfc_receptor: document.receptor.rfc,
-                    receptor_nombre: document.receptor.nombre,
+                    rfc_receptor: receptor.rfc,
+                    receptor_nombre: receptor.nombre,
                     subtotal: built.subtotal,
                     total: built.total,
                     series: dto.series ?? document.series ?? undefined,
@@ -195,6 +205,26 @@ let AdvanceCfdiService = class AdvanceCfdiService {
             }
         }
         return { merchandise, application: application };
+    }
+    receptorOfAdvance(advance) {
+        const xml = advance.xml_stamped || advance.xml_unsigned;
+        if (!xml)
+            return null;
+        try {
+            const parsed = (0, cfdi_xml_parser_1.parseCfdiXmlForPdf)(xml).receptor;
+            if (!parsed.rfc || !parsed.nombre || !parsed.domicilioFiscalReceptor || !parsed.regimenFiscalReceptor) {
+                return null;
+            }
+            return {
+                rfc: parsed.rfc,
+                nombre: parsed.nombre,
+                postalCode: parsed.domicilioFiscalReceptor,
+                regimen: parsed.regimenFiscalReceptor,
+            };
+        }
+        catch {
+            return null;
+        }
     }
     async assertAdvanceCancellable(tenantId, invoice) {
         if (invoice.invoice_role !== 'advance') {

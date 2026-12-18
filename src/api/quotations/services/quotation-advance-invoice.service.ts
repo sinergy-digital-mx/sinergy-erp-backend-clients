@@ -10,6 +10,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Quotation } from '../../../entities/quotations/quotation.entity';
 import { SalesOrder } from '../../../entities/sales-orders/sales-order.entity';
+import { ElectronicInvoice } from '../../../entities/electronic-invoicing/electronic-invoice.entity';
 import { CancelElectronicInvoiceDto } from '../../electronic-invoicing/dto/cancel-electronic-invoice.dto';
 import { StampAdvanceInvoiceDto } from '../../electronic-invoicing/dto/stamp-advance-invoice.dto';
 import { AdvanceCfdiService } from '../../electronic-invoicing/services/advance-cfdi.service';
@@ -38,11 +39,10 @@ import {
   taxableBaseOfDocument,
 } from '../../electronic-invoicing/utils/advance-cfdi.util';
 import { isWalkInCustomer } from '../../pos-shifts/mappers/pos-sale-collection.mapper';
+import { resolveAdvanceReceptor } from '../../electronic-invoicing/utils/advance-receptor.util';
 import { inferReceptorRegimen } from '../../electronic-invoicing/utils/cfdi-regimen-person.util';
 import { isAdvanceInvoicingEnabled } from '../../rbac/utils/tenant-submodule.util';
 
-const PUBLIC_RFC = 'XAXX010101000';
-const PUBLIC_NAME = 'PUBLICO EN GENERAL';
 
 @Injectable()
 export class QuotationAdvanceInvoiceService {
@@ -423,8 +423,59 @@ export class QuotationAdvanceInvoiceService {
       userId,
       dto,
     );
+    // El cobro se anula solo si el SAT ya canceló la factura.
+    this.assertCancelled(cancelled, 'la factura del anticipo');
     await this.advancePayments.voidByInvoice(tenantId, userId, invoiceId);
+    // Sin anticipo vigente ya no debe quedarse en la fila de caja.
+    await this.quotationRepo.update(
+      { id, tenant_id: tenantId },
+      { pos_stage: SalesOrderPosStage.Ventas, pos_caja_opened_at: null, pos_caja_opened_by: null },
+    );
     return cancelled;
+  }
+
+  /**
+   * Cancela todo lo timbrado de un anticipo: nota de crédito y factura de mercancía (si ya se
+   * registró la venta) y después la factura del anticipo, anulando su cobro en el corte.
+   */
+  async cancelAdvanceChain(
+    quotation: Quotation,
+    tenantId: string,
+    userId: string,
+    motivo: string,
+  ): Promise<void> {
+    const advance = await this.advanceCfdi.findVigenteAdvance(tenantId, 'quotations', quotation.id);
+    if (!advance) return;
+    await this.advancePayments.assertVoidable(tenantId, advance.id);
+    const orderId = quotation.converted_to_sales_order_id;
+    if (orderId) {
+      const vigentes = await this.electronicInvoiceService.findVigenteBySource(tenantId, 'sales_orders', orderId);
+      const chain = vigentes.filter((row) => row.related_advance_invoice_id === advance.id);
+      const ordered = [
+        ...chain.filter((row) => row.invoice_role === 'advance_application'),
+        ...chain.filter((row) => row.invoice_role !== 'advance_application'),
+      ];
+      for (const invoice of ordered) {
+        const result = await this.electronicInvoiceService.cancel(invoice.id, tenantId, userId, { motivo });
+        this.assertCancelled(
+          result,
+          invoice.invoice_role === 'advance_application' ? 'la nota de crédito' : 'la factura de la mercancía',
+        );
+      }
+    }
+    await this.cancel(quotation.id, advance.id, tenantId, userId, { motivo });
+  }
+
+  private assertCancelled(invoice: ElectronicInvoice, label: string): void {
+    if (!this.electronicInvoiceService.isCfdiVigente(invoice)) return;
+    if (invoice.stamp_status === 'cancel_pending') {
+      throw new BadRequestException(
+        `El SAT dejó ${label} en espera de que el cliente acepte la cancelación. Vuelve a intentar cuando la acepte.`,
+      );
+    }
+    throw new BadRequestException(
+      `No se pudo cancelar ${label}: ${invoice.stamp_error_message || 'Finkok no la canceló'}`,
+    );
   }
 
   async requireCloseableAdvance(quotation: Quotation) {
@@ -531,18 +582,10 @@ export class QuotationAdvanceInvoiceService {
       );
     }
     const customer = quotation.customer;
-    const generic =
-      !customer?.fiscal_rfc || isWalkInCustomer(customer) && !customer.fiscal_rfc;
-    const rfc = generic ? PUBLIC_RFC : customer.fiscal_rfc;
-    if (!rfc) {
-      throw new BadRequestException('El cliente debe tener RFC');
-    }
-    const domicilio = generic ? lugar : fiveDigitPostalCode(customer.fiscal_postal_code);
-    if (!domicilio) {
-      throw new BadRequestException(
-        'El cliente debe tener código postal fiscal de 5 dígitos',
-      );
-    }
+    const receptor = resolveAdvanceReceptor(customer, lugar, {
+      walkIn: !!customer && isWalkInCustomer(customer),
+      walkInName: quotation.walk_in_name,
+    });
     return {
       emisor: {
         rfc: fiscal.rfc,
@@ -551,12 +594,10 @@ export class QuotationAdvanceInvoiceService {
         postalCode: lugar,
       },
       receptor: {
-        rfc,
-        nombre: generic
-          ? PUBLIC_NAME
-          : customer.fiscal_razon_social || customer.name || PUBLIC_NAME,
-        regimen: inferReceptorRegimen(rfc, customer?.fiscal_person_type),
-        postalCode: domicilio,
+        rfc: receptor.rfc,
+        nombre: receptor.nombre,
+        regimen: receptor.regimen,
+        postalCode: receptor.postalCode,
       },
     };
   }

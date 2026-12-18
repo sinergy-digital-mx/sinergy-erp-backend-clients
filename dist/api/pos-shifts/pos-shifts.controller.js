@@ -129,6 +129,9 @@ let PosShiftsController = class PosShiftsController {
     async collectQuotationAdvance(quotationId, dto, req) {
         return this.quotationAdvances.collectFromPos(quotationId, req.user.tenant_id, req.user.id, dto);
     }
+    async cancelPendingSale(salesOrderId, req) {
+        return this.posShiftsService.cancelPendingSale(req.user.tenant_id, req.user.id, salesOrderId);
+    }
     async returnSaleToVentas(salesOrderId, req) {
         return this.posShiftsService.returnSaleToVentas(req.user.tenant_id, req.user.id, salesOrderId);
     }
@@ -459,6 +462,19 @@ __decorate([
     __metadata("design:paramtypes", [String, collect_pos_sale_dto_1.CollectPosSaleDto, Object]),
     __metadata("design:returntype", Promise)
 ], PosShiftsController.prototype, "collectQuotationAdvance", null);
+__decorate([
+    (0, common_1.Post)('sales/:salesOrderId/cancel'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'pos', action: 'Update' }, { entityType: 'pos', action: 'CreateSale' }, { entityType: 'pos', action: 'ReturnToSales' }, { entityType: 'PosShift', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Cancelar ticket en caja',
+        description: 'Cancela la venta (regresa existencia). Si viene de un anticipo, cancela también sus facturas, el cobro y la cotización.',
+    }),
+    __param(0, (0, common_1.Param)('salesOrderId')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "cancelPendingSale", null);
 __decorate([
     (0, common_1.Post)('sales/:salesOrderId/return-to-sales'),
     (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'pos', action: 'Read' }, { entityType: 'pos', action: 'Create' }, { entityType: 'pos', action: 'Update' }, { entityType: 'pos', action: 'CreateSale' }, { entityType: 'pos', action: 'ReturnToSales' }, { entityType: 'PosShift', action: 'Read' }, { entityType: 'PosShift', action: 'Update' }),
