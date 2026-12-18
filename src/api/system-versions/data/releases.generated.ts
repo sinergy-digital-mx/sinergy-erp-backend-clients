@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.360:0.0.360-1797020758246",
-    "version": "0.0.360",
-    "buildId": "0.0.360-1797020758246",
-    "channel": "frontend",
-    "title": "Versión 0.0.360",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualizador de precios: al editar un precio sale un asistente con varios precios sugeridos, un slider para ajustar el precio y una fórmula (C1, C2, promedio, precio anterior o actual + margen y redondeo).",
-        "module": "products",
-        "moduleLabel": "Productos"
-      }
-    ],
-    "releasedAt": "2026-12-11T20:25:58.246Z"
-  },
-  {
-    "releaseKey": "backend:0.0.326:0.0.326-backend-1797020790217",
-    "version": "0.0.326",
-    "buildId": "0.0.326-backend-1797020790217",
-    "channel": "backend",
-    "title": "Versión 0.0.326",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-11T20:26:30.217Z"
-  },
-  {
     "releaseKey": "frontend:0.0.361:0.0.361-1797031316013",
     "version": "0.0.361",
     "buildId": "0.0.361-1797031316013",
@@ -3257,5 +3227,39 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-18T23:05:18.774Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.462:0.0.462-1797635487794",
+    "version": "0.0.462",
+    "buildId": "0.0.462-1797635487794",
+    "channel": "frontend",
+    "title": "Versión 0.0.462",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Venta con anticipo: caja cobra exactamente lo de la factura (sin centavo de diferencia) y el ticket muestra el anticipo descontado",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-18T23:11:27.794Z"
+  },
+  {
+    "releaseKey": "backend:0.0.426:0.0.426-backend-1797635520042",
+    "version": "0.0.426",
+    "buildId": "0.0.426-backend-1797635520042",
+    "channel": "backend",
+    "title": "Versión 0.0.426",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en cotizaciones"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-18T23:12:00.042Z"
   }
 ];

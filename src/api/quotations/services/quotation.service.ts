@@ -1964,13 +1964,14 @@ export class QuotationService {
       orderId,
       { applyPayment: false },
     );
-    await this.orderInvoicing.applyAdvance(orderId, tenantId, userId, {
+    const applied = await this.orderInvoicing.applyAdvance(orderId, tenantId, userId, {
       uso_cfdi: difference <= 0.01 ? 'S01' : quotation.advance_uso_cfdi || 'G01',
       uso_cfdi_aplicacion: 'G02',
       metodo_pago: 'PUE',
       regimen_fiscal_receptor: regimen,
       environment: dto.environment || quotation.advance_stamp_environment || undefined,
     });
+    await this.alignOrderTotalToCfdi(orderId, tenantId, paid, applied.merchandise);
     await this.advanceInvoices.attachToSalesOrder(
       tenantId,
       userId,
@@ -2075,13 +2076,14 @@ export class QuotationService {
       quotation.customer?.fiscal_regimen,
     );
     try {
-      await this.orderInvoicing.applyAdvance(order.id, tenantId, userId, {
+      const applied = await this.orderInvoicing.applyAdvance(order.id, tenantId, userId, {
         uso_cfdi: difference <= 0.01 ? 'S01' : quotation.advance_uso_cfdi || 'G01',
         uso_cfdi_aplicacion: 'G02',
         metodo_pago: 'PUE',
         regimen_fiscal_receptor: regimen,
         environment: dto.environment,
       });
+      await this.alignOrderTotalToCfdi(order.id, tenantId, paid, applied.merchandise);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'No se pudo timbrar la factura';
       throw new BadRequestException(
@@ -2096,6 +2098,34 @@ export class QuotationService {
       difference,
       sales_order: order,
     };
+  }
+
+  /**
+   * El IVA del CFDI se redondea por documento (anticipo y mercancía por separado), así que
+   * anticipo + factura de la mercancía puede diferir 1-2 centavos del total de la orden.
+   * Se ajusta la orden (total e IVA) a lo facturado para que caja cobre lo mismo que dice la factura.
+   */
+  private async alignOrderTotalToCfdi(
+    orderId: string,
+    tenantId: string,
+    advanceTotal: number,
+    merchandise: { total?: number | string | null } | null,
+  ): Promise<void> {
+    if (!merchandise) return;
+    const repo = this.dataSource.getRepository(SalesOrder);
+    const order = await repo.findOne({ where: { id: orderId, tenant_id: tenantId } });
+    if (!order) return;
+    const fiscalTotal = Number((Number(advanceTotal) + Number(merchandise.total || 0)).toFixed(2));
+    const delta = Number((fiscalTotal - Number(order.total || 0)).toFixed(2));
+    if (delta === 0 || Math.abs(delta) > 0.05) return;
+    await repo.update(
+      { id: orderId, tenant_id: tenantId },
+      {
+        total: fiscalTotal,
+        iva_total: Number((Number(order.iva_total || 0) + delta).toFixed(4)),
+      },
+    );
+    this.logger.log(`[Anticipo] ${order.folio}: total ajustado ${Number(order.total).toFixed(2)} → ${fiscalTotal.toFixed(2)} (redondeo CFDI)`);
   }
 
   private resolveAdvanceCase(dto: CreateQuotationDto): 'unknown' | 'products' | null {

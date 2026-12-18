@@ -103,7 +103,8 @@ let SalesOrderPosReceiptService = SalesOrderPosReceiptService_1 = class SalesOrd
         const publicInvoiceCode = await this.ensurePublicInvoiceCode(order, billingBranch);
         const selfInvoiceUrl = this.buildPortalUrl(publicInvoiceCode, order.customer?.email);
         const ticketOptions = await this.loadTicketOptions(tenantId, order.fiscal_configuration_id ?? order.fiscal_configuration?.id ?? null, billingBranchId);
-        const plainText = this.buildPlainTextReceipt(order, collection, billingBranch, publicInvoiceCode, selfInvoiceUrl, ticketOptions);
+        const advance = await this.loadAppliedAdvance(tenantId, order);
+        const plainText = this.buildPlainTextReceipt(order, collection, billingBranch, publicInvoiceCode, selfInvoiceUrl, ticketOptions, advance);
         const escposBuffer = this.buildEscPosReceipt(plainText, ticketOptions);
         const fileName = `TICKET_RECIBO-${order.folio}.escpos`;
         const s3Key = await this.s3Service.uploadEntityFile(tenantId, 'sales_orders', order.id, 'TICKET_RECIBO', escposBuffer, fileName, 'application/octet-stream');
@@ -406,7 +407,17 @@ let SalesOrderPosReceiptService = SalesOrderPosReceiptService_1 = class SalesOrd
             return { ...pos_ticket_options_util_1.FULL_TICKET_OPTIONS };
         }
     }
-    buildPlainTextReceipt(order, collection, billingBranch, publicInvoiceCode, selfInvoiceUrl, opts = pos_ticket_options_util_1.FULL_TICKET_OPTIONS) {
+    async loadAppliedAdvance(tenantId, order) {
+        if (!order.advance_invoice_id)
+            return null;
+        const rows = await this.salesOrderRepo.manager.query(`SELECT folio, total FROM electronic_invoices
+        WHERE id = ? AND tenant_id = ? AND stamp_status IN ('stamped', 'cancel_pending', 'cancel_error')
+        LIMIT 1`, [order.advance_invoice_id, tenantId]);
+        const row = rows[0];
+        const total = Number(row?.total ?? 0);
+        return row && total > 0 ? { folio: row.folio || '', total } : null;
+    }
+    buildPlainTextReceipt(order, collection, billingBranch, publicInvoiceCode, selfInvoiceUrl, opts = pos_ticket_options_util_1.FULL_TICKET_OPTIONS, advance = null) {
         const lines = [];
         const fiscal = order.fiscal_configuration;
         const businessName = opts.header_text.trim() || order.fiscal_razon_social || fiscal?.razon_social || 'EMPRESA';
@@ -492,7 +503,9 @@ let SalesOrderPosReceiptService = SalesOrderPosReceiptService_1 = class SalesOrd
             }
         }
         const globalDiscountAmount = Number(order.global_discount_amount) || 0;
-        const orderTotal = Number(collection.order_total_mxn) || Number(order.total) || 0;
+        const orderTotal = advance
+            ? Number(order.total) || 0
+            : Number(collection.order_total_mxn) || Number(order.total) || 0;
         const lineCount = order.line_items?.length ?? 0;
         lines.push('');
         if (!opts.show_totals_breakdown) {
@@ -531,6 +544,11 @@ let SalesOrderPosReceiptService = SalesOrderPosReceiptService_1 = class SalesOrd
                 lines.push(`!N!${(0, escpos_util_1.compactMoneyLine)('IVA:', (0, escpos_util_1.formatMoney)(Number(order.iva_total) || 0))}`);
                 lines.push(`!N!${(0, escpos_util_1.compactMoneyLine)('Total:', (0, escpos_util_1.formatMoney)(orderTotal))}`);
             }
+        }
+        if (advance) {
+            const label = advance.folio ? `Anticipo ${advance.folio}:` : 'Anticipo:';
+            lines.push(`!N!${(0, escpos_util_1.compactMoneyLine)(label, `-${money(advance.total)}`)}`);
+            lines.push(`!N!${(0, escpos_util_1.compactMoneyLine)('A pagar:', money(Math.max(0, Number((orderTotal - advance.total).toFixed(2)))))}`);
         }
         if (opts.show_payments) {
             lines.push(`!N!${'-'.repeat(escpos_util_1.ESCPOS_CHARS_PER_LINE)}`);

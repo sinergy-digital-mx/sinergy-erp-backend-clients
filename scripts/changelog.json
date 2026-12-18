@@ -7064,6 +7064,16 @@
       "version": "0.0.425",
       "shippedAt": "2026-12-18T15:05:45-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261218-151118",
+      "at": "2026-12-18T15:11:18-08:00",
+      "scope": "backend",
+      "message": "Venta con anticipo: caja cobra exactamente lo de la factura (sin centavo de diferencia) y el ticket muestra el anticipo descontado",
+      "status": "shipped",
+      "version": "0.0.426",
+      "shippedAt": "2026-12-18T15:12:21-08:00",
+      "module": "pos"
     }
   ]
 }

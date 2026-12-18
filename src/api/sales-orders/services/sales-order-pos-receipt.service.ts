@@ -110,6 +110,7 @@ export class SalesOrderPosReceiptService {
       order.fiscal_configuration_id ?? order.fiscal_configuration?.id ?? null,
       billingBranchId,
     );
+    const advance = await this.loadAppliedAdvance(tenantId, order);
     const plainText = this.buildPlainTextReceipt(
       order,
       collection,
@@ -117,6 +118,7 @@ export class SalesOrderPosReceiptService {
       publicInvoiceCode,
       selfInvoiceUrl,
       ticketOptions,
+      advance,
     );
     const escposBuffer = this.buildEscPosReceipt(plainText, ticketOptions);
     const fileName = `TICKET_RECIBO-${order.folio}.escpos`;
@@ -554,6 +556,23 @@ export class SalesOrderPosReceiptService {
     }
   }
 
+  /** Anticipo timbrado que se descontó de esta venta (folio de la cotización y monto con IVA). */
+  private async loadAppliedAdvance(
+    tenantId: string,
+    order: SalesOrder,
+  ): Promise<{ folio: string; total: number } | null> {
+    if (!order.advance_invoice_id) return null;
+    const rows: Array<{ folio: string | null; total: string | number }> = await this.salesOrderRepo.manager.query(
+      `SELECT folio, total FROM electronic_invoices
+        WHERE id = ? AND tenant_id = ? AND stamp_status IN ('stamped', 'cancel_pending', 'cancel_error')
+        LIMIT 1`,
+      [order.advance_invoice_id, tenantId],
+    );
+    const row = rows[0];
+    const total = Number(row?.total ?? 0);
+    return row && total > 0 ? { folio: row.folio || '', total } : null;
+  }
+
   private buildPlainTextReceipt(
     order: SalesOrder,
     collection: PosSaleCollection,
@@ -561,6 +580,7 @@ export class SalesOrderPosReceiptService {
     publicInvoiceCode: string,
     selfInvoiceUrl: string,
     opts: PosTicketOptions = FULL_TICKET_OPTIONS,
+    advance: { folio: string; total: number } | null = null,
   ): string {
     const lines: string[] = [];
     const fiscal = order.fiscal_configuration;
@@ -662,7 +682,10 @@ export class SalesOrderPosReceiptService {
     }
 
     const globalDiscountAmount = Number(order.global_discount_amount) || 0;
-    const orderTotal = Number(collection.order_total_mxn) || Number(order.total) || 0;
+    // Con anticipo el cobro es solo la diferencia: el ticket muestra el total de la venta, el anticipo y lo que se pagó hoy.
+    const orderTotal = advance
+      ? Number(order.total) || 0
+      : Number(collection.order_total_mxn) || Number(order.total) || 0;
     const lineCount = order.line_items?.length ?? 0;
 
     lines.push('');
@@ -713,6 +736,13 @@ export class SalesOrderPosReceiptService {
         );
         lines.push(`!N!${compactMoneyLine('Total:', formatMoney(orderTotal))}`);
       }
+    }
+    if (advance) {
+      const label = advance.folio ? `Anticipo ${advance.folio}:` : 'Anticipo:';
+      lines.push(`!N!${compactMoneyLine(label, `-${money(advance.total)}`)}`);
+      lines.push(
+        `!N!${compactMoneyLine('A pagar:', money(Math.max(0, Number((orderTotal - advance.total).toFixed(2)))))}`,
+      );
     }
     if (opts.show_payments) {
       lines.push(`!N!${'-'.repeat(ESCPOS_CHARS_PER_LINE)}`);

@@ -1053,6 +1053,7 @@ export declare class QuotationService {
             pos_daily_shift_id: string | null;
         };
     }>;
+    private alignOrderTotalToCfdi;
     private resolveAdvanceCase;
     private buildAdvanceConceptLine;
     private ensureAdvanceUom;

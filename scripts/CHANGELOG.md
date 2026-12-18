@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.426 · 18 dic
+
+- POS Ventas · Venta con anticipo: caja cobra exactamente lo de la factura (sin centavo de diferencia) y el ticket muestra el anticipo descontado
+
 #### Versión 0.0.425 · 18 dic
 
 - POS Ventas · Anticipo sin productos: el concepto ya no se carga como producto al continuar; caja y folios muestran el nombre de la persona

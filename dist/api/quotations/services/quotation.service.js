@@ -1316,13 +1316,14 @@ let QuotationService = class QuotationService {
         const difference = Number(Math.max(saleTotal - paid, 0).toFixed(2));
         const regimen = (0, cfdi_regimen_person_util_1.inferReceptorRegimen)(quotation.customer?.fiscal_rfc, quotation.customer?.fiscal_person_type, quotation.customer?.fiscal_regimen);
         await this.advanceInvoices.attachToSalesOrder(tenantId, userId, quotation.id, orderId, { applyPayment: false });
-        await this.orderInvoicing.applyAdvance(orderId, tenantId, userId, {
+        const applied = await this.orderInvoicing.applyAdvance(orderId, tenantId, userId, {
             uso_cfdi: difference <= 0.01 ? 'S01' : quotation.advance_uso_cfdi || 'G01',
             uso_cfdi_aplicacion: 'G02',
             metodo_pago: 'PUE',
             regimen_fiscal_receptor: regimen,
             environment: dto.environment || quotation.advance_stamp_environment || undefined,
         });
+        await this.alignOrderTotalToCfdi(orderId, tenantId, paid, applied.merchandise);
         await this.advanceInvoices.attachToSalesOrder(tenantId, userId, quotation.id, orderId);
         if (difference > 0.01) {
             await this.salesOrderService.placeAdvanceDifferenceInCaja(orderId, tenantId, userId);
@@ -1389,13 +1390,14 @@ let QuotationService = class QuotationService {
         const difference = Number(Math.max(saleTotal - paid, 0).toFixed(2));
         const regimen = (0, cfdi_regimen_person_util_1.inferReceptorRegimen)(quotation.customer?.fiscal_rfc, quotation.customer?.fiscal_person_type, quotation.customer?.fiscal_regimen);
         try {
-            await this.orderInvoicing.applyAdvance(order.id, tenantId, userId, {
+            const applied = await this.orderInvoicing.applyAdvance(order.id, tenantId, userId, {
                 uso_cfdi: difference <= 0.01 ? 'S01' : quotation.advance_uso_cfdi || 'G01',
                 uso_cfdi_aplicacion: 'G02',
                 metodo_pago: 'PUE',
                 regimen_fiscal_receptor: regimen,
                 environment: dto.environment,
             });
+            await this.alignOrderTotalToCfdi(order.id, tenantId, paid, applied.merchandise);
         }
         catch (error) {
             const message = error instanceof Error ? error.message : 'No se pudo timbrar la factura';
@@ -1409,6 +1411,23 @@ let QuotationService = class QuotationService {
             difference,
             sales_order: order,
         };
+    }
+    async alignOrderTotalToCfdi(orderId, tenantId, advanceTotal, merchandise) {
+        if (!merchandise)
+            return;
+        const repo = this.dataSource.getRepository(sales_order_entity_1.SalesOrder);
+        const order = await repo.findOne({ where: { id: orderId, tenant_id: tenantId } });
+        if (!order)
+            return;
+        const fiscalTotal = Number((Number(advanceTotal) + Number(merchandise.total || 0)).toFixed(2));
+        const delta = Number((fiscalTotal - Number(order.total || 0)).toFixed(2));
+        if (delta === 0 || Math.abs(delta) > 0.05)
+            return;
+        await repo.update({ id: orderId, tenant_id: tenantId }, {
+            total: fiscalTotal,
+            iva_total: Number((Number(order.iva_total || 0) + delta).toFixed(4)),
+        });
+        this.logger.log(`[Anticipo] ${order.folio}: total ajustado ${Number(order.total).toFixed(2)} → ${fiscalTotal.toFixed(2)} (redondeo CFDI)`);
     }
     resolveAdvanceCase(dto) {
         if (dto.advance_case === 'unknown' || dto.advance_case === 'products') {

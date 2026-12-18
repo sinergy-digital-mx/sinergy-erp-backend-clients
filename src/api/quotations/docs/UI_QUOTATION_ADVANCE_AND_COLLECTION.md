@@ -1,5 +1,9 @@
 # UI — Anticipo, cobro al convertir y reversas
 
+## 2026-12-18 — Centavo de redondeo y anticipo en el ticket
+- El IVA del CFDI se redondea por documento: anticipo + factura de la mercancía podía quedar 1 centavo abajo del total de la orden (caja cobraba $16.37 y la factura decía $16.36). Al timbrar la mercancía, `alignOrderTotalToCfdi` ajusta total e IVA de la orden a lo facturado (solo si la diferencia es ≤ $0.05).
+- Ticket de caja de una venta con anticipo: muestra Total de la venta, «Anticipo COT-…: -$X» y «A pagar», en lugar de poner como total solo lo cobrado.
+
 ## 2026-12-18 — Concepto de anticipo en mayúsculas
 - El producto del concepto está guardado como `ANTICIPO_CFDI`; las comparaciones usaban `anticipo_CFDI` exacto y el concepto se colaba al carrito/venta del caso 2. Ahora `isAdvanceConceptSku` compara sin distinguir mayúsculas.
 - Caja y Folios reciben `walk_in_name` del anticipo para mostrar el nombre de la persona.
