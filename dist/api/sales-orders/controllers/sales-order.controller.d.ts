@@ -2972,7 +2972,7 @@ export declare class SalesOrderController {
     stampAdvance(id: string, dto: StampAdvanceInvoiceDto, req: any): Promise<import("../../../entities/electronic-invoicing").ElectronicInvoice>;
     applyAdvance(id: string, dto: ApplyAdvanceInvoiceDto, req: any): Promise<{
         merchandise: import("../../../entities/electronic-invoicing").ElectronicInvoice;
-        application: import("../../../entities/electronic-invoicing").ElectronicInvoice;
+        application: import("../../../entities/electronic-invoicing").ElectronicInvoice | null;
     }>;
     stampCreditNote(id: string, invoiceId: string, dto: StampSalesOrderCreditNoteDto, req: any): Promise<import("../../../entities/electronic-invoicing").ElectronicInvoice>;
     cancelInvoice(id: string, invoiceId: string, dto: CancelElectronicInvoiceDto, req: any): Promise<import("../../../entities/electronic-invoicing").ElectronicInvoice>;

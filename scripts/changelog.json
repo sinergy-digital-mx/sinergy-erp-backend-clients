@@ -6994,6 +6994,16 @@
       "version": "0.0.419",
       "shippedAt": "2026-12-18T14:12:55-08:00",
       "module": "settings"
+    },
+    {
+      "id": "20261218-141902",
+      "at": "2026-12-18T14:19:02-08:00",
+      "scope": "backend",
+      "message": "Anticipos: al registrar la venta solo se timbra la factura de la mercancía con el anticipo descontado y relacionado; ya no se hace nota de crédito",
+      "status": "shipped",
+      "version": "0.0.420",
+      "shippedAt": "2026-12-18T14:20:09-08:00",
+      "module": "pos"
     }
   ]
 }

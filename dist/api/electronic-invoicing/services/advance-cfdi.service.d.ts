@@ -50,7 +50,7 @@ export declare class AdvanceCfdiService {
         environment?: 'demo' | 'production';
     }): Promise<{
         merchandise: ElectronicInvoice;
-        application: ElectronicInvoice;
+        application: ElectronicInvoice | null;
     }>;
     private receptorOfAdvance;
     assertAdvanceCancellable(tenantId: string, invoice: ElectronicInvoice): Promise<void>;

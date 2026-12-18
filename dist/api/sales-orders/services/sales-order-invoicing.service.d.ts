@@ -71,7 +71,7 @@ export declare class SalesOrderInvoicingService {
     stampAdvance(salesOrderId: string, tenantId: string, userId: string, dto: StampAdvanceInvoiceDto): Promise<ElectronicInvoice>;
     applyAdvance(salesOrderId: string, tenantId: string, userId: string, dto: ApplyAdvanceInvoiceDto): Promise<{
         merchandise: ElectronicInvoice;
-        application: ElectronicInvoice;
+        application: ElectronicInvoice | null;
     }>;
     private parties;
     private getAdvanceOrder;

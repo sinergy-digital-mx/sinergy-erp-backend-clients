@@ -99,7 +99,8 @@ export class AdvanceCfdiService {
       stamp_status: invoice.stamp_status,
       sat_status: invoice.sat_status,
       invoice_role: advanceInvoiceRole(invoice.invoice_role),
-      applied: !!merchandise && !!application,
+      // Se aplica con la factura de la mercancía (descuento + relación 07). Sin nota de crédito.
+      applied: !!merchandise,
       merchandise_invoice_id: merchandise?.id ?? null,
       application_invoice_id: application?.id ?? null,
     };
@@ -179,7 +180,7 @@ export class AdvanceCfdiService {
       series?: string;
       environment?: 'demo' | 'production';
     },
-  ): Promise<{ merchandise: ElectronicInvoice; application: ElectronicInvoice }> {
+  ): Promise<{ merchandise: ElectronicInvoice; application: ElectronicInvoice | null }> {
     if (!advance.uuid) {
       throw new BadRequestException('El anticipo no tiene UUID');
     }
@@ -197,14 +198,14 @@ export class AdvanceCfdiService {
           row.invoice_role === 'merchandise' &&
           this.electronicInvoiceService.isCfdiVigente(row),
       ) ?? null;
-    let application =
+    const application =
       related.find(
         (row) =>
           row.invoice_role === 'advance_application' &&
           this.electronicInvoiceService.isCfdiVigente(row),
       ) ?? null;
 
-    // La mercancía y la nota de crédito van al mismo receptor que el anticipo (CFDI relacionado).
+    // La mercancía va al mismo receptor que el anticipo (CFDI relacionado).
     const receptor = this.receptorOfAdvance(advance) ?? {
       ...document.receptor,
       regimen: dto.regimen_fiscal_receptor,
@@ -256,48 +257,7 @@ export class AdvanceCfdiService {
       });
     }
 
-    if (!application) {
-      const built = buildAdvanceConceptCfdi({
-        series: dto.series ?? document.series,
-        folio: `${document.folio}-ANT`,
-        baseAmount: Number(advance.subtotal),
-        ivaPercentage: this.rateFromInvoice(advance),
-        usoCfdi: generic ? PUBLIC_USO_CFDI : dto.uso_cfdi_aplicacion ?? 'G02',
-        formaPago,
-        metodoPago,
-        emisor: document.emisor,
-        receptor,
-        tipoComprobante: 'E',
-        descripcion: ADVANCE_APPLICATION_DESCRIPTION,
-        relatedUuid: advance.uuid,
-      });
-      try {
-        application = await this.electronicInvoiceService.stamp(tenantId, userId, {
-          fiscal_configuration_id: document.fiscalConfigurationId,
-          source_module: 'sales_orders',
-          source_id: document.sourceId,
-          xml: built.xml,
-          rfc_receptor: receptor.rfc,
-          receptor_nombre: receptor.nombre,
-          subtotal: built.subtotal,
-          total: built.total,
-          series: dto.series ?? document.series ?? undefined,
-          folio: `${document.folio}-ANT`,
-          tipo_comprobante: 'E',
-          environment: dto.environment,
-          invoice_role: 'advance_application',
-          related_advance_invoice_id: advance.id,
-          metadata: { invoice_role: 'advance_application', advance_uuid: advance.uuid },
-        });
-      } catch (error) {
-        const message = error instanceof Error ? error.message : 'Error al timbrar la nota de crédito';
-        throw new BadRequestException(
-          `La factura de mercancía ya se timbró. Falta la nota de crédito del anticipo: ${message}`,
-        );
-      }
-    }
-
-    return { merchandise, application: application! };
+    return { merchandise, application };
   }
 
   /** Receptor tal como quedó timbrado en el anticipo. */

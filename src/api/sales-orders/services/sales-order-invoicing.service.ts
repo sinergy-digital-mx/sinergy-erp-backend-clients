@@ -1177,7 +1177,7 @@ export class SalesOrderInvoicingService {
     tenantId: string,
     userId: string,
     dto: ApplyAdvanceInvoiceDto,
-  ): Promise<{ merchandise: ElectronicInvoice; application: ElectronicInvoice }> {
+  ): Promise<{ merchandise: ElectronicInvoice; application: ElectronicInvoice | null }> {
     const order = await this.getAdvanceOrder(salesOrderId, tenantId);
     if (order.general_status === 'Cancelada') {
       throw new BadRequestException('No se puede facturar una orden cancelada');

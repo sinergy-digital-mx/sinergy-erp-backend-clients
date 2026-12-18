@@ -1,5 +1,10 @@
 # UI — Anticipo, cobro al convertir y reversas
 
+## 2026-12-18 — Sin nota de crédito al aplicar el anticipo
+- Al registrar la venta solo se timbra la factura real de la mercancía: descuento = base del anticipo y relación `07` al UUID del anticipo (método del remanente). Ya no se timbra el egreso «-ANT».
+- Antes se hacían las dos cosas (descuento y egreso), así el anticipo se restaba dos veces.
+- `summarize().applied` = hay factura de mercancía vigente. Los egresos viejos siguen ligados y se cancelan igual.
+
 ## 2026-12-18 — Anticipo a público en general y cancelación completa
 - Cliente sin RFC válido, sin CP fiscal o de mostrador: el anticipo se timbra a `XAXX010101000`, régimen 616, uso S01, CP de la sucursal, con el nombre de la persona (`inv_s_quotations.walk_in_name`, migración `1799260000000`). Lógica en `electronic-invoicing/utils/advance-receptor.util.ts`.
 - La factura de mercancía y la nota de crédito toman el receptor del XML del anticipo (mismo RFC y nombre). Probado en demo: anticipo, mercancía (relación 07) y nota de crédito a XAXX con nombre.

@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.354:0.0.354-1796972952963",
-        "version": "0.0.354",
-        "buildId": "0.0.354-1796972952963",
-        "channel": "frontend",
-        "title": "Versión 0.0.354",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Planificador: en la vista del día los envíos se acomodan como notas, uno debajo de otro en la columna que quieras, y se guarda el acomodo",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            }
-        ],
-        "releasedAt": "2026-12-11T07:09:12.963Z"
-    },
-    {
-        "releaseKey": "backend:0.0.320:0.0.320-backend-1796972986701",
-        "version": "0.0.320",
-        "buildId": "0.0.320-backend-1796972986701",
-        "channel": "backend",
-        "title": "Versión 0.0.320",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-11T07:09:46.701Z"
-    },
-    {
         "releaseKey": "frontend:0.0.355:0.0.355-1796974881306",
         "version": "0.0.355",
         "buildId": "0.0.355-1796974881306",
@@ -3245,6 +3215,44 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-18T22:12:34.306Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.456:0.0.456-1797632355217",
+        "version": "0.0.456",
+        "buildId": "0.0.456-1797632355217",
+        "channel": "frontend",
+        "title": "Versión 0.0.456",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Anticipos: al registrar la venta solo se timbra la factura de la mercancía con el anticipo descontado y relacionado; ya no se hace nota de crédito",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-18T22:19:15.217Z"
+    },
+    {
+        "releaseKey": "backend:0.0.420:0.0.420-backend-1797632387867",
+        "version": "0.0.420",
+        "buildId": "0.0.420-backend-1797632387867",
+        "channel": "backend",
+        "title": "Versión 0.0.420",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en facturación electrónica"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en cotizaciones"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en ventas"
+            }
+        ],
+        "releasedAt": "2026-12-18T22:19:47.867Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
