@@ -2,6 +2,7 @@
 
 ## 2026-12-18 — Anticipo a público en general desde Cotizar
 - `requestAdvance` ya no rechaza clientes sin RFC/razón social/CP: el receptor se resuelve al timbrar (`resolveAdvanceReceptor`) y sale a XAXX010101000 / 616 / S01 con el nombre de la persona.
+- El cobro en caja (`collectAdvance`) tampoco exige datos fiscales: sin ellos timbra a público en general.
 - `pos/quotations/:id/send-to-caja` acepta `walk_in_name` para corregir el nombre al reenviar.
 
 ## 2026-12-18 — Pruebas de punta a punta: correcciones

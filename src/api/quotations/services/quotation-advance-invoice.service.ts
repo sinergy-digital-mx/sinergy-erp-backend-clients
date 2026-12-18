@@ -33,7 +33,6 @@ import {
 import { CollectPosSaleDto } from '../../pos-shifts/dto/collect-pos-sale.dto';
 import { PayerContact } from '../../pos-shifts/utils/pos-payer-contact.util';
 import { PosSalePaymentMethod } from '../../../entities/pos/pos-sale-payment-method.enum';
-import { getFiscalInvoiceReadiness } from '../../customers/utils/fiscal-invoice-readiness.util';
 import {
   inferIvaPercentage,
   taxableBaseOfDocument,
@@ -171,12 +170,7 @@ export class QuotationAdvanceInvoiceService {
         this.cajaRecallHub.messageFor(tenantId, 'advance', quotation.id, quotation.folio),
       );
     }
-    const readiness = getFiscalInvoiceReadiness(quotation.customer);
-    if (!readiness.fiscal_ready_for_invoice) {
-      throw new BadRequestException(
-        'El cliente no tiene los datos fiscales para facturar el anticipo',
-      );
-    }
+    // Sin datos fiscales el receptor sale a público en general con el nombre de la persona (resolveAdvanceReceptor).
     const existing = await this.advanceCfdi.findVigenteAdvance(
       tenantId,
       'quotations',

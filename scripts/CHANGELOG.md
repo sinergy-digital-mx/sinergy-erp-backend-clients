@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.424 · 18 dic
+
+- POS Ventas · Caja cobra y timbra el anticipo a público en general cuando el cliente no tiene datos fiscales
+- Configuración · Rastreo GPS: el error largo de la última prueba se recorta a 2 líneas y ya no tapa los botones
+
 #### Versión 0.0.423 · 18 dic
 
 - POS Ventas · Anticipo a público en general desde Cotizar: sin cliente pide el nombre de la persona y timbra a XAXX/616/S01

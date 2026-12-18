@@ -27,7 +27,6 @@ const sales_order_pos_stage_enum_1 = require("../../../entities/sales-orders/sal
 const advance_shift_payment_service_1 = require("../../pos-shifts/services/advance-shift-payment.service");
 const advance_payment_method_util_1 = require("../../pos-shifts/utils/advance-payment-method.util");
 const pos_sale_payment_method_enum_1 = require("../../../entities/pos/pos-sale-payment-method.enum");
-const fiscal_invoice_readiness_util_1 = require("../../customers/utils/fiscal-invoice-readiness.util");
 const advance_cfdi_util_2 = require("../../electronic-invoicing/utils/advance-cfdi.util");
 const pos_sale_collection_mapper_1 = require("../../pos-shifts/mappers/pos-sale-collection.mapper");
 const advance_receptor_util_1 = require("../../electronic-invoicing/utils/advance-receptor.util");
@@ -115,10 +114,6 @@ let QuotationAdvanceInvoiceService = class QuotationAdvanceInvoiceService {
         }
         if (!(0, sales_order_pos_stage_enum_1.isPosStageInCaja)(quotation.pos_stage)) {
             throw new common_1.ConflictException(this.cajaRecallHub.messageFor(tenantId, 'advance', quotation.id, quotation.folio));
-        }
-        const readiness = (0, fiscal_invoice_readiness_util_1.getFiscalInvoiceReadiness)(quotation.customer);
-        if (!readiness.fiscal_ready_for_invoice) {
-            throw new common_1.BadRequestException('El cliente no tiene los datos fiscales para facturar el anticipo');
         }
         const existing = await this.advanceCfdi.findVigenteAdvance(tenantId, 'quotations', quotation.id);
         if (existing) {

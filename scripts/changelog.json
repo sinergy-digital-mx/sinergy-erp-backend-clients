@@ -7034,6 +7034,26 @@
       "version": "0.0.423",
       "shippedAt": "2026-12-18T14:56:27-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261218-145833",
+      "at": "2026-12-18T14:58:33-08:00",
+      "scope": "backend",
+      "message": "Caja cobra y timbra el anticipo a público en general cuando el cliente no tiene datos fiscales",
+      "status": "shipped",
+      "version": "0.0.424",
+      "shippedAt": "2026-12-18T15:00:17-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261218-145834",
+      "at": "2026-12-18T14:58:34-08:00",
+      "scope": "frontend",
+      "message": "Rastreo GPS: el error largo de la última prueba se recorta a 2 líneas y ya no tapa los botones",
+      "status": "shipped",
+      "version": "0.0.424",
+      "shippedAt": "2026-12-18T15:00:17-08:00",
+      "module": "settings"
     }
   ]
 }
