@@ -6964,6 +6964,16 @@
       "version": "0.0.416",
       "shippedAt": "2026-12-18T13:08:56-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261218-131011",
+      "at": "2026-12-18T13:10:11-08:00",
+      "scope": "frontend",
+      "message": "Anticipos con productos: al continuar, el carrito carga el cliente de la cotización del anticipo.",
+      "status": "shipped",
+      "version": "0.0.417",
+      "shippedAt": "2026-12-18T13:11:16-08:00",
+      "module": "pos"
     }
   ]
 }

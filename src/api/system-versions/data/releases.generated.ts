@@ -9,50 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.351:0.0.351-1796971216801",
-    "version": "0.0.351",
-    "buildId": "0.0.351-1796971216801",
-    "channel": "frontend",
-    "title": "Versión 0.0.351",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Crear orden de compra: sin almacén (se elige por producto al recibir), razón social y sucursal por defecto, y pestaña Productos como en órdenes de venta",
-        "module": "purchase-orders",
-        "moduleLabel": "Órdenes de compra"
-      },
-      {
-        "scope": "frontend",
-        "message": "Planificador: clic en el día lo abre a pantalla completa con los envíos en columnas (unidad y chofer), flechita para cerrar cada envío, «F» en pedidos facturados con detalle, encabezados con solo unidad y chofer, y sin selección de texto en",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-12-11T06:40:16.801Z"
-  },
-  {
-    "releaseKey": "backend:0.0.317:0.0.317-backend-1796971256458",
-    "version": "0.0.317",
-    "buildId": "0.0.317-backend-1796971256458",
-    "channel": "backend",
-    "title": "Versión 0.0.317",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "feat(precios): precio de venta en USD que se cobra en pesos con el T.C. del día"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en planner"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en compras"
-      }
-    ],
-    "releasedAt": "2026-12-11T06:40:56.458Z"
-  },
-  {
     "releaseKey": "frontend:0.0.352:0.0.352-1796972407878",
     "version": "0.0.352",
     "buildId": "0.0.352-1796972407878",
@@ -3249,5 +3205,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-18T21:08:33.816Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.453:0.0.453-1797628221469",
+    "version": "0.0.453",
+    "buildId": "0.0.453-1797628221469",
+    "channel": "frontend",
+    "title": "Versión 0.0.453",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Anticipos con productos: al continuar, el carrito carga el cliente de la cotización del anticipo.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-18T21:10:21.469Z"
+  },
+  {
+    "releaseKey": "backend:0.0.417:0.0.417-backend-1797628255064",
+    "version": "0.0.417",
+    "buildId": "0.0.417-backend-1797628255064",
+    "channel": "backend",
+    "title": "Versión 0.0.417",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-18T21:10:55.064Z"
   }
 ];

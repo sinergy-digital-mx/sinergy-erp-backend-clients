@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.417 · 18 dic
+
+- POS Ventas · Anticipos con productos: al continuar, el carrito carga el cliente de la cotización del anticipo.
+
 #### Versión 0.0.416 · 18 dic
 
 - POS Ventas · Anticipos: la venta que cierra un anticipo se factura al mismo cliente del anticipo y ya no se puede cambiar el cliente; corrige el error de persona física / régimen 601 al continuar.
