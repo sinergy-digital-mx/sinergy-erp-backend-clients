@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.427 · 18 dic
+
+- POS Ventas · Avisos claros al cancelar: anticipo sin cobrar ya no pide regresar dinero; cancelar una venta con anticipo avisa que también se cancela el anticipo.
+
 #### Versión 0.0.426 · 18 dic
 
 - POS Ventas · Venta con anticipo: caja cobra exactamente lo de la factura (sin centavo de diferencia) y el ticket muestra el anticipo descontado

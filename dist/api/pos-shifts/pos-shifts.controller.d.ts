@@ -967,6 +967,7 @@ export declare class PosShiftsController {
             id: string;
             folio: string;
             quotation_folio: string | null;
+            advance_collected: boolean;
             total: number;
             subtotal: number;
             discount_total: number;
@@ -1201,6 +1202,7 @@ export declare class PosShiftsController {
     listFolioQuotations(query: QueryPosFolioQuotationsDto, req: any): Promise<{
         data: {
             converted_sales_order_folio: string | null;
+            advance_collected: boolean;
             seller_user: {
                 id: string;
                 first_name: string;
@@ -1739,6 +1741,7 @@ export declare class PosShiftsController {
             id: string;
             folio: string;
             quotation_folio: string | null;
+            advance_collected: boolean;
             total: number;
             subtotal: number;
             discount_total: number;

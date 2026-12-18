@@ -837,6 +837,8 @@ export class PosShiftsService {
       quotation_folio: order.converted_from_quotation_id
         ? quotationFolio.get(order.converted_from_quotation_id) ?? null
         : null,
+      // La venta descuenta un anticipo cobrado: cancelarla también cancela el anticipo.
+      advance_collected: !!order.advance_invoice_id,
       total: Number(order.total),
       subtotal: Number(order.subtotal),
       discount_total: Number(order.discount_total ?? 0),

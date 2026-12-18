@@ -7074,6 +7074,16 @@
       "version": "0.0.426",
       "shippedAt": "2026-12-18T15:12:21-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261218-154026",
+      "at": "2026-12-18T15:40:26-08:00",
+      "scope": "both",
+      "message": "Avisos claros al cancelar: anticipo sin cobrar ya no pide regresar dinero; cancelar una venta con anticipo avisa que también se cancela el anticipo.",
+      "status": "shipped",
+      "version": "0.0.427",
+      "shippedAt": "2026-12-18T15:41:46-08:00",
+      "module": "pos"
     }
   ]
 }

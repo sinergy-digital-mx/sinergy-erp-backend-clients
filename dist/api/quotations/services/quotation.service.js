@@ -305,12 +305,24 @@ let QuotationService = class QuotationService {
                 saleFolios.set(sale.id, sale.folio);
             }
         }
+        const collectedAdvance = new Set();
+        const advanceIds = rows
+            .filter((qt) => Number(qt.advance_requested_total ?? 0) > 0.009)
+            .map((qt) => qt.id);
+        if (advanceIds.length) {
+            const stamped = await this.dataSource.query(`SELECT DISTINCT source_id FROM electronic_invoices
+          WHERE tenant_id = ? AND source_module = 'quotations' AND invoice_role = 'advance'
+            AND stamp_status = 'stamped' AND source_id IN (?)`, [tenantId, advanceIds]);
+            for (const row of stamped)
+                collectedAdvance.add(row.source_id);
+        }
         return {
             data: rows.map((qt) => ({
                 ...this.mapLocation(qt),
                 converted_sales_order_folio: qt.converted_to_sales_order_id
                     ? (saleFolios.get(qt.converted_to_sales_order_id) ?? null)
                     : null,
+                advance_collected: collectedAdvance.has(qt.id),
             })),
             total,
             page,

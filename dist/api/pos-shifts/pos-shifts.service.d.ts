@@ -1014,6 +1014,7 @@ export declare class PosShiftsService {
         id: string;
         folio: string;
         quotation_folio: string | null;
+        advance_collected: boolean;
         total: number;
         subtotal: number;
         discount_total: number;
@@ -1115,6 +1116,7 @@ export declare class PosShiftsService {
         id: string;
         folio: string;
         quotation_folio: string | null;
+        advance_collected: boolean;
         total: number;
         subtotal: number;
         discount_total: number;
@@ -1823,6 +1825,7 @@ export declare class PosShiftsService {
     listFolioQuotations(tenantId: string, terminalUserId: string, query: QueryPosFolioQuotationsDto): Promise<{
         data: {
             converted_sales_order_folio: string | null;
+            advance_collected: boolean;
             seller_user: {
                 id: string;
                 first_name: string;
