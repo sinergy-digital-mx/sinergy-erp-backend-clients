@@ -306,6 +306,39 @@ let FinkokSoapClient = FinkokSoapClient_1 = class FinkokSoapClient {
         }
         return { success, message, rawResponse: body };
     }
+    async registrationEdit(credentials, input) {
+        const url = finkok_endpoints_constants_1.FINKOK_REGISTRATION_ENDPOINT[credentials.environment];
+        this.logger.debug(`Registration edit → ${url} RFC ${input.taxpayerId}`);
+        let body = '';
+        let message;
+        let success = false;
+        for (const credNodes of this.registrationCredentialAttempts(credentials)) {
+            const envelope = `<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="${finkok_endpoints_constants_1.FINKOK_REGISTRATION_NAMESPACE}">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <reg:edit>
+      ${credNodes}
+      <reg:taxpayer_id>${this.escapeXml(input.taxpayerId)}</reg:taxpayer_id>
+      <reg:status>${input.status ?? 'A'}</reg:status>
+      <reg:cer>${input.cerBase64}</reg:cer>
+      <reg:key>${input.keyBase64}</reg:key>
+      <reg:passphrase>${this.escapeXml(input.passphrase)}</reg:passphrase>
+    </reg:edit>
+  </soapenv:Body>
+</soapenv:Envelope>`;
+            body = await this.postSoap(url, finkok_endpoints_constants_1.FINKOK_SOAP_ACTIONS.registration_edit, envelope, 120_000);
+            message = this.extractTag(body, 'message') ?? this.extractTag(body, 'faultstring');
+            const successRaw = (this.extractTag(body, 'success') ?? '').toLowerCase();
+            success =
+                (successRaw === 'true' || successRaw === '1') &&
+                    !this.isAuthenticationFailedMessage(message);
+            if (!this.isAuthenticationFailedMessage(message)) {
+                break;
+            }
+        }
+        return { success, message, rawResponse: body };
+    }
 };
 exports.FinkokSoapClient = FinkokSoapClient;
 exports.FinkokSoapClient = FinkokSoapClient = FinkokSoapClient_1 = __decorate([

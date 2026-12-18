@@ -90,4 +90,15 @@ export declare class FinkokSoapClient {
         message?: string;
         rawResponse?: string;
     }>;
+    registrationEdit(credentials: FinkokCredentials, input: {
+        taxpayerId: string;
+        cerBase64: string;
+        keyBase64: string;
+        passphrase: string;
+        status?: 'A' | 'S';
+    }): Promise<{
+        success: boolean;
+        message?: string;
+        rawResponse?: string;
+    }>;
 }

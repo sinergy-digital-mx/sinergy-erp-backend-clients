@@ -77,6 +77,9 @@ let FiscalConfigurationFinkokService = class FiscalConfigurationFinkokService {
         }
         const match = this.findMatchingUser(remote.users, fiscal.rfc);
         if (match) {
+            if (mode === 'add') {
+                return this.updateRemoteCsd(fiscal, env, credentials);
+            }
             return this.markRegistered(fiscal, env, remote.message ?? 'RFC ya registrado en Finkok — vinculado por RFC', match);
         }
         if (mode === 'verify') {
@@ -123,6 +126,28 @@ let FiscalConfigurationFinkokService = class FiscalConfigurationFinkokService {
             throw new common_1.BadRequestException(confirmError);
         }
         return this.markRegistered(fiscal, env, addResult.message ?? `Emisor ${fiscal.rfc} registrado en Finkok (${env})`, afterMatch);
+    }
+    async updateRemoteCsd(fiscal, env, credentials) {
+        if (!fiscal.digital_seal || !fiscal.private_key) {
+            throw new common_1.BadRequestException('Se requiere certificado (.cer) y llave (.key) en la razón emisora para actualizar el certificado en Finkok.');
+        }
+        if (!fiscal.digital_seal_password) {
+            throw new common_1.BadRequestException('Se requiere la contraseña del CSD para actualizar el certificado en Finkok.');
+        }
+        const editResult = await this.finkokClient.registrationEdit(credentials, {
+            taxpayerId: fiscal.rfc,
+            cerBase64: this.normalizeBase64(fiscal.digital_seal),
+            keyBase64: this.normalizeBase64(fiscal.private_key),
+            passphrase: fiscal.digital_seal_password,
+            status: 'A',
+        });
+        if (!editResult.success) {
+            const editError = (0, finkok_registration_error_1.translateFinkokRegistrationError)(editResult.message ?? 'Finkok rechazó la actualización del certificado', env);
+            await this.failRegistration(fiscal, editError);
+            throw new common_1.BadRequestException(editError);
+        }
+        const after = await this.finkokClient.registrationGet(credentials, fiscal.rfc);
+        return this.markRegistered(fiscal, env, `RFC ${fiscal.rfc} ya registrado en Finkok (${env}): vinculado y certificado actualizado`, this.findMatchingUser(after.users, fiscal.rfc) ?? undefined);
     }
     async markRegistrationFailed(fiscalConfigurationId, tenantId, errorMessage) {
         const fiscal = await this.getByIdOrFail(fiscalConfigurationId, tenantId);

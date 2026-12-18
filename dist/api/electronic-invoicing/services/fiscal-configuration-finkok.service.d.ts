@@ -25,6 +25,7 @@ export declare class FiscalConfigurationFinkokService {
     constructor(fiscalRepo: Repository<FiscalConfiguration>, finkokConfigService: FinkokProviderConfigurationService, finkokClient: FinkokSoapClient);
     getFinkokStatus(fiscalConfigurationId: string, tenantId: string, environment?: FinkokEnvironment): Promise<FinkokIssuerStatusResponse>;
     registerIssuer(fiscalConfigurationId: string, tenantId: string, userId: string, dto?: RegisterFiscalConfigurationFinkokDto): Promise<FinkokIssuerStatusResponse>;
+    private updateRemoteCsd;
     markRegistrationFailed(fiscalConfigurationId: string, tenantId: string, errorMessage: string): Promise<FiscalConfiguration>;
     private markRegistered;
     private failRegistration;

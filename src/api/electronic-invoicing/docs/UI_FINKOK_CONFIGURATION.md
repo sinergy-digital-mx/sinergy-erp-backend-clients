@@ -8,6 +8,10 @@ Las razones emisoras (RFC + CSD) se configuran aparte; Finkok las identifica por
 
 ---
 
+## 2026-12-18 — Registrar también actualiza el CSD si el RFC ya existe
+
+Antes, **Registrar** con un RFC que ya estaba en Finkok solo lo vinculaba y no mandaba el certificado. La cuenta podía quedar sin CSD y el timbrado fallaba con `720: RFC del Emisor no tiene Certificado Activo` (pasó con MADERAS FINAS Y HERRAJES en producción). Ahora `mode: "add"` con RFC existente llama `registration.edit` (status `A` + `.cer`/`.key`/contraseña guardados) y luego vincula. Úsalo también al renovar el CSD. **Verificar** sigue sin tocar el certificado.
+
 ## 1. Pantalla Integración Finkok
 
 Tres controles distintos. **No compartir el mismo `environment` ni el mismo form state.**
@@ -188,7 +192,7 @@ Siempre mandar el `environment` del dropdown (`demo` | `production`). Demo y pro
 |-------|-----|
 | Verificar en Finkok | `GET .../finkok-status?environment=` |
 | Vincular con Finkok | `POST .../register-finkok` `{ "mode": "verify", "environment" }` |
-| Registrar en Finkok | `POST .../register-finkok` `{ "mode": "add", "environment", "add_if_missing": true }` |
+| Registrar en Finkok | `POST .../register-finkok` `{ "mode": "add", "environment", "add_if_missing": true }`  Si el RFC ya existe, además sube el CSD guardado (`registration.edit`). |
 
 Toast de éxito **solo** si `exists_in_finkok === true`. Si es `false`, mostrar `message` / `finkok_registration_error` como error.
 
