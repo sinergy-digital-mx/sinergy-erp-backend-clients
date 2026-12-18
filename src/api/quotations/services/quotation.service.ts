@@ -1888,6 +1888,13 @@ export class QuotationService {
       ...quotation,
       general_status: 'Creada',
     } as Quotation);
+    // La venta se factura al mismo cliente del anticipo (CFDI relacionado = mismo receptor).
+    if (quotation.customer_id) {
+      await this.dataSource.getRepository(SalesOrder).update(
+        { id: orderId, tenant_id: tenantId },
+        { customer_id: quotation.customer_id, walk_in_name: null, walk_in_rfc: null, walk_in_phone: null },
+      );
+    }
     await this.salesOrderService.replacePosCart(
       orderId,
       { line_items: dto.line_items },

@@ -6954,6 +6954,16 @@
       "version": "0.0.415",
       "shippedAt": "2026-12-17T15:01:07-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261218-130550",
+      "at": "2026-12-18T13:05:50-08:00",
+      "scope": "both",
+      "message": "Anticipos: la venta que cierra un anticipo se factura al mismo cliente del anticipo y ya no se puede cambiar el cliente; corrige el error de persona física / régimen 601 al continuar.",
+      "status": "shipped",
+      "version": "0.0.416",
+      "shippedAt": "2026-12-18T13:08:56-08:00",
+      "module": "pos"
     }
   ]
 }

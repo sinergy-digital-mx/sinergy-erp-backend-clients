@@ -1,5 +1,9 @@
 # UI — Anticipo, cobro al convertir y reversas
 
+## 2026-12-18 — La venta del anticipo va al mismo cliente
+- Al cerrar un anticipo ya convertido, la venta regresa al cliente de la cotización antes de timbrar (antes tomaba el RFC de la venta y el régimen del cliente del anticipo: error «persona física / régimen 601»).
+- `PATCH` de cliente en una venta POS con `advance_invoice_id` se rechaza si cambia el cliente.
+
 ## 2026-12-15 — Anticipos como submódulo por organización
 
 - Nuevo submódulo `advance_payments` (Anticipos, hijo de Cotizaciones). Un anticipo nuevo (pedir, timbrar) necesita el submódulo prendido **y** la casilla de la razón social: `isAdvanceInvoicingEnabled` en `rbac/utils/tenant-submodule.util.ts`.

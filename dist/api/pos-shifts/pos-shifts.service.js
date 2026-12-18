@@ -1823,6 +1823,11 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
         if (existingCollection) {
             throw new common_1.ConflictException('Esta orden ya fue cobrada');
         }
+        const requestedId = dto.customer_id == null ? null : Number(dto.customer_id);
+        if (order.advance_invoice_id && requestedId !== order.customer_id) {
+            const name = order.customer?.fiscal_razon_social || order.customer?.company_name || order.customer?.name || 'el cliente del anticipo';
+            throw new common_1.BadRequestException(`Esta venta trae un anticipo facturado a ${name}. El cliente no se puede cambiar.`);
+        }
         const customerId = await this.resolvePosCustomerUpdateId(tenantId, dto.customer_id);
         const customer = await this.customerRepo.findOne({
             where: { id: customerId, tenant_id: tenantId },

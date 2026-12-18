@@ -3,34 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.348:0.0.348-1796945654225",
-        "version": "0.0.348",
-        "buildId": "0.0.348-1796945654225",
-        "channel": "frontend",
-        "title": "Versión 0.0.348",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-10T23:34:14.225Z"
-    },
-    {
-        "releaseKey": "backend:0.0.316:0.0.316-backend-1796945695873",
-        "version": "0.0.316",
-        "buildId": "0.0.316-backend-1796945695873",
-        "channel": "backend",
-        "title": "Versión 0.0.316",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "fix(carta-porte): SubTotal y Total sin decimales con moneda XXX (CFDI40107)"
-            }
-        ],
-        "releasedAt": "2026-12-10T23:34:55.873Z"
-    },
-    {
         "releaseKey": "frontend:0.0.351:0.0.351-1796971216801",
         "version": "0.0.351",
         "buildId": "0.0.351-1796971216801",
@@ -3229,6 +3201,48 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-17T23:00:45.194Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.452:0.0.452-1797628076770",
+        "version": "0.0.452",
+        "buildId": "0.0.452-1797628076770",
+        "channel": "frontend",
+        "title": "Versión 0.0.452",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Anticipos: la venta que cierra un anticipo se factura al mismo cliente del anticipo y ya no se puede cambiar el cliente; corrige el error de persona física / régimen 601 al continuar.",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-18T21:07:56.770Z"
+    },
+    {
+        "releaseKey": "backend:0.0.416:0.0.416-backend-1797628113816",
+        "version": "0.0.416",
+        "buildId": "0.0.416-backend-1797628113816",
+        "channel": "backend",
+        "title": "Versión 0.0.416",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Registrar en Finkok sube el CSD cuando el RFC ya existe"
+            },
+            {
+                "scope": "backend",
+                "message": "Permiso aparte para editar mi horario en el portal de empleado"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en ventas"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en cotizaciones"
+            }
+        ],
+        "releasedAt": "2026-12-18T21:08:33.816Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
