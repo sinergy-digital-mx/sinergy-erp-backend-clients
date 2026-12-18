@@ -2775,6 +2775,12 @@ export class PosShiftsService {
         line_items: dto.line_items,
       }, tenantId, terminalUserId);
     }
+    if (dto.walk_in_name !== undefined) {
+      await this.quotationRepo.update(
+        { id: quotation.id, tenant_id: tenantId },
+        { walk_in_name: dto.walk_in_name.trim() || null },
+      );
+    }
     const advanceAmount = dto.advance_amount ?? Number(quotation.advance_requested_total ?? 0);
     if (advanceAmount > 0) {
       await this.quotationService.requestAdvanceFromPos(quotation.id, tenantId, advanceAmount, {

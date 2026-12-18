@@ -9,40 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.357:0.0.357-1797014474839",
-    "version": "0.0.357",
-    "buildId": "0.0.357-1797014474839",
-    "channel": "frontend",
-    "title": "Versión 0.0.357",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Faltante en Mesa de Control: la orden nueva ya no lleva fecha (la pone Ventas); aviso a Ventas, número en el menú y poner la fecha desde la orden. Solo con Faltantes en otra orden (Verdulería)",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-11T18:41:14.839Z"
-  },
-  {
-    "releaseKey": "backend:0.0.323:0.0.323-backend-1797014510843",
-    "version": "0.0.323",
-    "buildId": "0.0.323-backend-1797014510843",
-    "channel": "backend",
-    "title": "Versión 0.0.323",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      }
-    ],
-    "releasedAt": "2026-12-11T18:41:50.843Z"
-  },
-  {
     "releaseKey": "frontend:0.0.358:0.0.358-1797015641986",
     "version": "0.0.358",
     "buildId": "0.0.358-1797015641986",
@@ -3251,5 +3217,39 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-18T22:48:57.580Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.459:0.0.459-1797634518227",
+    "version": "0.0.459",
+    "buildId": "0.0.459-1797634518227",
+    "channel": "frontend",
+    "title": "Versión 0.0.459",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Anticipo a público en general desde Cotizar: sin cliente pide el nombre de la persona y timbra a XAXX/616/S01",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-18T22:55:18.227Z"
+  },
+  {
+    "releaseKey": "backend:0.0.423:0.0.423-backend-1797634561065",
+    "version": "0.0.423",
+    "buildId": "0.0.423-backend-1797634561065",
+    "channel": "backend",
+    "title": "Versión 0.0.423",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en cotizaciones"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-18T22:56:01.065Z"
   }
 ];

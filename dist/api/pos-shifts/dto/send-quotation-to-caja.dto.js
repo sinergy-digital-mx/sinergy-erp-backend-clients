@@ -24,6 +24,7 @@ class SendQuotationToCajaDto {
     advance_uso_cfdi;
     advance_metodo_pago;
     advance_stamp_environment;
+    walk_in_name;
 }
 exports.SendQuotationToCajaDto = SendQuotationToCajaDto;
 __decorate([
@@ -87,4 +88,10 @@ __decorate([
     (0, class_validator_1.IsIn)(['demo', 'production'], { message: 'El ambiente del anticipo debe ser demo o producción' }),
     __metadata("design:type", String)
 ], SendQuotationToCajaDto.prototype, "advance_stamp_environment", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(120),
+    __metadata("design:type", String)
+], SendQuotationToCajaDto.prototype, "walk_in_name", void 0);
 //# sourceMappingURL=send-quotation-to-caja.dto.js.map

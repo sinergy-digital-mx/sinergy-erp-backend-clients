@@ -39,7 +39,6 @@ import { QuotationPdfService } from './quotation-pdf.service';
 import { QuotationDocumentsService } from './quotation-documents.service';
 import { QuotationAdvanceInvoiceService } from './quotation-advance-invoice.service';
 import { FiscalConfiguration } from '../../../entities/billing/fiscal-configuration.entity';
-import { getFiscalInvoiceReadiness } from '../../customers/utils/fiscal-invoice-readiness.util';
 import { PosShiftsService } from '../../pos-shifts/pos-shifts.service';
 import { resolveConvertSalesOrderType } from '../utils/quotation-convert.util';
 import { ProductDiscountService } from '../../products/product-discount.service';
@@ -1459,23 +1458,7 @@ export class QuotationService {
         'Esta razón social no tiene activada la factura de anticipo',
       );
     }
-    const customer = await qr.manager.findOne(Customer, {
-      where: { id: quotation.customer_id, tenant_id: tenantId },
-    });
-    const readiness = getFiscalInvoiceReadiness(customer);
-    if (!readiness.fiscal_ready_for_invoice) {
-      const labels: Record<string, string> = {
-        fiscal_rfc: 'RFC',
-        fiscal_razon_social: 'razón social',
-        fiscal_postal_code: 'código postal fiscal',
-      };
-      const missing = readiness.fiscal_missing_fields.map(
-        (field) => labels[field] ?? field,
-      );
-      throw new BadRequestException(
-        `No se puede dejar anticipo: al cliente le falta ${missing.join(', ')} para facturar`,
-      );
-    }
+    // Sin RFC/CP fiscal válidos el anticipo se timbra a público en general con el nombre de la persona (resolveAdvanceReceptor).
     quotation.advance_requested_total = requested;
     quotation.advance_uso_cfdi = usoCfdi || 'G01';
     quotation.advance_metodo_pago = cfdi.metodoPago ?? 'PUE';

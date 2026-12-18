@@ -1,5 +1,9 @@
 # UI — Anticipo, cobro al convertir y reversas
 
+## 2026-12-18 — Anticipo a público en general desde Cotizar
+- `requestAdvance` ya no rechaza clientes sin RFC/razón social/CP: el receptor se resuelve al timbrar (`resolveAdvanceReceptor`) y sale a XAXX010101000 / 616 / S01 con el nombre de la persona.
+- `pos/quotations/:id/send-to-caja` acepta `walk_in_name` para corregir el nombre al reenviar.
+
 ## 2026-12-18 — Pruebas de punta a punta: correcciones
 - Al registrar la venta del anticipo la orden quedaba al cliente de mostrador (`replacePosCart` sin `customer_id`). Ahora se manda el cliente de la cotización.
 - La factura de la mercancía usa el uso de CFDI del anticipo (`advance_uso_cfdi`, o el del XML del anticipo); antes salía G01.

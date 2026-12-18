@@ -68,4 +68,10 @@ export class SendQuotationToCajaDto {
   @IsOptional()
   @IsIn(['demo', 'production'], { message: 'El ambiente del anticipo debe ser demo o producción' })
   advance_stamp_environment?: 'demo' | 'production';
+
+  /** Nombre de la persona cuando el anticipo va a público en general (sin cliente). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  walk_in_name?: string;
 }

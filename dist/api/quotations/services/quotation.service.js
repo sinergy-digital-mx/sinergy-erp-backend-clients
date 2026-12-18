@@ -37,7 +37,6 @@ const quotation_pdf_service_1 = require("./quotation-pdf.service");
 const quotation_documents_service_1 = require("./quotation-documents.service");
 const quotation_advance_invoice_service_1 = require("./quotation-advance-invoice.service");
 const fiscal_configuration_entity_1 = require("../../../entities/billing/fiscal-configuration.entity");
-const fiscal_invoice_readiness_util_1 = require("../../customers/utils/fiscal-invoice-readiness.util");
 const pos_shifts_service_1 = require("../../pos-shifts/pos-shifts.service");
 const quotation_convert_util_1 = require("../utils/quotation-convert.util");
 const product_discount_service_1 = require("../../products/product-discount.service");
@@ -982,19 +981,6 @@ let QuotationService = class QuotationService {
         });
         if (!(await (0, tenant_submodule_util_1.isAdvanceInvoicingEnabled)((sql, params) => qr.query(sql, params), fiscal))) {
             throw new common_1.BadRequestException('Esta razón social no tiene activada la factura de anticipo');
-        }
-        const customer = await qr.manager.findOne(customer_entity_1.Customer, {
-            where: { id: quotation.customer_id, tenant_id: tenantId },
-        });
-        const readiness = (0, fiscal_invoice_readiness_util_1.getFiscalInvoiceReadiness)(customer);
-        if (!readiness.fiscal_ready_for_invoice) {
-            const labels = {
-                fiscal_rfc: 'RFC',
-                fiscal_razon_social: 'razón social',
-                fiscal_postal_code: 'código postal fiscal',
-            };
-            const missing = readiness.fiscal_missing_fields.map((field) => labels[field] ?? field);
-            throw new common_1.BadRequestException(`No se puede dejar anticipo: al cliente le falta ${missing.join(', ')} para facturar`);
         }
         quotation.advance_requested_total = requested;
         quotation.advance_uso_cfdi = usoCfdi || 'G01';

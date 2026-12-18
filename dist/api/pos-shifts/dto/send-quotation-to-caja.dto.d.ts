@@ -9,4 +9,5 @@ export declare class SendQuotationToCajaDto {
     advance_uso_cfdi?: string;
     advance_metodo_pago?: 'PUE' | 'PPD';
     advance_stamp_environment?: 'demo' | 'production';
+    walk_in_name?: string;
 }

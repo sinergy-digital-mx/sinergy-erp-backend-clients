@@ -7024,6 +7024,16 @@
       "version": "0.0.422",
       "shippedAt": "2026-12-18T14:49:26-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261218-145433",
+      "at": "2026-12-18T14:54:33-08:00",
+      "scope": "both",
+      "message": "Anticipo a público en general desde Cotizar: sin cliente pide el nombre de la persona y timbra a XAXX/616/S01",
+      "status": "shipped",
+      "version": "0.0.423",
+      "shippedAt": "2026-12-18T14:56:27-08:00",
+      "module": "pos"
     }
   ]
 }
