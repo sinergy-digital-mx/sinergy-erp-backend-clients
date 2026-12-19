@@ -3,50 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.370:0.0.370-1797041823560",
-        "version": "0.0.370",
-        "buildId": "0.0.370-1797041823560",
-        "channel": "frontend",
-        "title": "Versión 0.0.370",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Alta de orden de venta: Mesa de control y Requiere envío nacen con el valor de cada razón social (configurable), switches compactos, atajos F2 buscar cliente, F4 nuevo cliente, Alt+1/Alt+2 pestañas; el cliente recién creado queda selecciona",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            },
-            {
-                "scope": "frontend",
-                "message": "Crear cliente: botón Cargar constancia SAT en Información Fiscal que llena RFC, razón social y domicilio",
-                "module": "customers",
-                "moduleLabel": "Clientes"
-            }
-        ],
-        "releasedAt": "2026-12-12T02:17:03.560Z"
-    },
-    {
-        "releaseKey": "backend:0.0.336:0.0.336-backend-1797041858846",
-        "version": "0.0.336",
-        "buildId": "0.0.336-backend-1797041858846",
-        "channel": "backend",
-        "title": "Versión 0.0.336",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en clientes"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en ventas"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en facturación"
-            }
-        ],
-        "releasedAt": "2026-12-12T02:17:38.846Z"
-    },
-    {
         "releaseKey": "frontend:0.0.371:0.0.371-1797042021021",
         "version": "0.0.371",
         "buildId": "0.0.371-1797042021021",
@@ -3309,6 +3265,46 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-19T21:57:30.120Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.472:0.0.472-1797717869400",
+        "version": "0.0.472",
+        "buildId": "0.0.472-1797717869400",
+        "channel": "frontend",
+        "title": "Versión 0.0.472",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Ya se pueden crear otra vez (fallaban con error del servidor).",
+                "module": "purchase-orders",
+                "moduleLabel": "Órdenes de compra"
+            },
+            {
+                "scope": "backend",
+                "message": "Caja puede abrir el detalle de una cotización desde Punto de venta (antes: No se pudo cargar la cotización).",
+                "module": "quotations",
+                "moduleLabel": "Cotizaciones"
+            }
+        ],
+        "releasedAt": "2026-12-19T22:04:29.400Z"
+    },
+    {
+        "releaseKey": "backend:0.0.436:0.0.436-backend-1797717904748",
+        "version": "0.0.436",
+        "buildId": "0.0.436-backend-1797717904748",
+        "channel": "backend",
+        "title": "Versión 0.0.436",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en compras"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en cotizaciones"
+            }
+        ],
+        "releasedAt": "2026-12-19T22:05:04.748Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

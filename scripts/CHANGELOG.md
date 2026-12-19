@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.436 · 19 dic
+
+- Órdenes de compra · Ya se pueden crear otra vez (fallaban con error del servidor).
+- Cotizaciones · Caja puede abrir el detalle de una cotización desde Punto de venta (antes: No se pudo cargar la cotización).
+
 #### Versión 0.0.435 · 19 dic
 
 - POS Ventas · POS: la fila de categorías tiene flechas y se mueve con la rueda del mouse en computadora.

@@ -277,3 +277,8 @@ Mismo contrato en OC, OV, inventario, historiales y POS.
 | ISO con `Z` u offset | Instante. Pintar en hora local. |
 
 Pollux: `apiDate` / `formatApiDate`. No usar el pipe `date` de Angular ni `new Date(valor)` directo.
+
+## 2026-12-19 — Crear orden de compra sin almacén daba error del servidor
+- `resolveOrderBranch` validaba la sucursal con `billing_branches.tenant_id`, columna que no existe: toda orden creada sin almacén (pantalla actual) fallaba con 500.
+- Ahora valida el dueño por la razón social (`fiscal_configurations.tenant_id`). Reportado por Maderería (Mexicali).
+

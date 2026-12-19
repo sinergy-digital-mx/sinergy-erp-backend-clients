@@ -407,7 +407,11 @@ let PurchaseOrderService = class PurchaseOrderService {
         if (!dto.billing_branch_id) {
             throw new common_1.BadRequestException('Selecciona la sucursal');
         }
-        const rows = await this.dataSource.query(`SELECT fiscal_configuration_id FROM billing_branches WHERE id = ? AND tenant_id = ? LIMIT 1`, [dto.billing_branch_id, tenantId]);
+        const rows = await this.dataSource.query(`SELECT bb.fiscal_configuration_id
+         FROM billing_branches bb
+         INNER JOIN fiscal_configurations fc ON fc.id = bb.fiscal_configuration_id
+        WHERE bb.id = ? AND fc.tenant_id = ?
+        LIMIT 1`, [dto.billing_branch_id, tenantId]);
         if (!rows.length) {
             throw new common_1.BadRequestException('Sucursal no encontrada');
         }

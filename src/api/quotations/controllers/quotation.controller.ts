@@ -18,6 +18,7 @@ import { DataSource } from 'typeorm';
 import { assertAdvanceActionOutsidePos } from '../../billing/utils/advances-pos-only.util';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
+import { userHasJwtPermission } from '../../rbac/utils/jwt-permission.util';
 import { TenantModuleValidationGuard } from '../../auth/tenant-module-validation.guard';
 import { SalesOrderProductsPickerService } from '../../sales-orders/services/sales-order-products-picker.service';
 import { QuotationService } from '../services/quotation.service';
@@ -218,7 +219,13 @@ export class QuotationController {
   @Get(':id')
   @ApiOperation({ summary: 'Detalle de cotización con líneas, descuentos y PDF' })
   async findOne(@Param('id') id: string, @Req() req: any) {
-    const access = this.sellerAccess(req);
+    // Caja (turno POS) abre el detalle desde Cobrar: ve cotizaciones de cualquier vendedor,
+    // pero solo de sus sucursales asignadas. Las acciones siguen sujetas a sus permisos.
+    const sellerAccess = this.sellerAccess(req);
+    const access = {
+      ...sellerAccess,
+      canViewAll: sellerAccess.canViewAll || userHasJwtPermission(req.user, 'PosShift', 'Read'),
+    };
     const detail = await this.quotationService.findOneDetail(
       id,
       req.user.tenant_id,

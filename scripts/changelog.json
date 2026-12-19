@@ -7194,6 +7194,26 @@
       "version": "0.0.435",
       "shippedAt": "2026-12-19T13:57:53-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261219-140419",
+      "at": "2026-12-19T14:04:19-08:00",
+      "scope": "backend",
+      "message": "Órdenes de compra: ya se pueden crear otra vez (fallaban con error del servidor).",
+      "status": "shipped",
+      "version": "0.0.436",
+      "shippedAt": "2026-12-19T14:05:27-08:00",
+      "module": "purchase-orders"
+    },
+    {
+      "id": "20261219-140419-2",
+      "at": "2026-12-19T14:04:19-08:00",
+      "scope": "backend",
+      "message": "Caja puede abrir el detalle de una cotización desde Punto de venta (antes: No se pudo cargar la cotización).",
+      "status": "shipped",
+      "version": "0.0.436",
+      "shippedAt": "2026-12-19T14:05:27-08:00",
+      "module": "quotations"
     }
   ]
 }

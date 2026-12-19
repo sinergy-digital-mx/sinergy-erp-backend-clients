@@ -660,7 +660,12 @@ export class PurchaseOrderService {
       throw new BadRequestException('Selecciona la sucursal');
     }
     const rows: Array<{ fiscal_configuration_id: string }> = await this.dataSource.query(
-      `SELECT fiscal_configuration_id FROM billing_branches WHERE id = ? AND tenant_id = ? LIMIT 1`,
+      // billing_branches no tiene tenant_id: el dueño se valida por su razón social.
+      `SELECT bb.fiscal_configuration_id
+         FROM billing_branches bb
+         INNER JOIN fiscal_configurations fc ON fc.id = bb.fiscal_configuration_id
+        WHERE bb.id = ? AND fc.tenant_id = ?
+        LIMIT 1`,
       [dto.billing_branch_id, tenantId],
     );
     if (!rows.length) {

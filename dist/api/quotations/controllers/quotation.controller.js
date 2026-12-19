@@ -18,6 +18,7 @@ const typeorm_1 = require("typeorm");
 const advances_pos_only_util_1 = require("../../billing/utils/advances-pos-only.util");
 const swagger_1 = require("@nestjs/swagger");
 const jwt_auth_guard_1 = require("../../auth/jwt-auth.guard");
+const jwt_permission_util_1 = require("../../rbac/utils/jwt-permission.util");
 const tenant_module_validation_guard_1 = require("../../auth/tenant-module-validation.guard");
 const sales_order_products_picker_service_1 = require("../../sales-orders/services/sales-order-products-picker.service");
 const quotation_service_1 = require("../services/quotation.service");
@@ -81,7 +82,11 @@ let QuotationController = class QuotationController {
         return this.quotationService.listSellers(req.user.tenant_id, this.sellerAccess(req).canViewAll);
     }
     async findOne(id, req) {
-        const access = this.sellerAccess(req);
+        const sellerAccess = this.sellerAccess(req);
+        const access = {
+            ...sellerAccess,
+            canViewAll: sellerAccess.canViewAll || (0, jwt_permission_util_1.userHasJwtPermission)(req.user, 'PosShift', 'Read'),
+        };
         const detail = await this.quotationService.findOneDetail(id, req.user.tenant_id, access);
         const documents = await this.documentsService.getDocuments(id);
         const emails = await this.emailService.list(id, req.user.tenant_id, access);
