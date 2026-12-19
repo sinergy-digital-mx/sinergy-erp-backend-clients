@@ -145,9 +145,7 @@ let QuotationAdvanceInvoiceService = class QuotationAdvanceInvoiceService {
             uso_cfdi: quotation.advance_uso_cfdi || 'G01',
             metodo_pago: quotation.advance_metodo_pago || 'PUE',
             regimen_fiscal_receptor: regimen,
-            environment: dto.stamp_environment === 'demo' || dto.stamp_environment === 'production'
-                ? dto.stamp_environment
-                : 'demo',
+            as_public: dto.invoice_as_public === true,
         }, {
             paymentMethod: dto.payment_method,
             amountCashMxn: cashMxn,
@@ -202,7 +200,7 @@ let QuotationAdvanceInvoiceService = class QuotationAdvanceInvoiceService {
             const sucursal = branch?.code ?? 'la sucursal';
             throw new common_1.BadRequestException(`No hay corte abierto en ${sucursal}. Abre el corte para registrar el dinero del anticipo.`);
         }
-        const parties = this.parties(quotation);
+        const parties = this.parties(quotation, dto.as_public === true);
         const saved = await this.advanceCfdi.stampAdvance(tenantId, userId, {
             sourceModule: 'quotations',
             sourceId: quotation.id,
@@ -334,7 +332,7 @@ let QuotationAdvanceInvoiceService = class QuotationAdvanceInvoiceService {
         }
         return quotation;
     }
-    parties(quotation) {
+    parties(quotation, asPublic = false) {
         const fiscal = quotation.fiscal_configuration;
         const branch = quotation.billing_branch ?? quotation.warehouse?.billing_branch ?? null;
         const lugar = (0, advance_cfdi_util_1.fiveDigitPostalCode)(branch?.postal_code);
@@ -348,6 +346,7 @@ let QuotationAdvanceInvoiceService = class QuotationAdvanceInvoiceService {
         const receptor = (0, advance_receptor_util_1.resolveAdvanceReceptor)(customer, lugar, {
             walkIn: !!customer && (0, pos_sale_collection_mapper_1.isWalkInCustomer)(customer),
             walkInName: quotation.walk_in_name,
+            forcePublic: asPublic,
         });
         return {
             emisor: {

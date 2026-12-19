@@ -1149,7 +1149,8 @@ export class PosShiftsService {
       : null;
     const creditWaiverUsed = creditCharge?.usesWaiver ?? false;
     const fiscal = getFiscalInvoiceReadiness(customer);
-    if (dto.generate_invoice) {
+    // A público en general no se piden datos fiscales del cliente.
+    if (dto.generate_invoice && !dto.invoice_as_public) {
       if (isWalkInCustomer(customer) || !fiscal.fiscal_ready_for_invoice) {
         throw new BadRequestException(`No se puede generar factura: faltan ${fiscal.fiscal_missing_fields.join(', ') || 'datos fiscales'}`);
       }

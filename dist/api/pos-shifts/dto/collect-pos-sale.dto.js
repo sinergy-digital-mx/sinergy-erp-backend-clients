@@ -84,6 +84,7 @@ class CollectPosSaleDto {
     check_payer_phone;
     amount_credit_mxn;
     generate_invoice;
+    invoice_as_public;
     stamp_environment;
     order_currency;
     received_cash_mxn;
@@ -330,8 +331,17 @@ __decorate([
 __decorate([
     (0, swagger_1.ApiProperty)({
         required: false,
+        description: 'Facturar como público en general: RFC XAXX010101000, régimen 616, uso S01, a nombre del cliente. Solo caja.',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], CollectPosSaleDto.prototype, "invoice_as_public", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        required: false,
         enum: ['demo', 'production'],
-        description: 'Ambiente Finkok al timbrar. Si se omite, el cobro de anticipo usa demo.',
+        description: 'Obsoleto: se ignora. El ambiente lo define la razón social (Configuración › Facturación).',
     }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsIn)(['demo', 'production']),

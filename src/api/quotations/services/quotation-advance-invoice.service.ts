@@ -232,10 +232,7 @@ export class QuotationAdvanceInvoiceService {
         uso_cfdi: quotation.advance_uso_cfdi || 'G01',
         metodo_pago: quotation.advance_metodo_pago || 'PUE',
         regimen_fiscal_receptor: regimen,
-        environment:
-          dto.stamp_environment === 'demo' || dto.stamp_environment === 'production'
-            ? dto.stamp_environment
-            : 'demo',
+        as_public: dto.invoice_as_public === true,
       },
       {
         paymentMethod: dto.payment_method,
@@ -335,7 +332,7 @@ export class QuotationAdvanceInvoiceService {
         `No hay corte abierto en ${sucursal}. Abre el corte para registrar el dinero del anticipo.`,
       );
     }
-    const parties = this.parties(quotation);
+    const parties = this.parties(quotation, dto.as_public === true);
     const saved = await this.advanceCfdi.stampAdvance(
       tenantId,
       userId,
@@ -561,7 +558,7 @@ export class QuotationAdvanceInvoiceService {
     return quotation;
   }
 
-  private parties(quotation: Quotation) {
+  private parties(quotation: Quotation, asPublic = false) {
     const fiscal = quotation.fiscal_configuration;
     const branch =
       quotation.billing_branch ?? quotation.warehouse?.billing_branch ?? null;
@@ -580,6 +577,7 @@ export class QuotationAdvanceInvoiceService {
     const receptor = resolveAdvanceReceptor(customer, lugar, {
       walkIn: !!customer && isWalkInCustomer(customer),
       walkInName: quotation.walk_in_name,
+      forcePublic: asPublic,
     });
     return {
       emisor: {

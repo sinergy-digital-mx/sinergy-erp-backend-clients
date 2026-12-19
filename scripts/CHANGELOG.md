@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.428 · 18 dic
+
+- Configuración · Un solo ambiente de timbrado Demo/Producción por empresa en Configuración › Razones sociales; se quitaron los botones de cada pantalla (caja, cotizaciones, órdenes, notas de crédito, CEP, carta porte).
+- POS Ventas · Caja: casilla «Facturar como público en general» (RFC genérico con el nombre del cliente) en venta y anticipo.
+- Logística · Flota: botón Descargar reporte en Excel con los datos de carta porte que faltan por camión.
+
 #### Versión 0.0.427 · 18 dic
 
 - POS Ventas · Avisos claros al cancelar: anticipo sin cobrar ya no pide regresar dinero; cancelar una venta con anticipo avisa que también se cancela el anticipo.

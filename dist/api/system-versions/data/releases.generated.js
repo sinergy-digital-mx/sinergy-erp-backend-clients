@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.362:0.0.362-1797031471458",
-        "version": "0.0.362",
-        "buildId": "0.0.362-1797031471458",
-        "channel": "frontend",
-        "title": "Versión 0.0.362",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Mesa de Control · Almacén en celular: título con el nombre del almacén, día en la misma fila y campo de peso en kg más claro.",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            }
-        ],
-        "releasedAt": "2026-12-11T23:24:31.458Z"
-    },
-    {
-        "releaseKey": "backend:0.0.328:0.0.328-backend-1797031511556",
-        "version": "0.0.328",
-        "buildId": "0.0.328-backend-1797031511556",
-        "channel": "backend",
-        "title": "Versión 0.0.328",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-11T23:25:11.556Z"
-    },
-    {
         "releaseKey": "frontend:0.0.363:0.0.363-1797031952634",
         "version": "0.0.363",
         "buildId": "0.0.363-1797031952634",
@@ -3259,6 +3229,60 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-18T23:41:19.860Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.464:0.0.464-1797643394408",
+        "version": "0.0.464",
+        "buildId": "0.0.464-1797643394408",
+        "channel": "frontend",
+        "title": "Versión 0.0.464",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Un solo ambiente de timbrado Demo/Producción por empresa en Configuración › Razones sociales; se quitaron los botones de cada pantalla (caja, cotizaciones, órdenes, notas de crédito, CEP, carta porte).",
+                "module": "settings",
+                "moduleLabel": "Configuración"
+            },
+            {
+                "scope": "frontend",
+                "message": "Caja: casilla «Facturar como público en general» (RFC genérico con el nombre del cliente) en venta y anticipo.",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            },
+            {
+                "scope": "frontend",
+                "message": "Flota: botón Descargar reporte en Excel con los datos de carta porte que faltan por camión.",
+                "module": "logistics",
+                "moduleLabel": "Logística"
+            }
+        ],
+        "releasedAt": "2026-12-19T01:23:14.408Z"
+    },
+    {
+        "releaseKey": "backend:0.0.428:0.0.428-backend-1797643439401",
+        "version": "0.0.428",
+        "buildId": "0.0.428-backend-1797643439401",
+        "channel": "backend",
+        "title": "Versión 0.0.428",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en facturación electrónica"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en ventas"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en cotizaciones"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en logística"
+            }
+        ],
+        "releasedAt": "2026-12-19T01:23:59.401Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

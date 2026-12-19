@@ -29,6 +29,10 @@ let FinkokProviderConfigurationController = class FinkokProviderConfigurationCon
     get(req) {
         return this.service.getAllForTenant(req.user.tenantId);
     }
+    async getStampingEnvironment(req) {
+        const bundle = await this.service.getAllForTenant(req.user.tenantId);
+        return { stamping_environment: bundle.stamping_environment ?? 'demo' };
+    }
     upsert(dto, req) {
         return this.service.upsert(req.user.tenantId, req.user.id, dto);
     }
@@ -51,6 +55,14 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], FinkokProviderConfigurationController.prototype, "get", null);
+__decorate([
+    (0, common_1.Get)('stamping-environment'),
+    (0, swagger_1.ApiOperation)({ summary: 'Ambiente Finkok activo de la organización (solo lectura)' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], FinkokProviderConfigurationController.prototype, "getStampingEnvironment", null);
 __decorate([
     (0, common_1.Put)(),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'FiscalConfiguration', action: 'Update' }),

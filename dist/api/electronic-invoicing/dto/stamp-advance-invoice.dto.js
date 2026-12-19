@@ -16,6 +16,7 @@ class StampAdvanceInvoiceDto {
     base_amount;
     iva_percentage;
     uso_cfdi;
+    as_public;
     forma_pago;
     metodo_pago;
     regimen_fiscal_receptor;
@@ -45,6 +46,12 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], StampAdvanceInvoiceDto.prototype, "uso_cfdi", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Timbrar a público en general con el nombre del cliente (caja).' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], StampAdvanceInvoiceDto.prototype, "as_public", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ default: '03' }),
     (0, class_validator_1.IsOptional)(),

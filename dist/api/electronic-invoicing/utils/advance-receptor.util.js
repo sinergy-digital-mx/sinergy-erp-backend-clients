@@ -27,9 +27,12 @@ function personName(customer, walkIn) {
 function resolveAdvanceReceptor(customer, lugarExpedicion, options = {}) {
     const rfc = String(customer?.fiscal_rfc ?? '').replace(/[\s-]/g, '').toUpperCase();
     const postal = fiveDigits(customer?.fiscal_postal_code);
-    const generic = !!options.walkIn || !RFC_PATTERN.test(rfc) || isGenericRfc(rfc) || !postal;
+    const generic = !!options.forcePublic || !!options.walkIn || !RFC_PATTERN.test(rfc) || isGenericRfc(rfc) || !postal;
     if (generic) {
-        const nombre = (options.walkInName?.trim() || personName(customer, !!options.walkIn) || exports.PUBLIC_NAME)
+        const forcedName = options.forcePublic && !options.walkIn
+            ? customer?.fiscal_razon_social?.trim() || personName(customer, false)
+            : '';
+        const nombre = (options.walkInName?.trim() || forcedName || personName(customer, !!options.walkIn) || exports.PUBLIC_NAME)
             .toUpperCase()
             .slice(0, 254);
         return { rfc: exports.PUBLIC_RFC, nombre, regimen: exports.PUBLIC_REGIMEN, postalCode: lugarExpedicion, generic: true };

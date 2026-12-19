@@ -296,7 +296,9 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
         const customer = await this.customerRepo.findOne({
             where: { id: order.customer_id },
         });
-        if (!customer?.fiscal_rfc) {
+        const xmlReceptorRfc = (dto.xml?.match(/<cfdi:Receptor\b[^>]*\bRfc="([^"]+)"/)?.[1] ?? '').toUpperCase();
+        const xmlIsPublic = xmlReceptorRfc === 'XAXX010101000';
+        if (!customer?.fiscal_rfc && !xmlIsPublic) {
             throw new common_1.BadRequestException('El cliente debe tener RFC configurado');
         }
         const xml = dto.xml ?? this.buildXmlPlaceholder(order, customer);
@@ -316,8 +318,8 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
             source_module: 'sales_orders',
             source_id: salesOrderId,
             xml,
-            rfc_receptor: customer.fiscal_rfc,
-            receptor_nombre: customer.fiscal_razon_social ?? customer.name ?? undefined,
+            rfc_receptor: parsedXml?.receptor?.rfc || customer?.fiscal_rfc || xmlReceptorRfc,
+            receptor_nombre: parsedXml?.receptor?.nombre || customer?.fiscal_razon_social || customer?.name || undefined,
             subtotal: Number(parsedXml?.subTotal) || Number(order.subtotal),
             total: Number(parsedXml?.total) || Number(order.total),
             currency: parsedXml?.moneda || order.currency || 'MXN',

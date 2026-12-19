@@ -64,10 +64,9 @@ export class ElectronicInvoiceService {
       );
     }
 
-    const credentials = await this.finkokConfigService.getCredentials(
-      tenantId,
-      dto.environment,
-    );
+    // Ambiente único: lo define la razón social en Configuración › Facturación.
+    // Se ignora cualquier ambiente que mande la pantalla.
+    const credentials = await this.finkokConfigService.getCredentials(tenantId);
 
     this.assertReceptorRegimen(dto.xml);
 
@@ -469,7 +468,8 @@ export class ElectronicInvoiceService {
     sourceId: string,
     environment?: FinkokEnvironment,
   ): Promise<void> {
-    const credentials = await this.finkokConfigService.getCredentials(tenantId, environment);
+    void environment; // ambiente único de la razón social
+    const credentials = await this.finkokConfigService.getCredentials(tenantId);
     if (credentials.environment !== 'production') {
       return;
     }

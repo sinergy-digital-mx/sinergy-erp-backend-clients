@@ -34,6 +34,7 @@ export declare class CollectPosSaleDto {
     check_payer_phone?: string;
     amount_credit_mxn?: number;
     generate_invoice?: boolean;
+    invoice_as_public?: boolean;
     stamp_environment?: 'demo' | 'production';
     order_currency?: 'MXN' | 'USD';
     received_cash_mxn?: number;

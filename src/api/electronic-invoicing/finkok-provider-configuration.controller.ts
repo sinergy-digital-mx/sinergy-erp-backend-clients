@@ -35,6 +35,14 @@ export class FinkokProviderConfigurationController {
     return this.service.getAllForTenant(req.user.tenantId);
   }
 
+  /** Ambiente activo (demo | production) para mostrarlo en cualquier pantalla que timbre. */
+  @Get('stamping-environment')
+  @ApiOperation({ summary: 'Ambiente Finkok activo de la organización (solo lectura)' })
+  async getStampingEnvironment(@Req() req: { user: { tenantId: string } }) {
+    const bundle = await this.service.getAllForTenant(req.user.tenantId);
+    return { stamping_environment: bundle.stamping_environment ?? 'demo' };
+  }
+
   @Put()
   @RequirePermissions({ entityType: 'FiscalConfiguration', action: 'Update' })
   @ApiOperation({

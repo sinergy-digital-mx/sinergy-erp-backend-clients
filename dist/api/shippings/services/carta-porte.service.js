@@ -57,7 +57,8 @@ let CartaPorteService = class CartaPorteService {
             throw new common_1.BadRequestException('La razón emisora debe estar registrada en Finkok antes de timbrar la carta porte.');
         }
         const built = (0, carta_porte_xml_util_1.buildCartaPorteXml)({ ...this.toXmlInput(shipping, legKm), goods });
-        const credentials = await this.finkokConfig.getCredentials(tenantId, environment);
+        void environment;
+        const credentials = await this.finkokConfig.getCredentials(tenantId);
         let result;
         try {
             result = await this.finkok.signStamp(credentials, built.xml);

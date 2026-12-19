@@ -82,7 +82,9 @@ export class CartaPorteService {
             throw new BadRequestException('La razón emisora debe estar registrada en Finkok antes de timbrar la carta porte.');
         }
         const built = buildCartaPorteXml({ ...this.toXmlInput(shipping, legKm), goods });
-        const credentials = await this.finkokConfig.getCredentials(tenantId, environment);
+        // Ambiente único de la razón social (Configuración › Facturación).
+        void environment;
+        const credentials = await this.finkokConfig.getCredentials(tenantId);
         let result: FinkokStampResult;
         try {
             result = await this.finkok.signStamp(credentials, built.xml);

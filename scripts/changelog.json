@@ -7084,6 +7084,36 @@
       "version": "0.0.427",
       "shippedAt": "2026-12-18T15:41:46-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261218-172302",
+      "at": "2026-12-18T17:23:02-08:00",
+      "scope": "both",
+      "message": "Un solo ambiente de timbrado Demo/Producción por empresa en Configuración › Razones sociales; se quitaron los botones de cada pantalla (caja, cotizaciones, órdenes, notas de crédito, CEP, carta porte).",
+      "status": "shipped",
+      "version": "0.0.428",
+      "shippedAt": "2026-12-18T17:24:28-08:00",
+      "module": "settings"
+    },
+    {
+      "id": "20261218-172303",
+      "at": "2026-12-18T17:23:03-08:00",
+      "scope": "both",
+      "message": "Caja: casilla «Facturar como público en general» (RFC genérico con el nombre del cliente) en venta y anticipo.",
+      "status": "shipped",
+      "version": "0.0.428",
+      "shippedAt": "2026-12-18T17:24:28-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261218-172303-2",
+      "at": "2026-12-18T17:23:03-08:00",
+      "scope": "frontend",
+      "message": "Flota: botón Descargar reporte en Excel con los datos de carta porte que faltan por camión.",
+      "status": "shipped",
+      "version": "0.0.428",
+      "shippedAt": "2026-12-18T17:24:28-08:00",
+      "module": "logistics"
     }
   ]
 }

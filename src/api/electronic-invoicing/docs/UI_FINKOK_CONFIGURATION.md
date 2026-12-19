@@ -8,6 +8,14 @@ Las razones emisoras (RFC + CSD) se configuran aparte; Finkok las identifica por
 
 ---
 
+
+## 2026-12-18 — El ambiente activo manda en todo timbrado
+
+- `stamp()` de facturas (venta, anticipo, mercancía, nota de crédito, CEP, factura global) y la carta porte ignoran el `environment` que llegue en el body y usan `is_stamping_default` de la organización. Cancelar y consultar estatus siguen usando el ambiente guardado en el CFDI.
+- Nuevo `GET tenant/billing/finkok-configuration/stamping-environment` sin permiso especial, para mostrar el ambiente en caja y demás pantallas.
+- Caja: `invoice_as_public` en el cobro timbra a XAXX010101000 / 616 / S01 con el nombre del cliente (anticipo vía `resolveAdvanceReceptor` `forcePublic`; venta con el XML genérico, sin exigir RFC del cliente).
+- Por qué: un solo interruptor Demo/Producción por empresa en lugar de uno por pantalla.
+
 ## 2026-12-18 — Registrar también actualiza el CSD si el RFC ya existe
 
 Antes, **Registrar** con un RFC que ya estaba en Finkok solo lo vinculaba y no mandaba el certificado. La cuenta podía quedar sin CSD y el timbrado fallaba con `720: RFC del Emisor no tiene Certificado Activo` (pasó con MADERAS FINAS Y HERRAJES en producción). Ahora `mode: "add"` con RFC existente llama `registration.edit` (status `A` + `.cer`/`.key`/contraseña guardados) y luego vincula. Úsalo también al renovar el CSD. **Verificar** sigue sin tocar el certificado.

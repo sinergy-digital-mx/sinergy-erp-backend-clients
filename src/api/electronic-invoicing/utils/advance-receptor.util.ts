@@ -52,13 +52,18 @@ function personName(customer: AdvanceReceptorCustomer | null | undefined, walkIn
 export function resolveAdvanceReceptor(
     customer: AdvanceReceptorCustomer | null | undefined,
     lugarExpedicion: string,
-    options: { walkIn?: boolean; walkInName?: string | null } = {},
+    options: { walkIn?: boolean; walkInName?: string | null; forcePublic?: boolean } = {},
 ): AdvanceReceptor {
     const rfc = String(customer?.fiscal_rfc ?? '').replace(/[\s-]/g, '').toUpperCase();
     const postal = fiveDigits(customer?.fiscal_postal_code);
-    const generic = !!options.walkIn || !RFC_PATTERN.test(rfc) || isGenericRfc(rfc) || !postal;
+    const generic =
+        !!options.forcePublic || !!options.walkIn || !RFC_PATTERN.test(rfc) || isGenericRfc(rfc) || !postal;
     if (generic) {
-        const nombre = (options.walkInName?.trim() || personName(customer, !!options.walkIn) || PUBLIC_NAME)
+        // «Facturar como público en general» (caja): RFC genérico con el nombre del cliente.
+        const forcedName = options.forcePublic && !options.walkIn
+            ? customer?.fiscal_razon_social?.trim() || personName(customer, false)
+            : '';
+        const nombre = (options.walkInName?.trim() || forcedName || personName(customer, !!options.walkIn) || PUBLIC_NAME)
             .toUpperCase()
             .slice(0, 254);
         return { rfc: PUBLIC_RFC, nombre, regimen: PUBLIC_REGIMEN, postalCode: lugarExpedicion, generic: true };

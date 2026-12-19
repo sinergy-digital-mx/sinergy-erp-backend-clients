@@ -446,11 +446,14 @@ export class SalesOrderInvoicingService {
       where: { id: order.customer_id },
     });
 
-    if (!customer?.fiscal_rfc) {
+    // «Facturar como público en general» (caja): el XML ya trae XAXX010101000 y no pide RFC del cliente.
+    const xmlReceptorRfc = (dto.xml?.match(/<cfdi:Receptor\b[^>]*\bRfc="([^"]+)"/)?.[1] ?? '').toUpperCase();
+    const xmlIsPublic = xmlReceptorRfc === 'XAXX010101000';
+    if (!customer?.fiscal_rfc && !xmlIsPublic) {
       throw new BadRequestException('El cliente debe tener RFC configurado');
     }
 
-    const xml = dto.xml ?? this.buildXmlPlaceholder(order, customer);
+    const xml = dto.xml ?? this.buildXmlPlaceholder(order, customer!);
 
     const currencyError = invoiceCurrencyMismatchMessage(order.currency, xml, order.exchange_rate);
     if (currencyError) {
@@ -469,8 +472,9 @@ export class SalesOrderInvoicingService {
       source_module: 'sales_orders',
       source_id: salesOrderId,
       xml,
-      rfc_receptor: customer.fiscal_rfc,
-      receptor_nombre: customer.fiscal_razon_social ?? customer.name ?? undefined,
+      rfc_receptor: parsedXml?.receptor?.rfc || customer?.fiscal_rfc || xmlReceptorRfc,
+      receptor_nombre:
+        parsedXml?.receptor?.nombre || customer?.fiscal_razon_social || customer?.name || undefined,
       subtotal: Number(parsedXml?.subTotal) || Number(order.subtotal),
       total: Number(parsedXml?.total) || Number(order.total),
       currency: parsedXml?.moneda || order.currency || 'MXN',

@@ -282,8 +282,17 @@ export class CollectPosSaleDto {
 
   @ApiProperty({
     required: false,
+    description:
+      'Facturar como público en general: RFC XAXX010101000, régimen 616, uso S01, a nombre del cliente. Solo caja.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  invoice_as_public?: boolean;
+
+  @ApiProperty({
+    required: false,
     enum: ['demo', 'production'],
-    description: 'Ambiente Finkok al timbrar. Si se omite, el cobro de anticipo usa demo.',
+    description: 'Obsoleto: se ignora. El ambiente lo define la razón social (Configuración › Facturación).',
   })
   @IsOptional()
   @IsIn(['demo', 'production'])

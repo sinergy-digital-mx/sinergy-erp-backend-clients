@@ -10,6 +10,13 @@ export declare class FinkokProviderConfigurationController {
             tenantId: string;
         };
     }): Promise<import("./services/finkok-provider-configuration.service").FinkokProviderConfigurationsBundle>;
+    getStampingEnvironment(req: {
+        user: {
+            tenantId: string;
+        };
+    }): Promise<{
+        stamping_environment: FinkokEnvironment;
+    }>;
     upsert(dto: UpsertFinkokProviderConfigurationDto, req: {
         user: {
             tenantId: string;

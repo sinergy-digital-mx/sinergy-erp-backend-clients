@@ -53,7 +53,7 @@ let ElectronicInvoiceService = ElectronicInvoiceService_1 = class ElectronicInvo
         if (fiscal.finkok_registration_status !== 'registered') {
             throw new common_1.BadRequestException('La razón emisora debe estar registrada en Finkok antes de timbrar.');
         }
-        const credentials = await this.finkokConfigService.getCredentials(tenantId, dto.environment);
+        const credentials = await this.finkokConfigService.getCredentials(tenantId);
         this.assertReceptorRegimen(dto.xml);
         let result;
         try {
@@ -319,7 +319,8 @@ let ElectronicInvoiceService = ElectronicInvoiceService_1 = class ElectronicInvo
         });
     }
     async assertNoActiveProductionInvoice(tenantId, sourceModule, sourceId, environment) {
-        const credentials = await this.finkokConfigService.getCredentials(tenantId, environment);
+        void environment;
+        const credentials = await this.finkokConfigService.getCredentials(tenantId);
         if (credentials.environment !== 'production') {
             return;
         }

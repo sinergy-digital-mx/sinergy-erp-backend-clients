@@ -23,4 +23,5 @@ export declare function isGenericRfc(rfc: string | null | undefined): boolean;
 export declare function resolveAdvanceReceptor(customer: AdvanceReceptorCustomer | null | undefined, lugarExpedicion: string, options?: {
     walkIn?: boolean;
     walkInName?: string | null;
+    forcePublic?: boolean;
 }): AdvanceReceptor;

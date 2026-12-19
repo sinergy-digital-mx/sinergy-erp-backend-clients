@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsBoolean, IsIn, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
 
 export class StampAdvanceInvoiceDto {
   @ApiPropertyOptional({ description: 'Base sin IVA. Si se omite, usa la base de la cotización u orden.' })
@@ -19,6 +19,11 @@ export class StampAdvanceInvoiceDto {
   @IsOptional()
   @IsString()
   uso_cfdi?: string;
+
+  @ApiPropertyOptional({ description: 'Timbrar a público en general con el nombre del cliente (caja).' })
+  @IsOptional()
+  @IsBoolean()
+  as_public?: boolean;
 
   @ApiPropertyOptional({ default: '03' })
   @IsOptional()
