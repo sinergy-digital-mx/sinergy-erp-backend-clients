@@ -1,5 +1,9 @@
 # UI — Cotizaciones
 
+## 2026-12-19 — Convertir / cancelar con anticipo bloqueado fuera de POS
+- `POST :id/convert`, `POST :id/cancel` y `DELETE :id` llaman `assertNoAdvanceOutsidePos`: con `advances_pos_only` y anticipo pedido (`advance_requested_total`) o factura de anticipo vigente responden 400 «Esta cotización tiene anticipo. Genera la venta o cancélala desde Punto de venta.».
+- El detalle regresa `can_convert`/`can_cancel` en false y `convert_blocked_reason`. POS no cambia: Continuar usa `closeAdvance` (servicio) y cancelar usa `/tenant/pos/quotations/:id/cancel`.
+
 ## 2026-12-08 — Observación por línea (VEN-03)
 
 - Nueva columna `inv_s_quotation_details.notes` varchar(500) null (migración `1798810000031-add-quotation-line-notes`).

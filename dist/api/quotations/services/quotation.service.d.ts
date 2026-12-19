@@ -328,6 +328,7 @@ export declare class QuotationService {
                 } | null;
             };
             can_convert: boolean;
+            convert_blocked_reason: string | null;
             can_cancel: boolean;
             cancel_blocked_reason: string | null;
             can_edit: boolean;
@@ -571,6 +572,7 @@ export declare class QuotationService {
                 } | null;
             };
             can_convert: boolean;
+            convert_blocked_reason: string | null;
             can_cancel: boolean;
             cancel_blocked_reason: string | null;
             can_edit: boolean;
@@ -739,6 +741,7 @@ export declare class QuotationService {
     addLineItem(id: string, dto: CreateQuotationLineItemDto, tenantId: string, userId: string, access?: QuotationSellerAccess): Promise<void>;
     updateLineItem(id: string, lineItemId: string, dto: UpdateQuotationLineItemDto, tenantId: string, userId: string, access?: QuotationSellerAccess): Promise<void>;
     removeLineItem(id: string, lineItemId: string, tenantId: string, userId: string, access?: QuotationSellerAccess): Promise<void>;
+    assertNoAdvanceOutsidePos(id: string, tenantId: string): Promise<void>;
     cancel(id: string, tenantId: string, userId: string, access?: QuotationSellerAccess): Promise<Quotation>;
     cancelAdvance(id: string, tenantId: string, userId: string, motivo?: string, access?: QuotationSellerAccess): Promise<Quotation>;
     convert(id: string, dto: ConvertQuotationDto, tenantId: string, userId: string, access?: QuotationSellerAccess): Promise<{
@@ -821,6 +824,7 @@ export declare class QuotationService {
                     } | null;
                 };
                 can_convert: boolean;
+                convert_blocked_reason: string | null;
                 can_cancel: boolean;
                 cancel_blocked_reason: string | null;
                 can_edit: boolean;

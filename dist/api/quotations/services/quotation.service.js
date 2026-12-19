@@ -498,6 +498,9 @@ let QuotationService = class QuotationService {
         const quotation = await this.findOne(id, tenantId, access);
         const advance = await this.advanceInvoices.describe(quotation);
         const advancesPosOnly = (0, advances_pos_only_util_1.isAdvancesPosOnly)(quotation.fiscal_configuration);
+        const advanceInPos = advancesPosOnly &&
+            quotation.general_status === 'Creada' &&
+            (Number(quotation.advance_requested_total ?? 0) > 0.009 || !!advance.summary);
         const customerSummary = (0, pos_sale_collection_mapper_1.mapPosCustomer)(quotation.customer);
         const appliedLineDiscounts = (0, quotation_discount_mapper_1.mapAppliedLineDiscountsFromQuotation)(quotation);
         const discountSummary = (0, quotation_discount_mapper_1.mapOrderDiscountSummary)(quotation);
@@ -514,11 +517,14 @@ let QuotationService = class QuotationService {
             applied_line_discounts: appliedLineDiscounts,
             applied_global_discount: discountSummary.global_discount,
             discount_summary: discountSummary,
-            can_convert: quotation.general_status === 'Creada',
-            can_cancel: quotation.general_status === 'Creada' && !advance.blocksCancel,
-            cancel_blocked_reason: advance.blocksCancel
-                ? 'Tiene una factura de anticipo vigente. Cancélala antes de cancelar la cotización.'
-                : null,
+            can_convert: quotation.general_status === 'Creada' && !advanceInPos,
+            convert_blocked_reason: advanceInPos ? advances_pos_only_util_1.ADVANCE_IN_POS_MESSAGE : null,
+            can_cancel: quotation.general_status === 'Creada' && !advance.blocksCancel && !advanceInPos,
+            cancel_blocked_reason: advanceInPos
+                ? advances_pos_only_util_1.ADVANCE_IN_POS_MESSAGE
+                : advance.blocksCancel
+                    ? 'Tiene una factura de anticipo vigente. Cancélala antes de cancelar la cotización.'
+                    : null,
             can_edit: quotation.general_status === 'Creada',
             can_edit_lines: quotation.general_status === 'Creada' && !advance.blocksEdit,
             can_edit_notes: quotation.general_status !== 'Cancelada',
@@ -719,6 +725,20 @@ let QuotationService = class QuotationService {
         this.regenerateDocumentoOriginalPreservingLanguage(id, tenantId, userId).catch((err) => {
             this.logger.error('[PDF] Error regenerando PDF tras eliminar línea:', err);
         });
+    }
+    async assertNoAdvanceOutsidePos(id, tenantId) {
+        const quotation = await this.quotationRepo.findOne({
+            where: { id, tenant_id: tenantId },
+            relations: ['fiscal_configuration'],
+        });
+        if (!quotation || !(0, advances_pos_only_util_1.isAdvancesPosOnly)(quotation.fiscal_configuration))
+            return;
+        if (quotation.general_status !== 'Creada')
+            return;
+        const advance = await this.advanceInvoices.describe(quotation);
+        if (Number(quotation.advance_requested_total ?? 0) > 0.009 || advance.summary) {
+            throw new common_1.BadRequestException(advances_pos_only_util_1.ADVANCE_IN_POS_MESSAGE);
+        }
     }
     async cancel(id, tenantId, userId, access) {
         const quotation = await this.findOne(id, tenantId, access);

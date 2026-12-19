@@ -5,6 +5,10 @@ export const ADVANCES_POS_ONLY_MESSAGE =
   'Esta razón social maneja los anticipos solo desde Punto de venta.';
 
 /** La razón social pide anticipos solo desde Punto de venta (tinyint 1/0 o boolean). */
+/** Cotización con anticipo en una razón social de anticipos solo en POS. */
+export const ADVANCE_IN_POS_MESSAGE =
+  'Esta cotización tiene anticipo. Genera la venta o cancélala desde Punto de venta.';
+
 export function isAdvancesPosOnly(
   fiscal: { advances_pos_only?: boolean | number | null } | null | undefined,
 ): boolean {

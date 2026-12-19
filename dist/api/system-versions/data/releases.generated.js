@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.366:0.0.366-1797033351155",
-        "version": "0.0.366",
-        "buildId": "0.0.366-1797033351155",
-        "channel": "frontend",
-        "title": "Versión 0.0.366",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Proveedores · Cuentas: rediseño por moneda (adeudado, a favor, pagado) y lista de todos los pagos al proveedor con fecha, OC, método, monto y moneda.",
-                "module": "vendors",
-                "moduleLabel": "Proveedores"
-            }
-        ],
-        "releasedAt": "2026-12-11T23:55:51.155Z"
-    },
-    {
-        "releaseKey": "backend:0.0.332:0.0.332-backend-1797033391444",
-        "version": "0.0.332",
-        "buildId": "0.0.332-backend-1797033391444",
-        "channel": "backend",
-        "title": "Versión 0.0.332",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en proveedores"
-            }
-        ],
-        "releasedAt": "2026-12-11T23:56:31.444Z"
-    },
-    {
         "releaseKey": "frontend:0.0.367:0.0.367-1797033538513",
         "version": "0.0.367",
         "buildId": "0.0.367-1797033538513",
@@ -3295,6 +3265,40 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-19T03:56:16.105Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.468:0.0.468-1797669566584",
+        "version": "0.0.468",
+        "buildId": "0.0.468-1797669566584",
+        "channel": "frontend",
+        "title": "Versión 0.0.468",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Cotización con anticipo (razón social de anticipos solo en POS): Convertir a venta y Cancelar cotización se bloquean en el detalle; se hacen desde Punto de venta.",
+                "module": "quotations",
+                "moduleLabel": "Cotizaciones"
+            }
+        ],
+        "releasedAt": "2026-12-19T08:39:26.584Z"
+    },
+    {
+        "releaseKey": "backend:0.0.432:0.0.432-backend-1797669606216",
+        "version": "0.0.432",
+        "buildId": "0.0.432-backend-1797669606216",
+        "channel": "backend",
+        "title": "Versión 0.0.432",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en facturación"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en cotizaciones"
+            }
+        ],
+        "releasedAt": "2026-12-19T08:40:06.216Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

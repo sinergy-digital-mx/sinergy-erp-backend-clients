@@ -1,10 +1,11 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ADVANCES_POS_ONLY_MESSAGE = void 0;
+exports.ADVANCE_IN_POS_MESSAGE = exports.ADVANCES_POS_ONLY_MESSAGE = void 0;
 exports.isAdvancesPosOnly = isAdvancesPosOnly;
 exports.assertAdvanceActionOutsidePos = assertAdvanceActionOutsidePos;
 const common_1 = require("@nestjs/common");
 exports.ADVANCES_POS_ONLY_MESSAGE = 'Esta razón social maneja los anticipos solo desde Punto de venta.';
+exports.ADVANCE_IN_POS_MESSAGE = 'Esta cotización tiene anticipo. Genera la venta o cancélala desde Punto de venta.';
 function isAdvancesPosOnly(fiscal) {
     const value = fiscal?.advances_pos_only;
     return value === true || Number(value) === 1;

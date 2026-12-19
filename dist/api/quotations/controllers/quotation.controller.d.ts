@@ -97,6 +97,7 @@ export declare class QuotationController {
                 } | null;
             };
             can_convert: boolean;
+            convert_blocked_reason: string | null;
             can_cancel: boolean;
             cancel_blocked_reason: string | null;
             can_edit: boolean;
@@ -341,6 +342,7 @@ export declare class QuotationController {
                     } | null;
                 };
                 can_convert: boolean;
+                convert_blocked_reason: string | null;
                 can_cancel: boolean;
                 cancel_blocked_reason: string | null;
                 can_edit: boolean;
@@ -564,6 +566,7 @@ export declare class QuotationController {
                     } | null;
                 };
                 can_convert: boolean;
+                convert_blocked_reason: string | null;
                 can_cancel: boolean;
                 cancel_blocked_reason: string | null;
                 can_edit: boolean;
@@ -787,6 +790,7 @@ export declare class QuotationController {
                     } | null;
                 };
                 can_convert: boolean;
+                convert_blocked_reason: string | null;
                 can_cancel: boolean;
                 cancel_blocked_reason: string | null;
                 can_edit: boolean;
@@ -1110,6 +1114,7 @@ export declare class QuotationController {
                     } | null;
                 };
                 can_convert: boolean;
+                convert_blocked_reason: string | null;
                 can_cancel: boolean;
                 cancel_blocked_reason: string | null;
                 can_edit: boolean;
@@ -1344,6 +1349,7 @@ export declare class QuotationController {
                     } | null;
                 };
                 can_convert: boolean;
+                convert_blocked_reason: string | null;
                 can_cancel: boolean;
                 cancel_blocked_reason: string | null;
                 can_edit: boolean;

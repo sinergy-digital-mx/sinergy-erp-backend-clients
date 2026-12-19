@@ -7144,6 +7144,16 @@
       "version": "0.0.431",
       "shippedAt": "2026-12-18T19:56:43-08:00",
       "module": "settings"
+    },
+    {
+      "id": "20261219-003916",
+      "at": "2026-12-19T00:39:16-08:00",
+      "scope": "both",
+      "message": "Cotización con anticipo (razón social de anticipos solo en POS): Convertir a venta y Cancelar cotización se bloquean en el detalle; se hacen desde Punto de venta.",
+      "status": "shipped",
+      "version": "0.0.432",
+      "shippedAt": "2026-12-19T00:40:33-08:00",
+      "module": "quotations"
     }
   ]
 }

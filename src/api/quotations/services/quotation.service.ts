@@ -88,7 +88,10 @@ import {
   resolveQuotationSellerScopeUserId,
 } from '../utils/quotation-seller-scope.util';
 import { isAdvanceInvoicingEnabled } from '../../rbac/utils/tenant-submodule.util';
-import { isAdvancesPosOnly } from '../../billing/utils/advances-pos-only.util';
+import {
+  ADVANCE_IN_POS_MESSAGE,
+  isAdvancesPosOnly,
+} from '../../billing/utils/advances-pos-only.util';
 
 @Injectable()
 export class QuotationService {
@@ -691,6 +694,11 @@ export class QuotationService {
     const advance = await this.advanceInvoices.describe(quotation);
     // Anticipos solo en POS: el detalle no ofrece pedir, timbrar, generar venta ni cancelar anticipo.
     const advancesPosOnly = isAdvancesPosOnly(quotation.fiscal_configuration);
+    // Con anticipo pedido o cobrado, convertir y cancelar se hacen en POS (Continuar / Cancelar anticipo).
+    const advanceInPos =
+      advancesPosOnly &&
+      quotation.general_status === 'Creada' &&
+      (Number(quotation.advance_requested_total ?? 0) > 0.009 || !!advance.summary);
     const customerSummary = mapPosCustomer(quotation.customer);
     const appliedLineDiscounts = mapAppliedLineDiscountsFromQuotation(quotation);
     const discountSummary = mapOrderDiscountSummary(quotation);
@@ -713,11 +721,15 @@ export class QuotationService {
       applied_line_discounts: appliedLineDiscounts,
       applied_global_discount: discountSummary.global_discount,
       discount_summary: discountSummary,
-      can_convert: quotation.general_status === 'Creada',
-      can_cancel: quotation.general_status === 'Creada' && !advance.blocksCancel,
-      cancel_blocked_reason: advance.blocksCancel
-        ? 'Tiene una factura de anticipo vigente. Cancélala antes de cancelar la cotización.'
-        : null,
+      can_convert: quotation.general_status === 'Creada' && !advanceInPos,
+      convert_blocked_reason: advanceInPos ? ADVANCE_IN_POS_MESSAGE : null,
+      can_cancel:
+        quotation.general_status === 'Creada' && !advance.blocksCancel && !advanceInPos,
+      cancel_blocked_reason: advanceInPos
+        ? ADVANCE_IN_POS_MESSAGE
+        : advance.blocksCancel
+          ? 'Tiene una factura de anticipo vigente. Cancélala antes de cancelar la cotización.'
+          : null,
       can_edit: quotation.general_status === 'Creada',
       can_edit_lines:
         quotation.general_status === 'Creada' && !advance.blocksEdit,
@@ -1022,6 +1034,23 @@ export class QuotationService {
         this.logger.error('[PDF] Error regenerando PDF tras eliminar línea:', err);
       },
     );
+  }
+
+  /**
+   * Anticipos solo en POS: una cotización con anticipo pedido o cobrado no se convierte ni se cancela
+   * desde Ventas; en POS se usa Continuar (genera la venta y la factura con relación 07) o Cancelar anticipo.
+   */
+  async assertNoAdvanceOutsidePos(id: string, tenantId: string): Promise<void> {
+    const quotation = await this.quotationRepo.findOne({
+      where: { id, tenant_id: tenantId },
+      relations: ['fiscal_configuration'],
+    });
+    if (!quotation || !isAdvancesPosOnly(quotation.fiscal_configuration)) return;
+    if (quotation.general_status !== 'Creada') return;
+    const advance = await this.advanceInvoices.describe(quotation);
+    if (Number(quotation.advance_requested_total ?? 0) > 0.009 || advance.summary) {
+      throw new BadRequestException(ADVANCE_IN_POS_MESSAGE);
+    }
   }
 
   async cancel(

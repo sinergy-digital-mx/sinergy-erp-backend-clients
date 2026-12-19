@@ -112,7 +112,8 @@ let QuotationController = class QuotationController {
         }
         return this.quotationService.completeReturn(id, dto, req.user.tenant_id, (0, request_user_util_1.resolveRequestUserId)(req.user), this.sellerAccess(req));
     }
-    convert(id, dto, req) {
+    async convert(id, dto, req) {
+        await this.quotationService.assertNoAdvanceOutsidePos(id, req.user.tenant_id);
         return this.quotationService.convert(id, dto ?? {}, req.user.tenant_id, (0, request_user_util_1.resolveRequestUserId)(req.user), this.sellerAccess(req));
     }
     collectionPreview(id, req) {
@@ -149,10 +150,12 @@ let QuotationController = class QuotationController {
         const motivo = body?.motivo === '02' ? '02' : '03';
         return this.quotationService.cancelAdvance(id, req.user.tenant_id, (0, request_user_util_1.resolveRequestUserId)(req.user), motivo, this.sellerAccess(req));
     }
-    cancel(id, req) {
+    async cancel(id, req) {
+        await this.quotationService.assertNoAdvanceOutsidePos(id, req.user.tenant_id);
         return this.quotationService.cancel(id, req.user.tenant_id, req.user.id, this.sellerAccess(req));
     }
-    remove(id, req) {
+    async remove(id, req) {
+        await this.quotationService.assertNoAdvanceOutsidePos(id, req.user.tenant_id);
         return this.quotationService.cancel(id, req.user.tenant_id, req.user.id, this.sellerAccess(req));
     }
     sellerAccess(req) {
@@ -323,7 +326,7 @@ __decorate([
     __param(2, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, dto_1.ConvertQuotationDto, Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], QuotationController.prototype, "convert", null);
 __decorate([
     (0, common_1.Get)(':id/collection-preview'),
@@ -435,7 +438,7 @@ __decorate([
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], QuotationController.prototype, "cancel", null);
 __decorate([
     (0, common_1.Delete)(':id'),
@@ -444,7 +447,7 @@ __decorate([
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], QuotationController.prototype, "remove", null);
 exports.QuotationController = QuotationController = __decorate([
     (0, swagger_1.ApiTags)('Quotations'),

@@ -296,11 +296,12 @@ export class QuotationController {
     description:
       'Crea una OV con los mismos unit_price, impuestos y descuentos. send_to_pos_caja envía a caja POS de la sucursal de la cotización.',
   })
-  convert(
+  async convert(
     @Param('id') id: string,
     @Body() dto: ConvertQuotationDto,
     @Req() req: any,
   ) {
+    await this.quotationService.assertNoAdvanceOutsidePos(id, req.user.tenant_id);
     return this.quotationService.convert(
       id,
       dto ?? {},
@@ -458,7 +459,8 @@ export class QuotationController {
 
   @Post(':id/cancel')
   @ApiOperation({ summary: 'Cancelar cotización (solo Creada)' })
-  cancel(@Param('id') id: string, @Req() req: any) {
+  async cancel(@Param('id') id: string, @Req() req: any) {
+    await this.quotationService.assertNoAdvanceOutsidePos(id, req.user.tenant_id);
     return this.quotationService.cancel(
       id,
       req.user.tenant_id,
@@ -469,7 +471,8 @@ export class QuotationController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Alias de cancelar' })
-  remove(@Param('id') id: string, @Req() req: any) {
+  async remove(@Param('id') id: string, @Req() req: any) {
+    await this.quotationService.assertNoAdvanceOutsidePos(id, req.user.tenant_id);
     return this.quotationService.cancel(
       id,
       req.user.tenant_id,
