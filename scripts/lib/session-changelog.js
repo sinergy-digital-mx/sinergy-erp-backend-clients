@@ -2,7 +2,14 @@ const { execSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { inferModule, moduleLabel, normalizeModuleCode, stripLeadingModuleLabel } = require('./release-notes');
+const {
+  inferModule,
+  moduleLabel,
+  normalizeModuleCode,
+  normalizeRequires,
+  stripLeadingModuleLabel,
+} = require('./release-notes');
+const { inferRequires } = require('./release-requires-rules');
 
 const CHANGELOG_JSON = 'scripts/changelog.json';
 const CHANGELOG_MD = 'scripts/CHANGELOG.md';
@@ -59,6 +66,8 @@ function normalizeEntry(raw) {
   };
   const moduleCode = normalizeModuleCode(raw.module);
   if (moduleCode) entry.module = moduleCode;
+  const requires = normalizeRequires(raw.requires);
+  if (requires.length) entry.requires = requires;
   return entry;
 }
 
@@ -261,6 +270,12 @@ function appendEntry(repoDir, input) {
     shippedAt: null,
   };
   if (moduleCode) entry.module = moduleCode;
+  // Cambio de una función que no todos tienen: solo lo ven las organizaciones con alguno de estos módulos.
+  // Sin --requires se deduce del texto (release-requires-rules); «--requires all» lo deja para todos.
+  const explicitAll = String(input?.requires ?? '').trim().toLowerCase() === 'all';
+  const given = normalizeRequires(input?.requires);
+  const requires = explicitAll ? [] : given.length ? given : inferRequires(message);
+  if (requires.length) entry.requires = requires;
   data.entries.push(entry);
   return writeChangelog(repoDir, data);
 }
@@ -371,8 +386,9 @@ if (require.main === module && process.argv.includes('--render')) {
   const scope = readFlag('--scope') || 'both';
   const moduleCode = readFlag('--module') || process.env.CHANGELOG_MODULE || '';
   const message = readFlag('--message') || process.env.CHANGELOG_MESSAGE || '';
+  const requires = readFlag('--requires') || process.env.CHANGELOG_REQUIRES || '';
   try {
-    appendEntry(path.resolve(__dirname, '..', '..'), { scope, module: moduleCode, message });
+    appendEntry(path.resolve(__dirname, '..', '..'), { scope, module: moduleCode, message, requires });
     console.log('Solicitud anotada en scripts/CHANGELOG.md (pendiente).');
   } catch (error) {
     console.error(error.message || error);

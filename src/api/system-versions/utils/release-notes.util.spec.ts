@@ -160,3 +160,17 @@ describe('release notes', () => {
     ]);
   });
 });
+
+describe('filterChangesForModules · requires', () => {
+  it('oculta el cambio de una función que la organización no tiene', () => {
+    const { filterChangesForModules } = require('./release-notes.util');
+    const changes = [
+      { scope: 'frontend', module: 'pos', message: 'Venta directa: 2 tickets', requires: ['pos_direct_sale'] },
+      { scope: 'frontend', module: 'pos', message: 'POS: arreglo general' },
+    ];
+    const conGondola = filterChangesForModules(changes, ['pos', 'pos_direct_sale']).map((c: any) => c.message);
+    const conMaderia = filterChangesForModules(changes, ['pos']).map((c: any) => c.message);
+    expect(conGondola).toEqual(['Venta directa: 2 tickets', 'POS: arreglo general']);
+    expect(conMaderia).toEqual(['POS: arreglo general']);
+  });
+});

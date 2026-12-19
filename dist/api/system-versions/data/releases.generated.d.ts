@@ -9,6 +9,7 @@ export declare const SYSTEM_VERSION_RELEASES: Array<{
         message: string;
         module?: string;
         moduleLabel?: string;
+        requires?: string[];
     }>;
     releasedAt: string;
 }>;

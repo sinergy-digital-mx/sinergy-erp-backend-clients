@@ -3,42 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.371:0.0.371-1797042021021",
-        "version": "0.0.371",
-        "buildId": "0.0.371-1797042021021",
-        "channel": "frontend",
-        "title": "Versión 0.0.371",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Almacén y verificador en celular con estilo de app: lista de tarimas, pestañas, tarima en pantalla completa con avance y botón fijo «Listo».",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            },
-            {
-                "scope": "frontend",
-                "message": "Celular: «Pólux» a la izquierda y menú a la derecha (abre desde la derecha).",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            }
-        ],
-        "releasedAt": "2026-12-12T02:20:21.021Z"
-    },
-    {
-        "releaseKey": "backend:0.0.337:0.0.337-backend-1797042057720",
-        "version": "0.0.337",
-        "buildId": "0.0.337-backend-1797042057720",
-        "channel": "backend",
-        "title": "Versión 0.0.337",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-12T02:20:57.720Z"
-    },
-    {
         "releaseKey": "frontend:0.0.372:0.0.372-1797042375094",
         "version": "0.0.372",
         "buildId": "0.0.372-1797042375094",
@@ -49,7 +13,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Almacén en celular: cada tarima muestra solo folio y cliente, sin unidad ni ruta.",
                 "module": "inventory",
-                "moduleLabel": "Inventario"
+                "moduleLabel": "Inventario",
+                "requires": [
+                    "warehouse_control"
+                ]
             }
         ],
         "releasedAt": "2026-12-12T02:26:15.094Z"
@@ -109,7 +76,11 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "backend",
                 "message": "Transferencias: solo se reciben con el viaje en ruta; cancelar un viaje ya no se atora si alguna transferencia ya se recibió",
                 "module": "inventory",
-                "moduleLabel": "Inventario"
+                "moduleLabel": "Inventario",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             }
         ],
         "releasedAt": "2026-12-12T22:07:59.558Z"
@@ -139,13 +110,21 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Recibir transferencia: si el viaje no ha iniciado, pregunta «¿Iniciar el viaje ahora y recibir?» y lo hace en un paso",
                 "module": "inventory",
-                "moduleLabel": "Inventario"
+                "moduleLabel": "Inventario",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             },
             {
                 "scope": "backend",
                 "message": "Iniciar ruta: el aviso de chofer o unidad ya en ruta dice la sucursal y la fecha del otro viaje",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             }
         ],
         "releasedAt": "2026-12-12T22:14:56.059Z"
@@ -179,7 +158,11 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Viajes: selector de sucursal con «Todas las sucursales» para administradores y usuarios con varias sucursales; cada viaje muestra el código de su sucursal",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             }
         ],
         "releasedAt": "2026-12-12T22:22:27.053Z"
@@ -239,7 +222,11 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Calendario de viajes: lista del día en columnas (unidad con sucursal y folio, chofer y destino, estatus) con borde de color",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             }
         ],
         "releasedAt": "2026-12-12T22:38:39.175Z"
@@ -789,7 +776,11 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Carta porte: corrige el error CP109 al generar; los conceptos del traslado ahora son las mercancías del viaje.",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             }
         ],
         "releasedAt": "2026-12-14T19:43:53.610Z"
@@ -819,7 +810,11 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Carta porte: avisa y evita el error CP184 (C2/C3 sin remolque); «Sin remolque» ya borra el remolque del camión.",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             }
         ],
         "releasedAt": "2026-12-14T20:24:40.152Z"
@@ -849,7 +844,11 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "backend",
                 "message": "Carta porte: valida placa de 5 a 7 caracteres y muestra el detalle del rechazo del SAT",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             }
         ],
         "releasedAt": "2026-12-14T20:36:32.578Z"
@@ -883,7 +882,11 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "backend",
                 "message": "Carta porte: el año del vehículo se manda como AnioModeloVM (CP 3.1); antes daba XML mal formado",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             }
         ],
         "releasedAt": "2026-12-14T20:40:44.155Z"
@@ -913,7 +916,11 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "backend",
                 "message": "Carta porte: corrige el error 401 «fecha fuera de rango»; la fecha del CFDI usa la hora de Tijuana.",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             }
         ],
         "releasedAt": "2026-12-14T20:51:43.546Z"
@@ -1127,7 +1134,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Nueva opción Vender sin inventario: el punto de venta vende sin revisar ni descontar existencias y el menú oculta Almacén. Activada para La Góndola de la Venecia.",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "pos_no_inventory"
+                ]
             }
         ],
         "releasedAt": "2026-12-15T19:11:39.810Z"
@@ -1205,7 +1215,11 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Logística › Choferes: nuevo botón Agregar chofer. Crea al chofer solo con acceso a su portal (sin administrador) y pide licencia y RFC para la carta porte. Los choferes que no tenían rol ya pueden entrar a su portal.",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             },
             {
                 "scope": "frontend",
@@ -1217,7 +1231,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Anticipos ahora es un submódulo que se prende por organización (además de la casilla en cada razón social). Solo Madería lo tiene prendido; a nadie le cambia nada.",
                 "module": "quotations",
-                "moduleLabel": "Cotizaciones"
+                "moduleLabel": "Cotizaciones",
+                "requires": [
+                    "advance_payments"
+                ]
             }
         ],
         "releasedAt": "2026-12-15T23:21:34.956Z"
@@ -1271,13 +1288,19 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Venta directa sin caja (configurable por organización): Registrar venta la cobra en efectivo e imprime el ticket; sin cortes ni caja. También se puede configurar si el POS abre en cuadrícula o en lista. Activado para La Góndola de la Veneci",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "pos_direct_sale"
+                ]
             },
             {
                 "scope": "frontend",
                 "message": "POS: botones de categoría arriba de los productos (configurable por organización), el texto ya no se selecciona y en el carrito se puede deslizar a la izquierda para quitar un producto. La Góndola ya tiene sus bebidas por categoría y se qui",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "pos_category_chips"
+                ]
             }
         ],
         "releasedAt": "2026-12-15T23:46:55.900Z"
@@ -1345,7 +1368,11 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "La Góndola: IVA 0% en el punto de venta (cobra el precio de lista). Venta directa ya no pide el código de vendedor después de imprimir ni avisa del corte; el menú entra directo a Ventas. Tickets en Android con precios en un solo renglón.",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "pos_direct_sale",
+                    "pos_zero_iva"
+                ]
             }
         ],
         "releasedAt": "2026-12-16T00:02:46.098Z"
@@ -1441,7 +1468,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Venta directa: Folios muestra todas las ventas del día sin buscar; se quitan Cotizaciones y el botón Cotizar.",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "pos_direct_sale"
+                ]
             }
         ],
         "releasedAt": "2026-12-16T00:34:43.167Z"
@@ -1471,13 +1501,19 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Venta directa: botón Cortes junto a Folios. Inicia un corte, las ventas se suman a él y al cerrarlo se imprime un ticket con todas; puede haber varios cortes en el día y los cerrados se pueden reimprimir.",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "pos_direct_sale"
+                ]
             },
             {
                 "scope": "frontend",
                 "message": "Venta directa: Registrar venta imprime siempre 2 tickets.",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "pos_direct_sale"
+                ]
             }
         ],
         "releasedAt": "2026-12-16T00:46:37.552Z"
@@ -1507,7 +1543,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Venta directa: cada uno de los 2 tickets sale cortado, y en Folios cada venta tiene botón para ver y reimprimir su ticket.",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "pos_direct_sale"
+                ]
             }
         ],
         "releasedAt": "2026-12-16T00:53:16.722Z"
@@ -1537,7 +1576,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Venta directa: la segunda copia del ticket se imprime con un toque al regresar de imprimir (cada una cortada); reimprimir desde Folios saca un solo ticket.",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "pos_direct_sale"
+                ]
             }
         ],
         "releasedAt": "2026-12-16T00:59:31.983Z"
@@ -1567,7 +1609,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Folios (venta directa): la tarjeta de cada venta lleva «Ver ticket» y «Copiar a carrito» juntos a la derecha.",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "pos_direct_sale"
+                ]
             }
         ],
         "releasedAt": "2026-12-16T01:06:30.840Z"
@@ -1751,7 +1796,12 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Planificador: cada orden muestra la hora en que se creó (es la que acomoda) y, si el cliente pidió hora, sale abajo en otro color como opcional. Ya se puede reacomodar seguido en la vista del día y los envíos cuyo viaje ya salió muestran un",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "planner",
+                    "shippings",
+                    "trucks"
+                ]
             },
             {
                 "scope": "frontend",
@@ -1987,7 +2037,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Listas de precio por razón social (configurable por empresa; encendido en La Verdulería): al vender solo salen las listas de la razón social de la orden. Nuevo botón Duplicar lista con todos sus precios.",
                 "module": "products",
-                "moduleLabel": "Productos"
+                "moduleLabel": "Productos",
+                "requires": [
+                    "price_lists_by_fiscal"
+                ]
             }
         ],
         "releasedAt": "2026-12-16T23:39:18.768Z"
@@ -2093,7 +2146,11 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Carta porte: el domicilio fiscal del receptor usa el código postal fiscal de la razón social (nuevo campo en Razones sociales); los viajes desde Rosarito ya no se rechazan (CFDI40147)",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             }
         ],
         "releasedAt": "2026-12-17T20:21:09.985Z"
@@ -2217,7 +2274,11 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Viajes: las transferencias muestran si ya se recibieron (fecha, notas y cantidades recibidas); avisos claros si no abre el detalle o falla el PDF de carta porte",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             }
         ],
         "releasedAt": "2026-12-17T21:36:06.233Z"
@@ -2247,7 +2308,11 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Carta porte: si el SAT rechaza el domicilio fiscal (CFDI40147), el error dice qué razón social revisar y dónde capturar su código postal fiscal",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             }
         ],
         "releasedAt": "2026-12-17T21:39:07.020Z"
@@ -2277,7 +2342,11 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "backend",
                 "message": "Carta porte: ya se descarga el PDF (marcaba error 500)",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             }
         ],
         "releasedAt": "2026-12-17T21:41:16.538Z"
@@ -2397,7 +2466,11 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "backend",
                 "message": "Carta porte: PDF completo con logo, ruta con domicilios y km, mercancías, autotransporte, operador, QR y sellos del SAT",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             }
         ],
         "releasedAt": "2026-12-17T22:09:28.415Z"
@@ -2457,7 +2530,11 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Carta porte: km de cada tramo calculados por carretera (Google Maps) y se piden a mano si no se pueden calcular",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             }
         ],
         "releasedAt": "2026-12-17T22:46:35.387Z"
@@ -2493,7 +2570,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "backend",
                 "message": "Rastreo GPS 3D Tracking: usuarios con espacios y mensaje con el código exacto cuando falla la conexión",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "gps_tracking"
+                ]
             }
         ],
         "releasedAt": "2026-12-17T22:55:46.933Z"
@@ -2527,7 +2607,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "backend",
                 "message": "Rastreo GPS: aviso claro cuando la cuenta de 3D Tracking no tiene acceso API (error 51113)",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "gps_tracking"
+                ]
             }
         ],
         "releasedAt": "2026-12-17T23:00:09.021Z"
@@ -2557,7 +2640,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Anticipos: la venta que cierra un anticipo se factura al mismo cliente del anticipo y ya no se puede cambiar el cliente; corrige el error de persona física / régimen 601 al continuar.",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "advance_payments"
+                ]
             }
         ],
         "releasedAt": "2026-12-18T21:07:56.770Z"
@@ -2599,7 +2685,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Anticipos con productos: al continuar, el carrito carga el cliente de la cotización del anticipo.",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "advance_payments"
+                ]
             }
         ],
         "releasedAt": "2026-12-18T21:10:21.469Z"
@@ -2629,7 +2718,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Anticipos a público en general con el nombre de la persona; botón Cancelar en caja y en Folios → Anticipos que cancela facturas, cobro, venta y cotización",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "advance_payments"
+                ]
             }
         ],
         "releasedAt": "2026-12-18T21:31:40.611Z"
@@ -2705,7 +2797,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "backend",
                 "message": "Anticipos: al registrar la venta solo se timbra la factura de la mercancía con el anticipo descontado y relacionado; ya no se hace nota de crédito",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "advance_payments"
+                ]
             }
         ],
         "releasedAt": "2026-12-18T22:19:15.217Z"
@@ -2743,7 +2838,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Caja: cancelar un anticipo ya no marca «Cotización no encontrada» cuando el cajero no es el vendedor",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "advance_payments"
+                ]
             }
         ],
         "releasedAt": "2026-12-18T22:29:00.560Z"
@@ -2777,7 +2875,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Anticipos: la venta queda al cliente del anticipo, la factura hereda su uso de CFDI y el anticipo regresado se reenvía desde Folios con el mismo folio",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "advance_payments"
+                ]
             }
         ],
         "releasedAt": "2026-12-18T22:48:11.733Z"
@@ -2811,7 +2912,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Anticipo a público en general desde Cotizar: sin cliente pide el nombre de la persona y timbra a XAXX/616/S01",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "advance_payments"
+                ]
             }
         ],
         "releasedAt": "2026-12-18T22:55:18.227Z"
@@ -2845,13 +2949,19 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "backend",
                 "message": "Caja cobra y timbra el anticipo a público en general cuando el cliente no tiene datos fiscales",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "advance_payments"
+                ]
             },
             {
                 "scope": "frontend",
                 "message": "Rastreo GPS: el error largo de la última prueba se recorta a 2 líneas y ya no tapa los botones",
                 "module": "settings",
-                "moduleLabel": "Configuración"
+                "moduleLabel": "Configuración",
+                "requires": [
+                    "gps_tracking"
+                ]
             }
         ],
         "releasedAt": "2026-12-18T22:59:16.478Z"
@@ -2881,7 +2991,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Anticipo sin productos: el concepto ya no se carga como producto al continuar; caja y folios muestran el nombre de la persona",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "advance_payments"
+                ]
             }
         ],
         "releasedAt": "2026-12-18T23:04:37.575Z"
@@ -2919,7 +3032,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "backend",
                 "message": "Venta con anticipo: caja cobra exactamente lo de la factura (sin centavo de diferencia) y el ticket muestra el anticipo descontado",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "advance_payments"
+                ]
             }
         ],
         "releasedAt": "2026-12-18T23:11:27.794Z"
@@ -2953,7 +3069,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Avisos claros al cancelar: anticipo sin cobrar ya no pide regresar dinero; cancelar una venta con anticipo avisa que también se cancela el anticipo.",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "advance_payments"
+                ]
             }
         ],
         "releasedAt": "2026-12-18T23:40:38.944Z"
@@ -2993,13 +3112,20 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Caja: casilla «Facturar como público en general» (RFC genérico con el nombre del cliente) en venta y anticipo.",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "advance_payments"
+                ]
             },
             {
                 "scope": "frontend",
                 "message": "Flota: botón Descargar reporte en Excel con los datos de carta porte que faltan por camión.",
                 "module": "logistics",
-                "moduleLabel": "Logística"
+                "moduleLabel": "Logística",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
             }
         ],
         "releasedAt": "2026-12-19T01:23:14.408Z"
@@ -3041,7 +3167,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Caja ya no pide una segunda factura en ventas con anticipo aplicado; la forma de pago del CFDI sale de cómo se cobró",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "advance_payments"
+                ]
             }
         ],
         "releasedAt": "2026-12-19T03:26:48.257Z"
@@ -3071,7 +3200,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Nueva opción por razón social: anticipos solo desde Punto de venta (activa en Maderería)",
                 "module": "settings",
-                "moduleLabel": "Configuración"
+                "moduleLabel": "Configuración",
+                "requires": [
+                    "advance_payments"
+                ]
             }
         ],
         "releasedAt": "2026-12-19T03:51:58.518Z"
@@ -3143,7 +3275,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Cotización con anticipo (razón social de anticipos solo en POS): Convertir a venta y Cancelar cotización se bloquean en el detalle; se hacen desde Punto de venta.",
                 "module": "quotations",
-                "moduleLabel": "Cotizaciones"
+                "moduleLabel": "Cotizaciones",
+                "requires": [
+                    "advance_payments"
+                ]
             }
         ],
         "releasedAt": "2026-12-19T08:39:26.584Z"
@@ -3177,7 +3312,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "Listas de precios por sucursal (submódulo «Listas por sucursal», solo La Góndola): una lista puede ser de una sucursal y en su punto de venta sale primero. Sucursal Otay creada.",
                 "module": "settings",
-                "moduleLabel": "Configuración"
+                "moduleLabel": "Configuración",
+                "requires": [
+                    "price_lists_by_branch"
+                ]
             }
         ],
         "releasedAt": "2026-12-19T21:37:13.986Z"
@@ -3211,7 +3349,11 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "POS: los botones de categoría solo muestran categorías con productos de la sucursal. Menú de Otay cargado (La Góndola).",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "pos_category_chips",
+                    "price_lists_by_branch"
+                ]
             }
         ],
         "releasedAt": "2026-12-19T21:46:07.290Z"
@@ -3241,7 +3383,10 @@ exports.SYSTEM_VERSION_RELEASES = [
                 "scope": "frontend",
                 "message": "POS: la fila de categorías tiene flechas y se mueve con la rueda del mouse en computadora.",
                 "module": "pos",
-                "moduleLabel": "POS Ventas"
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "pos_category_chips"
+                ]
             },
             {
                 "scope": "frontend",
@@ -3305,6 +3450,46 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-19T22:05:04.748Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.473:0.0.473-1797719314175",
+        "version": "0.0.473",
+        "buildId": "0.0.473-1797719314175",
+        "channel": "frontend",
+        "title": "Versión 0.0.473",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Nuevo en Configuración: Errores del sistema. Cada organización ve las fallas del servidor que le pasaron (cuándo, quién y en qué pantalla) para reportarlas.",
+                "module": "settings",
+                "moduleLabel": "Configuración"
+            },
+            {
+                "scope": "backend",
+                "message": "Avisos de actualización: ya no salen cambios de funciones que tu organización no tiene.",
+                "module": "settings",
+                "moduleLabel": "Configuración"
+            }
+        ],
+        "releasedAt": "2026-12-19T22:28:34.175Z"
+    },
+    {
+        "releaseKey": "backend:0.0.437:0.0.437-backend-1797719351908",
+        "version": "0.0.437",
+        "buildId": "0.0.437-backend-1797719351908",
+        "channel": "backend",
+        "title": "Versión 0.0.437",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en versiones"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en error logs"
+            }
+        ],
+        "releasedAt": "2026-12-19T22:29:11.908Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

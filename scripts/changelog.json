@@ -16,7 +16,11 @@
       "message": "En la carta porte del envío se puede timbrar en demo para ver el PDF de prueba, y esa timbrada se puede reemplazar después por producción.",
       "status": "shipped",
       "version": "0.0.77",
-      "shippedAt": "2026-10-28T10:59:19-07:00"
+      "shippedAt": "2026-10-28T10:59:19-07:00",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261028-110949",
@@ -25,7 +29,11 @@
       "message": "En el alta y en un viaje existente, chofer y camión indican si la carta porte está completa y se pueden editar al elegirlos; se crearon 5 choferes y 5 camiones de prueba.",
       "status": "shipped",
       "version": "0.0.78",
-      "shippedAt": "2026-10-28T11:13:39-07:00"
+      "shippedAt": "2026-10-28T11:13:39-07:00",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261028-112524",
@@ -34,7 +42,11 @@
       "message": "Junto a Editar, chofer y camión muestran palomita o aviso de carta porte en el cursor, y se creó un envío de prueba con la orden OSV-000315 de Rodolfo Sinergy.",
       "status": "shipped",
       "version": "0.0.79",
-      "shippedAt": "2026-10-28T11:27:09-07:00"
+      "shippedAt": "2026-10-28T11:27:09-07:00",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261028-112836",
@@ -340,7 +352,11 @@
       "message": "Un envío puede llevar varias transferencias: desde el detalle se crea el envío o se agrega a uno existente, y en el viaje se pueden sumar más.",
       "status": "shipped",
       "version": "0.0.94",
-      "shippedAt": "2026-11-03T09:22:03-08:00"
+      "shippedAt": "2026-11-03T09:22:03-08:00",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261103-105139",
@@ -394,7 +410,10 @@
       "message": "El saldo que queda fuera de un anticipo usa el crédito del cliente, sin duplicar cotización y orden, y Cobranza POS y punto de venta muestran lo cobrado y lo pendiente.",
       "status": "shipped",
       "version": "0.0.98",
-      "shippedAt": "2026-11-03T14:49:54-08:00"
+      "shippedAt": "2026-11-03T14:49:54-08:00",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261103-152114",
@@ -457,7 +476,10 @@
       "message": "El anticipo ya no descuenta crédito: en Cobranza POS su total es lo que falta por cobrar, y solo la orden a crédito usa el disponible.",
       "status": "shipped",
       "version": "0.0.99",
-      "shippedAt": "2026-11-03T17:14:36-08:00"
+      "shippedAt": "2026-11-03T17:14:36-08:00",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261103-161628",
@@ -475,7 +497,10 @@
       "message": "El flujo de deuda solo cuenta órdenes a crédito y deja fuera el anticipo: el cargo es la parte a crédito y el abono de anticipo no entra.",
       "status": "shipped",
       "version": "0.0.99",
-      "shippedAt": "2026-11-03T17:14:36-08:00"
+      "shippedAt": "2026-11-03T17:14:36-08:00",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261103-163829",
@@ -484,7 +509,10 @@
       "message": "El build del punto de venta vuelve a compilar: el anticipo se lee solo cuando la confirmación es de cotización.",
       "status": "shipped",
       "version": "0.0.99",
-      "shippedAt": "2026-11-03T17:14:36-08:00"
+      "shippedAt": "2026-11-03T17:14:36-08:00",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261103-165907",
@@ -520,7 +548,10 @@
       "message": "Cobranza POS abre en el mes actual y, bajo el folio, indica si la venta es anticipo, crédito o contado.",
       "status": "shipped",
       "version": "0.0.100",
-      "shippedAt": "2026-11-03T18:31:03-08:00"
+      "shippedAt": "2026-11-03T18:31:03-08:00",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261103-173757",
@@ -691,7 +722,10 @@
       "message": "Listas de precio con número y margen, y hoja de actualización de precio (últimas compras, promedio y precios por unidad) solo para la verdulería.",
       "status": "shipped",
       "version": "0.0.106",
-      "shippedAt": "2026-11-06T16:25:41-08:00"
+      "shippedAt": "2026-11-06T16:25:41-08:00",
+      "requires": [
+        "price_updates"
+      ]
     },
     {
       "id": "20261106-154057",
@@ -700,7 +734,11 @@
       "message": "En Flota y remolques, cada unidad muestra un badge de Disponible o En uso con el folio del envío activo.",
       "status": "shipped",
       "version": "0.0.106",
-      "shippedAt": "2026-11-06T16:25:41-08:00"
+      "shippedAt": "2026-11-06T16:25:41-08:00",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261106-162652",
@@ -871,7 +909,10 @@
       "message": "Configuración del alta de órdenes de venta por organización: visibilidad, obligatoriedad y valores por defecto. Sucursal oculta o única se asigna sola. El modal mantiene altura fija y mesa de control y envío pasan a interruptores.",
       "status": "shipped",
       "version": "0.0.119",
-      "shippedAt": "2026-11-12T15:36:41-08:00"
+      "shippedAt": "2026-11-12T15:36:41-08:00",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261112-145608",
@@ -925,7 +966,10 @@
       "message": "Rutas de reparto por organización, apagadas hasta activarlas. La orden hereda la ruta del cliente, pide fecha tentativa solo si requiere envío, y lo mismo aplica en el alta admin, POS Ventas y POS Caja.",
       "status": "shipped",
       "version": "0.0.125",
-      "shippedAt": "2026-11-19T18:55:29-08:00"
+      "shippedAt": "2026-11-19T18:55:29-08:00",
+      "requires": [
+        "customer_route"
+      ]
     },
     {
       "id": "20261118-184504",
@@ -1123,7 +1167,10 @@
       "message": "PDF del proceso de factura de anticipo para la madereria: desde la cotizacion en POS, el cobro en caja y la aplicacion al entregar la madera.",
       "status": "shipped",
       "version": "0.0.141",
-      "shippedAt": "2026-11-23T14:10:28-08:00"
+      "shippedAt": "2026-11-23T14:10:28-08:00",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261121-100739",
@@ -1132,7 +1179,10 @@
       "message": "El PDF de anticipo de la maderería ahora explica que la diferencia se cobra en POS Caja, sobre la orden, después de convertir.",
       "status": "shipped",
       "version": "0.0.141",
-      "shippedAt": "2026-11-23T14:10:28-08:00"
+      "shippedAt": "2026-11-23T14:10:28-08:00",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261121-100916",
@@ -1141,7 +1191,10 @@
       "message": "El PDF de factura de anticipo de la maderería quedó en lenguaje de usuario: habla de productos, no de líneas ni de solo madera.",
       "status": "shipped",
       "version": "0.0.141",
-      "shippedAt": "2026-11-23T14:10:28-08:00"
+      "shippedAt": "2026-11-23T14:10:28-08:00",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261121-102221",
@@ -1150,7 +1203,10 @@
       "message": "El PDF de anticipo ahora trae los clics de caja para cobrar la diferencia: Por cobrar, Ya pagado y Confirmar cobro.",
       "status": "shipped",
       "version": "0.0.141",
-      "shippedAt": "2026-11-23T14:10:28-08:00"
+      "shippedAt": "2026-11-23T14:10:28-08:00",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261123-135319",
@@ -1231,7 +1287,10 @@
       "message": "El deploy del backend fallaba porque subtotal iba duplicado en las ventas y anticipos de caja. Se dejó una sola vez y el build ya pasa.",
       "status": "shipped",
       "version": "0.0.146",
-      "shippedAt": "2026-11-23T16:59:12-08:00"
+      "shippedAt": "2026-11-23T16:59:12-08:00",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261123-170600",
@@ -1516,7 +1575,10 @@
       "status": "shipped",
       "version": "0.0.160",
       "shippedAt": "2026-11-23T23:18:20-08:00",
-      "module": "quotations"
+      "module": "quotations",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261123-231456",
@@ -2043,7 +2105,10 @@
       "status": "shipped",
       "version": "0.0.179",
       "shippedAt": "2026-11-25T09:15:39-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "purchase_order_real_cost"
+      ]
     },
     {
       "id": "20261125-091731",
@@ -2073,7 +2138,10 @@
       "status": "shipped",
       "version": "0.0.181",
       "shippedAt": "2026-11-25T11:00:05-08:00",
-      "module": "quotations"
+      "module": "quotations",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261125-110205",
@@ -2093,7 +2161,10 @@
       "status": "shipped",
       "version": "0.0.183",
       "shippedAt": "2026-11-25T11:27:24-08:00",
-      "module": "quotations"
+      "module": "quotations",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261125-115930",
@@ -2103,7 +2174,10 @@
       "status": "shipped",
       "version": "0.0.184",
       "shippedAt": "2026-11-25T12:01:01-08:00",
-      "module": "quotations"
+      "module": "quotations",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261125-120839",
@@ -2113,7 +2187,10 @@
       "status": "shipped",
       "version": "0.0.186",
       "shippedAt": "2026-11-25T12:43:36-08:00",
-      "module": "quotations"
+      "module": "quotations",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261125-121243",
@@ -2143,7 +2220,10 @@
       "status": "shipped",
       "version": "0.0.187",
       "shippedAt": "2026-11-25T13:39:38-08:00",
-      "module": "quotations"
+      "module": "quotations",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261125-132454",
@@ -2193,7 +2273,10 @@
       "status": "shipped",
       "version": "0.0.188",
       "shippedAt": "2026-11-25T14:05:51-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261125-140112",
@@ -2203,7 +2286,10 @@
       "status": "shipped",
       "version": "0.0.188",
       "shippedAt": "2026-11-25T14:05:51-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261125-142503",
@@ -2233,7 +2319,10 @@
       "status": "shipped",
       "version": "0.0.191",
       "shippedAt": "2026-11-25T14:47:29-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261125-150623",
@@ -2253,7 +2342,10 @@
       "status": "shipped",
       "version": "0.0.193",
       "shippedAt": "2026-11-25T15:18:13-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261125-151453",
@@ -2263,7 +2355,10 @@
       "status": "shipped",
       "version": "0.0.193",
       "shippedAt": "2026-11-25T15:18:13-08:00",
-      "module": "quotations"
+      "module": "quotations",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261125-164629",
@@ -2273,7 +2368,10 @@
       "status": "shipped",
       "version": "0.0.194",
       "shippedAt": "2026-11-25T22:26:46-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261125-164629-2",
@@ -2283,7 +2381,10 @@
       "status": "shipped",
       "version": "0.0.194",
       "shippedAt": "2026-11-25T22:26:46-08:00",
-      "module": "quotations"
+      "module": "quotations",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261125-203232",
@@ -2293,7 +2394,10 @@
       "status": "shipped",
       "version": "0.0.194",
       "shippedAt": "2026-11-25T22:26:46-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261125-203232-2",
@@ -2493,7 +2597,10 @@
       "status": "shipped",
       "version": "0.0.199",
       "shippedAt": "2026-11-26T10:52:10-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261126-104118",
@@ -2953,7 +3060,10 @@
       "status": "shipped",
       "version": "0.0.207",
       "shippedAt": "2026-11-26T18:09:41-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261127-131248",
@@ -2993,7 +3103,10 @@
       "status": "shipped",
       "version": "0.0.209",
       "shippedAt": "2026-11-27T14:25:18-08:00",
-      "module": "quotations"
+      "module": "quotations",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261127-140720-3",
@@ -3013,7 +3126,10 @@
       "status": "shipped",
       "version": "0.0.209",
       "shippedAt": "2026-11-27T14:25:18-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261127-140721-2",
@@ -3043,7 +3159,11 @@
       "status": "shipped",
       "version": "0.0.209",
       "shippedAt": "2026-11-27T14:25:18-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261127-140722",
@@ -3073,7 +3193,11 @@
       "status": "shipped",
       "version": "0.0.209",
       "shippedAt": "2026-11-27T14:25:18-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261127-150220",
@@ -3173,7 +3297,11 @@
       "status": "shipped",
       "version": "0.0.215",
       "shippedAt": "2026-11-27T16:15:20-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261127-160957",
@@ -3203,7 +3331,10 @@
       "status": "shipped",
       "version": "0.0.216",
       "shippedAt": "2026-11-27T17:03:27-08:00",
-      "module": "quotations"
+      "module": "quotations",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261127-161914",
@@ -3233,7 +3364,11 @@
       "status": "shipped",
       "version": "0.0.217",
       "shippedAt": "2026-11-27T19:45:27-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261127-171835",
@@ -3243,7 +3378,11 @@
       "status": "shipped",
       "version": "0.0.217",
       "shippedAt": "2026-11-27T19:45:27-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261129-011302",
@@ -3253,7 +3392,10 @@
       "status": "shipped",
       "version": "0.0.218",
       "shippedAt": "2026-11-29T14:22:31-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "planner"
+      ]
     },
     {
       "id": "20261129-142337",
@@ -3273,7 +3415,10 @@
       "status": "shipped",
       "version": "0.0.219",
       "shippedAt": "2026-11-29T14:38:39-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "planner"
+      ]
     },
     {
       "id": "20261129-143801",
@@ -3293,7 +3438,10 @@
       "status": "shipped",
       "version": "0.0.220",
       "shippedAt": "2026-11-29T15:39:36-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "planner"
+      ]
     },
     {
       "id": "20261129-154449",
@@ -3313,7 +3461,10 @@
       "status": "shipped",
       "version": "0.0.221",
       "shippedAt": "2026-11-29T16:22:30-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "planner"
+      ]
     },
     {
       "id": "20261129-162914",
@@ -3323,7 +3474,10 @@
       "status": "shipped",
       "version": "0.0.222",
       "shippedAt": "2026-11-29T17:22:36-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "planner"
+      ]
     },
     {
       "id": "20261129-181052",
@@ -3333,7 +3487,10 @@
       "status": "shipped",
       "version": "0.0.224",
       "shippedAt": "2026-11-29T22:00:15-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "planner"
+      ]
     },
     {
       "id": "20261129-181413",
@@ -3343,7 +3500,10 @@
       "status": "shipped",
       "version": "0.0.224",
       "shippedAt": "2026-11-29T22:00:15-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "planner"
+      ]
     },
     {
       "id": "20261129-181658",
@@ -3373,7 +3533,10 @@
       "status": "shipped",
       "version": "0.0.226",
       "shippedAt": "2026-11-30T11:12:30-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "planner"
+      ]
     },
     {
       "id": "20261130-165006",
@@ -3383,7 +3546,11 @@
       "status": "shipped",
       "version": "0.0.227",
       "shippedAt": "2026-11-30T17:36:40-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261130-165349",
@@ -3403,7 +3570,10 @@
       "status": "shipped",
       "version": "0.0.228",
       "shippedAt": "2026-11-30T21:21:13-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261130-212656",
@@ -3413,7 +3583,10 @@
       "status": "shipped",
       "version": "0.0.229",
       "shippedAt": "2026-11-30T21:44:11-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261130-212809",
@@ -3423,7 +3596,10 @@
       "status": "shipped",
       "version": "0.0.229",
       "shippedAt": "2026-11-30T21:44:11-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261130-221233",
@@ -3433,7 +3609,10 @@
       "status": "shipped",
       "version": "0.0.230",
       "shippedAt": "2026-11-30T22:29:27-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261130-221742",
@@ -3443,7 +3622,10 @@
       "status": "shipped",
       "version": "0.0.230",
       "shippedAt": "2026-11-30T22:29:27-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261201-003314",
@@ -3453,7 +3635,10 @@
       "status": "shipped",
       "version": "0.0.231",
       "shippedAt": "2026-12-01T00:48:41-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261201-005931",
@@ -3493,7 +3678,10 @@
       "status": "shipped",
       "version": "0.0.235",
       "shippedAt": "2026-12-01T18:50:03-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "planner"
+      ]
     },
     {
       "id": "20261201-180310",
@@ -4173,7 +4361,11 @@
       "status": "shipped",
       "version": "0.0.232",
       "shippedAt": "2026-12-02T16:49:30-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261202-162621-4",
@@ -4323,7 +4515,11 @@
       "status": "shipped",
       "version": "0.0.233",
       "shippedAt": "2026-12-02T18:00:40-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261202-172908",
@@ -4403,7 +4599,11 @@
       "status": "shipped",
       "version": "0.0.234",
       "shippedAt": "2026-12-02T18:14:55-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261202-182658",
@@ -4413,7 +4613,11 @@
       "status": "shipped",
       "version": "0.0.235",
       "shippedAt": "2026-12-02T18:42:57-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261202-183306",
@@ -4423,7 +4627,11 @@
       "status": "shipped",
       "version": "0.0.235",
       "shippedAt": "2026-12-02T18:42:57-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261202-183523",
@@ -4433,7 +4641,10 @@
       "status": "shipped",
       "version": "0.0.235",
       "shippedAt": "2026-12-02T18:42:57-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "gps_tracking"
+      ]
     },
     {
       "id": "20261202-183622",
@@ -4463,7 +4674,11 @@
       "status": "shipped",
       "version": "0.0.236",
       "shippedAt": "2026-12-02T19:05:01-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261202-185600-3",
@@ -4613,7 +4828,10 @@
       "status": "shipped",
       "version": "0.0.246",
       "shippedAt": "2026-12-03T12:43:37-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "product_sizes"
+      ]
     },
     {
       "id": "20261203-123005",
@@ -4633,7 +4851,11 @@
       "status": "shipped",
       "version": "0.0.246",
       "shippedAt": "2026-12-03T12:43:37-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261203-123524",
@@ -4643,7 +4865,10 @@
       "status": "shipped",
       "version": "0.0.246",
       "shippedAt": "2026-12-03T12:43:37-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "gps_tracking"
+      ]
     },
     {
       "id": "20261203-124136",
@@ -4653,7 +4878,10 @@
       "status": "shipped",
       "version": "0.0.246",
       "shippedAt": "2026-12-03T12:43:37-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261203-124504",
@@ -4753,7 +4981,10 @@
       "status": "shipped",
       "version": "0.0.251",
       "shippedAt": "2026-12-03T15:05:49-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261203-150042",
@@ -4773,7 +5004,10 @@
       "status": "shipped",
       "version": "0.0.252",
       "shippedAt": "2026-12-03T15:16:05-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261203-151007-2",
@@ -4803,7 +5037,10 @@
       "status": "shipped",
       "version": "0.0.254",
       "shippedAt": "2026-12-03T16:46:05-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261203-192719",
@@ -4813,7 +5050,10 @@
       "status": "shipped",
       "version": "0.0.255",
       "shippedAt": "2026-12-03T20:03:29-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261204-002356",
@@ -4913,7 +5153,11 @@
       "status": "shipped",
       "version": "0.0.264",
       "shippedAt": "2026-12-04T21:53:17-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "warehouse_control",
+        "planner"
+      ]
     },
     {
       "id": "20261204-213905",
@@ -4923,7 +5167,10 @@
       "status": "shipped",
       "version": "0.0.264",
       "shippedAt": "2026-12-04T21:53:17-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "planner"
+      ]
     },
     {
       "id": "20261204-221455",
@@ -4953,7 +5200,11 @@
       "status": "shipped",
       "version": "0.0.265",
       "shippedAt": "2026-12-04T22:22:39-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261205-020726",
@@ -5013,7 +5264,10 @@
       "status": "shipped",
       "version": "0.0.271",
       "shippedAt": "2026-12-05T16:56:28-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261206-125157",
@@ -5023,7 +5277,10 @@
       "status": "shipped",
       "version": "0.0.272",
       "shippedAt": "2026-12-06T12:56:01-08:00",
-      "module": "products"
+      "module": "products",
+      "requires": [
+        "price_updates"
+      ]
     },
     {
       "id": "20261206-125354",
@@ -5043,7 +5300,10 @@
       "status": "shipped",
       "version": "0.0.273",
       "shippedAt": "2026-12-06T15:03:10-08:00",
-      "module": "products"
+      "module": "products",
+      "requires": [
+        "price_updates"
+      ]
     },
     {
       "id": "20261206-154510",
@@ -5053,7 +5313,10 @@
       "status": "shipped",
       "version": "0.0.274",
       "shippedAt": "2026-12-06T15:47:35-08:00",
-      "module": "products"
+      "module": "products",
+      "requires": [
+        "price_updates"
+      ]
     },
     {
       "id": "20261206-170453",
@@ -5063,7 +5326,10 @@
       "status": "shipped",
       "version": "0.0.275",
       "shippedAt": "2026-12-06T18:18:39-08:00",
-      "module": "products"
+      "module": "products",
+      "requires": [
+        "price_updates"
+      ]
     },
     {
       "id": "20261207-112520",
@@ -5153,7 +5419,10 @@
       "status": "shipped",
       "version": "0.0.283",
       "shippedAt": "2026-12-08T14:51:41-08:00",
-      "module": "products"
+      "module": "products",
+      "requires": [
+        "price_updates"
+      ]
     },
     {
       "id": "20261208-140552",
@@ -5203,7 +5472,10 @@
       "status": "shipped",
       "version": "0.0.284",
       "shippedAt": "2026-12-08T21:20:20-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "waste"
+      ]
     },
     {
       "id": "20261208-183619-4",
@@ -5213,7 +5485,11 @@
       "status": "shipped",
       "version": "0.0.284",
       "shippedAt": "2026-12-08T21:20:20-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261208-183619-5",
@@ -5243,7 +5519,10 @@
       "status": "shipped",
       "version": "0.0.285",
       "shippedAt": "2026-12-08T21:40:56-08:00",
-      "module": "products"
+      "module": "products",
+      "requires": [
+        "special_orders"
+      ]
     },
     {
       "id": "20261208-213044-2",
@@ -5273,7 +5552,10 @@
       "status": "shipped",
       "version": "0.0.286",
       "shippedAt": "2026-12-08T21:53:47-08:00",
-      "module": "products"
+      "module": "products",
+      "requires": [
+        "product_sizes"
+      ]
     },
     {
       "id": "20261208-215945",
@@ -5283,7 +5565,10 @@
       "status": "shipped",
       "version": "0.0.287",
       "shippedAt": "2026-12-08T22:02:18-08:00",
-      "module": "products"
+      "module": "products",
+      "requires": [
+        "special_orders"
+      ]
     },
     {
       "id": "20261208-223103",
@@ -5303,7 +5588,10 @@
       "status": "shipped",
       "version": "0.0.288",
       "shippedAt": "2026-12-08T22:38:45-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261208-224159",
@@ -5313,7 +5601,10 @@
       "status": "shipped",
       "version": "0.0.289",
       "shippedAt": "2026-12-08T22:44:48-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261208-224732",
@@ -5323,7 +5614,10 @@
       "status": "shipped",
       "version": "0.0.290",
       "shippedAt": "2026-12-08T22:48:56-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261208-225725",
@@ -5333,7 +5627,12 @@
       "status": "shipped",
       "version": "0.0.291",
       "shippedAt": "2026-12-08T23:03:38-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "gps_tracking",
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261208-230653",
@@ -5343,7 +5642,10 @@
       "status": "shipped",
       "version": "0.0.292",
       "shippedAt": "2026-12-08T23:09:01-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "gps_tracking"
+      ]
     },
     {
       "id": "20261208-232305",
@@ -5383,7 +5685,11 @@
       "status": "shipped",
       "version": "0.0.293",
       "shippedAt": "2026-12-08T23:27:14-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261208-233100",
@@ -5393,7 +5699,10 @@
       "status": "shipped",
       "version": "0.0.294",
       "shippedAt": "2026-12-08T23:37:28-08:00",
-      "module": "products"
+      "module": "products",
+      "requires": [
+        "special_orders"
+      ]
     },
     {
       "id": "20261208-233100-2",
@@ -5403,7 +5712,11 @@
       "status": "shipped",
       "version": "0.0.294",
       "shippedAt": "2026-12-08T23:37:28-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261208-234555",
@@ -5423,7 +5736,11 @@
       "status": "shipped",
       "version": "0.0.295",
       "shippedAt": "2026-12-09T00:12:18-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261209-000119",
@@ -5453,7 +5770,11 @@
       "status": "shipped",
       "version": "0.0.295",
       "shippedAt": "2026-12-09T00:12:18-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261209-000707-2",
@@ -5473,7 +5794,12 @@
       "status": "shipped",
       "version": "0.0.296",
       "shippedAt": "2026-12-09T00:28:50-08:00",
-      "module": "platform"
+      "module": "platform",
+      "requires": [
+        "warehouse_control",
+        "planner",
+        "waste"
+      ]
     },
     {
       "id": "20261209-001402",
@@ -5483,7 +5809,11 @@
       "status": "shipped",
       "version": "0.0.296",
       "shippedAt": "2026-12-09T00:28:50-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261209-002421",
@@ -5513,7 +5843,12 @@
       "status": "shipped",
       "version": "0.0.296",
       "shippedAt": "2026-12-09T00:28:50-08:00",
-      "module": "platform"
+      "module": "platform",
+      "requires": [
+        "planner",
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261209-004501",
@@ -5523,7 +5858,12 @@
       "status": "shipped",
       "version": "0.0.297",
       "shippedAt": "2026-12-09T10:01:32-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "planner",
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261209-004502",
@@ -5533,7 +5873,10 @@
       "status": "shipped",
       "version": "0.0.297",
       "shippedAt": "2026-12-09T10:01:32-08:00",
-      "module": "products"
+      "module": "products",
+      "requires": [
+        "price_updates"
+      ]
     },
     {
       "id": "20261209-101919",
@@ -5543,7 +5886,13 @@
       "status": "shipped",
       "version": "0.0.298",
       "shippedAt": "2026-12-09T10:30:54-08:00",
-      "module": "platform"
+      "module": "platform",
+      "requires": [
+        "planner",
+        "gps_tracking",
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261209-101919-2",
@@ -5563,7 +5912,10 @@
       "status": "shipped",
       "version": "0.0.299",
       "shippedAt": "2026-12-09T10:53:22-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261209-104433-2",
@@ -5573,7 +5925,11 @@
       "status": "shipped",
       "version": "0.0.299",
       "shippedAt": "2026-12-09T10:53:22-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261209-105513",
@@ -5583,7 +5939,10 @@
       "status": "shipped",
       "version": "0.0.300",
       "shippedAt": "2026-12-09T10:56:58-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "planner"
+      ]
     },
     {
       "id": "20261209-110400",
@@ -5593,7 +5952,10 @@
       "status": "shipped",
       "version": "0.0.301",
       "shippedAt": "2026-12-09T11:10:33-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261209-112633",
@@ -5603,7 +5965,10 @@
       "status": "shipped",
       "version": "0.0.302",
       "shippedAt": "2026-12-09T11:29:50-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261209-152937",
@@ -5743,7 +6108,10 @@
       "status": "shipped",
       "version": "0.0.311",
       "shippedAt": "2026-12-10T11:54:51-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261210-122440",
@@ -5783,7 +6151,10 @@
       "status": "shipped",
       "version": "0.0.314",
       "shippedAt": "2026-12-10T13:36:59-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "special_orders"
+      ]
     },
     {
       "id": "20261210-133536-2",
@@ -5823,7 +6194,10 @@
       "status": "shipped",
       "version": "0.0.317",
       "shippedAt": "2026-12-10T22:41:21-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "planner"
+      ]
     },
     {
       "id": "20261210-225925",
@@ -5833,7 +6207,10 @@
       "status": "shipped",
       "version": "0.0.318",
       "shippedAt": "2026-12-10T23:01:16-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "planner"
+      ]
     },
     {
       "id": "20261210-230325",
@@ -5843,7 +6220,10 @@
       "status": "shipped",
       "version": "0.0.319",
       "shippedAt": "2026-12-10T23:04:40-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "planner"
+      ]
     },
     {
       "id": "20261210-230900",
@@ -5853,7 +6233,10 @@
       "status": "shipped",
       "version": "0.0.320",
       "shippedAt": "2026-12-10T23:10:08-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "planner"
+      ]
     },
     {
       "id": "20261210-234038",
@@ -5863,7 +6246,12 @@
       "status": "shipped",
       "version": "0.0.321",
       "shippedAt": "2026-12-10T23:42:19-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "planner",
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261211-003750",
@@ -5873,7 +6261,10 @@
       "status": "shipped",
       "version": "0.0.322",
       "shippedAt": "2026-12-11T00:39:01-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261211-104101",
@@ -5883,7 +6274,10 @@
       "status": "shipped",
       "version": "0.0.323",
       "shippedAt": "2026-12-11T10:42:12-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261211-110027",
@@ -5913,7 +6307,10 @@
       "status": "shipped",
       "version": "0.0.326",
       "shippedAt": "2026-12-11T12:26:53-08:00",
-      "module": "products"
+      "module": "products",
+      "requires": [
+        "price_updates"
+      ]
     },
     {
       "id": "20261211-152140",
@@ -5923,7 +6320,10 @@
       "status": "shipped",
       "version": "0.0.327",
       "shippedAt": "2026-12-11T15:23:03-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261211-152416",
@@ -5933,7 +6333,10 @@
       "status": "shipped",
       "version": "0.0.328",
       "shippedAt": "2026-12-11T15:25:37-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261211-153219",
@@ -5943,7 +6346,10 @@
       "status": "shipped",
       "version": "0.0.329",
       "shippedAt": "2026-12-11T15:33:37-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261211-153452",
@@ -5953,7 +6359,10 @@
       "status": "shipped",
       "version": "0.0.330",
       "shippedAt": "2026-12-11T15:36:09-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261211-154250",
@@ -5963,7 +6372,10 @@
       "status": "shipped",
       "version": "0.0.331",
       "shippedAt": "2026-12-11T15:44:07-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261211-155535",
@@ -5983,7 +6395,10 @@
       "status": "shipped",
       "version": "0.0.333",
       "shippedAt": "2026-12-11T16:00:02-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261211-160649",
@@ -6003,7 +6418,10 @@
       "status": "shipped",
       "version": "0.0.335",
       "shippedAt": "2026-12-11T17:53:56-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261211-181657",
@@ -6013,7 +6431,10 @@
       "status": "shipped",
       "version": "0.0.336",
       "shippedAt": "2026-12-11T18:18:00-08:00",
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261211-181657-2",
@@ -6033,7 +6454,10 @@
       "status": "shipped",
       "version": "0.0.337",
       "shippedAt": "2026-12-11T18:21:20-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261211-181959-2",
@@ -6053,7 +6477,10 @@
       "status": "shipped",
       "version": "0.0.338",
       "shippedAt": "2026-12-11T18:27:24-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "warehouse_control"
+      ]
     },
     {
       "id": "20261211-182935",
@@ -6073,7 +6500,11 @@
       "status": "shipped",
       "version": "0.0.340",
       "shippedAt": "2026-12-12T14:09:05-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261212-141448",
@@ -6083,7 +6514,11 @@
       "status": "shipped",
       "version": "0.0.341",
       "shippedAt": "2026-12-12T14:15:56-08:00",
-      "module": "inventory"
+      "module": "inventory",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261212-141448-2",
@@ -6093,7 +6528,11 @@
       "status": "shipped",
       "version": "0.0.341",
       "shippedAt": "2026-12-12T14:15:56-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261212-142219",
@@ -6103,7 +6542,11 @@
       "status": "shipped",
       "version": "0.0.342",
       "shippedAt": "2026-12-12T14:23:28-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261212-143653",
@@ -6123,7 +6566,11 @@
       "status": "shipped",
       "version": "0.0.344",
       "shippedAt": "2026-12-12T14:39:43-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261212-144741",
@@ -6323,7 +6770,11 @@
       "status": "shipped",
       "version": "0.0.362",
       "shippedAt": "2026-12-14T11:45:02-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261214-122330",
@@ -6333,7 +6784,11 @@
       "status": "shipped",
       "version": "0.0.363",
       "shippedAt": "2026-12-14T12:25:49-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261214-123616",
@@ -6343,7 +6798,11 @@
       "status": "shipped",
       "version": "0.0.364",
       "shippedAt": "2026-12-14T12:37:29-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261214-124035",
@@ -6353,7 +6812,11 @@
       "status": "shipped",
       "version": "0.0.365",
       "shippedAt": "2026-12-14T12:41:55-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261214-125123",
@@ -6363,7 +6826,11 @@
       "status": "shipped",
       "version": "0.0.366",
       "shippedAt": "2026-12-14T12:52:50-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261214-201918",
@@ -6433,7 +6900,10 @@
       "status": "shipped",
       "version": "0.0.373",
       "shippedAt": "2026-12-15T11:12:34-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "pos_no_inventory"
+      ]
     },
     {
       "id": "20261215-112236",
@@ -6463,7 +6933,11 @@
       "status": "shipped",
       "version": "0.0.375",
       "shippedAt": "2026-12-15T15:22:33-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261215-151036",
@@ -6483,7 +6957,10 @@
       "status": "shipped",
       "version": "0.0.375",
       "shippedAt": "2026-12-15T15:22:33-08:00",
-      "module": "quotations"
+      "module": "quotations",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261215-152526",
@@ -6513,7 +6990,10 @@
       "status": "shipped",
       "version": "0.0.376",
       "shippedAt": "2026-12-15T15:48:02-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "pos_direct_sale"
+      ]
     },
     {
       "id": "20261215-154035",
@@ -6523,7 +7003,10 @@
       "status": "shipped",
       "version": "0.0.376",
       "shippedAt": "2026-12-15T15:48:02-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "pos_category_chips"
+      ]
     },
     {
       "id": "20261215-155151",
@@ -6543,7 +7026,11 @@
       "status": "shipped",
       "version": "0.0.378",
       "shippedAt": "2026-12-15T16:03:50-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "pos_direct_sale",
+        "pos_zero_iva"
+      ]
     },
     {
       "id": "20261215-160641",
@@ -6583,7 +7070,10 @@
       "status": "shipped",
       "version": "0.0.381",
       "shippedAt": "2026-12-15T16:35:46-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "pos_direct_sale"
+      ]
     },
     {
       "id": "20261215-164509",
@@ -6593,7 +7083,10 @@
       "status": "shipped",
       "version": "0.0.382",
       "shippedAt": "2026-12-15T16:47:40-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "pos_direct_sale"
+      ]
     },
     {
       "id": "20261215-164635",
@@ -6603,7 +7096,10 @@
       "status": "shipped",
       "version": "0.0.382",
       "shippedAt": "2026-12-15T16:47:40-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "pos_direct_sale"
+      ]
     },
     {
       "id": "20261215-165245",
@@ -6613,7 +7109,10 @@
       "status": "shipped",
       "version": "0.0.383",
       "shippedAt": "2026-12-15T16:54:20-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "pos_direct_sale"
+      ]
     },
     {
       "id": "20261215-165842",
@@ -6623,7 +7122,10 @@
       "status": "shipped",
       "version": "0.0.384",
       "shippedAt": "2026-12-15T17:00:37-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "pos_direct_sale"
+      ]
     },
     {
       "id": "20261215-170617",
@@ -6633,7 +7135,10 @@
       "status": "shipped",
       "version": "0.0.385",
       "shippedAt": "2026-12-15T17:07:30-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "pos_direct_sale"
+      ]
     },
     {
       "id": "20261215-180652",
@@ -6693,7 +7198,12 @@
       "status": "shipped",
       "version": "0.0.391",
       "shippedAt": "2026-12-16T13:44:05-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "planner",
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261216-134307-2",
@@ -6773,7 +7283,10 @@
       "status": "shipped",
       "version": "0.0.398",
       "shippedAt": "2026-12-16T15:40:17-08:00",
-      "module": "products"
+      "module": "products",
+      "requires": [
+        "price_lists_by_fiscal"
+      ]
     },
     {
       "id": "20261216-183757",
@@ -6803,7 +7316,11 @@
       "status": "shipped",
       "version": "0.0.401",
       "shippedAt": "2026-12-17T12:22:10-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261217-123211",
@@ -6843,7 +7360,11 @@
       "status": "shipped",
       "version": "0.0.405",
       "shippedAt": "2026-12-17T13:37:05-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261217-133904",
@@ -6853,7 +7374,11 @@
       "status": "shipped",
       "version": "0.0.406",
       "shippedAt": "2026-12-17T13:40:05-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261217-134110",
@@ -6863,7 +7388,11 @@
       "status": "shipped",
       "version": "0.0.407",
       "shippedAt": "2026-12-17T13:42:16-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261217-134516",
@@ -6903,7 +7432,11 @@
       "status": "shipped",
       "version": "0.0.411",
       "shippedAt": "2026-12-17T14:10:26-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261217-143010",
@@ -6923,7 +7456,11 @@
       "status": "shipped",
       "version": "0.0.413",
       "shippedAt": "2026-12-17T14:47:35-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261217-145539",
@@ -6943,7 +7480,10 @@
       "status": "shipped",
       "version": "0.0.414",
       "shippedAt": "2026-12-17T14:56:46-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "gps_tracking"
+      ]
     },
     {
       "id": "20261217-150002",
@@ -6953,7 +7493,10 @@
       "status": "shipped",
       "version": "0.0.415",
       "shippedAt": "2026-12-17T15:01:07-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "gps_tracking"
+      ]
     },
     {
       "id": "20261218-130550",
@@ -6963,7 +7506,10 @@
       "status": "shipped",
       "version": "0.0.416",
       "shippedAt": "2026-12-18T13:08:56-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261218-131011",
@@ -6973,7 +7519,10 @@
       "status": "shipped",
       "version": "0.0.417",
       "shippedAt": "2026-12-18T13:11:16-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261218-133019",
@@ -6983,7 +7532,10 @@
       "status": "shipped",
       "version": "0.0.418",
       "shippedAt": "2026-12-18T13:32:47-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261218-141147",
@@ -7003,7 +7555,10 @@
       "status": "shipped",
       "version": "0.0.420",
       "shippedAt": "2026-12-18T14:20:09-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261218-142849",
@@ -7013,7 +7568,10 @@
       "status": "shipped",
       "version": "0.0.421",
       "shippedAt": "2026-12-18T14:30:13-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261218-144716",
@@ -7023,7 +7581,10 @@
       "status": "shipped",
       "version": "0.0.422",
       "shippedAt": "2026-12-18T14:49:26-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261218-145433",
@@ -7033,7 +7594,10 @@
       "status": "shipped",
       "version": "0.0.423",
       "shippedAt": "2026-12-18T14:56:27-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261218-145833",
@@ -7043,7 +7607,10 @@
       "status": "shipped",
       "version": "0.0.424",
       "shippedAt": "2026-12-18T15:00:17-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261218-145834",
@@ -7053,7 +7620,10 @@
       "status": "shipped",
       "version": "0.0.424",
       "shippedAt": "2026-12-18T15:00:17-08:00",
-      "module": "settings"
+      "module": "settings",
+      "requires": [
+        "gps_tracking"
+      ]
     },
     {
       "id": "20261218-150354",
@@ -7063,7 +7633,10 @@
       "status": "shipped",
       "version": "0.0.425",
       "shippedAt": "2026-12-18T15:05:45-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261218-151118",
@@ -7073,7 +7646,10 @@
       "status": "shipped",
       "version": "0.0.426",
       "shippedAt": "2026-12-18T15:12:21-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261218-154026",
@@ -7083,7 +7659,10 @@
       "status": "shipped",
       "version": "0.0.427",
       "shippedAt": "2026-12-18T15:41:46-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261218-172302",
@@ -7103,7 +7682,10 @@
       "status": "shipped",
       "version": "0.0.428",
       "shippedAt": "2026-12-18T17:24:28-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261218-172303-2",
@@ -7113,7 +7695,11 @@
       "status": "shipped",
       "version": "0.0.428",
       "shippedAt": "2026-12-18T17:24:28-08:00",
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     },
     {
       "id": "20261218-192638",
@@ -7123,7 +7709,10 @@
       "status": "shipped",
       "version": "0.0.429",
       "shippedAt": "2026-12-18T19:27:45-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261218-195148",
@@ -7133,7 +7722,10 @@
       "status": "shipped",
       "version": "0.0.430",
       "shippedAt": "2026-12-18T19:52:59-08:00",
-      "module": "settings"
+      "module": "settings",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261218-195525",
@@ -7153,7 +7745,10 @@
       "status": "shipped",
       "version": "0.0.432",
       "shippedAt": "2026-12-19T00:40:33-08:00",
-      "module": "quotations"
+      "module": "quotations",
+      "requires": [
+        "advance_payments"
+      ]
     },
     {
       "id": "20261219-133704",
@@ -7163,7 +7758,10 @@
       "status": "shipped",
       "version": "0.0.433",
       "shippedAt": "2026-12-19T13:38:17-08:00",
-      "module": "settings"
+      "module": "settings",
+      "requires": [
+        "price_lists_by_branch"
+      ]
     },
     {
       "id": "20261219-134557",
@@ -7173,7 +7771,11 @@
       "status": "shipped",
       "version": "0.0.434",
       "shippedAt": "2026-12-19T13:47:05-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "pos_category_chips",
+        "price_lists_by_branch"
+      ]
     },
     {
       "id": "20261219-135000",
@@ -7183,7 +7785,10 @@
       "status": "shipped",
       "version": "0.0.435",
       "shippedAt": "2026-12-19T13:57:53-08:00",
-      "module": "pos"
+      "module": "pos",
+      "requires": [
+        "pos_category_chips"
+      ]
     },
     {
       "id": "20261219-135645",
@@ -7214,6 +7819,26 @@
       "version": "0.0.436",
       "shippedAt": "2026-12-19T14:05:27-08:00",
       "module": "quotations"
+    },
+    {
+      "id": "20261219-142823",
+      "at": "2026-12-19T14:28:23-08:00",
+      "scope": "both",
+      "message": "Nuevo en Configuración: Errores del sistema. Cada organización ve las fallas del servidor que le pasaron (cuándo, quién y en qué pantalla) para reportarlas.",
+      "status": "shipped",
+      "version": "0.0.437",
+      "shippedAt": "2026-12-19T14:29:34-08:00",
+      "module": "settings"
+    },
+    {
+      "id": "20261219-142823-2",
+      "at": "2026-12-19T14:28:23-08:00",
+      "scope": "backend",
+      "message": "Avisos de actualización: ya no salen cambios de funciones que tu organización no tiene.",
+      "status": "shipped",
+      "version": "0.0.437",
+      "shippedAt": "2026-12-19T14:29:34-08:00",
+      "module": "settings"
     }
   ]
 }

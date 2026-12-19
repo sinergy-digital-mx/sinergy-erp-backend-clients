@@ -5,6 +5,7 @@ export interface ReleaseChange {
     message: string;
     module?: string;
     moduleLabel?: string;
+    requires?: string[];
 }
 export interface ReleasePayload {
     releaseKey: string;
@@ -33,6 +34,7 @@ export declare function presentReleaseChange(change: ReleaseChange): {
     module: string | null;
     module_label: string | null;
 };
+export declare function normalizeRequires(value: unknown): string[];
 export declare function filterChangesForModules(changes: ReleaseChange[], enabledModuleCodes: Iterable<string>): ReleaseChange[];
 export declare function sanitizeReleaseChanges(changes: unknown, limit?: number): ReleaseChange[];
 export declare function mergeReleaseChanges(groups: ReleaseChange[][]): ReleaseChange[];

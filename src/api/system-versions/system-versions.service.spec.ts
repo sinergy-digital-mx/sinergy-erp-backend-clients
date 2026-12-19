@@ -11,7 +11,7 @@ describe('SystemVersionsService', () => {
   it('arma el historial desde el catálogo y no lee system_versions', async () => {
     const { service, query } = createService(['system-versions', 'customers']);
 
-    const page = await service.findAll('org-1', { page: 1, limit: 20 });
+    const page = await service.findAll('org-1', { page: 1, limit: 10, search: 'clientes' });
 
     expect(query).toHaveBeenCalledTimes(1);
     expect(String(query.mock.calls[0][0])).not.toContain('system_versions');

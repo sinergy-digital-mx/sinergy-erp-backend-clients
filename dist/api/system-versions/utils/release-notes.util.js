@@ -9,6 +9,7 @@ exports.normalizeModuleCode = normalizeModuleCode;
 exports.moduleLabel = moduleLabel;
 exports.moduleIsVisible = moduleIsVisible;
 exports.presentReleaseChange = presentReleaseChange;
+exports.normalizeRequires = normalizeRequires;
 exports.filterChangesForModules = filterChangesForModules;
 exports.sanitizeReleaseChanges = sanitizeReleaseChanges;
 exports.mergeReleaseChanges = mergeReleaseChanges;
@@ -258,11 +259,21 @@ const RELEASE_MESSAGE_MODULES = {
     'cambios en subcategorías': ['subcategories'],
     'cambios en reporte de ventas': ['zona_norte_custom_report', 'customer_sales_report'],
 };
+function normalizeRequires(value) {
+    const list = Array.isArray(value) ? value : String(value ?? '').split(',');
+    const codes = list
+        .map((code) => String(code ?? '').trim().toLowerCase())
+        .filter((code) => /^[a-z0-9_-]{2,64}$/.test(code));
+    return [...new Set(codes)].slice(0, 10);
+}
 function filterChangesForModules(changes, enabledModuleCodes) {
     const enabled = new Set([...enabledModuleCodes]
         .map((code) => String(code ?? '').trim().toLowerCase())
         .filter(Boolean));
     return sanitizeReleaseChanges(changes).filter((change) => {
+        if (change.requires?.length && !change.requires.some((code) => enabled.has(code))) {
+            return false;
+        }
         if (change.module) {
             return moduleIsVisible(change.module, enabled);
         }
@@ -299,6 +310,10 @@ function sanitizeReleaseChanges(changes, limit = 80) {
         if (moduleCode) {
             change.module = moduleCode;
             change.moduleLabel = moduleLabel(moduleCode) || undefined;
+        }
+        const requires = normalizeRequires(record.requires);
+        if (requires.length) {
+            change.requires = requires;
         }
         sanitized.push(change);
         if (sanitized.length >= max) {

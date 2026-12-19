@@ -2,6 +2,11 @@
 
 Historial de actualizaciones del sistema, separado por organización. La tarjeta solo aparece en Configuración → Sistema si el tenant tiene el módulo `system-versions` habilitado y el rol trae `system-versions:ViewMenu` o `system-versions:Read`.
 
+## 2026-12-19 — Cambios de funciones de un cliente solo para quien las tiene
+- Cada cambio del changelog puede llevar `requires` (códigos de `modules`, p. ej. `pos_direct_sale`, `price_lists_by_branch`). `filterChangesForModules` lo oculta si la organización no tiene ninguno activo; el filtro por módulo general (POS, Configuración…) sigue igual.
+- `session-changelog.js --requires a,b`; sin la bandera se deduce del texto con `scripts/lib/release-requires-rules.js` (Venta directa, Anticipos, Sobre pedido, Mesa de Control, Planificador, Carta porte…). `--requires all` lo deja para todos.
+- Se etiquetaron los cambios ya publicados (181 en el changelog, 54 en el catálogo). Por qué: a Maderería le salían avisos de Venta directa u Otay de La Góndola.
+
 ## 2026-12-03 — Una versión por deploy
 
 `deploy:both` registra dos releases seguidos (app y servidor). Al listar, `mergeDeployPairs` une el del servidor con el de la app que salió hasta 15 minutos antes: queda una sola fila con la versión de la app y `channel: full`, y se quita "Actualización de la plataforma." si hay cambios reales. Antes el historial alternaba 0.0.27x y 0.0.24x con filas vacías.

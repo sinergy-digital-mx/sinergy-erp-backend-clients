@@ -67,6 +67,7 @@ const service_subscriptions_module_1 = require("./api/service-subscriptions/serv
 const whatsapp_module_1 = require("./api/whatsapp/whatsapp.module");
 const notifications_module_1 = require("./api/notifications/notifications.module");
 const system_versions_module_1 = require("./api/system-versions/system-versions.module");
+const error_logs_module_1 = require("./api/error-logs/error-logs.module");
 const qz_module_1 = require("./api/qz/qz.module");
 const price_updates_module_1 = require("./api/price-updates/price-updates.module");
 let AppModule = class AppModule {
@@ -133,6 +134,7 @@ exports.AppModule = AppModule = __decorate([
             whatsapp_module_1.WhatsappModule,
             notifications_module_1.NotificationsModule,
             system_versions_module_1.SystemVersionsModule,
+            error_logs_module_1.ErrorLogsModule,
             qz_module_1.QzModule,
             price_updates_module_1.PriceUpdatesModule,
         ],

@@ -6,6 +6,8 @@ export interface ReleaseChange {
   message: string;
   module?: string;
   moduleLabel?: string;
+  /** Cambio de una función que no todos tienen: se ve solo con alguno de estos módulos activos. */
+  requires?: string[];
 }
 
 export interface ReleasePayload {
@@ -291,6 +293,14 @@ const RELEASE_MESSAGE_MODULES: Record<string, string[]> = {
   'cambios en reporte de ventas': ['zona_norte_custom_report', 'customer_sales_report'],
 };
 
+export function normalizeRequires(value: unknown): string[] {
+  const list = Array.isArray(value) ? value : String(value ?? '').split(',');
+  const codes = list
+    .map((code) => String(code ?? '').trim().toLowerCase())
+    .filter((code) => /^[a-z0-9_-]{2,64}$/.test(code));
+  return [...new Set(codes)].slice(0, 10);
+}
+
 export function filterChangesForModules(
   changes: ReleaseChange[],
   enabledModuleCodes: Iterable<string>,
@@ -302,6 +312,9 @@ export function filterChangesForModules(
   );
 
   return sanitizeReleaseChanges(changes).filter((change) => {
+    if (change.requires?.length && !change.requires.some((code) => enabled.has(code))) {
+      return false;
+    }
     if (change.module) {
       return moduleIsVisible(change.module, enabled);
     }
@@ -328,7 +341,7 @@ export function sanitizeReleaseChanges(changes: unknown, limit = 80): ReleaseCha
     if (!item || typeof item !== 'object') {
       continue;
     }
-    const record = item as { scope?: unknown; message?: unknown; module?: unknown };
+    const record = item as { scope?: unknown; message?: unknown; module?: unknown; requires?: unknown };
     const message = String(record.message ?? '').replace(/\s+/g, ' ').trim();
     if (!message) {
       continue;
@@ -341,6 +354,10 @@ export function sanitizeReleaseChanges(changes: unknown, limit = 80): ReleaseCha
     if (moduleCode) {
       change.module = moduleCode;
       change.moduleLabel = moduleLabel(moduleCode) || undefined;
+    }
+    const requires = normalizeRequires(record.requires);
+    if (requires.length) {
+      change.requires = requires;
     }
     sanitized.push(change);
     if (sanitized.length >= max) {

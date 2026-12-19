@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.437 · 19 dic
+
+- Configuración · Nuevo en Configuración: Errores del sistema. Cada organización ve las fallas del servidor que le pasaron (cuándo, quién y en qué pantalla) para reportarlas.
+- Configuración · Avisos de actualización: ya no salen cambios de funciones que tu organización no tiene.
+
 #### Versión 0.0.436 · 19 dic
 
 - Órdenes de compra · Ya se pueden crear otra vez (fallaban con error del servidor).

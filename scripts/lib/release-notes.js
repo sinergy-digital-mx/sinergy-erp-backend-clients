@@ -228,6 +228,8 @@ function sanitizeReleaseChanges(changes, limit = 80) {
       change.module = moduleCode;
       change.moduleLabel = moduleLabel(moduleCode);
     }
+    const requires = normalizeRequires(item.requires);
+    if (requires.length) change.requires = requires;
     sanitized.push(change);
     if (sanitized.length >= max) {
       break;
@@ -413,6 +415,18 @@ function normalizeModuleCode(value) {
   return code;
 }
 
+/**
+ * Códigos de módulo/submódulo (tabla modules.code) que debe tener activos la organización para ver
+ * el cambio, p. ej. «price_lists_by_branch». Acepta lista o texto separado por comas.
+ */
+function normalizeRequires(value) {
+  const list = Array.isArray(value) ? value : String(value ?? '').split(',');
+  const codes = list
+    .map((code) => String(code ?? '').trim().toLowerCase())
+    .filter((code) => /^[a-z0-9_-]{2,64}$/.test(code));
+  return [...new Set(codes)].slice(0, 10);
+}
+
 function moduleLabel(moduleCode) {
   if (!moduleCode) return null;
   return RELEASE_MODULES[moduleCode]?.label || null;
@@ -448,6 +462,7 @@ function changesFromChangelogEntries(entries) {
       scope: entry?.scope === 'backend' ? 'backend' : 'frontend',
       module: moduleCode,
       message: stripLeadingModuleLabel(message, moduleCode).slice(0, 240),
+      requires: normalizeRequires(entry?.requires),
     });
   }
   return mergeReleaseChanges([changes]);
@@ -490,6 +505,7 @@ module.exports = {
   RELEASE_MODULES,
   normalizeModuleCode,
   moduleLabel,
+  normalizeRequires,
   inferModule,
   stripLeadingModuleLabel,
   changesFromChangelogEntries,
