@@ -31,3 +31,4 @@ export declare function twoColumnLine(left: string, right: string, width?: numbe
 export declare function wrapLines(text: string, width?: number): string[];
 export declare function observationTicketLines(notes: string | null | undefined, width?: number): string[];
 export declare function productLine(description: string, quantity: string, unitPrice: string, lineTotal: string, width?: number): string;
+export declare function stripInvoiceUrlLines(text: string): string;

@@ -14,6 +14,7 @@ exports.twoColumnLine = twoColumnLine;
 exports.wrapLines = wrapLines;
 exports.observationTicketLines = observationTicketLines;
 exports.productLine = productLine;
+exports.stripInvoiceUrlLines = stripInvoiceUrlLines;
 const ESC = 0x1b;
 const GS = 0x1d;
 const LF = 0x0a;
@@ -192,15 +193,30 @@ function observationTicketLines(notes, width = exports.ESCPOS_CHARS_PER_LINE) {
     return lines;
 }
 function productLine(description, quantity, unitPrice, lineTotal, width = exports.ESCPOS_CHARS_PER_LINE) {
-    const qtyW = 7;
-    const priceW = 9;
-    const totalW = 10;
-    const descW = width - qtyW - priceW - totalW;
+    const qtyW = Math.max(7, quantity.length + 1);
+    const priceW = Math.max(9, unitPrice.length + 1);
+    const totalW = Math.max(10, lineTotal.length + 1);
+    const descW = Math.max(8, width - qtyW - priceW - totalW);
     const parts = wrapLines(description, descW);
     const first = padRight(parts[0] ?? '', descW) +
         padLeft(quantity, qtyW) +
         padLeft(unitPrice, priceW) +
         padLeft(lineTotal, totalW);
     return [first, ...parts.slice(1)].join('\n');
+}
+function stripInvoiceUrlLines(text) {
+    const lines = text.split(/\r?\n/);
+    const out = [];
+    for (let index = 0; index < lines.length; index += 1) {
+        const line = lines[index];
+        if (/^\s*https?:\/\//i.test(line)) {
+            while (index + 1 < lines.length && /^\s*[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+\s*$/.test(lines[index + 1]) && !/^\s*Folio:/i.test(lines[index + 1])) {
+                index += 1;
+            }
+            continue;
+        }
+        out.push(/Escanea el QR o entra a:?/i.test(line) ? line.replace(/Escanea el QR o entra a:?/i, 'Escanea el QR para facturar') : line);
+    }
+    return out.join('\n');
 }
 //# sourceMappingURL=escpos.util.js.map

@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.369:0.0.369-1797040368725",
-    "version": "0.0.369",
-    "buildId": "0.0.369-1797040368725",
-    "channel": "frontend",
-    "title": "Versión 0.0.369",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Mesa de Control: el verificador indica cuánto falta o sobra (el almacén ve «Agrega/Retira»), sin filtro por unidad; «Subir a la unidad» solo Logística, Mesa de Control lo ve apagado y guarda en resguardo.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-12-12T01:52:48.725Z"
-  },
-  {
-    "releaseKey": "backend:0.0.335:0.0.335-backend-1797040410144",
-    "version": "0.0.335",
-    "buildId": "0.0.335-backend-1797040410144",
-    "channel": "backend",
-    "title": "Versión 0.0.335",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      }
-    ],
-    "releasedAt": "2026-12-12T01:53:30.144Z"
-  },
-  {
     "releaseKey": "frontend:0.0.370:0.0.370-1797041823560",
     "version": "0.0.370",
     "buildId": "0.0.370-1797041823560",
@@ -3309,5 +3279,41 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-19T21:46:44.494Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.471:0.0.471-1797717414591",
+    "version": "0.0.471",
+    "buildId": "0.0.471-1797717414591",
+    "channel": "frontend",
+    "title": "Versión 0.0.471",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "POS: la fila de categorías tiene flechas y se mueve con la rueda del mouse en computadora.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "Tickets: se quitó el link escrito (queda el QR), los importes ya no se parten en dos líneas (impresión directa, imagen y PDF) y el botón Imprimir se ve bien.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-19T21:56:54.591Z"
+  },
+  {
+    "releaseKey": "backend:0.0.435:0.0.435-backend-1797717450120",
+    "version": "0.0.435",
+    "buildId": "0.0.435-backend-1797717450120",
+    "channel": "backend",
+    "title": "Versión 0.0.435",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-19T21:57:30.120Z"
   }
 ];

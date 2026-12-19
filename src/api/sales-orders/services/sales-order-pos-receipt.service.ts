@@ -32,6 +32,7 @@ import {
   twoColumnLine,
   wrapLines,
   observationTicketLines,
+  stripInvoiceUrlLines,
 } from '../utils/escpos.util';
 import { cardPaymentsForResponse, cardTicketLabel } from '../../pos-shifts/utils/pos-card-payments.util';
 import { transferPaymentsForResponse } from '../../pos-shifts/utils/pos-transfer-payments.util';
@@ -345,8 +346,9 @@ export class SalesOrderPosReceiptService {
     plainText: string,
     selfInvoiceUrl?: string | null,
   ): Promise<Buffer> {
-    const lines = plainText.split(/\r?\n/);
-    const qrUrl = selfInvoiceUrl?.trim() || this.findInvoiceUrl(lines);
+    const qrUrl = selfInvoiceUrl?.trim() || this.findInvoiceUrl(plainText.split(/\r?\n/));
+    // El PDF lleva solo el QR, sin el link escrito.
+    const lines = stripInvoiceUrlLines(plainText).split(/\r?\n/);
     const qrImage = qrUrl
       ? await QRCode.toDataURL(qrUrl, {
           errorCorrectionLevel: 'M',
@@ -395,7 +397,26 @@ export class SalesOrderPosReceiptService {
     const content: any[] = [];
     let qrPlaced = false;
     for (const line of lines) {
-      if (qrImage && qrUrl && !qrPlaced && this.isInvoiceUrlStart(line, qrUrl)) {
+      // Renglones con columnas («NOMBRE   55  $458.89  $25,238.95»): la letra del PDF no es
+      // monoespaciada, así que van en columnas y el importe nunca se parte.
+      const segments = line.trim().length ? line.trim().split(/\s{2,}/) : [];
+      if (segments.length >= 2 && !/^\s{6,}/.test(line)) {
+        content.push({
+          columns: segments.map((segment, index) =>
+            index === 0
+              ? { text: segment, width: '*' }
+              : { text: segment, width: 'auto', alignment: 'right', margin: [6, 0, 0, 0] },
+          ),
+          fontSize: 7.5,
+        });
+      } else {
+        content.push({
+          text: line.length ? line : ' ',
+          fontSize: 7.5,
+          margin: [0, 0, 0, 0],
+        });
+      }
+      if (qrImage && qrUrl && !qrPlaced && /Escanea el QR/i.test(line)) {
         content.push({
           image: qrImage,
           width: 132,
@@ -404,11 +425,6 @@ export class SalesOrderPosReceiptService {
         });
         qrPlaced = true;
       }
-      content.push({
-        text: line.length ? line : ' ',
-        fontSize: 7.5,
-        margin: [0, 0, 0, 0],
-      });
     }
     if (qrImage && !qrPlaced) {
       content.push({
@@ -799,10 +815,8 @@ export class SalesOrderPosReceiptService {
       lines.push('');
       lines.push('!CB!FACTURA TU COMPRA');
       lines.push(`!CB!${invoiceMonthDeadlineLine(soldAt)}`);
-      lines.push('!C!Escanea el QR o entra a:');
-      for (const part of wrapLines(selfInvoiceUrl, ESCPOS_CHARS_PER_LINE)) {
-        lines.push(`!S!${part}`);
-      }
+      // Solo el QR: el link escrito no se puede teclear y ocupaba 3 renglones.
+      lines.push('!C!Escanea el QR para facturar');
       lines.push(`!QR!${selfInvoiceUrl}`);
       lines.push(`!C!Folio: ${publicInvoiceCode}`);
     }
@@ -1122,13 +1136,47 @@ export class SalesOrderPosReceiptService {
     return false;
   }
 
+  /**
+   * Texto del ticket ESC/POS guardado. Salta los comandos con sus datos: el QR (GS ( k) traía el link
+   * y basura como «k1A2k1C…» en el PDF, y la imagen raster (GS v 0) metía letras sueltas.
+   * Quita el link escrito de tickets viejos (ahora solo va el QR).
+   */
   private extractPlainTextFromEscPos(buffer: Buffer): string {
-    return buffer
-      .toString('latin1')
-      .replace(/\x1b./g, '')
-      .replace(/\x1d./g, '')
-      .replace(/[^\x20-\x7E\n\r]/g, '')
-      .trim();
+    const bytes = buffer;
+    let text = '';
+    let i = 0;
+    while (i < bytes.length) {
+      const b = bytes[i];
+      if (b === 0x1d && bytes[i + 1] === 0x28 && bytes[i + 2] === 0x6b) {
+        // GS ( k pL pH datos
+        const len = (bytes[i + 3] ?? 0) + (bytes[i + 4] ?? 0) * 256;
+        i += 5 + len;
+        continue;
+      }
+      if (b === 0x1d && bytes[i + 1] === 0x76 && bytes[i + 2] === 0x30) {
+        // GS v 0 m xL xH yL yH imagen
+        const w = (bytes[i + 4] ?? 0) + (bytes[i + 5] ?? 0) * 256;
+        const h = (bytes[i + 6] ?? 0) + (bytes[i + 7] ?? 0) * 256;
+        i += 8 + w * h;
+        continue;
+      }
+      if (b === 0x1b) {
+        // ESC @ sin parámetro; el resto de los que usamos lleva uno.
+        i += bytes[i + 1] === 0x40 ? 2 : 3;
+        continue;
+      }
+      if (b === 0x1d) {
+        // GS V m (n): corte; GS ! n, GS B n, etc.
+        const cmd = bytes[i + 1];
+        i += cmd === 0x56 && (bytes[i + 2] === 0x41 || bytes[i + 2] === 0x42) ? 4 : 3;
+        continue;
+      }
+      if (b === 0x0a || b === 0x0d || (b >= 0x20 && b <= 0x7e)) {
+        text += String.fromCharCode(b);
+      }
+      i += 1;
+    }
+    return stripInvoiceUrlLines(text).trim();
   }
 }
 

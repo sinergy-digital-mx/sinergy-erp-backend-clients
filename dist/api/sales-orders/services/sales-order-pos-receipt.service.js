@@ -230,8 +230,8 @@ let SalesOrderPosReceiptService = SalesOrderPosReceiptService_1 = class SalesOrd
         return this.buildReceiptResult(Buffer.alloc(0), plainText, ticketDoc.id, ticketDoc.document_name, ticketDoc.path ?? null, publicInvoiceCode, selfInvoiceUrl);
     }
     async renderThermalPdf(plainText, selfInvoiceUrl) {
-        const lines = plainText.split(/\r?\n/);
-        const qrUrl = selfInvoiceUrl?.trim() || this.findInvoiceUrl(lines);
+        const qrUrl = selfInvoiceUrl?.trim() || this.findInvoiceUrl(plainText.split(/\r?\n/));
+        const lines = (0, escpos_util_1.stripInvoiceUrlLines)(plainText).split(/\r?\n/);
         const qrImage = qrUrl
             ? await QRCode.toDataURL(qrUrl, {
                 errorCorrectionLevel: 'M',
@@ -275,7 +275,23 @@ let SalesOrderPosReceiptService = SalesOrderPosReceiptService_1 = class SalesOrd
         const content = [];
         let qrPlaced = false;
         for (const line of lines) {
-            if (qrImage && qrUrl && !qrPlaced && this.isInvoiceUrlStart(line, qrUrl)) {
+            const segments = line.trim().length ? line.trim().split(/\s{2,}/) : [];
+            if (segments.length >= 2 && !/^\s{6,}/.test(line)) {
+                content.push({
+                    columns: segments.map((segment, index) => index === 0
+                        ? { text: segment, width: '*' }
+                        : { text: segment, width: 'auto', alignment: 'right', margin: [6, 0, 0, 0] }),
+                    fontSize: 7.5,
+                });
+            }
+            else {
+                content.push({
+                    text: line.length ? line : ' ',
+                    fontSize: 7.5,
+                    margin: [0, 0, 0, 0],
+                });
+            }
+            if (qrImage && qrUrl && !qrPlaced && /Escanea el QR/i.test(line)) {
                 content.push({
                     image: qrImage,
                     width: 132,
@@ -284,11 +300,6 @@ let SalesOrderPosReceiptService = SalesOrderPosReceiptService_1 = class SalesOrd
                 });
                 qrPlaced = true;
             }
-            content.push({
-                text: line.length ? line : ' ',
-                fontSize: 7.5,
-                margin: [0, 0, 0, 0],
-            });
         }
         if (qrImage && !qrPlaced) {
             content.push({
@@ -601,10 +612,7 @@ let SalesOrderPosReceiptService = SalesOrderPosReceiptService_1 = class SalesOrd
             lines.push('');
             lines.push('!CB!FACTURA TU COMPRA');
             lines.push(`!CB!${(0, invoice_month_deadline_util_1.invoiceMonthDeadlineLine)(soldAt)}`);
-            lines.push('!C!Escanea el QR o entra a:');
-            for (const part of (0, escpos_util_1.wrapLines)(selfInvoiceUrl, escpos_util_1.ESCPOS_CHARS_PER_LINE)) {
-                lines.push(`!S!${part}`);
-            }
+            lines.push('!C!Escanea el QR para facturar');
             lines.push(`!QR!${selfInvoiceUrl}`);
             lines.push(`!C!Folio: ${publicInvoiceCode}`);
         }
@@ -862,12 +870,37 @@ let SalesOrderPosReceiptService = SalesOrderPosReceiptService_1 = class SalesOrd
         return false;
     }
     extractPlainTextFromEscPos(buffer) {
-        return buffer
-            .toString('latin1')
-            .replace(/\x1b./g, '')
-            .replace(/\x1d./g, '')
-            .replace(/[^\x20-\x7E\n\r]/g, '')
-            .trim();
+        const bytes = buffer;
+        let text = '';
+        let i = 0;
+        while (i < bytes.length) {
+            const b = bytes[i];
+            if (b === 0x1d && bytes[i + 1] === 0x28 && bytes[i + 2] === 0x6b) {
+                const len = (bytes[i + 3] ?? 0) + (bytes[i + 4] ?? 0) * 256;
+                i += 5 + len;
+                continue;
+            }
+            if (b === 0x1d && bytes[i + 1] === 0x76 && bytes[i + 2] === 0x30) {
+                const w = (bytes[i + 4] ?? 0) + (bytes[i + 5] ?? 0) * 256;
+                const h = (bytes[i + 6] ?? 0) + (bytes[i + 7] ?? 0) * 256;
+                i += 8 + w * h;
+                continue;
+            }
+            if (b === 0x1b) {
+                i += bytes[i + 1] === 0x40 ? 2 : 3;
+                continue;
+            }
+            if (b === 0x1d) {
+                const cmd = bytes[i + 1];
+                i += cmd === 0x56 && (bytes[i + 2] === 0x41 || bytes[i + 2] === 0x42) ? 4 : 3;
+                continue;
+            }
+            if (b === 0x0a || b === 0x0d || (b >= 0x20 && b <= 0x7e)) {
+                text += String.fromCharCode(b);
+            }
+            i += 1;
+        }
+        return (0, escpos_util_1.stripInvoiceUrlLines)(text).trim();
     }
 };
 exports.SalesOrderPosReceiptService = SalesOrderPosReceiptService;

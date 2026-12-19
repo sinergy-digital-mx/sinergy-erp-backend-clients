@@ -7174,6 +7174,26 @@
       "version": "0.0.434",
       "shippedAt": "2026-12-19T13:47:05-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261219-135000",
+      "at": "2026-12-19T13:50:00-08:00",
+      "scope": "frontend",
+      "message": "POS: la fila de categorías tiene flechas y se mueve con la rueda del mouse en computadora.",
+      "status": "shipped",
+      "version": "0.0.435",
+      "shippedAt": "2026-12-19T13:57:53-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261219-135645",
+      "at": "2026-12-19T13:56:45-08:00",
+      "scope": "both",
+      "message": "Tickets: se quitó el link escrito (queda el QR), los importes ya no se parten en dos líneas (impresión directa, imagen y PDF) y el botón Imprimir se ve bien.",
+      "status": "shipped",
+      "version": "0.0.435",
+      "shippedAt": "2026-12-19T13:57:53-08:00",
+      "module": "pos"
     }
   ]
 }

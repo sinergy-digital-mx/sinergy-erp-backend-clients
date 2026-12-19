@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.435 · 19 dic
+
+- POS Ventas · POS: la fila de categorías tiene flechas y se mueve con la rueda del mouse en computadora.
+- POS Ventas · Tickets: se quitó el link escrito (queda el QR), los importes ya no se parten en dos líneas (impresión directa, imagen y PDF) y el botón Imprimir se ve bien.
+
 #### Versión 0.0.434 · 19 dic
 
 - POS Ventas · POS: los botones de categoría solo muestran categorías con productos de la sucursal. Menú de Otay cargado (La Góndola).
