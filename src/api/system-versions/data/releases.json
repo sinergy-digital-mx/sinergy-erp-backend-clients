@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.363:0.0.363-1797031952634",
-    "version": "0.0.363",
-    "buildId": "0.0.363-1797031952634",
-    "channel": "frontend",
-    "title": "Versión 0.0.363",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Mesa de Control · Almacén: el campo de peso (kg) y el de «Hay» ya no toman el estilo global de formulario en celular.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-12-11T23:32:32.634Z"
-  },
-  {
-    "releaseKey": "backend:0.0.329:0.0.329-backend-1797031992102",
-    "version": "0.0.329",
-    "buildId": "0.0.329-backend-1797031992102",
-    "channel": "backend",
-    "title": "Versión 0.0.329",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-11T23:33:12.102Z"
-  },
-  {
     "releaseKey": "frontend:0.0.364:0.0.364-1797032106268",
     "version": "0.0.364",
     "buildId": "0.0.364-1797032106268",
@@ -3280,5 +3250,35 @@
       }
     ],
     "releasedAt": "2026-12-19T01:23:59.401Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.465:0.0.465-1797650808257",
+    "version": "0.0.465",
+    "buildId": "0.0.465-1797650808257",
+    "channel": "frontend",
+    "title": "Versión 0.0.465",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Caja ya no pide una segunda factura en ventas con anticipo aplicado; la forma de pago del CFDI sale de cómo se cobró",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-19T03:26:48.257Z"
+  },
+  {
+    "releaseKey": "backend:0.0.429:0.0.429-backend-1797650843343",
+    "version": "0.0.429",
+    "buildId": "0.0.429-backend-1797650843343",
+    "channel": "backend",
+    "title": "Versión 0.0.429",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-19T03:27:23.343Z"
   }
 ]

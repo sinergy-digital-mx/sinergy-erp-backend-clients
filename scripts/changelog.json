@@ -7114,6 +7114,16 @@
       "version": "0.0.428",
       "shippedAt": "2026-12-18T17:24:28-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261218-192638",
+      "at": "2026-12-18T19:26:38-08:00",
+      "scope": "both",
+      "message": "Caja ya no pide una segunda factura en ventas con anticipo aplicado; la forma de pago del CFDI sale de cómo se cobró",
+      "status": "shipped",
+      "version": "0.0.429",
+      "shippedAt": "2026-12-18T19:27:45-08:00",
+      "module": "pos"
     }
   ]
 }

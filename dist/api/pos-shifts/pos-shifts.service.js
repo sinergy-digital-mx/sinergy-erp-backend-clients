@@ -830,6 +830,9 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
             : null;
         const creditWaiverUsed = creditCharge?.usesWaiver ?? false;
         const fiscal = (0, fiscal_invoice_readiness_util_1.getFiscalInvoiceReadiness)(customer);
+        if (order.advance_invoice_id) {
+            dto.generate_invoice = false;
+        }
         if (dto.generate_invoice && !dto.invoice_as_public) {
             if ((0, pos_sale_collection_mapper_1.isWalkInCustomer)(customer) || !fiscal.fiscal_ready_for_invoice) {
                 throw new common_1.BadRequestException(`No se puede generar factura: faltan ${fiscal.fiscal_missing_fields.join(', ') || 'datos fiscales'}`);

@@ -1149,6 +1149,10 @@ export class PosShiftsService {
       : null;
     const creditWaiverUsed = creditCharge?.usesWaiver ?? false;
     const fiscal = getFiscalInvoiceReadiness(customer);
+    // Venta con anticipo aplicado: la factura de mercancía ya se timbró en Ventas; no se pide otra.
+    if (order.advance_invoice_id) {
+      dto.generate_invoice = false;
+    }
     // A público en general no se piden datos fiscales del cliente.
     if (dto.generate_invoice && !dto.invoice_as_public) {
       if (isWalkInCustomer(customer) || !fiscal.fiscal_ready_for_invoice) {
