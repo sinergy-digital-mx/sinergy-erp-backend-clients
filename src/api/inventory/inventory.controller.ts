@@ -339,8 +339,8 @@ export class InventoryController {
   @Get('pos/categories')
   @RequirePermissions({ entityType: 'inventory', action: 'read' })
   @ApiOperation({ summary: 'Categorías para los botones del POS (activas y con productos activos)' })
-  getPosCategories(@Req() req: any) {
-    return this.inventoryService.getPosCategories(req.user.tenant_id);
+  getPosCategories(@Req() req: any, @Query('billing_branch_id') branchId?: string) {
+    return this.inventoryService.getPosCategories(req.user.tenant_id, branchId?.trim() || null);
   }
 
   @Get('pos/summary')

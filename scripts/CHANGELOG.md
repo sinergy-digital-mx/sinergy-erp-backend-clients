@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.434 · 19 dic
+
+- POS Ventas · POS: los botones de categoría solo muestran categorías con productos de la sucursal. Menú de Otay cargado (La Góndola).
+
 #### Versión 0.0.433 · 19 dic
 
 - Configuración · Listas de precios por sucursal (submódulo «Listas por sucursal», solo La Góndola): una lista puede ser de una sucursal y en su punto de venta sale primero. Sucursal Otay creada.

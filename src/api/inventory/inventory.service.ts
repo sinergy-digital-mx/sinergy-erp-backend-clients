@@ -474,16 +474,30 @@ export class InventoryService {
     });
   }
 
-  /** Categorías activas con productos activos, en orden (botones de categoría del POS). */
-  async getPosCategories(tenantId: string): Promise<{ data: { id: string; name: string; products: number }[] }> {
+  /**
+   * Categorías activas con productos activos, en orden (botones de categoría del POS).
+   * Con sucursal: solo cuenta productos cargados en sus almacenes (lo mismo que muestra el catálogo).
+   */
+  async getPosCategories(
+    tenantId: string,
+    billingBranchId?: string | null,
+  ): Promise<{ data: { id: string; name: string; products: number }[] }> {
+    const branchFilter = billingBranchId
+      ? `AND EXISTS (
+           SELECT 1 FROM inv_s_batches stock
+           JOIN warehouses w ON w.id = stock.warehouse_id
+          WHERE stock.product_id = p.id AND stock.tenant_id = p.tenant_id AND w.billing_branch_id = ?
+         )`
+      : '';
     const rows: { id: string; name: string; products: string }[] = await this.productRepo.query(
       `SELECT c.id, c.name, COUNT(p.id) AS products
          FROM categories c
          JOIN products p ON p.category_id = c.id AND p.tenant_id = c.tenant_id AND p.is_active = 1
+              ${branchFilter}
         WHERE c.tenant_id = ? AND c.status = 'active'
         GROUP BY c.id, c.name, c.display_order
         ORDER BY c.display_order ASC, c.name ASC`,
-      [tenantId],
+      billingBranchId ? [billingBranchId, tenantId] : [tenantId],
     );
     return { data: rows.map((row) => ({ id: row.id, name: row.name, products: Number(row.products) })) };
   }

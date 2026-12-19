@@ -7164,6 +7164,16 @@
       "version": "0.0.433",
       "shippedAt": "2026-12-19T13:38:17-08:00",
       "module": "settings"
+    },
+    {
+      "id": "20261219-134557",
+      "at": "2026-12-19T13:45:57-08:00",
+      "scope": "both",
+      "message": "POS: los botones de categoría solo muestran categorías con productos de la sucursal. Menú de Otay cargado (La Góndola).",
+      "status": "shipped",
+      "version": "0.0.434",
+      "shippedAt": "2026-12-19T13:47:05-08:00",
+      "module": "pos"
     }
   ]
 }

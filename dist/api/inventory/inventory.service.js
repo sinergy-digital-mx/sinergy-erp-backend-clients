@@ -349,13 +349,21 @@ let InventoryService = InventoryService_1 = class InventoryService {
             pageMax: 40,
         });
     }
-    async getPosCategories(tenantId) {
+    async getPosCategories(tenantId, billingBranchId) {
+        const branchFilter = billingBranchId
+            ? `AND EXISTS (
+           SELECT 1 FROM inv_s_batches stock
+           JOIN warehouses w ON w.id = stock.warehouse_id
+          WHERE stock.product_id = p.id AND stock.tenant_id = p.tenant_id AND w.billing_branch_id = ?
+         )`
+            : '';
         const rows = await this.productRepo.query(`SELECT c.id, c.name, COUNT(p.id) AS products
          FROM categories c
          JOIN products p ON p.category_id = c.id AND p.tenant_id = c.tenant_id AND p.is_active = 1
+              ${branchFilter}
         WHERE c.tenant_id = ? AND c.status = 'active'
         GROUP BY c.id, c.name, c.display_order
-        ORDER BY c.display_order ASC, c.name ASC`, [tenantId]);
+        ORDER BY c.display_order ASC, c.name ASC`, billingBranchId ? [billingBranchId, tenantId] : [tenantId]);
         return { data: rows.map((row) => ({ id: row.id, name: row.name, products: Number(row.products) })) };
     }
     async getPosBranchStock(tenantId, search) {

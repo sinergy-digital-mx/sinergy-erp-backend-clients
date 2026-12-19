@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.368:0.0.368-1797034022600",
-    "version": "0.0.368",
-    "buildId": "0.0.368-1797034022600",
-    "channel": "frontend",
-    "title": "Versión 0.0.368",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Proveedores · Cuentas: OC pendientes, a favor y pagado en renglones legibles (sin textos cortados).",
-        "module": "vendors",
-        "moduleLabel": "Proveedores"
-      }
-    ],
-    "releasedAt": "2026-12-12T00:07:02.600Z"
-  },
-  {
-    "releaseKey": "backend:0.0.334:0.0.334-backend-1797034061698",
-    "version": "0.0.334",
-    "buildId": "0.0.334-backend-1797034061698",
-    "channel": "backend",
-    "title": "Versión 0.0.334",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-12T00:07:41.698Z"
-  },
-  {
     "releaseKey": "frontend:0.0.369:0.0.369-1797040368725",
     "version": "0.0.369",
     "buildId": "0.0.369-1797040368725",
@@ -3309,5 +3279,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-19T21:37:52.488Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.470:0.0.470-1797716767290",
+    "version": "0.0.470",
+    "buildId": "0.0.470-1797716767290",
+    "channel": "frontend",
+    "title": "Versión 0.0.470",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "POS: los botones de categoría solo muestran categorías con productos de la sucursal. Menú de Otay cargado (La Góndola).",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-19T21:46:07.290Z"
+  },
+  {
+    "releaseKey": "backend:0.0.434:0.0.434-backend-1797716804494",
+    "version": "0.0.434",
+    "buildId": "0.0.434-backend-1797716804494",
+    "channel": "backend",
+    "title": "Versión 0.0.434",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      }
+    ],
+    "releasedAt": "2026-12-19T21:46:44.494Z"
   }
 ];

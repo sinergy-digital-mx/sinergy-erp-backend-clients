@@ -39,7 +39,7 @@ export declare class InventoryController {
     updateBranchReportSettings(body: UpdateBranchReportSettingsDto, req: any): Promise<BranchReportSettingsResponseDto>;
     getBranchStockReport(query: QueryBranchReportDto, req: any): Promise<BranchStockReportResponseDto>;
     getPosBranchStock(search: string, req: any): Promise<PosBranchStockResponseDto>;
-    getPosCategories(req: any): Promise<{
+    getPosCategories(req: any, branchId?: string): Promise<{
         data: {
             id: string;
             name: string;
