@@ -7154,6 +7154,16 @@
       "version": "0.0.432",
       "shippedAt": "2026-12-19T00:40:33-08:00",
       "module": "quotations"
+    },
+    {
+      "id": "20261219-133704",
+      "at": "2026-12-19T13:37:04-08:00",
+      "scope": "both",
+      "message": "Listas de precios por sucursal (submódulo «Listas por sucursal», solo La Góndola): una lista puede ser de una sucursal y en su punto de venta sale primero. Sucursal Otay creada.",
+      "status": "shipped",
+      "version": "0.0.433",
+      "shippedAt": "2026-12-19T13:38:17-08:00",
+      "module": "settings"
     }
   ]
 }

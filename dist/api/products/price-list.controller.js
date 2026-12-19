@@ -29,8 +29,8 @@ let PriceListController = class PriceListController {
     create(dto, req) {
         return this.priceListService.create(dto, req.user.tenant_id);
     }
-    findAll(req, fiscalId) {
-        return this.priceListService.findAll(req.user.tenant_id, fiscalId?.trim() || null);
+    findAll(req, fiscalId, branchId) {
+        return this.priceListService.findAll(req.user.tenant_id, fiscalId?.trim() || null, branchId?.trim() || null);
     }
     duplicate(id, dto, req) {
         return this.priceListService.duplicate(id, req.user.tenant_id, dto);
@@ -64,8 +64,9 @@ __decorate([
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Listas obtenidas' }),
     __param(0, (0, common_1.Request)()),
     __param(1, (0, common_1.Query)('fiscal_configuration_id')),
+    __param(2, (0, common_1.Query)('billing_branch_id')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:paramtypes", [Object, String, String]),
     __metadata("design:returntype", void 0)
 ], PriceListController.prototype, "findAll", null);
 __decorate([

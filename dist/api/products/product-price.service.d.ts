@@ -9,7 +9,7 @@ export declare class ProductPriceService {
     constructor(productPriceRepository: Repository<ProductPrice>, productRepository: Repository<Product>);
     private calculateTotals;
     create(productId: string, dto: CreateProductPriceDto, tenantId: string): Promise<ProductPrice>;
-    findAll(productId: string, tenantId: string): Promise<ProductPrice[]>;
+    findAll(productId: string, tenantId: string, billingBranchId?: string | null): Promise<ProductPrice[]>;
     findOne(id: string, productId: string, tenantId: string): Promise<ProductPrice>;
     update(id: string, productId: string, dto: UpdateProductPriceDto, tenantId: string): Promise<ProductPrice>;
     private resolveIeps;

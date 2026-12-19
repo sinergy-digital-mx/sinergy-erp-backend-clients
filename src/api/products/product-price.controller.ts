@@ -8,6 +8,7 @@ import {
   Delete,
   UseGuards,
   Request,
+  Query,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { ProductPriceService } from './product-price.service';
@@ -36,8 +37,12 @@ export class ProductPriceController {
   @RequirePermission('Product', 'Read')
   @ApiOperation({ summary: 'Listar precios del producto' })
   @ApiResponse({ status: 200, description: 'Precios obtenidos' })
-  findAll(@Param('productId') productId: string, @Request() req) {
-    return this.productPriceService.findAll(productId, req.user.tenant_id);
+  findAll(
+    @Param('productId') productId: string,
+    @Request() req,
+    @Query('billing_branch_id') branchId?: string,
+  ) {
+    return this.productPriceService.findAll(productId, req.user.tenant_id, branchId?.trim() || null);
   }
 
   @Get(':id')

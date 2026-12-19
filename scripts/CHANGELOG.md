@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.433 · 19 dic
+
+- Configuración · Listas de precios por sucursal (submódulo «Listas por sucursal», solo La Góndola): una lista puede ser de una sucursal y en su punto de venta sale primero. Sucursal Otay creada.
+
 #### Versión 0.0.432 · 19 dic
 
 - Cotizaciones · Cotización con anticipo (razón social de anticipos solo en POS): Convertir a venta y Cancelar cotización se bloquean en el detalle; se hacen desde Punto de venta.

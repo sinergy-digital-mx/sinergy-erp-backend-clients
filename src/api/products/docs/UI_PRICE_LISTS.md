@@ -1,5 +1,10 @@
 # UI — Listas de precio
 
+## 2026-12-19 — Listas por sucursal
+- Migración `1799290000000-price-lists-by-branch`: `product_price_lists.billing_branch_id` (NULL = todas) y submódulo `price_lists_by_branch` (hijo de Productos), prendido solo para La Góndola de la Venecia. Aplicada a mano en la base.
+- `PriceListService`: valida que la sucursal sea de la organización y de la razón social de la lista; `findAll` acepta `billing_branch_id` y regresa `sucursal`; duplicar copia la sucursal o usa la nueva.
+- Precio en POS: `InventoryService.buildPriceMap` (resumen por sucursal) y `GET tenant/products/:id/prices?billing_branch_id=` filtran listas de otra sucursal y ponen primero la de la sucursal. Sin sucursal todo queda como antes.
+
 ## 2026-12-16 — Listas por razón social y Duplicar
 
 Cada lista puede ser de una razón social. Así una empresa con dos razones sociales maneja precios distintos para cada una.

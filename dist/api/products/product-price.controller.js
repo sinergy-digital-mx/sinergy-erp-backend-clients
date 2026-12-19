@@ -29,8 +29,8 @@ let ProductPriceController = class ProductPriceController {
     create(productId, dto, req) {
         return this.productPriceService.create(productId, dto, req.user.tenant_id);
     }
-    findAll(productId, req) {
-        return this.productPriceService.findAll(productId, req.user.tenant_id);
+    findAll(productId, req, branchId) {
+        return this.productPriceService.findAll(productId, req.user.tenant_id, branchId?.trim() || null);
     }
     findOne(productId, id, req) {
         return this.productPriceService.findOne(id, productId, req.user.tenant_id);
@@ -62,8 +62,9 @@ __decorate([
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Precios obtenidos' }),
     __param(0, (0, common_1.Param)('productId')),
     __param(1, (0, common_1.Request)()),
+    __param(2, (0, common_1.Query)('billing_branch_id')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:paramtypes", [String, Object, String]),
     __metadata("design:returntype", void 0)
 ], ProductPriceController.prototype, "findAll", null);
 __decorate([

@@ -554,7 +554,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
         const uomIds = Array.from(new Set(groups.map((row) => row.uom_id).filter(Boolean)));
         const [batchesByGroup, priceMap, productUomMap, discountsByProductId, photoMap] = await Promise.all([
             this.loadBranchSummaryBatches(tenantId, targetWarehouseIds, groups, filters.only_available),
-            this.buildPriceMap(tenantId, productIds, uomIds, options?.fiscalConfigurationId ?? filters.fiscal_configuration_id ?? branch.fiscal_configuration_id ?? null),
+            this.buildPriceMap(tenantId, productIds, uomIds, options?.fiscalConfigurationId ?? filters.fiscal_configuration_id ?? branch.fiscal_configuration_id ?? null, billingBranchId),
             this.buildProductUomMap(productIds, uomIds),
             this.buildDiscountsByProductMap(productIds),
             this.signPhotoMap(groups.map((row) => row.product_photo)),
@@ -754,7 +754,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
             return 0;
         return values.reduce((sum, value) => sum + value, 0) / values.length;
     }
-    async buildPriceMap(tenantId, productIds, uomIds, fiscalConfigurationId) {
+    async buildPriceMap(tenantId, productIds, uomIds, fiscalConfigurationId, billingBranchId) {
         const priceMap = new Map();
         if (productIds.length === 0 || uomIds.length === 0) {
             return priceMap;
@@ -769,9 +769,16 @@ let InventoryService = InventoryService_1 = class InventoryService {
             .andWhere(fiscalConfigurationId
             ? '(price_list.fiscal_configuration_id IS NULL OR price_list.fiscal_configuration_id = :priceFiscalId)'
             : '1 = 1', fiscalConfigurationId ? { priceFiscalId: fiscalConfigurationId } : {})
+            .andWhere(billingBranchId
+            ? '(price_list.billing_branch_id IS NULL OR price_list.billing_branch_id = :priceBranchId)'
+            : '1 = 1', billingBranchId ? { priceBranchId: billingBranchId } : {})
             .orderBy('price_list.created_at', 'ASC')
             .addOrderBy('pp.created_at', 'ASC')
             .getMany();
+        if (billingBranchId) {
+            prices.sort((a, b) => Number(a.price_list?.billing_branch_id !== billingBranchId) -
+                Number(b.price_list?.billing_branch_id !== billingBranchId));
+        }
         const usdRate = (0, sale_price_currency_util_1.hasUsdSalePrice)(prices)
             ? await (0, sale_price_currency_util_1.loadUsdSaleRate)(this.productPriceRepo.manager, tenantId)
             : null;

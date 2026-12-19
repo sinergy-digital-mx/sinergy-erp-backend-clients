@@ -68,6 +68,16 @@ export class CreatePriceListDto {
   @ValidateIf((_, value) => value !== null && value !== undefined)
   @IsString()
   fiscal_configuration_id?: string | null;
+
+  @ApiPropertyOptional({
+    description: 'Sucursal de la lista. Vacío = todas. Solo con el submódulo «Listas por sucursal».',
+    nullable: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => (value === '' ? null : value))
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @IsString()
+  billing_branch_id?: string | null;
 }
 
 export class DuplicatePriceListDto {
@@ -83,4 +93,14 @@ export class DuplicatePriceListDto {
   @ValidateIf((_, value) => value !== null && value !== undefined)
   @IsString()
   fiscal_configuration_id?: string | null;
+
+  @ApiPropertyOptional({
+    description: 'Sucursal de la lista. Vacío = todas. Solo con el submódulo «Listas por sucursal».',
+    nullable: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => (value === '' ? null : value))
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @IsString()
+  billing_branch_id?: string | null;
 }

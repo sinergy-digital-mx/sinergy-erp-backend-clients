@@ -46,6 +46,13 @@ export class PriceList {
   @Column({ type: 'varchar', length: 36, nullable: true })
   fiscal_configuration_id: string | null;
 
+  /**
+   * Sucursal de la lista. NULL = todas (lo de siempre). Con valor, la lista solo sale en el punto de
+   * venta de esa sucursal y va primero (submódulo «Listas por sucursal»).
+   */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  billing_branch_id: string | null;
+
   /** Precio de referencia de los márgenes. Una sola lista a la vez. */
   @Column({ default: false })
   is_margin_default: boolean;

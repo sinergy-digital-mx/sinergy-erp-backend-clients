@@ -776,6 +776,7 @@ export class InventoryService {
           productIds,
           uomIds,
           options?.fiscalConfigurationId ?? filters.fiscal_configuration_id ?? branch.fiscal_configuration_id ?? null,
+          billingBranchId,
         ),
         this.buildProductUomMap(productIds, uomIds),
         this.buildDiscountsByProductMap(productIds),
@@ -1054,6 +1055,8 @@ export class InventoryService {
     uomIds: string[],
     /** Razón social de la venta: solo listas sin razón (todas) o de esa razón. */
     fiscalConfigurationId?: string | null,
+    /** Sucursal de la venta: solo listas sin sucursal (todas) o de esa sucursal, y esa va primero. */
+    billingBranchId?: string | null,
   ): Promise<
     Map<
       string,
@@ -1106,10 +1109,24 @@ export class InventoryService {
           : '1 = 1',
         fiscalConfigurationId ? { priceFiscalId: fiscalConfigurationId } : {},
       )
+      .andWhere(
+        billingBranchId
+          ? '(price_list.billing_branch_id IS NULL OR price_list.billing_branch_id = :priceBranchId)'
+          : '1 = 1',
+        billingBranchId ? { priceBranchId: billingBranchId } : {},
+      )
       // La primera queda la lista activa más antigua. Márgenes prefieren is_margin_default.
       .orderBy('price_list.created_at', 'ASC')
       .addOrderBy('pp.created_at', 'ASC')
       .getMany();
+    // Listas por sucursal: la de la sucursal va primero (precio por default del punto de venta).
+    if (billingBranchId) {
+      prices.sort(
+        (a, b) =>
+          Number(a.price_list?.billing_branch_id !== billingBranchId) -
+          Number(b.price_list?.billing_branch_id !== billingBranchId),
+      );
+    }
 
     // Precio en USD: se vende en pesos con el T.C. del día. Sin T.C. no se ofrece.
     const usdRate = hasUsdSalePrice(prices)

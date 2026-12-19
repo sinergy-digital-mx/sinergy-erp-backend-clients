@@ -9,6 +9,7 @@ export declare class PriceList {
     description: string;
     is_active: boolean;
     fiscal_configuration_id: string | null;
+    billing_branch_id: string | null;
     is_margin_default: boolean;
     created_at: Date;
     updated_at: Date;

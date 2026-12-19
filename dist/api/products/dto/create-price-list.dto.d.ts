@@ -5,8 +5,10 @@ export declare class CreatePriceListDto {
     description?: string;
     is_margin_default?: boolean;
     fiscal_configuration_id?: string | null;
+    billing_branch_id?: string | null;
 }
 export declare class DuplicatePriceListDto {
     name: string;
     fiscal_configuration_id?: string | null;
+    billing_branch_id?: string | null;
 }

@@ -79,18 +79,24 @@ let ProductPriceService = class ProductPriceService {
         });
         return result;
     }
-    async findAll(productId, tenantId) {
+    async findAll(productId, tenantId, billingBranchId) {
         const product = await this.productRepository.findOne({
             where: { id: productId, tenant_id: tenantId },
         });
         if (!product) {
             throw new common_1.NotFoundException(`Producto con ID ${productId} no encontrado`);
         }
-        return await this.productPriceRepository.find({
+        const prices = await this.productPriceRepository.find({
             where: { product_id: productId },
             relations: ['price_list', 'product_uom', 'product_uom.uom'],
             order: { created_at: 'ASC' },
         });
+        if (!billingBranchId)
+            return prices;
+        return prices
+            .filter((price) => !price.price_list?.billing_branch_id || price.price_list.billing_branch_id === billingBranchId)
+            .sort((a, b) => Number(a.price_list?.billing_branch_id !== billingBranchId) -
+            Number(b.price_list?.billing_branch_id !== billingBranchId));
     }
     async findOne(id, productId, tenantId) {
         const product = await this.productRepository.findOne({

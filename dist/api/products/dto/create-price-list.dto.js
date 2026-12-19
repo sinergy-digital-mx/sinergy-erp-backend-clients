@@ -28,6 +28,7 @@ class CreatePriceListDto {
     description;
     is_margin_default;
     fiscal_configuration_id;
+    billing_branch_id;
 }
 exports.CreatePriceListDto = CreatePriceListDto;
 __decorate([
@@ -83,9 +84,21 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", Object)
 ], CreatePriceListDto.prototype, "fiscal_configuration_id", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Sucursal de la lista. Vacío = todas. Solo con el submódulo «Listas por sucursal».',
+        nullable: true,
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(({ value }) => (value === '' ? null : value)),
+    (0, class_validator_1.ValidateIf)((_, value) => value !== null && value !== undefined),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", Object)
+], CreatePriceListDto.prototype, "billing_branch_id", void 0);
 class DuplicatePriceListDto {
     name;
     fiscal_configuration_id;
+    billing_branch_id;
 }
 exports.DuplicatePriceListDto = DuplicatePriceListDto;
 __decorate([
@@ -103,4 +116,15 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", Object)
 ], DuplicatePriceListDto.prototype, "fiscal_configuration_id", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Sucursal de la lista. Vacío = todas. Solo con el submódulo «Listas por sucursal».',
+        nullable: true,
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(({ value }) => (value === '' ? null : value)),
+    (0, class_validator_1.ValidateIf)((_, value) => value !== null && value !== undefined),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", Object)
+], DuplicatePriceListDto.prototype, "billing_branch_id", void 0);
 //# sourceMappingURL=create-price-list.dto.js.map

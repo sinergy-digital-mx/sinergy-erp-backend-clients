@@ -5,7 +5,7 @@ export declare class ProductPriceController {
     private readonly productPriceService;
     constructor(productPriceService: ProductPriceService);
     create(productId: string, dto: CreateProductPriceDto, req: any): Promise<import("../../entities/products").ProductPrice>;
-    findAll(productId: string, req: any): Promise<import("../../entities/products").ProductPrice[]>;
+    findAll(productId: string, req: any, branchId?: string): Promise<import("../../entities/products").ProductPrice[]>;
     findOne(productId: string, id: string, req: any): Promise<import("../../entities/products").ProductPrice>;
     update(productId: string, id: string, dto: UpdateProductPriceDto, req: any): Promise<import("../../entities/products").ProductPrice>;
     remove(productId: string, id: string, req: any): Promise<void>;

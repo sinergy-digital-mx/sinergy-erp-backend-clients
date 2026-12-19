@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.367:0.0.367-1797033538513",
-    "version": "0.0.367",
-    "buildId": "0.0.367-1797033538513",
-    "channel": "frontend",
-    "title": "Versión 0.0.367",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Mesa de Control: vista del verificador para celular con el avance de cada almacén por tarima y botón «Verificar tarima» cuando todos terminan.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-12-11T23:58:58.513Z"
-  },
-  {
-    "releaseKey": "backend:0.0.333:0.0.333-backend-1797033578221",
-    "version": "0.0.333",
-    "buildId": "0.0.333-backend-1797033578221",
-    "channel": "backend",
-    "title": "Versión 0.0.333",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-11T23:59:38.221Z"
-  },
-  {
     "releaseKey": "frontend:0.0.368:0.0.368-1797034022600",
     "version": "0.0.368",
     "buildId": "0.0.368-1797034022600",
@@ -3296,5 +3266,39 @@
       }
     ],
     "releasedAt": "2026-12-19T08:40:06.216Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.469:0.0.469-1797716233986",
+    "version": "0.0.469",
+    "buildId": "0.0.469-1797716233986",
+    "channel": "frontend",
+    "title": "Versión 0.0.469",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Listas de precios por sucursal (submódulo «Listas por sucursal», solo La Góndola): una lista puede ser de una sucursal y en su punto de venta sale primero. Sucursal Otay creada.",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      }
+    ],
+    "releasedAt": "2026-12-19T21:37:13.986Z"
+  },
+  {
+    "releaseKey": "backend:0.0.433:0.0.433-backend-1797716272488",
+    "version": "0.0.433",
+    "buildId": "0.0.433-backend-1797716272488",
+    "channel": "backend",
+    "title": "Versión 0.0.433",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en productos"
+      }
+    ],
+    "releasedAt": "2026-12-19T21:37:52.488Z"
   }
 ]

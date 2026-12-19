@@ -37,8 +37,12 @@ export class PriceListController {
   @RequirePermission('Product', 'Read')
   @ApiOperation({ summary: 'Listar listas de precios' })
   @ApiResponse({ status: 200, description: 'Listas obtenidas' })
-  findAll(@Request() req, @Query('fiscal_configuration_id') fiscalId?: string) {
-    return this.priceListService.findAll(req.user.tenant_id, fiscalId?.trim() || null);
+  findAll(
+    @Request() req,
+    @Query('fiscal_configuration_id') fiscalId?: string,
+    @Query('billing_branch_id') branchId?: string,
+  ) {
+    return this.priceListService.findAll(req.user.tenant_id, fiscalId?.trim() || null, branchId?.trim() || null);
   }
 
   @Post(':id/duplicate')
