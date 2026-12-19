@@ -7134,6 +7134,16 @@
       "version": "0.0.430",
       "shippedAt": "2026-12-18T19:52:59-08:00",
       "module": "settings"
+    },
+    {
+      "id": "20261218-195525",
+      "at": "2026-12-18T19:55:25-08:00",
+      "scope": "frontend",
+      "message": "Razones sociales: cada pestaña ordenada en secciones (Impuestos, Inventario, Vigencia, Anticipos)",
+      "status": "shipped",
+      "version": "0.0.431",
+      "shippedAt": "2026-12-18T19:56:43-08:00",
+      "module": "settings"
     }
   ]
 }

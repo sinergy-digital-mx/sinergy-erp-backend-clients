@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.365:0.0.365-1797032583131",
-        "version": "0.0.365",
-        "buildId": "0.0.365-1797032583131",
-        "channel": "frontend",
-        "title": "Versión 0.0.365",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Mesa de Control · Almacén: «N por surtir» junto al nombre del almacén, menos espacio arriba.",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            }
-        ],
-        "releasedAt": "2026-12-11T23:43:03.131Z"
-    },
-    {
-        "releaseKey": "backend:0.0.331:0.0.331-backend-1797032622464",
-        "version": "0.0.331",
-        "buildId": "0.0.331-backend-1797032622464",
-        "channel": "backend",
-        "title": "Versión 0.0.331",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-11T23:43:42.464Z"
-    },
-    {
         "releaseKey": "frontend:0.0.366:0.0.366-1797033351155",
         "version": "0.0.366",
         "buildId": "0.0.366-1797033351155",
@@ -3295,6 +3265,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-19T03:52:33.793Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.467:0.0.467-1797652536050",
+        "version": "0.0.467",
+        "buildId": "0.0.467-1797652536050",
+        "channel": "frontend",
+        "title": "Versión 0.0.467",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Razones sociales: cada pestaña ordenada en secciones (Impuestos, Inventario, Vigencia, Anticipos)",
+                "module": "settings",
+                "moduleLabel": "Configuración"
+            }
+        ],
+        "releasedAt": "2026-12-19T03:55:36.050Z"
+    },
+    {
+        "releaseKey": "backend:0.0.431:0.0.431-backend-1797652576105",
+        "version": "0.0.431",
+        "buildId": "0.0.431-backend-1797652576105",
+        "channel": "backend",
+        "title": "Versión 0.0.431",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-19T03:56:16.105Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

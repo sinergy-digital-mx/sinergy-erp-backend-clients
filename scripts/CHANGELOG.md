@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.431 · 18 dic
+
+- Configuración · Razones sociales: cada pestaña ordenada en secciones (Impuestos, Inventario, Vigencia, Anticipos)
+
 #### Versión 0.0.430 · 18 dic
 
 - Configuración · Nueva opción por razón social: anticipos solo desde Punto de venta (activa en Maderería)
