@@ -117,6 +117,9 @@ let FiscalConfigurationService = class FiscalConfigurationService {
         if (dto.advance_invoicing_enabled !== undefined) {
             patch.advance_invoicing_enabled = dto.advance_invoicing_enabled;
         }
+        if (dto.advances_pos_only !== undefined) {
+            patch.advances_pos_only = dto.advances_pos_only;
+        }
         if (dto.iva_enabled !== undefined) {
             patch.iva_enabled = dto.iva_enabled;
         }

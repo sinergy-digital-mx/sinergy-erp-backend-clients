@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.364:0.0.364-1797032106268",
-    "version": "0.0.364",
-    "buildId": "0.0.364-1797032106268",
-    "channel": "frontend",
-    "title": "Versión 0.0.364",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Mesa de Control · Almacén: tocar la tarima la abre en pantalla completa en el celular para trabajar solo esa (iOS y Android).",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-12-11T23:35:06.268Z"
-  },
-  {
-    "releaseKey": "backend:0.0.330:0.0.330-backend-1797032145424",
-    "version": "0.0.330",
-    "buildId": "0.0.330-backend-1797032145424",
-    "channel": "backend",
-    "title": "Versión 0.0.330",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-11T23:35:45.424Z"
-  },
-  {
     "releaseKey": "frontend:0.0.365:0.0.365-1797032583131",
     "version": "0.0.365",
     "buildId": "0.0.365-1797032583131",
@@ -3289,5 +3259,47 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-19T03:27:23.343Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.466:0.0.466-1797652318518",
+    "version": "0.0.466",
+    "buildId": "0.0.466-1797652318518",
+    "channel": "frontend",
+    "title": "Versión 0.0.466",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Nueva opción por razón social: anticipos solo desde Punto de venta (activa en Maderería)",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      }
+    ],
+    "releasedAt": "2026-12-19T03:51:58.518Z"
+  },
+  {
+    "releaseKey": "backend:0.0.430:0.0.430-backend-1797652353793",
+    "version": "0.0.430",
+    "buildId": "0.0.430-backend-1797652353793",
+    "channel": "backend",
+    "title": "Versión 0.0.430",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en facturación"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en facturación electrónica"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en cotizaciones"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-19T03:52:33.793Z"
   }
 ];

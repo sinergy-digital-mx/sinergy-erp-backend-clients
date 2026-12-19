@@ -7124,6 +7124,16 @@
       "version": "0.0.429",
       "shippedAt": "2026-12-18T19:27:45-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261218-195148",
+      "at": "2026-12-18T19:51:48-08:00",
+      "scope": "both",
+      "message": "Nueva opción por razón social: anticipos solo desde Punto de venta (activa en Maderería)",
+      "status": "shipped",
+      "version": "0.0.430",
+      "shippedAt": "2026-12-18T19:52:59-08:00",
+      "module": "settings"
     }
   ]
 }

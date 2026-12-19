@@ -1,3 +1,4 @@
+import { DataSource } from 'typeorm';
 import { SalesOrderProductsPickerService } from '../../sales-orders/services/sales-order-products-picker.service';
 import { QuotationService } from '../services/quotation.service';
 import { QuotationDocumentsService } from '../services/quotation-documents.service';
@@ -13,7 +14,8 @@ export declare class QuotationController {
     private readonly emailService;
     private readonly productsPicker;
     private readonly advanceInvoices;
-    constructor(quotationService: QuotationService, documentsService: QuotationDocumentsService, emailService: QuotationEmailService, productsPicker: SalesOrderProductsPickerService, advanceInvoices: QuotationAdvanceInvoiceService);
+    private readonly dataSource;
+    constructor(quotationService: QuotationService, documentsService: QuotationDocumentsService, emailService: QuotationEmailService, productsPicker: SalesOrderProductsPickerService, advanceInvoices: QuotationAdvanceInvoiceService, dataSource: DataSource);
     create(dto: CreateQuotationDto, req: any): Promise<import("../../../entities/quotations").Quotation>;
     replace(id: string, dto: CreateQuotationDto, req: any): Promise<import("../../../entities/quotations").Quotation>;
     updateNotes(id: string, dto: UpdateQuotationNotesDto, req: any): Promise<{
@@ -104,6 +106,7 @@ export declare class QuotationController {
             amount_paid: number;
             amount_pending: number;
             advance_invoicing_enabled: boolean;
+            advances_pos_only: boolean;
             can_stamp_advance: boolean;
             can_close_advance: boolean;
             advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
@@ -347,6 +350,7 @@ export declare class QuotationController {
                 amount_paid: number;
                 amount_pending: number;
                 advance_invoicing_enabled: boolean;
+                advances_pos_only: boolean;
                 can_stamp_advance: boolean;
                 can_close_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
@@ -569,6 +573,7 @@ export declare class QuotationController {
                 amount_paid: number;
                 amount_pending: number;
                 advance_invoicing_enabled: boolean;
+                advances_pos_only: boolean;
                 can_stamp_advance: boolean;
                 can_close_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
@@ -791,6 +796,7 @@ export declare class QuotationController {
                 amount_paid: number;
                 amount_pending: number;
                 advance_invoicing_enabled: boolean;
+                advances_pos_only: boolean;
                 can_stamp_advance: boolean;
                 can_close_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
@@ -1113,6 +1119,7 @@ export declare class QuotationController {
                 amount_paid: number;
                 amount_pending: number;
                 advance_invoicing_enabled: boolean;
+                advances_pos_only: boolean;
                 can_stamp_advance: boolean;
                 can_close_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
@@ -1346,6 +1353,7 @@ export declare class QuotationController {
                 amount_paid: number;
                 amount_pending: number;
                 advance_invoicing_enabled: boolean;
+                advances_pos_only: boolean;
                 can_stamp_advance: boolean;
                 can_close_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;

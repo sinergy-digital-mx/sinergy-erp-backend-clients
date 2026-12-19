@@ -1,3 +1,4 @@
+import { DataSource } from 'typeorm';
 import { SalesOrderService } from '../services/sales-order.service';
 import { SalesOrderDocumentsService } from '../services/sales-order-documents.service';
 import { SalesOrderPosReceiptService } from '../services/sales-order-pos-receipt.service';
@@ -30,7 +31,8 @@ export declare class SalesOrderController {
     private readonly shippingsService;
     private readonly creationSettings;
     private readonly stockWait;
-    constructor(salesOrderService: SalesOrderService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, inventoryService: InventoryService, productsPicker: SalesOrderProductsPickerService, exportService: SalesOrderExportService, invoicingService: SalesOrderInvoicingService, invoiceEmailService: SalesOrderInvoiceEmailService, shippingsService: ShippingsService, creationSettings: SalesOrderCreationSettingsService, stockWait: SalesOrderStockWaitService);
+    private readonly dataSource;
+    constructor(salesOrderService: SalesOrderService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, inventoryService: InventoryService, productsPicker: SalesOrderProductsPickerService, exportService: SalesOrderExportService, invoicingService: SalesOrderInvoicingService, invoiceEmailService: SalesOrderInvoiceEmailService, shippingsService: ShippingsService, creationSettings: SalesOrderCreationSettingsService, stockWait: SalesOrderStockWaitService, dataSource: DataSource);
     getSalesTrend(filters: QuerySalesOrderDto, req: any): Promise<{
         from: string;
         to: string;
@@ -239,6 +241,7 @@ export declare class SalesOrderController {
                 collection_send_blocked_reason: string | null;
                 collection_withdraw_blocked_reason: string | null;
                 advance_invoicing_enabled: boolean;
+                advances_pos_only: boolean;
                 can_stamp_advance: boolean;
                 can_apply_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
@@ -790,6 +793,7 @@ export declare class SalesOrderController {
                 collection_send_blocked_reason: string | null;
                 collection_withdraw_blocked_reason: string | null;
                 advance_invoicing_enabled: boolean;
+                advances_pos_only: boolean;
                 can_stamp_advance: boolean;
                 can_apply_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
@@ -1341,6 +1345,7 @@ export declare class SalesOrderController {
                 collection_send_blocked_reason: string | null;
                 collection_withdraw_blocked_reason: string | null;
                 advance_invoicing_enabled: boolean;
+                advances_pos_only: boolean;
                 can_stamp_advance: boolean;
                 can_apply_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
@@ -1894,6 +1899,7 @@ export declare class SalesOrderController {
                 collection_send_blocked_reason: string | null;
                 collection_withdraw_blocked_reason: string | null;
                 advance_invoicing_enabled: boolean;
+                advances_pos_only: boolean;
                 can_stamp_advance: boolean;
                 can_apply_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
@@ -2445,6 +2451,7 @@ export declare class SalesOrderController {
                 collection_send_blocked_reason: string | null;
                 collection_withdraw_blocked_reason: string | null;
                 advance_invoicing_enabled: boolean;
+                advances_pos_only: boolean;
                 can_stamp_advance: boolean;
                 can_apply_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
@@ -3589,6 +3596,7 @@ export declare class SalesOrderController {
                 collection_send_blocked_reason: string | null;
                 collection_withdraw_blocked_reason: string | null;
                 advance_invoicing_enabled: boolean;
+                advances_pos_only: boolean;
                 can_stamp_advance: boolean;
                 can_apply_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;

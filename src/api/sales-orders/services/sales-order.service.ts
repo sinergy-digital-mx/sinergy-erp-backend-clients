@@ -154,6 +154,7 @@ import {
 } from '../utils/sales-order-collection-channel.util';
 import { isAdvanceInvoicingEnabled } from '../../rbac/utils/tenant-submodule.util';
 
+import { isAdvancesPosOnly } from '../../billing/utils/advances-pos-only.util';
 @Injectable()
 export class SalesOrderService {
   private readonly logger = new Logger(SalesOrderService.name);
@@ -1637,8 +1638,10 @@ export class SalesOrderService {
       collection_send_blocked_reason: collectionActions.sendBlockedReason,
       collection_withdraw_blocked_reason: collectionActions.withdrawBlockedReason,
       advance_invoicing_enabled: advance.enabled,
-      can_stamp_advance: advance.canStamp,
-      can_apply_advance: advance.canApply,
+      // Anticipos solo en POS: la orden no timbra ni aplica anticipos desde su detalle.
+      advances_pos_only: isAdvancesPosOnly(so.fiscal_configuration),
+      can_stamp_advance: advance.canStamp && !isAdvancesPosOnly(so.fiscal_configuration),
+      can_apply_advance: advance.canApply && !isAdvancesPosOnly(so.fiscal_configuration),
       advance_invoice: advance.summary,
       can_edit_lines:
         this.resolveCanEditLines(so.general_status, controlDesk) && !advance.summary,

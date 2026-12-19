@@ -215,6 +215,18 @@ export class UpdateFiscalConfigurationDto {
   @IsBoolean()
   advance_invoicing_enabled?: boolean;
 
+  @ApiPropertyOptional({
+    description: 'Anticipos solo desde Punto de venta (no desde el detalle de cotizaciones ni órdenes).',
+  })
+  @Transform(({ value }) => {
+    if (value === undefined)
+      return undefined;
+    return value === true || value === 'true' || value === 1 || value === '1';
+  })
+  @IsOptional()
+  @IsBoolean()
+  advances_pos_only?: boolean;
+
   @ApiPropertyOptional({ description: 'IVA en compras, ventas y cotizaciones de esta razón social.' })
   @Transform(({ value }) => {
     if (value === undefined)

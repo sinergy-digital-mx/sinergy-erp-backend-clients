@@ -159,6 +159,10 @@ export class FiscalConfiguration {
   @Column({ type: 'tinyint', width: 1, default: 0 })
   advance_invoicing_enabled: boolean;
 
+  /** Anticipos solo desde Punto de venta: cotizaciones y órdenes no piden, timbran, aplican ni cancelan anticipos. */
+  @Column({ type: 'tinyint', width: 1, default: 0 })
+  advances_pos_only: boolean;
+
   @Column({ type: 'tinyint', width: 1, default: 1 })
   iva_enabled: boolean;
 

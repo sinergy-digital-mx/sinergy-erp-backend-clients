@@ -14,6 +14,8 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SalesOrderController = void 0;
 const common_1 = require("@nestjs/common");
+const typeorm_1 = require("typeorm");
+const advances_pos_only_util_1 = require("../../billing/utils/advances-pos-only.util");
 const platform_express_1 = require("@nestjs/platform-express");
 const swagger_1 = require("@nestjs/swagger");
 const jwt_auth_guard_1 = require("../../auth/jwt-auth.guard");
@@ -52,7 +54,8 @@ let SalesOrderController = class SalesOrderController {
     shippingsService;
     creationSettings;
     stockWait;
-    constructor(salesOrderService, documentsService, posReceiptService, inventoryService, productsPicker, exportService, invoicingService, invoiceEmailService, shippingsService, creationSettings, stockWait) {
+    dataSource;
+    constructor(salesOrderService, documentsService, posReceiptService, inventoryService, productsPicker, exportService, invoicingService, invoiceEmailService, shippingsService, creationSettings, stockWait, dataSource) {
         this.salesOrderService = salesOrderService;
         this.documentsService = documentsService;
         this.posReceiptService = posReceiptService;
@@ -64,6 +67,7 @@ let SalesOrderController = class SalesOrderController {
         this.shippingsService = shippingsService;
         this.creationSettings = creationSettings;
         this.stockWait = stockWait;
+        this.dataSource = dataSource;
     }
     async getSalesTrend(filters, req) {
         this.assertCanViewSalesStats(req.user);
@@ -197,9 +201,11 @@ let SalesOrderController = class SalesOrderController {
         return this.invoicingService.stampInvoice(id, req.user.tenant_id, req.user.id, dto);
     }
     async stampAdvance(id, dto, req) {
+        await (0, advances_pos_only_util_1.assertAdvanceActionOutsidePos)(this.dataSource, 'sales_order', id, req.user.tenant_id);
         return this.invoicingService.stampAdvance(id, req.user.tenant_id, req.user.id, dto);
     }
     async applyAdvance(id, dto, req) {
+        await (0, advances_pos_only_util_1.assertAdvanceActionOutsidePos)(this.dataSource, 'sales_order', id, req.user.tenant_id);
         return this.invoicingService.applyAdvance(id, req.user.tenant_id, req.user.id, dto);
     }
     async stampCreditNote(id, invoiceId, dto, req) {
@@ -1174,6 +1180,7 @@ exports.SalesOrderController = SalesOrderController = __decorate([
         sales_order_invoice_email_service_1.SalesOrderInvoiceEmailService,
         shippings_service_1.ShippingsService,
         sales_order_creation_settings_service_1.SalesOrderCreationSettingsService,
-        sales_order_stock_wait_service_1.SalesOrderStockWaitService])
+        sales_order_stock_wait_service_1.SalesOrderStockWaitService,
+        typeorm_1.DataSource])
 ], SalesOrderController);
 //# sourceMappingURL=sales-order.controller.js.map

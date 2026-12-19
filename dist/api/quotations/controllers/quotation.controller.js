@@ -14,6 +14,8 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.QuotationController = void 0;
 const common_1 = require("@nestjs/common");
+const typeorm_1 = require("typeorm");
+const advances_pos_only_util_1 = require("../../billing/utils/advances-pos-only.util");
 const swagger_1 = require("@nestjs/swagger");
 const jwt_auth_guard_1 = require("../../auth/jwt-auth.guard");
 const tenant_module_validation_guard_1 = require("../../auth/tenant-module-validation.guard");
@@ -35,12 +37,14 @@ let QuotationController = class QuotationController {
     emailService;
     productsPicker;
     advanceInvoices;
-    constructor(quotationService, documentsService, emailService, productsPicker, advanceInvoices) {
+    dataSource;
+    constructor(quotationService, documentsService, emailService, productsPicker, advanceInvoices, dataSource) {
         this.quotationService = quotationService;
         this.documentsService = documentsService;
         this.emailService = emailService;
         this.productsPicker = productsPicker;
         this.advanceInvoices = advanceInvoices;
+        this.dataSource = dataSource;
     }
     create(dto, req) {
         if (dto.quotation_type === 'POS') {
@@ -98,10 +102,14 @@ let QuotationController = class QuotationController {
             },
         };
     }
-    requestAdvance(id, dto, req) {
+    async requestAdvance(id, dto, req) {
+        await (0, advances_pos_only_util_1.assertAdvanceActionOutsidePos)(this.dataSource, 'quotation', id, req.user.tenant_id);
         return this.quotationService.startAdvance(id, dto, req.user.tenant_id, (0, request_user_util_1.resolveRequestUserId)(req.user), this.sellerAccess(req));
     }
-    closeAdvance(id, dto, req) {
+    async closeAdvance(id, dto, req) {
+        if (!dto.from_pos) {
+            await (0, advances_pos_only_util_1.assertAdvanceActionOutsidePos)(this.dataSource, 'quotation', id, req.user.tenant_id);
+        }
         return this.quotationService.completeReturn(id, dto, req.user.tenant_id, (0, request_user_util_1.resolveRequestUserId)(req.user), this.sellerAccess(req));
     }
     convert(id, dto, req) {
@@ -113,7 +121,8 @@ let QuotationController = class QuotationController {
     listInvoices(id, req) {
         return this.advanceInvoices.list(id, req.user.tenant_id);
     }
-    stampAdvance(id, dto, req) {
+    async stampAdvance(id, dto, req) {
+        await (0, advances_pos_only_util_1.assertAdvanceActionOutsidePos)(this.dataSource, 'quotation', id, req.user.tenant_id);
         return this.advanceInvoices.stamp(id, req.user.tenant_id, req.user.id, dto);
     }
     getAdvancePdf(id, invoiceId, regenerate, preview, req) {
@@ -125,7 +134,8 @@ let QuotationController = class QuotationController {
         res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
         res.send(xml);
     }
-    cancelAdvance(id, invoiceId, dto, req) {
+    async cancelAdvance(id, invoiceId, dto, req) {
+        await (0, advances_pos_only_util_1.assertAdvanceActionOutsidePos)(this.dataSource, 'quotation', id, req.user.tenant_id);
         return this.advanceInvoices.cancel(id, invoiceId, req.user.tenant_id, req.user.id, dto);
     }
     regenerateDocumentoOriginal(id, dto, req) {
@@ -134,7 +144,8 @@ let QuotationController = class QuotationController {
     sendEmail(id, dto, req) {
         return this.emailService.send(id, dto ?? {}, req.user.tenant_id, req.user.id, this.sellerAccess(req));
     }
-    cancelWholeAdvance(id, body, req) {
+    async cancelWholeAdvance(id, body, req) {
+        await (0, advances_pos_only_util_1.assertAdvanceActionOutsidePos)(this.dataSource, 'quotation', id, req.user.tenant_id);
         const motivo = body?.motivo === '02' ? '02' : '03';
         return this.quotationService.cancelAdvance(id, req.user.tenant_id, (0, request_user_util_1.resolveRequestUserId)(req.user), motivo, this.sellerAccess(req));
     }
@@ -284,7 +295,7 @@ __decorate([
     __param(2, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, dto_1.StartAdvanceQuotationDto, Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], QuotationController.prototype, "requestAdvance", null);
 __decorate([
     (0, common_1.Post)(':id/close-advance'),
@@ -298,7 +309,7 @@ __decorate([
     __param(2, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, dto_1.CloseAdvanceQuotationDto, Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], QuotationController.prototype, "closeAdvance", null);
 __decorate([
     (0, common_1.Post)(':id/convert'),
@@ -343,7 +354,7 @@ __decorate([
     __param(2, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, stamp_advance_invoice_dto_1.StampAdvanceInvoiceDto, Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], QuotationController.prototype, "stampAdvance", null);
 __decorate([
     (0, common_1.Get)(':id/invoices/:invoiceId/pdf'),
@@ -378,7 +389,7 @@ __decorate([
     __param(3, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, String, cancel_electronic_invoice_dto_1.CancelElectronicInvoiceDto, Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], QuotationController.prototype, "cancelAdvance", null);
 __decorate([
     (0, common_1.Post)(':id/regenerate-documento-original'),
@@ -415,7 +426,7 @@ __decorate([
     __param(2, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object, Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], QuotationController.prototype, "cancelWholeAdvance", null);
 __decorate([
     (0, common_1.Post)(':id/cancel'),
@@ -444,6 +455,7 @@ exports.QuotationController = QuotationController = __decorate([
         quotation_documents_service_1.QuotationDocumentsService,
         quotation_email_service_1.QuotationEmailService,
         sales_order_products_picker_service_1.SalesOrderProductsPickerService,
-        quotation_advance_invoice_service_1.QuotationAdvanceInvoiceService])
+        quotation_advance_invoice_service_1.QuotationAdvanceInvoiceService,
+        typeorm_1.DataSource])
 ], QuotationController);
 //# sourceMappingURL=quotation.controller.js.map

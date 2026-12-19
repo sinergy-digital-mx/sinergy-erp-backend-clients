@@ -3,6 +3,8 @@ import {
   UseGuards, Req, HttpCode, HttpStatus, Res, UseInterceptors, UploadedFile,
   UploadedFiles, BadRequestException, ForbiddenException,
 } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { assertAdvanceActionOutsidePos } from '../../billing/utils/advances-pos-only.util';
 import { FileFieldsInterceptor, FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
@@ -70,6 +72,7 @@ export class SalesOrderController {
     private readonly shippingsService: ShippingsService,
     private readonly creationSettings: SalesOrderCreationSettingsService,
     private readonly stockWait: SalesOrderStockWaitService,
+    private readonly dataSource: DataSource,
   ) {}
 
   @Get('sales-trend')
@@ -562,6 +565,7 @@ export class SalesOrderController {
     @Body() dto: StampAdvanceInvoiceDto,
     @Req() req: any,
   ) {
+    await assertAdvanceActionOutsidePos(this.dataSource, 'sales_order', id, req.user.tenant_id);
     return this.invoicingService.stampAdvance(id, req.user.tenant_id, req.user.id, dto);
   }
 
@@ -575,6 +579,7 @@ export class SalesOrderController {
     @Body() dto: ApplyAdvanceInvoiceDto,
     @Req() req: any,
   ) {
+    await assertAdvanceActionOutsidePos(this.dataSource, 'sales_order', id, req.user.tenant_id);
     return this.invoicingService.applyAdvance(id, req.user.tenant_id, req.user.id, dto);
   }
 

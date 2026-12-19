@@ -1,6 +1,6 @@
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ArrayMinSize, IsArray, IsIn, IsOptional, ValidateNested } from 'class-validator';
+import { ArrayMinSize, IsArray, IsBoolean, IsIn, IsOptional, ValidateNested } from 'class-validator';
 import { CreateQuotationLineItemDto } from './create-quotation.dto';
 
 export class CloseAdvanceQuotationDto {
@@ -15,4 +15,9 @@ export class CloseAdvanceQuotationDto {
   @IsOptional()
   @IsIn(['demo', 'production'])
   environment?: 'demo' | 'production';
+
+  @ApiPropertyOptional({ description: 'La venta se genera desde Punto de venta (permitido aunque la razón social tenga anticipos solo en POS).' })
+  @IsOptional()
+  @IsBoolean()
+  from_pos?: boolean;
 }

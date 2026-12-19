@@ -14,6 +14,8 @@ import {
   HttpStatus,
   Res,
 } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { assertAdvanceActionOutsidePos } from '../../billing/utils/advances-pos-only.util';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
 import { TenantModuleValidationGuard } from '../../auth/tenant-module-validation.guard';
@@ -56,6 +58,7 @@ export class QuotationController {
     private readonly emailService: QuotationEmailService,
     private readonly productsPicker: SalesOrderProductsPickerService,
     private readonly advanceInvoices: QuotationAdvanceInvoiceService,
+    private readonly dataSource: DataSource,
   ) {}
 
   @Post()
@@ -247,11 +250,12 @@ export class QuotationController {
   @ApiOperation({
     summary: 'Pedir anticipo de una cotización y mandarlo a la caja de su sucursal',
   })
-  requestAdvance(
+  async requestAdvance(
     @Param('id') id: string,
     @Body() dto: StartAdvanceQuotationDto,
     @Req() req: any,
   ) {
+    await assertAdvanceActionOutsidePos(this.dataSource, 'quotation', id, req.user.tenant_id);
     return this.quotationService.startAdvance(
       id,
       dto,
@@ -268,11 +272,14 @@ export class QuotationController {
     description:
       'Sustituye las líneas por la mercancía, crea la orden y timbra la factura con el anticipo en descuento, UUID Rel y nota de crédito.',
   })
-  closeAdvance(
+  async closeAdvance(
     @Param('id') id: string,
     @Body() dto: CloseAdvanceQuotationDto,
     @Req() req: any,
   ) {
+    if (!dto.from_pos) {
+      await assertAdvanceActionOutsidePos(this.dataSource, 'quotation', id, req.user.tenant_id);
+    }
     return this.quotationService.completeReturn(
       id,
       dto,
@@ -320,11 +327,12 @@ export class QuotationController {
   @Post(':id/invoices/stamp-advance')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Timbrar CFDI de anticipo de la cotización' })
-  stampAdvance(
+  async stampAdvance(
     @Param('id') id: string,
     @Body() dto: StampAdvanceInvoiceDto,
     @Req() req: any,
   ) {
+    await assertAdvanceActionOutsidePos(this.dataSource, 'quotation', id, req.user.tenant_id);
     return this.advanceInvoices.stamp(
       id,
       req.user.tenant_id,
@@ -372,12 +380,13 @@ export class QuotationController {
   @Post(':id/invoices/:invoiceId/cancel')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Cancelar CFDI de anticipo de la cotización' })
-  cancelAdvance(
+  async cancelAdvance(
     @Param('id') id: string,
     @Param('invoiceId') invoiceId: string,
     @Body() dto: CancelElectronicInvoiceDto,
     @Req() req: any,
   ) {
+    await assertAdvanceActionOutsidePos(this.dataSource, 'quotation', id, req.user.tenant_id);
     return this.advanceInvoices.cancel(
       id,
       invoiceId,
@@ -431,11 +440,12 @@ export class QuotationController {
     description:
       'Cancela nota de crédito, factura de mercancía y factura del anticipo, anula el cobro del corte, cancela la venta ligada (libera existencia) y la cotización.',
   })
-  cancelWholeAdvance(
+  async cancelWholeAdvance(
     @Param('id') id: string,
     @Body() body: { motivo?: string },
     @Req() req: any,
   ) {
+    await assertAdvanceActionOutsidePos(this.dataSource, 'quotation', id, req.user.tenant_id);
     const motivo = body?.motivo === '02' ? '02' : '03';
     return this.quotationService.cancelAdvance(
       id,

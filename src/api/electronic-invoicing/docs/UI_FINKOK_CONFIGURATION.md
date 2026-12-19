@@ -9,6 +9,9 @@ Las razones emisoras (RFC + CSD) se configuran aparte; Finkok las identifica por
 ---
 
 
+## 2026-12-18 — Anticipos solo desde Punto de venta
+- Columna `fiscal_configurations.advances_pos_only` (migración 1799280000000). Si está activa, `request-advance`, `stamp-advance`, `cancel-advance` e `invoices/:id/cancel` de cotizaciones, y `stamp-advance` / `apply-advance` de órdenes, regresan 400. `close-advance` solo pasa con `from_pos: true`. Los detalles regresan `advances_pos_only` y apagan `can_stamp_advance` / `can_apply_advance`.
+
 ## 2026-12-18 — El ambiente activo manda en todo timbrado
 
 - `stamp()` de facturas (venta, anticipo, mercancía, nota de crédito, CEP, factura global) y la carta porte ignoran el `environment` que llegue en el body y usan `is_stamping_default` de la organización. Cancelar y consultar estatus siguen usando el ambiente guardado en el CFDI.

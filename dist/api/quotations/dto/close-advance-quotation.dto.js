@@ -17,6 +17,7 @@ const create_quotation_dto_1 = require("./create-quotation.dto");
 class CloseAdvanceQuotationDto {
     line_items;
     environment;
+    from_pos;
 }
 exports.CloseAdvanceQuotationDto = CloseAdvanceQuotationDto;
 __decorate([
@@ -33,4 +34,10 @@ __decorate([
     (0, class_validator_1.IsIn)(['demo', 'production']),
     __metadata("design:type", String)
 ], CloseAdvanceQuotationDto.prototype, "environment", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'La venta se genera desde Punto de venta (permitido aunque la razón social tenga anticipos solo en POS).' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], CloseAdvanceQuotationDto.prototype, "from_pos", void 0);
 //# sourceMappingURL=close-advance-quotation.dto.js.map

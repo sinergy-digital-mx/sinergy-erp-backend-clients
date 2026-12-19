@@ -31,6 +31,7 @@ export declare class FiscalConfiguration {
     last_finkok_sync_at: Date | null;
     quotation_expiration_days: number | null;
     advance_invoicing_enabled: boolean;
+    advances_pos_only: boolean;
     iva_enabled: boolean;
     ieps_enabled: boolean;
     multi_fiscal_transfers_enabled: boolean;

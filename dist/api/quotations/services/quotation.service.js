@@ -58,6 +58,7 @@ const sales_order_entity_1 = require("../../../entities/sales-orders/sales-order
 const quoted_pricing_util_1 = require("../../sales-orders/utils/quoted-pricing.util");
 const quotation_seller_scope_util_1 = require("../utils/quotation-seller-scope.util");
 const tenant_submodule_util_1 = require("../../rbac/utils/tenant-submodule.util");
+const advances_pos_only_util_1 = require("../../billing/utils/advances-pos-only.util");
 let QuotationService = class QuotationService {
     static { QuotationService_1 = this; }
     quotationRepo;
@@ -496,6 +497,7 @@ let QuotationService = class QuotationService {
     async findOneDetail(id, tenantId, access) {
         const quotation = await this.findOne(id, tenantId, access);
         const advance = await this.advanceInvoices.describe(quotation);
+        const advancesPosOnly = (0, advances_pos_only_util_1.isAdvancesPosOnly)(quotation.fiscal_configuration);
         const customerSummary = (0, pos_sale_collection_mapper_1.mapPosCustomer)(quotation.customer);
         const appliedLineDiscounts = (0, quotation_discount_mapper_1.mapAppliedLineDiscountsFromQuotation)(quotation);
         const discountSummary = (0, quotation_discount_mapper_1.mapOrderDiscountSummary)(quotation);
@@ -524,7 +526,8 @@ let QuotationService = class QuotationService {
             amount_paid: amountPaid,
             amount_pending: amountPending,
             advance_invoicing_enabled: advance.enabled,
-            can_stamp_advance: advance.canStamp,
+            advances_pos_only: advancesPosOnly,
+            can_stamp_advance: advance.canStamp && !advancesPosOnly,
             can_close_advance: quotation.general_status === 'Creada' &&
                 !!advance.summary &&
                 !advance.summary.applied,

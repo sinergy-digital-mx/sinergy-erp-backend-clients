@@ -28,6 +28,7 @@ class CreateFiscalConfigurationDto {
     status;
     quotation_expiration_days;
     advance_invoicing_enabled;
+    advances_pos_only;
     iva_enabled;
     ieps_enabled;
     multi_fiscal_transfers_enabled;
@@ -150,6 +151,15 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], CreateFiscalConfigurationDto.prototype, "advance_invoicing_enabled", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Anticipos solo desde Punto de venta (no desde el detalle de cotizaciones ni órdenes).',
+    }),
+    (0, class_transformer_1.Transform)(({ value }) => value === true || value === 'true' || value === 1 || value === '1'),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], CreateFiscalConfigurationDto.prototype, "advances_pos_only", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ description: 'IVA en compras, ventas y cotizaciones de esta razón social.' }),
     (0, class_transformer_1.Transform)(({ value }) => value === true || value === 'true' || value === 1 || value === '1'),

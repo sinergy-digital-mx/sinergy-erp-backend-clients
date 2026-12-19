@@ -520,6 +520,7 @@ export declare class SalesOrderService {
             collection_send_blocked_reason: string | null;
             collection_withdraw_blocked_reason: string | null;
             advance_invoicing_enabled: boolean;
+            advances_pos_only: boolean;
             can_stamp_advance: boolean;
             can_apply_advance: boolean;
             advance_invoice: AdvanceInvoiceSummary | null;

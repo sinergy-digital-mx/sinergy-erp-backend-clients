@@ -88,6 +88,7 @@ import {
   resolveQuotationSellerScopeUserId,
 } from '../utils/quotation-seller-scope.util';
 import { isAdvanceInvoicingEnabled } from '../../rbac/utils/tenant-submodule.util';
+import { isAdvancesPosOnly } from '../../billing/utils/advances-pos-only.util';
 
 @Injectable()
 export class QuotationService {
@@ -688,6 +689,8 @@ export class QuotationService {
   ) {
     const quotation = await this.findOne(id, tenantId, access);
     const advance = await this.advanceInvoices.describe(quotation);
+    // Anticipos solo en POS: el detalle no ofrece pedir, timbrar, generar venta ni cancelar anticipo.
+    const advancesPosOnly = isAdvancesPosOnly(quotation.fiscal_configuration);
     const customerSummary = mapPosCustomer(quotation.customer);
     const appliedLineDiscounts = mapAppliedLineDiscountsFromQuotation(quotation);
     const discountSummary = mapOrderDiscountSummary(quotation);
@@ -723,7 +726,8 @@ export class QuotationService {
       amount_paid: amountPaid,
       amount_pending: amountPending,
       advance_invoicing_enabled: advance.enabled,
-      can_stamp_advance: advance.canStamp,
+      advances_pos_only: advancesPosOnly,
+      can_stamp_advance: advance.canStamp && !advancesPosOnly,
       can_close_advance:
         quotation.general_status === 'Creada' &&
         !!advance.summary &&

@@ -45,6 +45,7 @@ let FiscalConfiguration = class FiscalConfiguration {
     last_finkok_sync_at;
     quotation_expiration_days;
     advance_invoicing_enabled;
+    advances_pos_only;
     iva_enabled;
     ieps_enabled;
     multi_fiscal_transfers_enabled;
@@ -227,6 +228,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'tinyint', width: 1, default: 0 }),
     __metadata("design:type", Boolean)
 ], FiscalConfiguration.prototype, "advance_invoicing_enabled", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'tinyint', width: 1, default: 0 }),
+    __metadata("design:type", Boolean)
+], FiscalConfiguration.prototype, "advances_pos_only", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'tinyint', width: 1, default: 1 }),
     __metadata("design:type", Boolean)

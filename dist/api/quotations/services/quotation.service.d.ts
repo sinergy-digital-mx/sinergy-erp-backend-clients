@@ -337,6 +337,7 @@ export declare class QuotationService {
             amount_paid: number;
             amount_pending: number;
             advance_invoicing_enabled: boolean;
+            advances_pos_only: boolean;
             can_stamp_advance: boolean;
             can_close_advance: boolean;
             advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
@@ -579,6 +580,7 @@ export declare class QuotationService {
             amount_paid: number;
             amount_pending: number;
             advance_invoicing_enabled: boolean;
+            advances_pos_only: boolean;
             can_stamp_advance: boolean;
             can_close_advance: boolean;
             advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
@@ -828,6 +830,7 @@ export declare class QuotationService {
                 amount_paid: number;
                 amount_pending: number;
                 advance_invoicing_enabled: boolean;
+                advances_pos_only: boolean;
                 can_stamp_advance: boolean;
                 can_close_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;

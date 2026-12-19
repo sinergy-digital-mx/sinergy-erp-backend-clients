@@ -82,6 +82,7 @@ const sales_order_payment_display_util_1 = require("../utils/sales-order-payment
 const sale_scope_util_1 = require("../utils/sale-scope.util");
 const sales_order_collection_channel_util_1 = require("../utils/sales-order-collection-channel.util");
 const tenant_submodule_util_2 = require("../../rbac/utils/tenant-submodule.util");
+const advances_pos_only_util_1 = require("../../billing/utils/advances-pos-only.util");
 let SalesOrderService = class SalesOrderService {
     static { SalesOrderService_1 = this; }
     soRepo;
@@ -1118,8 +1119,9 @@ let SalesOrderService = class SalesOrderService {
             collection_send_blocked_reason: collectionActions.sendBlockedReason,
             collection_withdraw_blocked_reason: collectionActions.withdrawBlockedReason,
             advance_invoicing_enabled: advance.enabled,
-            can_stamp_advance: advance.canStamp,
-            can_apply_advance: advance.canApply,
+            advances_pos_only: (0, advances_pos_only_util_1.isAdvancesPosOnly)(so.fiscal_configuration),
+            can_stamp_advance: advance.canStamp && !(0, advances_pos_only_util_1.isAdvancesPosOnly)(so.fiscal_configuration),
+            can_apply_advance: advance.canApply && !(0, advances_pos_only_util_1.isAdvancesPosOnly)(so.fiscal_configuration),
             advance_invoice: advance.summary,
             can_edit_lines: this.resolveCanEditLines(so.general_status, controlDesk) && !advance.summary,
             control_desk: controlDesk,

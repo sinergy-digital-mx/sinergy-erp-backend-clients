@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.430 · 18 dic
+
+- Configuración · Nueva opción por razón social: anticipos solo desde Punto de venta (activa en Maderería)
+
 #### Versión 0.0.429 · 18 dic
 
 - POS Ventas · Caja ya no pide una segunda factura en ventas con anticipo aplicado; la forma de pago del CFDI sale de cómo se cobró
