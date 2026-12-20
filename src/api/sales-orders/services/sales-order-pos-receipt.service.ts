@@ -70,6 +70,9 @@ export interface PosReceiptResult {
   self_invoice_url: string | null;
 }
 
+/** Ancho útil del PDF térmico 80mm: 226.77pt menos márgenes de 10pt por lado. */
+const THERMAL_PDF_CONTENT_WIDTH = 206.77;
+
 @Injectable()
 export class SalesOrderPosReceiptService {
   private readonly logger = new Logger(SalesOrderPosReceiptService.name);
@@ -198,7 +201,16 @@ export class SalesOrderPosReceiptService {
       generated = true;
     }
 
-    const buffer = await this.renderThermalPdf(text, receipt.self_invoice_url);
+    // Del ESC/POS guardado salen también las alineaciones (encabezado, gracias y QR centrados).
+    let styledText = '';
+    try {
+      styledText = receipt.escpos_base64
+        ? this.extractStyledTextFromEscPos(Buffer.from(receipt.escpos_base64, 'base64'))
+        : '';
+    } catch {
+      styledText = '';
+    }
+    const buffer = await this.renderThermalPdf(styledText || text, receipt.self_invoice_url);
     const safeFolio = String(order.folio || salesOrderId).replace(/[^\w.-]+/g, '_');
     return { buffer, fileName: `TICKET-${safeFolio}.pdf`, generated };
   }
@@ -346,7 +358,9 @@ export class SalesOrderPosReceiptService {
     plainText: string,
     selfInvoiceUrl?: string | null,
   ): Promise<Buffer> {
-    const qrUrl = selfInvoiceUrl?.trim() || this.findInvoiceUrl(plainText.split(/\r?\n/));
+    const qrUrl =
+      selfInvoiceUrl?.trim() ||
+      this.findInvoiceUrl(plainText.split(/\r?\n/).map((line) => line.replace(/^![A-Z]+!/, '')));
     // El PDF lleva solo el QR, sin el link escrito.
     const lines = stripInvoiceUrlLines(plainText).split(/\r?\n/);
     const qrImage = qrUrl
@@ -396,10 +410,35 @@ export class SalesOrderPosReceiptService {
   ): any[] {
     const content: any[] = [];
     let qrPlaced = false;
-    for (const line of lines) {
+    for (const rawLine of lines) {
+      const style = /^!([A-Z]+)!/.exec(rawLine)?.[1] ?? '';
+      const line = style ? rawLine.slice(style.length + 2) : rawLine;
+      if (style && style !== 'N' && style !== 'QR') {
+        const centered = style !== 'R';
+        content.push({
+          text: line.trim() || ' ',
+          alignment: centered ? 'center' : 'right',
+          bold: style === 'H' || style === 'CB',
+          fontSize: style === 'H' ? 10.5 : style === 'S' ? 6.8 : 7.5,
+          margin: style === 'H' ? [0, 1, 0, 1] : [0, 0, 0, 0],
+        });
+        if (qrImage && qrUrl && !qrPlaced && /Escanea el QR/i.test(line)) {
+          content.push({ image: qrImage, width: 132, alignment: 'center', margin: [0, 6, 0, 6] });
+          qrPlaced = true;
+        }
+        continue;
+      }
       // Renglones con columnas («NOMBRE   55  $458.89  $25,238.95»): la letra del PDF no es
       // monoespaciada, así que van en columnas y el importe nunca se parte.
       const segments = line.trim().length ? line.trim().split(/\s{2,}/) : [];
+      // Separadores («-----», «=====»): raya a todo el ancho; con letra proporcional los guiones quedaban cortos.
+      if (/^\s*([-=_*])\1{7,}\s*$/.test(line)) {
+        content.push({
+          canvas: [{ type: 'line', x1: 0, y1: 4, x2: THERMAL_PDF_CONTENT_WIDTH, y2: 4, lineWidth: 0.6, dash: { length: 2, space: 1.5 } }],
+          margin: [0, 0, 0, 2],
+        });
+        continue;
+      }
       if (segments.length >= 2 && !/^\s{6,}/.test(line)) {
         content.push({
           columns: segments.map((segment, index) =>
@@ -1142,8 +1181,47 @@ export class SalesOrderPosReceiptService {
    * Quita el link escrito de tickets viejos (ahora solo va el QR).
    */
   private extractPlainTextFromEscPos(buffer: Buffer): string {
+    return this.stripStyleMarkers(this.extractStyledTextFromEscPos(buffer));
+  }
+
+  /**
+   * Texto del ticket con marcas de estilo por línea (!H! grande centrado, !S! chica centrada,
+   * !CB! centrada negrita, !C! centrada, !R! derecha) siguiendo ESC a / ESC E / ESC M / ESC ! / GS !.
+   * Sirve para que el PDF respete lo centrado igual que la impresora.
+   */
+  private extractStyledTextFromEscPos(buffer: Buffer): string {
     const bytes = buffer;
-    let text = '';
+    const pc850: Record<number, string> = { 0xad: '¡', 0xa8: '¿', 0xa4: 'ñ', 0xa5: 'Ñ' };
+    const out: string[] = [];
+    let line = '';
+    let align = 0;
+    let bold = false;
+    let fontB = false;
+    let big = false;
+    let lineAlign = 0;
+    let lineBold = false;
+    let lineFontB = false;
+    let lineBig = false;
+    const flush = () => {
+      if (!line.trim()) {
+        out.push('');
+      } else {
+        const center = lineAlign === 1;
+        const marker = center
+          ? lineBig
+            ? '!H!'
+            : lineFontB
+              ? '!S!'
+              : lineBold
+                ? '!CB!'
+                : '!C!'
+          : lineAlign === 2
+            ? '!R!'
+            : '';
+        out.push(marker + line);
+      }
+      line = '';
+    };
     let i = 0;
     while (i < bytes.length) {
       const b = bytes[i];
@@ -1162,21 +1240,53 @@ export class SalesOrderPosReceiptService {
       }
       if (b === 0x1b) {
         // ESC @ sin parámetro; el resto de los que usamos lleva uno.
-        i += bytes[i + 1] === 0x40 ? 2 : 3;
+        const cmd = bytes[i + 1];
+        const n = bytes[i + 2] ?? 0;
+        if (cmd === 0x40) {
+          align = 0;
+          bold = false;
+          fontB = false;
+          big = false;
+          i += 2;
+          continue;
+        }
+        if (cmd === 0x61) align = n % 48;
+        else if (cmd === 0x45) bold = (n & 1) === 1;
+        else if (cmd === 0x4d) fontB = (n & 1) === 1;
+        else if (cmd === 0x21) {
+          bold = (n & 0x08) !== 0;
+          big = (n & 0x30) !== 0;
+          fontB = (n & 0x01) !== 0;
+        }
+        i += 3;
         continue;
       }
       if (b === 0x1d) {
         // GS V m (n): corte; GS ! n, GS B n, etc.
         const cmd = bytes[i + 1];
+        // Solo doble ancho cuenta como «grande»; la letra alta (0x01) mantiene las columnas.
+        if (cmd === 0x21) big = ((bytes[i + 2] ?? 0) & 0xf0) !== 0;
         i += cmd === 0x56 && (bytes[i + 2] === 0x41 || bytes[i + 2] === 0x42) ? 4 : 3;
         continue;
       }
-      if (b === 0x0a || b === 0x0d || (b >= 0x20 && b <= 0x7e)) {
-        text += String.fromCharCode(b);
+      if (b === 0x0a) {
+        flush();
+        i += 1;
+        continue;
+      }
+      if ((b >= 0x20 && b <= 0x7e) || pc850[b]) {
+        if (!line) {
+          lineAlign = align;
+          lineBold = bold;
+          lineFontB = fontB;
+          lineBig = big;
+        }
+        line += pc850[b] ?? String.fromCharCode(b);
       }
       i += 1;
     }
-    return stripInvoiceUrlLines(text).trim();
+    if (line) flush();
+    return stripInvoiceUrlLines(out.join('\n')).trim();
   }
 }
 

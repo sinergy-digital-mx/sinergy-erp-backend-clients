@@ -9,39 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.372:0.0.372-1797042375094",
-    "version": "0.0.372",
-    "buildId": "0.0.372-1797042375094",
-    "channel": "frontend",
-    "title": "Versión 0.0.372",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Almacén en celular: cada tarima muestra solo folio y cliente, sin unidad ni ruta.",
-        "module": "inventory",
-        "moduleLabel": "Inventario",
-        "requires": [
-          "warehouse_control"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-12T02:26:15.094Z"
-  },
-  {
-    "releaseKey": "backend:0.0.338:0.0.338-backend-1797042416823",
-    "version": "0.0.338",
-    "buildId": "0.0.338-backend-1797042416823",
-    "channel": "backend",
-    "title": "Versión 0.0.338",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-12T02:26:56.823Z"
-  },
-  {
     "releaseKey": "frontend:0.0.373:0.0.373-1797042584374",
     "version": "0.0.373",
     "buildId": "0.0.373-1797042584374",
@@ -3496,5 +3463,48 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-19T22:29:11.908Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.474:0.0.474-1797725801993",
+    "version": "0.0.474",
+    "buildId": "0.0.474-1797725801993",
+    "channel": "frontend",
+    "title": "Versión 0.0.474",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Viajes: al generar la carta porte el itinerario ya no se queda vacío (los traspasos seguían en el viaje, solo dejaban de verse).",
+        "module": "logistics",
+        "moduleLabel": "Logística",
+        "requires": [
+          "shippings"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Ticket: vista previa con importes alineados, PDF con encabezado y pie centrados, Observaciones solo con la nota del vendedor y pie «¡GRACIAS POR SU PREFERENCIA!».",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-20T00:16:41.993Z"
+  },
+  {
+    "releaseKey": "backend:0.0.438:0.0.438-backend-1797725839839",
+    "version": "0.0.438",
+    "buildId": "0.0.438-backend-1797725839839",
+    "channel": "backend",
+    "title": "Versión 0.0.438",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en error logs"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-20T00:17:19.839Z"
   }
 ];

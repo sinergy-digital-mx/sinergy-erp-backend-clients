@@ -37,7 +37,7 @@ export interface PosTicketOptions {
 }
 
 export const DEFAULT_FOOTER_TEXT = [
-  'GRACIAS POR SU PREFERENCIA !!!',
+  '¡GRACIAS POR SU PREFERENCIA!',
   'REVISE SU CAMBIO Y SU MERCANCIA',
   'NO HAY CAMBIOS NI DEVOLUCIONES',
 ].join('\n');

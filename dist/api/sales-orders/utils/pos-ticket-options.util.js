@@ -4,7 +4,7 @@ exports.SHORT_TICKET_OPTIONS = exports.FULL_TICKET_OPTIONS = exports.DEFAULT_FOO
 exports.sanitizeTicketOptions = sanitizeTicketOptions;
 exports.resolveTicketOptions = resolveTicketOptions;
 exports.DEFAULT_FOOTER_TEXT = [
-    'GRACIAS POR SU PREFERENCIA !!!',
+    '¡GRACIAS POR SU PREFERENCIA!',
     'REVISE SU CAMBIO Y SU MERCANCIA',
     'NO HAY CAMBIOS NI DEVOLUCIONES',
 ].join('\n');

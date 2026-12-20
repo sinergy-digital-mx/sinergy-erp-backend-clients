@@ -7839,6 +7839,29 @@
       "version": "0.0.437",
       "shippedAt": "2026-12-19T14:29:34-08:00",
       "module": "settings"
+    },
+    {
+      "id": "20261219-161342",
+      "at": "2026-12-19T16:13:42-08:00",
+      "scope": "frontend",
+      "message": "Viajes: al generar la carta porte el itinerario ya no se queda vacío (los traspasos seguían en el viaje, solo dejaban de verse).",
+      "status": "shipped",
+      "version": "0.0.438",
+      "shippedAt": "2026-12-19T16:17:42-08:00",
+      "module": "logistics",
+      "requires": [
+        "shippings"
+      ]
+    },
+    {
+      "id": "20261219-161603",
+      "at": "2026-12-19T16:16:03-08:00",
+      "scope": "both",
+      "message": "Ticket: vista previa con importes alineados, PDF con encabezado y pie centrados, Observaciones solo con la nota del vendedor y pie «¡GRACIAS POR SU PREFERENCIA!».",
+      "status": "shipped",
+      "version": "0.0.438",
+      "shippedAt": "2026-12-19T16:17:42-08:00",
+      "module": "pos"
     }
   ]
 }

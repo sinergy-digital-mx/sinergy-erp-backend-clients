@@ -73,6 +73,7 @@ const pos_cash_payment_util_1 = require("../../pos-shifts/utils/pos-cash-payment
 const invoice_month_deadline_util_1 = require("../utils/invoice-month-deadline.util");
 const pos_ticket_options_util_1 = require("../utils/pos-ticket-options.util");
 exports.SALES_ORDER_TICKET_RECIBO_NAMES = ['TICKET / RECIBO', 'TICKET_RECIBO'];
+const THERMAL_PDF_CONTENT_WIDTH = 206.77;
 let SalesOrderPosReceiptService = SalesOrderPosReceiptService_1 = class SalesOrderPosReceiptService {
     salesOrderRepo;
     collectionRepo;
@@ -145,7 +146,16 @@ let SalesOrderPosReceiptService = SalesOrderPosReceiptService_1 = class SalesOrd
             text = receipt.plain_text?.trim() || 'Ticket sin contenido';
             generated = true;
         }
-        const buffer = await this.renderThermalPdf(text, receipt.self_invoice_url);
+        let styledText = '';
+        try {
+            styledText = receipt.escpos_base64
+                ? this.extractStyledTextFromEscPos(Buffer.from(receipt.escpos_base64, 'base64'))
+                : '';
+        }
+        catch {
+            styledText = '';
+        }
+        const buffer = await this.renderThermalPdf(styledText || text, receipt.self_invoice_url);
         const safeFolio = String(order.folio || salesOrderId).replace(/[^\w.-]+/g, '_');
         return { buffer, fileName: `TICKET-${safeFolio}.pdf`, generated };
     }
@@ -230,7 +240,8 @@ let SalesOrderPosReceiptService = SalesOrderPosReceiptService_1 = class SalesOrd
         return this.buildReceiptResult(Buffer.alloc(0), plainText, ticketDoc.id, ticketDoc.document_name, ticketDoc.path ?? null, publicInvoiceCode, selfInvoiceUrl);
     }
     async renderThermalPdf(plainText, selfInvoiceUrl) {
-        const qrUrl = selfInvoiceUrl?.trim() || this.findInvoiceUrl(plainText.split(/\r?\n/));
+        const qrUrl = selfInvoiceUrl?.trim() ||
+            this.findInvoiceUrl(plainText.split(/\r?\n/).map((line) => line.replace(/^![A-Z]+!/, '')));
         const lines = (0, escpos_util_1.stripInvoiceUrlLines)(plainText).split(/\r?\n/);
         const qrImage = qrUrl
             ? await QRCode.toDataURL(qrUrl, {
@@ -274,8 +285,32 @@ let SalesOrderPosReceiptService = SalesOrderPosReceiptService_1 = class SalesOrd
     buildThermalPdfContent(lines, qrUrl, qrImage) {
         const content = [];
         let qrPlaced = false;
-        for (const line of lines) {
+        for (const rawLine of lines) {
+            const style = /^!([A-Z]+)!/.exec(rawLine)?.[1] ?? '';
+            const line = style ? rawLine.slice(style.length + 2) : rawLine;
+            if (style && style !== 'N' && style !== 'QR') {
+                const centered = style !== 'R';
+                content.push({
+                    text: line.trim() || ' ',
+                    alignment: centered ? 'center' : 'right',
+                    bold: style === 'H' || style === 'CB',
+                    fontSize: style === 'H' ? 10.5 : style === 'S' ? 6.8 : 7.5,
+                    margin: style === 'H' ? [0, 1, 0, 1] : [0, 0, 0, 0],
+                });
+                if (qrImage && qrUrl && !qrPlaced && /Escanea el QR/i.test(line)) {
+                    content.push({ image: qrImage, width: 132, alignment: 'center', margin: [0, 6, 0, 6] });
+                    qrPlaced = true;
+                }
+                continue;
+            }
             const segments = line.trim().length ? line.trim().split(/\s{2,}/) : [];
+            if (/^\s*([-=_*])\1{7,}\s*$/.test(line)) {
+                content.push({
+                    canvas: [{ type: 'line', x1: 0, y1: 4, x2: THERMAL_PDF_CONTENT_WIDTH, y2: 4, lineWidth: 0.6, dash: { length: 2, space: 1.5 } }],
+                    margin: [0, 0, 0, 2],
+                });
+                continue;
+            }
             if (segments.length >= 2 && !/^\s{6,}/.test(line)) {
                 content.push({
                     columns: segments.map((segment, index) => index === 0
@@ -870,8 +905,42 @@ let SalesOrderPosReceiptService = SalesOrderPosReceiptService_1 = class SalesOrd
         return false;
     }
     extractPlainTextFromEscPos(buffer) {
+        return this.stripStyleMarkers(this.extractStyledTextFromEscPos(buffer));
+    }
+    extractStyledTextFromEscPos(buffer) {
         const bytes = buffer;
-        let text = '';
+        const pc850 = { 0xad: '¡', 0xa8: '¿', 0xa4: 'ñ', 0xa5: 'Ñ' };
+        const out = [];
+        let line = '';
+        let align = 0;
+        let bold = false;
+        let fontB = false;
+        let big = false;
+        let lineAlign = 0;
+        let lineBold = false;
+        let lineFontB = false;
+        let lineBig = false;
+        const flush = () => {
+            if (!line.trim()) {
+                out.push('');
+            }
+            else {
+                const center = lineAlign === 1;
+                const marker = center
+                    ? lineBig
+                        ? '!H!'
+                        : lineFontB
+                            ? '!S!'
+                            : lineBold
+                                ? '!CB!'
+                                : '!C!'
+                    : lineAlign === 2
+                        ? '!R!'
+                        : '';
+                out.push(marker + line);
+            }
+            line = '';
+        };
         let i = 0;
         while (i < bytes.length) {
             const b = bytes[i];
@@ -887,20 +956,56 @@ let SalesOrderPosReceiptService = SalesOrderPosReceiptService_1 = class SalesOrd
                 continue;
             }
             if (b === 0x1b) {
-                i += bytes[i + 1] === 0x40 ? 2 : 3;
+                const cmd = bytes[i + 1];
+                const n = bytes[i + 2] ?? 0;
+                if (cmd === 0x40) {
+                    align = 0;
+                    bold = false;
+                    fontB = false;
+                    big = false;
+                    i += 2;
+                    continue;
+                }
+                if (cmd === 0x61)
+                    align = n % 48;
+                else if (cmd === 0x45)
+                    bold = (n & 1) === 1;
+                else if (cmd === 0x4d)
+                    fontB = (n & 1) === 1;
+                else if (cmd === 0x21) {
+                    bold = (n & 0x08) !== 0;
+                    big = (n & 0x30) !== 0;
+                    fontB = (n & 0x01) !== 0;
+                }
+                i += 3;
                 continue;
             }
             if (b === 0x1d) {
                 const cmd = bytes[i + 1];
+                if (cmd === 0x21)
+                    big = ((bytes[i + 2] ?? 0) & 0xf0) !== 0;
                 i += cmd === 0x56 && (bytes[i + 2] === 0x41 || bytes[i + 2] === 0x42) ? 4 : 3;
                 continue;
             }
-            if (b === 0x0a || b === 0x0d || (b >= 0x20 && b <= 0x7e)) {
-                text += String.fromCharCode(b);
+            if (b === 0x0a) {
+                flush();
+                i += 1;
+                continue;
+            }
+            if ((b >= 0x20 && b <= 0x7e) || pc850[b]) {
+                if (!line) {
+                    lineAlign = align;
+                    lineBold = bold;
+                    lineFontB = fontB;
+                    lineBig = big;
+                }
+                line += pc850[b] ?? String.fromCharCode(b);
             }
             i += 1;
         }
-        return (0, escpos_util_1.stripInvoiceUrlLines)(text).trim();
+        if (line)
+            flush();
+        return (0, escpos_util_1.stripInvoiceUrlLines)(out.join('\n')).trim();
     }
 };
 exports.SalesOrderPosReceiptService = SalesOrderPosReceiptService;

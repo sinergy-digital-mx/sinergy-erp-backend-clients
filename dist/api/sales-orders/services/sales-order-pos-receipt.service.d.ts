@@ -84,4 +84,5 @@ export declare class SalesOrderPosReceiptService {
     private buildPortalUrl;
     private isUniqueViolation;
     private extractPlainTextFromEscPos;
+    private extractStyledTextFromEscPos;
 }

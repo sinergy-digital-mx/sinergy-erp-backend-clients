@@ -99,7 +99,9 @@ class EscPosBuilder {
         return value
             .normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '')
-            .replace(/[^\x20-\x7E]/g, ' ');
+            .replace(/¡/g, '\u00AD')
+            .replace(/¿/g, '\u00A8')
+            .replace(/[^\x20-\x7E\u00AD\u00A8]/g, ' ');
     }
 }
 exports.EscPosBuilder = EscPosBuilder;
@@ -183,7 +185,11 @@ function wrapLines(text, width = exports.ESCPOS_CHARS_PER_LINE) {
     return lines;
 }
 function observationTicketLines(notes, width = exports.ESCPOS_CHARS_PER_LINE) {
-    const text = notes?.replace(/\s+/g, ' ').trim();
+    const text = (notes ?? '')
+        .split('|')
+        .map((part) => part.replace(/\s+/g, ' ').trim())
+        .filter((part) => part && !/^POS Ventas\b/i.test(part) && !/^Convertida desde\b/i.test(part))
+        .join(' | ');
     if (!text)
         return [];
     const lines = ['OBSERVACIONES'];
@@ -207,10 +213,14 @@ function productLine(description, quantity, unitPrice, lineTotal, width = export
 function stripInvoiceUrlLines(text) {
     const lines = text.split(/\r?\n/);
     const out = [];
+    const bare = (value) => value.replace(/^![A-Z]+!/, '');
     for (let index = 0; index < lines.length; index += 1) {
         const line = lines[index];
-        if (/^\s*https?:\/\//i.test(line)) {
-            while (index + 1 < lines.length && /^\s*[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+\s*$/.test(lines[index + 1]) && !/^\s*Folio:/i.test(lines[index + 1])) {
+        if (/^\s*https?:\/\//i.test(bare(line))) {
+            while (index + 1 < lines.length &&
+                bare(lines[index + 1]).trim() &&
+                /^\s*[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+\s*$/.test(bare(lines[index + 1])) &&
+                !/^\s*Folio:/i.test(bare(lines[index + 1]))) {
                 index += 1;
             }
             continue;

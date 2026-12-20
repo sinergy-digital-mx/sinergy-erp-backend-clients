@@ -118,7 +118,10 @@ export class EscPosBuilder {
     return value
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^\x20-\x7E]/g, ' ');
+      // Página de códigos PC850 (ESC t 2): ¡ = 0xAD, ¿ = 0xA8. Se escriben en latin1 con ese byte.
+      .replace(/¡/g, '\u00AD')
+      .replace(/¿/g, '\u00A8')
+      .replace(/[^\x20-\x7E\u00AD\u00A8]/g, ' ');
   }
 }
 
@@ -229,7 +232,12 @@ export function observationTicketLines(
   notes: string | null | undefined,
   width = ESCPOS_CHARS_PER_LINE,
 ): string[] {
-  const text = notes?.replace(/\s+/g, ' ').trim();
+  // Solo la nota que escribió el vendedor: fuera las marcas automáticas («POS Ventas - caja», «Convertida desde COT-…»).
+  const text = (notes ?? '')
+    .split('|')
+    .map((part) => part.replace(/\s+/g, ' ').trim())
+    .filter((part) => part && !/^POS Ventas\b/i.test(part) && !/^Convertida desde\b/i.test(part))
+    .join(' | ');
   if (!text) return [];
 
   const lines: string[] = ['OBSERVACIONES'];
@@ -270,10 +278,17 @@ export function productLine(
 export function stripInvoiceUrlLines(text: string): string {
   const lines = text.split(/\r?\n/);
   const out: string[] = [];
+  // Acepta líneas con marca de estilo («!C!texto»): la marca no cuenta para detectar el link.
+  const bare = (value: string) => value.replace(/^![A-Z]+!/, '');
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
-    if (/^\s*https?:\/\//i.test(line)) {
-      while (index + 1 < lines.length && /^\s*[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+\s*$/.test(lines[index + 1]) && !/^\s*Folio:/i.test(lines[index + 1])) {
+    if (/^\s*https?:\/\//i.test(bare(line))) {
+      while (
+        index + 1 < lines.length &&
+        bare(lines[index + 1]).trim() &&
+        /^\s*[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+\s*$/.test(bare(lines[index + 1])) &&
+        !/^\s*Folio:/i.test(bare(lines[index + 1]))
+      ) {
         index += 1;
       }
       continue;

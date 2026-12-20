@@ -2,6 +2,9 @@
 
 Errores 500 del servidor guardados por organización para revisarlos desde Configuración.
 
+## 2026-12-19 — Vista en Synergy ERP Admin
+- El Admin (menú «Errores») lee `tenant_error_logs` directo de la base: todas las organizaciones, filtro por organización y texto, resumen hoy/7 días y detalle con stack. Solo lectura; si la tabla no existe regresa vacío.
+
 ## 2026-12-19 — Creación
 - Tabla `tenant_error_logs` (migración `1799300000000-tenant-error-logs`): organización, usuario, método, ruta, código, nombre y mensaje del error y stack (máx. 6000). Se guardan 90 días (limpieza ocasional al insertar).
 - `ErrorLogInterceptor` (global, `APP_INTERCEPTOR`): guarda cada error 500 con `req.user.tenant_id`. No guarda 4xx ni el cuerpo/query de la petición. Los errores en guards no pasan por aquí.
