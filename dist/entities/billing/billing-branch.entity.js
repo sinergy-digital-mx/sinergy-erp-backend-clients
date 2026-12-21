@@ -27,6 +27,7 @@ let BillingBranch = class BillingBranch {
     latitude;
     longitude;
     status;
+    pos_direct_sale;
     warehouses;
     created_at;
     updated_at;
@@ -91,6 +92,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'tinyint', default: 1 }),
     __metadata("design:type", Number)
 ], BillingBranch.prototype, "status", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'tinyint', default: 1 }),
+    __metadata("design:type", Number)
+], BillingBranch.prototype, "pos_direct_sale", void 0);
 __decorate([
     (0, typeorm_1.OneToMany)('Warehouse', 'billing_branch'),
     __metadata("design:type", Array)

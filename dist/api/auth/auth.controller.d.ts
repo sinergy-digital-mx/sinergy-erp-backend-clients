@@ -28,6 +28,7 @@ export declare class AuthController {
                 display_name: string;
                 is_primary: boolean;
                 fiscal_configuration_id: string;
+                pos_direct_sale: boolean;
             }[];
             primary_billing_branch_id: string;
             can_switch_branch: boolean;
@@ -86,6 +87,7 @@ export declare class AuthController {
                 display_name: string;
                 is_primary: boolean;
                 fiscal_configuration_id: string;
+                pos_direct_sale: boolean;
             }[];
             primary_billing_branch_id: string;
             can_switch_branch: boolean;
@@ -136,6 +138,7 @@ export declare class AuthController {
                 display_name: string;
                 is_primary: boolean;
                 fiscal_configuration_id: string;
+                pos_direct_sale: boolean;
             }[];
             primary_billing_branch_id: string;
             can_switch_branch: boolean;

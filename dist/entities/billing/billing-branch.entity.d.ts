@@ -14,6 +14,7 @@ export declare class BillingBranch {
     latitude: number | null;
     longitude: number | null;
     status: number;
+    pos_direct_sale: number;
     warehouses: any[];
     created_at: Date;
     updated_at: Date;

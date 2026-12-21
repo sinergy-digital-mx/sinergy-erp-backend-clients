@@ -248,6 +248,7 @@ export class AuthService {
                     .join(' — '),
                 is_primary: Boolean(row.is_primary),
                 fiscal_configuration_id: row.billing_branch.fiscal_configuration_id,
+                pos_direct_sale: row.billing_branch.pos_direct_sale !== 0,
             }));
     }
 

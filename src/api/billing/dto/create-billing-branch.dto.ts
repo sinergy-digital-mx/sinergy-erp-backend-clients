@@ -9,9 +9,10 @@ import {
   IsArray,
   ValidateNested,
   ValidateIf,
+  IsIn,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { BranchWarehouseDto } from './branch-warehouse.dto';
 
 
@@ -110,6 +111,18 @@ export class CreateBillingBranchDto {
   @Min(0)
   @Max(1)
   status?: number;
+
+  @ApiPropertyOptional({
+    description:
+      'Venta directa en la sucursal (1) o Ventas y Caja (0). Solo aplica con el submódulo pos_direct_sale.',
+    example: 1,
+  })
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === undefined || value === null ? value : value === true || value === 1 || value === '1' ? 1 : 0,
+  )
+  @IsIn([0, 1])
+  pos_direct_sale?: number;
 
   @ApiPropertyOptional({
     description: 'Almacenes vinculados a la sucursal',

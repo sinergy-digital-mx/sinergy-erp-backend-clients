@@ -12,5 +12,6 @@ export declare class CreateBillingBranchDto {
     latitude?: number | null;
     longitude?: number | null;
     status?: number;
+    pos_direct_sale?: number;
     warehouses?: BranchWarehouseDto[];
 }

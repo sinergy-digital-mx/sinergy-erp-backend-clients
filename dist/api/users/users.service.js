@@ -838,6 +838,7 @@ let UsersService = class UsersService {
             name: [branch.code, branch.city].filter(Boolean).join(' — '),
             is_primary: Boolean(row.is_primary),
             fiscal_configuration_id: branch.fiscal_configuration_id,
+            pos_direct_sale: branch.pos_direct_sale !== 0,
             fiscal_configuration: branch.fiscal_configuration
                 ? {
                     id: branch.fiscal_configuration.id,

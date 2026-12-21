@@ -275,7 +275,9 @@ export class PosShiftsService {
       ? await this.findDailyShiftById(shift.id, tenantId)
       : null;
     // Venta directa: los cortes se manejan solos; nunca se pide cerrar el anterior.
-    const unclosedShiftAlert = (await this.isDirectSale(tenantId)) ? null : buildUnclosedShiftAlert(shift);
+    const unclosedShiftAlert = (await this.isDirectSale(tenantId, shift?.billing_branch_id ?? billingBranchId))
+      ? null
+      : buildUnclosedShiftAlert(shift);
     const usdRate = await this.exchangeRateService.getDailyRate(tenantId);
 
     return {
@@ -325,13 +327,24 @@ export class PosShiftsService {
     return { shift, queued: false };
   }
 
-  /** Submódulo Venta directa (pos_direct_sale) prendido para la organización. */
-  async isDirectSale(tenantId: string): Promise<boolean> {
-    return isSubmoduleEnabled(
+  /**
+   * Venta directa: submódulo pos_direct_sale prendido para la organización y, si se conoce la
+   * sucursal, que esa sucursal no use Ventas y Caja (billing_branches.pos_direct_sale).
+   */
+  async isDirectSale(tenantId: string, billingBranchId?: string | null): Promise<boolean> {
+    const enabled = await isSubmoduleEnabled(
       (sql, params) => this.salesOrderRepo.query(sql, params),
       tenantId,
       POS_DIRECT_SALE_SUBMODULE,
     );
+    if (!enabled || !billingBranchId) return enabled;
+    const [row] = await this.salesOrderRepo.query(
+      `SELECT b.pos_direct_sale FROM billing_branches b
+       JOIN fiscal_configurations f ON f.id = b.fiscal_configuration_id
+       WHERE b.id = ? AND f.tenant_id = ? LIMIT 1`,
+      [billingBranchId, tenantId],
+    );
+    return !row || Number(row.pos_direct_sale) !== 0;
   }
 
   /** Venta directa: abre el corte de la sucursal sin pedir nada (fondo en 0). */
@@ -642,7 +655,7 @@ export class PosShiftsService {
       shift = await this.getBranchOpenDailyShift(tenantId, branchId);
       // Venta directa: no hay cortes que abrir ni cerrar. Se usa el abierto (aunque sea de otro día)
       // o se abre uno solo; la venta nunca queda en cola.
-      if (await this.isDirectSale(tenantId)) {
+      if (await this.isDirectSale(tenantId, branchId)) {
         shift = shift ?? (await this.autoOpenDirectSaleShift(tenantId, terminalUser.id, branchId));
         return { shift, terminalUser, queued: false };
       }
@@ -1043,16 +1056,7 @@ export class PosShiftsService {
     salesOrderId: string,
     billingBranchId?: string,
   ) {
-    const enabled = await isSubmoduleEnabled(
-      (sql, params) => this.salesOrderRepo.query(sql, params),
-      tenantId,
-      POS_DIRECT_SALE_SUBMODULE,
-    );
-    if (!enabled) {
-      throw new ForbiddenException('La venta directa no está activada para esta organización');
-    }
-    const terminalUser = await this.requireVentasTerminal(tenantId, userId);
-    const branchId = await this.resolveAccessibleBranchId(terminalUser, billingBranchId);
+    const { terminalUser, branchId } = await this.requireDirectSaleBranch(tenantId, userId, billingBranchId);
     if (!(await this.getBranchOpenDailyShift(tenantId, branchId))) {
       await this.autoOpenDirectSaleShift(tenantId, terminalUser.id, branchId);
     }
@@ -3813,11 +3817,11 @@ export class PosShiftsService {
   // imprime un ticket con todas. Puede haber varios en el día (uno después de otro).
 
   private async requireDirectSaleBranch(tenantId: string, userId: string, billingBranchId?: string) {
-    if (!(await this.isDirectSale(tenantId))) {
-      throw new ForbiddenException('La venta directa no está activada para esta organización');
-    }
     const terminalUser = await this.requireVentasTerminal(tenantId, userId);
     const branchId = await this.resolveAccessibleBranchId(terminalUser, billingBranchId);
+    if (!(await this.isDirectSale(tenantId, branchId))) {
+      throw new ForbiddenException('La venta directa no está activada para esta sucursal');
+    }
     return { terminalUser, branchId };
   }
 

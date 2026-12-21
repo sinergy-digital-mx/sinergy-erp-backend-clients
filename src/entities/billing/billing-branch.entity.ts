@@ -58,6 +58,13 @@ export class BillingBranch {
   @Column({ type: 'tinyint', default: 1 })
   status: number;
 
+  /**
+   * Venta directa en esta sucursal (solo cuenta si el submódulo pos_direct_sale está prendido para
+   * la organización). 1 = Registrar venta cobra sin caja; 0 = la sucursal usa Ventas y Caja.
+   */
+  @Column({ type: 'tinyint', default: 1 })
+  pos_direct_sale: number;
+
   @OneToMany('Warehouse', 'billing_branch')
   warehouses: any[];
 

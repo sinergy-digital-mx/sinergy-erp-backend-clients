@@ -168,7 +168,9 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
         const dailyShift = shift
             ? await this.findDailyShiftById(shift.id, tenantId)
             : null;
-        const unclosedShiftAlert = (await this.isDirectSale(tenantId)) ? null : (0, unclosed_shift_alert_1.buildUnclosedShiftAlert)(shift);
+        const unclosedShiftAlert = (await this.isDirectSale(tenantId, shift?.billing_branch_id ?? billingBranchId))
+            ? null
+            : (0, unclosed_shift_alert_1.buildUnclosedShiftAlert)(shift);
         const usdRate = await this.exchangeRateService.getDailyRate(tenantId);
         return {
             daily_shift: dailyShift,
@@ -199,8 +201,14 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
         }
         return { shift, queued: false };
     }
-    async isDirectSale(tenantId) {
-        return (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.salesOrderRepo.query(sql, params), tenantId, tenant_submodule_util_1.POS_DIRECT_SALE_SUBMODULE);
+    async isDirectSale(tenantId, billingBranchId) {
+        const enabled = await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.salesOrderRepo.query(sql, params), tenantId, tenant_submodule_util_1.POS_DIRECT_SALE_SUBMODULE);
+        if (!enabled || !billingBranchId)
+            return enabled;
+        const [row] = await this.salesOrderRepo.query(`SELECT b.pos_direct_sale FROM billing_branches b
+       JOIN fiscal_configurations f ON f.id = b.fiscal_configuration_id
+       WHERE b.id = ? AND f.tenant_id = ? LIMIT 1`, [billingBranchId, tenantId]);
+        return !row || Number(row.pos_direct_sale) !== 0;
     }
     async autoOpenDirectSaleShift(tenantId, terminalUserId, billingBranchId) {
         const saved = await this.dailyShiftRepo.save(this.dailyShiftRepo.create({
@@ -418,7 +426,7 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
         else {
             const branchId = await this.resolveAccessibleBranchId(terminalUser, billingBranchId);
             shift = await this.getBranchOpenDailyShift(tenantId, branchId);
-            if (await this.isDirectSale(tenantId)) {
+            if (await this.isDirectSale(tenantId, branchId)) {
                 shift = shift ?? (await this.autoOpenDirectSaleShift(tenantId, terminalUser.id, branchId));
                 return { shift, terminalUser, queued: false };
             }
@@ -745,12 +753,7 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
         };
     }
     async directCollectSale(tenantId, userId, salesOrderId, billingBranchId) {
-        const enabled = await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.salesOrderRepo.query(sql, params), tenantId, tenant_submodule_util_1.POS_DIRECT_SALE_SUBMODULE);
-        if (!enabled) {
-            throw new common_1.ForbiddenException('La venta directa no está activada para esta organización');
-        }
-        const terminalUser = await this.requireVentasTerminal(tenantId, userId);
-        const branchId = await this.resolveAccessibleBranchId(terminalUser, billingBranchId);
+        const { terminalUser, branchId } = await this.requireDirectSaleBranch(tenantId, userId, billingBranchId);
         if (!(await this.getBranchOpenDailyShift(tenantId, branchId))) {
             await this.autoOpenDirectSaleShift(tenantId, terminalUser.id, branchId);
         }
@@ -3024,11 +3027,11 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
         };
     }
     async requireDirectSaleBranch(tenantId, userId, billingBranchId) {
-        if (!(await this.isDirectSale(tenantId))) {
-            throw new common_1.ForbiddenException('La venta directa no está activada para esta organización');
-        }
         const terminalUser = await this.requireVentasTerminal(tenantId, userId);
         const branchId = await this.resolveAccessibleBranchId(terminalUser, billingBranchId);
+        if (!(await this.isDirectSale(tenantId, branchId))) {
+            throw new common_1.ForbiddenException('La venta directa no está activada para esta sucursal');
+        }
         return { terminalUser, branchId };
     }
     async directCorteNumber(shift) {

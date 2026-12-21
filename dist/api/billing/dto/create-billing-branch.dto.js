@@ -27,6 +27,7 @@ class CreateBillingBranchDto {
     latitude;
     longitude;
     status;
+    pos_direct_sale;
     warehouses;
 }
 exports.CreateBillingBranchDto = CreateBillingBranchDto;
@@ -137,6 +138,16 @@ __decorate([
     (0, class_validator_1.Max)(1),
     __metadata("design:type", Number)
 ], CreateBillingBranchDto.prototype, "status", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Venta directa en la sucursal (1) o Ventas y Caja (0). Solo aplica con el submódulo pos_direct_sale.',
+        example: 1,
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(({ value }) => value === undefined || value === null ? value : value === true || value === 1 || value === '1' ? 1 : 0),
+    (0, class_validator_1.IsIn)([0, 1]),
+    __metadata("design:type", Number)
+], CreateBillingBranchDto.prototype, "pos_direct_sale", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({
         description: 'Almacenes vinculados a la sucursal',

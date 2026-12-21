@@ -1,5 +1,13 @@
 # Flujo POS — Guía para UI
 
+## 2026-12-21 — Venta directa por sucursal
+
+- Nueva columna `billing_branches.pos_direct_sale` (1 por defecto). Solo cuenta si el submódulo `pos_direct_sale` está prendido para la organización; las demás organizaciones no cambian.
+- 1 = la sucursal vende directo (sin caja). 0 = la sucursal usa POS Ventas y POS Caja.
+- Se configura en Configuración → Razón social → Sucursal → «Venta directa (sin caja)». La casilla solo sale con el submódulo prendido.
+- `direct-collect` y `direct-cortes` responden 403 en una sucursal con 0. `assigned_branches` (login y `users/me/branches`) trae `pos_direct_sale` por sucursal.
+- La Góndola de la Venecia: Las Palmas = venta directa; Otay = Ventas y Caja. Migración `1799310000000-branch-pos-direct-sale`.
+
 ## 2026-12-15 — Cortes de venta directa
 
 - Con `pos_direct_sale`, cada corte es un `pos_daily_shifts` de la sucursal; puede haber varios en el día, uno abierto a la vez.

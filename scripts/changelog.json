@@ -7862,6 +7862,19 @@
       "version": "0.0.438",
       "shippedAt": "2026-12-19T16:17:42-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261221-002032",
+      "at": "2026-12-21T00:20:32-08:00",
+      "scope": "both",
+      "message": "Venta directa por sucursal: cada sucursal elige vender sin caja o usar POS Ventas y POS Caja (Configuración → Sucursal → Punto de venta).",
+      "status": "shipped",
+      "version": "0.0.439",
+      "shippedAt": "2026-12-21T00:21:47-08:00",
+      "module": "pos",
+      "requires": [
+        "pos_direct_sale"
+      ]
     }
   ]
 }

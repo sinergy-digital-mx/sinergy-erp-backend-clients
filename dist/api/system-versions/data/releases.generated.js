@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.373:0.0.373-1797042584374",
-        "version": "0.0.373",
-        "buildId": "0.0.373-1797042584374",
-        "channel": "frontend",
-        "title": "Versión 0.0.373",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Alta de orden de venta: atajos con Ctrl (Ctrl+B buscar cliente, Ctrl+I nuevo cliente, Ctrl+1/Ctrl+2 pestañas); se quitan F2/F4 que en algunas laptops abren funciones de Windows",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            }
-        ],
-        "releasedAt": "2026-12-12T02:29:44.374Z"
-    },
-    {
-        "releaseKey": "backend:0.0.339:0.0.339-backend-1797042627512",
-        "version": "0.0.339",
-        "buildId": "0.0.339-backend-1797042627512",
-        "channel": "backend",
-        "title": "Versión 0.0.339",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-12T02:30:27.512Z"
-    },
-    {
         "releaseKey": "frontend:0.0.374:0.0.374-1797113279558",
         "version": "0.0.374",
         "buildId": "0.0.374-1797113279558",
@@ -3500,6 +3470,51 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-20T00:17:19.839Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.475:0.0.475-1797841245311",
+        "version": "0.0.475",
+        "buildId": "0.0.475-1797841245311",
+        "channel": "frontend",
+        "title": "Versión 0.0.475",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Venta directa por sucursal: cada sucursal elige vender sin caja o usar POS Ventas y POS Caja (Configuración → Sucursal → Punto de venta).",
+                "module": "pos",
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "pos_direct_sale"
+                ]
+            }
+        ],
+        "releasedAt": "2026-12-21T08:20:45.311Z"
+    },
+    {
+        "releaseKey": "backend:0.0.439:0.0.439-backend-1797841284564",
+        "version": "0.0.439",
+        "buildId": "0.0.439-backend-1797841284564",
+        "channel": "backend",
+        "title": "Versión 0.0.439",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en accesos y permisos"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en facturación"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en ventas"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en usuarios"
+            }
+        ],
+        "releasedAt": "2026-12-21T08:21:24.564Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

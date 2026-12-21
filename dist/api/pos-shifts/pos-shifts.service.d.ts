@@ -311,7 +311,7 @@ export declare class PosShiftsService {
         shift: PosDailyShift | null;
         queued: boolean;
     }>;
-    isDirectSale(tenantId: string): Promise<boolean>;
+    isDirectSale(tenantId: string, billingBranchId?: string | null): Promise<boolean>;
     private autoOpenDirectSaleShift;
     getBranchOpenDailyShift(tenantId: string, billingBranchId: string): Promise<PosDailyShift | null>;
     private buildOpenShiftConflictMessage;
