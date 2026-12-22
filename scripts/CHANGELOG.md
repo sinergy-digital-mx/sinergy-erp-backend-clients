@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.443 · 22 dic
+
+- Productos · Actualización de precio: captura el costo por caja, docena o saco, con margen por producto en cada lista. El precio se redondea y el kilo sale solo de la caja. También puedes agregar una nota de compras.
+
 #### Versión 0.0.442 · 22 dic
 
 - Productos · Actualización de precio: la ventana para editar un producto es más compacta, muestra todas las listas en una línea cada una y ya no usa scroll.

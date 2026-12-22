@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SendPriceListDto = exports.SendRecipientDto = exports.QueryRecipientsDto = exports.ExportPriceListDto = exports.PublishPriceListVersionDto = exports.ApplyMarginsDto = exports.UpdateVersionRowDto = exports.VersionPriceDto = exports.QueryVersionSheetDto = exports.UpdateVersionListDto = exports.AddVersionListDto = exports.UpdatePriceListVersionDto = exports.CreatePriceListVersionDto = exports.QueryPriceListVersionsDto = exports.VERSION_SHEET_FILTERS = void 0;
+exports.SendPriceListDto = exports.SendRecipientDto = exports.QueryRecipientsDto = exports.ExportPriceListDto = exports.PublishPriceListVersionDto = exports.ApplyMarginsDto = exports.UpdateVersionRowDto = exports.VersionMarginDto = exports.VersionPriceDto = exports.QueryVersionSheetDto = exports.UpdateVersionListDto = exports.AddVersionListDto = exports.UpdatePriceListVersionDto = exports.CreatePriceListVersionDto = exports.QueryPriceListVersionsDto = exports.VERSION_SHEET_FILTERS = void 0;
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 exports.VERSION_SHEET_FILTERS = [
@@ -204,13 +204,71 @@ __decorate([
     (0, class_validator_1.Min)(0),
     __metadata("design:type", Number)
 ], VersionPriceDto.prototype, "price", void 0);
+class VersionMarginDto {
+    price_list_id;
+    margin_percent;
+}
+exports.VersionMarginDto = VersionMarginDto;
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], VersionMarginDto.prototype, "price_list_id", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Type)(() => Number),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }),
+    (0, class_validator_1.Min)(-100),
+    (0, class_validator_1.Max)(999.99),
+    __metadata("design:type", Object)
+], VersionMarginDto.prototype, "margin_percent", void 0);
 class UpdateVersionRowDto {
+    note;
+    cost_unit;
+    cost_divisor;
+    source_value;
+    margins;
     average_cost;
     cost_1;
     cost_2;
     prices;
 }
 exports.UpdateVersionRowDto = UpdateVersionRowDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(160),
+    __metadata("design:type", Object)
+], UpdateVersionRowDto.prototype, "note", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(40),
+    __metadata("design:type", Object)
+], UpdateVersionRowDto.prototype, "cost_unit", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Type)(() => Number),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 4 }),
+    (0, class_validator_1.Min)(0.0001),
+    (0, class_validator_1.Max)(99999),
+    __metadata("design:type", Number)
+], UpdateVersionRowDto.prototype, "cost_divisor", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Type)(() => Number),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 4 }),
+    (0, class_validator_1.Min)(0.0001),
+    (0, class_validator_1.Max)(99999),
+    __metadata("design:type", Number)
+], UpdateVersionRowDto.prototype, "source_value", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMaxSize)(200),
+    (0, class_validator_1.ValidateNested)({ each: true }),
+    (0, class_transformer_1.Type)(() => VersionMarginDto),
+    __metadata("design:type", Array)
+], UpdateVersionRowDto.prototype, "margins", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_transformer_1.Type)(() => Number),

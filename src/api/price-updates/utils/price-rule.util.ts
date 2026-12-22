@@ -1,0 +1,44 @@
+import { roundUnitAmount } from '../../../common/utils/unit-amount.util';
+
+export type PriceRounding = 'none' | 'unit' | 'cost_unit';
+export type SourceOperation = 'divide' | 'multiply' | 'add';
+
+/** Presentación del costo: 280 por caja de 9.4 kg → divisor 9.4. */
+export interface CostRule {
+  cost_divisor: number;
+  rounding: PriceRounding;
+}
+
+export const PLAIN_COST_RULE: CostRule = { cost_divisor: 1, rounding: 'none' };
+
+/** Redondeo de mostrador: de 5 en 5 desde $100, a peso desde $10 y a 50 centavos abajo de eso. */
+export function commercialRound(value: number): number {
+  const step = value >= 100 ? 5 : value >= 10 ? 1 : 0.5;
+  // Quita el ruido binario (202.49999999999997) antes de decidir hacia dónde redondear.
+  return roundUnitAmount(Math.round(Number((value / step).toFixed(6))) * step);
+}
+
+/** Precio de una unidad a partir del costo de la presentación y el margen. */
+export function priceFromCost(
+  cost: number,
+  marginPercent: number,
+  rule: CostRule,
+  uomFactor = 1,
+  baseFactor = 1,
+): number {
+  const factor = (uomFactor > 0 ? uomFactor : 1) / (baseFactor > 0 ? baseFactor : 1);
+  const divisor = rule.cost_divisor > 0 ? rule.cost_divisor : 1;
+  const presentation = cost * (1 + marginPercent / 100);
+  if (rule.rounding === 'cost_unit') {
+    return roundUnitAmount((commercialRound(presentation) / divisor) * factor);
+  }
+  const price = (presentation / divisor) * factor;
+  return rule.rounding === 'unit' ? commercialRound(price) : roundUnitAmount(price);
+}
+
+/** Precio (o costo) de un producto que depende de otro. */
+export function fromSource(value: number, operation: SourceOperation, amount: number): number {
+  if (operation === 'divide') return amount > 0 ? roundUnitAmount(value / amount) : roundUnitAmount(value);
+  if (operation === 'multiply') return roundUnitAmount(value * amount);
+  return roundUnitAmount(value + amount);
+}

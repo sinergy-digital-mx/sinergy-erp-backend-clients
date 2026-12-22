@@ -17,6 +17,7 @@ const price_list_versions_controller_1 = require("./controllers/price-list-versi
 const price_list_export_service_1 = require("./services/price-list-export.service");
 const price_list_send_service_1 = require("./services/price-list-send.service");
 const price_list_versions_service_1 = require("./services/price-list-versions.service");
+const price_rule_service_1 = require("./services/price-rule.service");
 const price_update_data_service_1 = require("./services/price-update-data.service");
 let PriceUpdatesModule = class PriceUpdatesModule {
 };
@@ -27,6 +28,7 @@ exports.PriceUpdatesModule = PriceUpdatesModule = __decorate([
         controllers: [price_list_versions_controller_1.PriceListVersionsController],
         providers: [
             price_update_data_service_1.PriceUpdateDataService,
+            price_rule_service_1.PriceRuleService,
             price_list_versions_service_1.PriceListVersionsService,
             price_list_export_service_1.PriceListExportService,
             price_list_send_service_1.PriceListSendService,

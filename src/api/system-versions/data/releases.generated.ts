@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.377:0.0.377-1797115020994",
-    "version": "0.0.377",
-    "buildId": "0.0.377-1797115020994",
-    "channel": "frontend",
-    "title": "Versión 0.0.377",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Auditorías: desde un lote se audita solo ese lote; la diferencia neta solo cuenta lotes contados; botón para quitar los lotes sin contar",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-12-12T22:37:00.994Z"
-  },
-  {
-    "releaseKey": "backend:0.0.343:0.0.343-backend-1797115064570",
-    "version": "0.0.343",
-    "buildId": "0.0.343-backend-1797115064570",
-    "channel": "backend",
-    "title": "Versión 0.0.343",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      }
-    ],
-    "releasedAt": "2026-12-12T22:37:44.570Z"
-  },
-  {
     "releaseKey": "frontend:0.0.378:0.0.378-1797115119175",
     "version": "0.0.378",
     "buildId": "0.0.378-1797115119175",
@@ -3519,5 +3489,42 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-22T21:58:19.763Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.479:0.0.479-1797980599329",
+    "version": "0.0.479",
+    "buildId": "0.0.479-1797980599329",
+    "channel": "frontend",
+    "title": "Versión 0.0.479",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de precio: captura el costo por caja, docena o saco, con margen por producto en cada lista. El precio se redondea y el kilo sale solo de la caja. También puedes agregar una nota de compras.",
+        "module": "products",
+        "moduleLabel": "Productos",
+        "requires": [
+          "price_updates"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-22T23:03:19.329Z"
+  },
+  {
+    "releaseKey": "backend:0.0.443:0.0.443-backend-1797980642839",
+    "version": "0.0.443",
+    "buildId": "0.0.443-backend-1797980642839",
+    "channel": "backend",
+    "title": "Versión 0.0.443",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en price updates"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en productos"
+      }
+    ],
+    "releasedAt": "2026-12-22T23:04:02.839Z"
   }
 ];

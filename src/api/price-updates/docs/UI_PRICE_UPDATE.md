@@ -1,5 +1,16 @@
 # UI — Actualización de precio
 
+## 2026-12-22 — Reglas de precio por producto
+
+Motivo: el Excel de la verdulería calcula con costo por caja, margen por producto y kilo derivado de la caja. Antes solo había un margen por lista sobre la unidad base.
+
+- Tabla `price_update_product_rules` (migración `1799320000000`): `cost_unit`, `cost_divisor`, `rounding` (`none | unit | cost_unit`), `margins` `{lista: %}`, `mirrors` `{lista: lista que copia}`, `source_product_id` + `source_operation` (`divide | multiply | add`) + `source_value`. **Sin renglón, el producto se calcula igual que antes.**
+- `price_list_version_costs.note`: aviso de compras de esa versión.
+- `average_cost` va por presentación; `cost_1` y `cost_2` siguen por unidad base y se multiplican por `cost_divisor` para el costo automático.
+- `PATCH /:id/products/:productId` acepta también `note`, `cost_unit`, `cost_divisor`, `source_value` y `margins: [{price_list_id, margin_percent | null}]`. Cambiar solo `margins` no recalcula: el front manda los precios. Al cambiar costo o presentación se recalcula, se copian las listas espejo y se actualizan los productos ligados (`PriceRuleService.cascade`).
+- `GET /:id/sheet` agrega `note`, `rule` y `dependents`; `GET /:id` agrega `product_margins` por lista.
+- `cost_up` y `cost_down` comparan primero el costo base contra el anterior.
+
 ## 2026-12-22 — Costo base en lugar del promedio
 
 - `average_cost` ahora es el **costo base** que captura el equipo de precios. Ya no se promedian C1 y C2: en verdura el costo cambia demasiado entre compras.

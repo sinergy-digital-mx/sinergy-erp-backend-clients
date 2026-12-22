@@ -14,9 +14,10 @@ import {
   UpdatePriceListVersionDto,
   UpdateVersionListDto,
   UpdateVersionRowDto,
-  VersionPriceDto,
 } from '../dto/price-list-version.dto';
-import { automaticBaseCost, priceFromMargin } from '../utils/price-update.util';
+import { fromSource } from '../utils/price-rule.util';
+import { automaticBaseCost } from '../utils/price-update.util';
+import { PriceRuleService, PriceWrite, ProductPriceRule, largestUom, writeKey } from './price-rule.service';
 import {
   PriceListView,
   PriceUpdateDataService,
@@ -59,6 +60,8 @@ export interface VersionListView extends PriceListView {
   editable: boolean;
   price_count: number;
   changed_count: number;
+  /** Productos con margen propio en esta lista (o que copian el precio de otra). */
+  product_margins: number;
 }
 
 export interface VersionDetail {
@@ -69,7 +72,7 @@ export interface VersionDetail {
   stats: {
     products: number;
     cost_changed: number;
-    /** Última compra más cara / más barata que la anterior. */
+    /** Subió / bajó el costo base contra la vigente; si no cambió, la última compra contra la anterior. */
     cost_up: number;
     cost_down: number;
     price_changed: number;
@@ -106,6 +109,12 @@ export interface VersionRowView {
   previous_average_cost: number | null;
   current_prices?: CurrentPriceView[];
   cost_change_pct: number | null;
+  /** Aviso de compras de la semana: "Posible incremento", "300/350"… */
+  note: string | null;
+  /** Cómo se calcula este producto. `null` = margen de la lista sobre la unidad base. */
+  rule: Omit<ProductPriceRule, 'product_id'> | null;
+  /** Productos cuyo precio sale de este. */
+  dependents: Array<{ id: string; name: string; code: string }>;
   purchase_1: { folio: string; purchased_at: string } | null;
   purchase_2: { folio: string; purchased_at: string } | null;
   prices: VersionPriceView[];
@@ -132,6 +141,7 @@ type CostRecord = {
   average_cost: string | null;
   average_is_manual: number | boolean;
   previous_average_cost: string | null;
+  note: string | null;
   purchase_1_folio: string | null;
   purchase_1_at: string | Date | null;
   purchase_2_folio: string | null;
@@ -140,6 +150,12 @@ type CostRecord = {
 
 const COST_EPSILON = 0.0001;
 const CHUNK = 400;
+/** Cambio del costo: contra el base vigente y, si no se movió, entre las dos últimas compras. */
+const COST_TREND_SQL = `(CASE
+  WHEN c.previous_average_cost IS NOT NULL AND c.average_cost IS NOT NULL
+    AND ABS(c.average_cost - c.previous_average_cost) > ${COST_EPSILON}
+    THEN c.average_cost - c.previous_average_cost
+  ELSE c.cost_1 - c.cost_2 END)`;
 
 /**
  * Versiones de listas de precio.
@@ -154,6 +170,7 @@ export class PriceListVersionsService {
     private readonly dataSource: DataSource,
     private readonly data: PriceUpdateDataService,
     private readonly priceLists: PriceListService,
+    private readonly rules: PriceRuleService,
   ) {}
 
   // ---------------------------------------------------------------------------
@@ -210,6 +227,13 @@ export class PriceListVersionsService {
     const byList = new Map(perList.map((row) => [row.price_list_id, row]));
 
     const stats = await this.sheetStats(versionId);
+    const productMargins = new Map<string, number>();
+    for (const rule of (await this.rules.load(tenantId)).values()) {
+      if (rule.source) continue;
+      for (const id of new Set([...Object.keys(rule.margins), ...Object.keys(rule.mirrors)])) {
+        productMargins.set(id, (productMargins.get(id) ?? 0) + 1);
+      }
+    }
     const available =
       record.status === 'draft'
         ? (await this.data.loadLists(tenantId, { activeOnly: true })).filter(
@@ -224,6 +248,7 @@ export class PriceListVersionsService {
         editable: record.status === 'draft' && editable.has(list.id),
         price_count: Number(byList.get(list.id)?.price_count ?? 0),
         changed_count: Number(byList.get(list.id)?.changed_count ?? 0),
+        product_margins: productMargins.get(list.id) ?? 0,
       })),
       available_lists: available,
       stats,
@@ -477,7 +502,7 @@ export class PriceListVersionsService {
     const rows = (await this.dataSource.query(
       `SELECT p.id, p.sku, p.external_sku, p.name, p.is_active,
               c.product_id, c.cost_1, c.cost_2, c.average_cost, c.average_is_manual,
-              c.previous_average_cost, c.purchase_1_folio, c.purchase_1_at,
+              c.previous_average_cost, c.note, c.purchase_1_folio, c.purchase_1_at,
               c.purchase_2_folio, c.purchase_2_at
        FROM price_list_version_costs c
        INNER JOIN products p ON p.id = c.product_id
@@ -495,7 +520,7 @@ export class PriceListVersionsService {
       }
     >;
 
-    const data = await this.hydrateRows(versionId, rows);
+    const data = await this.hydrateRows(tenantId, versionId, rows);
     return { data, meta: { page, limit, total } };
   }
 
@@ -508,11 +533,22 @@ export class PriceListVersionsService {
     const record = await this.findVersion(tenantId, versionId);
     this.assertDraft(record);
     const editable = new Set(this.editableIds(record));
+    const ruleChanges = {
+      cost_unit: dto.cost_unit,
+      cost_divisor: dto.cost_divisor,
+      source_value: dto.source_value,
+      margins: dto.margins,
+    };
+    const touchesRule = Object.values(ruleChanges).some((value) => value !== undefined);
     const touchesCost =
       dto.average_cost !== undefined || dto.cost_1 !== undefined || dto.cost_2 !== undefined;
     const manual = dto.prices ?? [];
-    if (!touchesCost && !manual.length) {
+    if (!touchesCost && !touchesRule && dto.note === undefined && !manual.length) {
       throw new BadRequestException('Indica un costo o al menos un precio.');
+    }
+    const versionLists = new Set(jsonIds(record.price_list_ids));
+    if (dto.margins?.some((margin) => !versionLists.has(margin.price_list_id))) {
+      throw new BadRequestException('Esa lista no está en este borrador.');
     }
 
     await this.dataSource.transaction(async (manager) => {
@@ -523,23 +559,38 @@ export class PriceListVersionsService {
       const cost = costRows[0];
       if (!cost) throw new NotFoundException('El producto no está en esta versión.');
 
+      const beforeRule = (await this.rules.load(tenantId, { productIds: [productId] }, manager)).get(productId) ?? null;
+      const rule = touchesRule
+        ? await this.rules.save(manager, tenantId, productId, beforeRule, ruleChanges)
+        : beforeRule;
+      const divisor = rule?.cost_divisor ?? 1;
+      if (dto.note !== undefined) {
+        await manager.query(
+          `UPDATE price_list_version_costs SET note = ? WHERE version_id = ? AND product_id = ?`,
+          [dto.note?.trim() || null, versionId, productId],
+        );
+      }
+
+      const before = toNumber(cost.average_cost);
+      let average = before;
       if (touchesCost) {
+        if (rule?.source && dto.average_cost !== undefined) {
+          throw new BadRequestException(`El costo de este producto sale de ${rule.source.name}.`);
+        }
         const cost1 = dto.cost_1 !== undefined ? nullableAmount(dto.cost_1) : toNumber(cost.cost_1);
         const cost2 = dto.cost_2 !== undefined ? nullableAmount(dto.cost_2) : toNumber(cost.cost_2);
-        const previousBase = toNumber(cost.previous_average_cost);
-        const before = toNumber(cost.average_cost);
-        let average = before;
+        const automatic = automaticBaseCost(
+          toNumber(cost.previous_average_cost),
+          perPresentation(cost1, divisor),
+          perPresentation(cost2, divisor),
+        );
         let averageManual = isTrue(cost.average_is_manual);
-        if (dto.average_cost !== undefined) {
-          if (dto.average_cost === null) {
-            averageManual = false;
-            average = automaticBaseCost(previousBase, cost1, cost2);
-          } else {
-            averageManual = true;
-            average = roundUnitAmount(dto.average_cost);
-          }
-        } else if (!averageManual) {
-          average = automaticBaseCost(previousBase, cost1, cost2);
+        if (dto.average_cost != null) {
+          averageManual = true;
+          average = roundUnitAmount(dto.average_cost);
+        } else {
+          if (dto.average_cost === null) averageManual = false;
+          if (!averageManual) average = automatic;
         }
 
         await manager.query(
@@ -548,54 +599,56 @@ export class PriceListVersionsService {
            WHERE version_id = ? AND product_id = ?`,
           [cost1, cost2, average, averageManual ? 1 : 0, versionId, productId],
         );
+      }
 
-        // Solo si cambió el costo base se recalculan las listas editables con margen
-        // (pisa lo capturado a mano; los precios que vengan en la petición se escriben después).
-        if (average != null && (before == null || Math.abs(average - before) > COST_EPSILON)) {
-          const lists = await this.data.loadLists(tenantId, { ids: [...editable] }, manager);
-          const marginLists = lists.filter((list) => list.margin_percent != null);
-          if (marginLists.length) {
-            const uoms = (await this.data.loadUoms([productId], manager)).get(productId) ?? [];
-            const baseFactor = uoms[0]?.factor ?? 1;
-            const writes: VersionPriceDto[] = [];
-            for (const list of marginLists) {
-              for (const uom of uoms) {
-                writes.push({
-                  price_list_id: list.id,
-                  product_uom_id: uom.id,
-                  price: priceFromMargin(average, list.margin_percent as number, uom.factor, baseFactor),
-                });
-              }
-            }
-            await this.upsertItems(manager, versionId, productId, writes);
-          }
+      const uoms = (await this.data.loadUoms([productId], manager)).get(productId) ?? [];
+      const costChanged = average != null && (before == null || Math.abs(average - before) > COST_EPSILON);
+      const divisorChanged = divisor !== (beforeRule?.cost_divisor ?? 1);
+      const sourceChanged = !!rule?.source && rule.source.value !== beforeRule?.source?.value;
+      const writes = new Map<string, PriceWrite>();
+
+      // Si cambió el costo (o cuánto trae la presentación) se recalculan las listas editables con margen.
+      // Pisa lo capturado a mano; los precios que vengan en la petición mandan.
+      if (average != null && (costChanged || divisorChanged)) {
+        const lists = await this.data.loadLists(tenantId, { ids: [...editable] }, manager);
+        for (const write of this.rules.marginWrites(productId, average, rule, lists, uoms)) {
+          writes.set(writeKey(write), write);
+        }
+      }
+      if (sourceChanged && rule?.source) {
+        for (const write of await this.sourceWrites(manager, versionId, rule, editable, uoms)) {
+          writes.set(writeKey(write), write);
         }
       }
 
-      if (manual.length) {
-        const uomRows: Array<{ id: string }> = await manager.query(
-          `SELECT id FROM product_uoms WHERE product_id = ?`,
-          [productId],
-        );
-        const uomIds = new Set(uomRows.map((row) => row.id));
-        for (const price of manual) {
-          if (!editable.has(price.price_list_id)) {
-            throw new BadRequestException('Esa lista no se modifica en este borrador.');
-          }
-          if (!uomIds.has(price.product_uom_id)) {
-            throw new BadRequestException('Esa unidad no pertenece al producto.');
-          }
+      const uomIds = new Set(uoms.map((uom) => uom.id));
+      const fixed = new Set<string>();
+      for (const price of manual) {
+        if (!editable.has(price.price_list_id)) {
+          throw new BadRequestException('Esa lista no se modifica en este borrador.');
         }
-        await this.upsertItems(
-          manager,
-          versionId,
-          productId,
-          manual.map((price) => ({ ...price, price: roundUnitAmount(price.price) })),
-        );
+        if (!uomIds.has(price.product_uom_id)) {
+          throw new BadRequestException('Esa unidad no pertenece al producto.');
+        }
+        const write: PriceWrite = { ...price, product_id: productId, price: roundUnitAmount(price.price) };
+        writes.set(writeKey(write), write);
+        fixed.add(writeKey(write));
       }
+
+      const own = this.rules.withMirrors([...writes.values()], rule, editable, fixed);
+      const linked = await this.rules.cascade(
+        manager,
+        tenantId,
+        versionId,
+        editable,
+        own,
+        new Map(costChanged && average != null ? [[productId, average]] : []),
+      );
+      await this.upsertItems(manager, versionId, [...own, ...linked.writes]);
+      await this.saveLinkedCosts(manager, versionId, linked.costs);
     });
 
-    return this.loadRow(versionId, productId);
+    return this.loadRow(tenantId, versionId, productId);
   }
 
   /** Recalcula con margen todo el borrador (todas las páginas) en las listas indicadas. */
@@ -610,8 +663,12 @@ export class PriceListVersionsService {
     const target = dto.list_ids?.length
       ? editable.filter((listId) => dto.list_ids!.includes(listId))
       : editable;
+    const rules = await this.rules.load(tenantId);
+    const withProductMargin = new Set(
+      [...rules.values()].flatMap((rule) => [...Object.keys(rule.margins), ...Object.keys(rule.mirrors)]),
+    );
     const lists = (await this.data.loadLists(tenantId, { ids: target })).filter(
-      (list) => list.margin_percent != null,
+      (list) => list.margin_percent != null || withProductMargin.has(list.id),
     );
     if (!lists.length) {
       throw new BadRequestException(
@@ -621,7 +678,8 @@ export class PriceListVersionsService {
 
     let updated = 0;
     await this.dataSource.transaction(async (manager) => {
-      for (const list of lists) {
+      // Productos sin regla propia: margen de la lista.
+      for (const list of lists.filter((item) => item.margin_percent != null)) {
         const result = await manager.query(
           `INSERT INTO price_list_version_items (
              id, version_id, product_id, price_list_id, product_uom_id, price, previous_price, updated_at
@@ -642,11 +700,41 @@ export class PriceListVersionsService {
              GROUP BY product_id
            ) bf ON bf.product_id = c.product_id
            WHERE c.version_id = ? AND c.average_cost IS NOT NULL
+             AND NOT EXISTS (
+               SELECT 1 FROM price_update_product_rules r
+               WHERE r.tenant_id = ? AND r.product_id = c.product_id
+             )
            ON DUPLICATE KEY UPDATE price = VALUES(price), updated_at = NOW()`,
-          [list.id, list.margin_percent, versionId],
+          [list.id, list.margin_percent, versionId, tenantId],
         );
         updated += Number(result?.affectedRows ?? 0);
       }
+
+      // Productos con regla: su margen, su presentación y luego los que dependen de ellos.
+      const ruleIds = [...rules.keys()];
+      if (!ruleIds.length) return;
+      const costs: Array<{ product_id: string; average_cost: string }> = await manager.query(
+        `SELECT product_id, average_cost FROM price_list_version_costs
+         WHERE version_id = ? AND average_cost IS NOT NULL AND product_id IN (?)`,
+        [versionId, ruleIds],
+      );
+      const uoms = await this.data.loadUoms(ruleIds, manager);
+      const allowed = new Set(lists.map((list) => list.id));
+      const own = costs.flatMap((row) => {
+        const rule = rules.get(row.product_id) ?? null;
+        const writes = this.rules.marginWrites(
+          row.product_id,
+          Number(row.average_cost),
+          rule,
+          lists,
+          uoms.get(row.product_id) ?? [],
+        );
+        return this.rules.withMirrors(writes, rule, allowed);
+      });
+      const linked = await this.rules.cascade(manager, tenantId, versionId, allowed, own, new Map());
+      const writes = [...own, ...linked.writes];
+      await this.upsertItems(manager, versionId, writes);
+      updated += writes.length;
     });
 
     return { detail: await this.detail(tenantId, versionId), updated };
@@ -854,10 +942,10 @@ export class PriceListVersionsService {
         );
         break;
       case 'cost_up':
-        where.push(`c.cost_1 - c.cost_2 > ${COST_EPSILON}`);
+        where.push(`${COST_TREND_SQL} > ${COST_EPSILON}`);
         break;
       case 'cost_down':
-        where.push(`c.cost_2 - c.cost_1 > ${COST_EPSILON}`);
+        where.push(`${COST_TREND_SQL} < -${COST_EPSILON}`);
         break;
       case 'price_changed':
         where.push(
@@ -887,8 +975,8 @@ export class PriceListVersionsService {
          COUNT(*) AS products,
          SUM(CASE WHEN c.previous_average_cost IS NOT NULL AND c.average_cost IS NOT NULL
                    AND ABS(c.average_cost - c.previous_average_cost) > ${COST_EPSILON} THEN 1 ELSE 0 END) AS cost_changed,
-         SUM(CASE WHEN c.cost_1 - c.cost_2 > ${COST_EPSILON} THEN 1 ELSE 0 END) AS cost_up,
-         SUM(CASE WHEN c.cost_2 - c.cost_1 > ${COST_EPSILON} THEN 1 ELSE 0 END) AS cost_down,
+         SUM(CASE WHEN ${COST_TREND_SQL} > ${COST_EPSILON} THEN 1 ELSE 0 END) AS cost_up,
+         SUM(CASE WHEN ${COST_TREND_SQL} < -${COST_EPSILON} THEN 1 ELSE 0 END) AS cost_down,
          SUM(CASE WHEN c.cost_1 IS NULL AND c.cost_2 IS NULL THEN 1 ELSE 0 END) AS no_purchase,
          SUM(CASE WHEN EXISTS (
                SELECT 1 FROM price_list_version_items i
@@ -915,23 +1003,24 @@ export class PriceListVersionsService {
     };
   }
 
-  private async loadRow(versionId: string, productId: string): Promise<VersionRowView> {
+  private async loadRow(tenantId: string, versionId: string, productId: string): Promise<VersionRowView> {
     const rows = (await this.dataSource.query(
       `SELECT p.id, p.sku, p.external_sku, p.name, p.is_active,
               c.product_id, c.cost_1, c.cost_2, c.average_cost, c.average_is_manual,
-              c.previous_average_cost, c.purchase_1_folio, c.purchase_1_at,
+              c.previous_average_cost, c.note, c.purchase_1_folio, c.purchase_1_at,
               c.purchase_2_folio, c.purchase_2_at
        FROM price_list_version_costs c
        INNER JOIN products p ON p.id = c.product_id
        WHERE c.version_id = ? AND c.product_id = ?`,
       [versionId, productId],
-    )) as Parameters<PriceListVersionsService['hydrateRows']>[1];
-    const [row] = await this.hydrateRows(versionId, rows);
+    )) as Parameters<PriceListVersionsService['hydrateRows']>[2];
+    const [row] = await this.hydrateRows(tenantId, versionId, rows);
     if (!row) throw new NotFoundException('El producto no está en esta versión.');
     return row;
   }
 
   private async hydrateRows(
+    tenantId: string,
     versionId: string,
     rows: Array<
       CostRecord & {
@@ -986,7 +1075,18 @@ export class PriceListVersionsService {
       byProduct.set(item.product_id, list);
     }
 
+    const rules = await this.rules.load(tenantId, { productIds: ids });
+    const dependentRules = [...(await this.rules.load(tenantId, { sourceIds: ids })).values()];
+    const dependentNames: Array<{ id: string; name: string; code: string }> = dependentRules.length
+      ? await this.dataSource.query(
+          `SELECT id, name, COALESCE(NULLIF(TRIM(external_sku), ''), sku) AS code FROM products WHERE id IN (?)`,
+          [dependentRules.map((rule) => rule.product_id)],
+        )
+      : [];
+    const nameById = new Map(dependentNames.map((item) => [item.id, item]));
+
     return rows.map((row) => {
+      const rule = rules.get(row.id);
       const selected = (uoms.get(row.id) ?? []).slice(0, UOMS_PER_PRODUCT);
       const selectedIds = new Set(selected.map((uom) => uom.id));
       const average = toNumber(row.average_cost);
@@ -1003,6 +1103,21 @@ export class PriceListVersionsService {
         average_cost: average,
         average_is_manual: isTrue(row.average_is_manual),
         previous_average_cost: previous,
+        note: row.note,
+        rule: rule
+          ? {
+              cost_unit: rule.cost_unit,
+              cost_divisor: rule.cost_divisor,
+              rounding: rule.rounding,
+              margins: rule.margins,
+              mirrors: rule.mirrors,
+              source: rule.source,
+            }
+          : null,
+        dependents: dependentRules
+          .filter((item) => item.source?.product_id === row.id)
+          .map((item) => nameById.get(item.product_id))
+          .filter((item): item is { id: string; name: string; code: string } => !!item),
         current_prices: currentByProduct.get(row.id) ?? [],
         cost_change_pct:
           average != null && previous != null && previous > 0
@@ -1084,6 +1199,7 @@ export class PriceListVersionsService {
         [versionId],
       );
 
+    const rules = await this.rules.load(tenantId, {}, manager);
     const updates: Array<[string, PurchaseCost | null, PurchaseCost | null, number | null]> = [];
     for (const row of current) {
       const list = purchases.get(row.product_id) ?? [];
@@ -1094,8 +1210,8 @@ export class PriceListVersionsService {
         ? toNumber(row.average_cost)
         : automaticBaseCost(
             toNumber(row.previous_average_cost),
-            first?.base_cost ?? null,
-            second?.base_cost ?? null,
+            perPresentation(first?.base_cost ?? null, rules.get(row.product_id)?.cost_divisor ?? 1),
+            perPresentation(second?.base_cost ?? null, rules.get(row.product_id)?.cost_divisor ?? 1),
           );
       updates.push([row.product_id, first, second, average]);
     }
@@ -1138,26 +1254,70 @@ export class PriceListVersionsService {
     }
   }
 
+  /** Precios de un producto dependiente tomados de los que ya tiene su origen en la versión. */
+  private async sourceWrites(
+    manager: EntityManager,
+    versionId: string,
+    rule: ProductPriceRule,
+    editable: ReadonlySet<string>,
+    uoms: ProductUomView[],
+  ): Promise<PriceWrite[]> {
+    const source = rule.source;
+    if (!source) return [];
+    const sourceUom = largestUom((await this.data.loadUoms([source.product_id], manager)).get(source.product_id) ?? []);
+    const items: Array<{ price_list_id: string; price: string }> = await manager.query(
+      `SELECT price_list_id, price FROM price_list_version_items
+       WHERE version_id = ? AND product_id = ? AND product_uom_id = ? AND price > 0`,
+      [versionId, source.product_id, sourceUom?.id ?? ''],
+    );
+    const baseFactor = uoms[0]?.factor ?? 1;
+    return items
+      .filter((item) => editable.has(item.price_list_id))
+      .flatMap((item) =>
+        uoms.map((uom) => ({
+          product_id: rule.product_id,
+          price_list_id: item.price_list_id,
+          product_uom_id: uom.id,
+          price: roundUnitAmount(
+            fromSource(Number(item.price), source.operation, source.value) * (uom.factor / baseFactor),
+          ),
+        })),
+      );
+  }
+
+  private async saveLinkedCosts(
+    manager: EntityManager,
+    versionId: string,
+    costs: Map<string, number>,
+  ): Promise<void> {
+    for (const [productId, cost] of costs) {
+      await manager.query(
+        `UPDATE price_list_version_costs SET average_cost = ?, average_is_manual = 1
+         WHERE version_id = ? AND product_id = ?`,
+        [cost, versionId, productId],
+      );
+    }
+  }
+
   private async upsertItems(
     manager: EntityManager,
     versionId: string,
-    productId: string,
-    writes: VersionPriceDto[],
+    writes: PriceWrite[],
   ): Promise<void> {
-    if (!writes.length) return;
-    const placeholders: string[] = [];
-    const params: unknown[] = [];
-    for (const row of writes) {
-      placeholders.push('(?, ?, ?, ?, ?, ?, NULL, NOW())');
-      params.push(randomUUID(), versionId, productId, row.price_list_id, row.product_uom_id, row.price);
+    for (let index = 0; index < writes.length; index += CHUNK) {
+      const chunk = writes.slice(index, index + CHUNK);
+      const params: unknown[] = [];
+      for (const row of chunk) {
+        params.push(randomUUID(), versionId, row.product_id, row.price_list_id, row.product_uom_id, row.price);
+      }
+      await manager.query(
+        `INSERT INTO price_list_version_items (
+           id, version_id, product_id, price_list_id, product_uom_id, price, previous_price, updated_at
+         ) VALUES ${chunk.map(() => '(?, ?, ?, ?, ?, ?, NULL, NOW())').join(', ')}
+         ON DUPLICATE KEY UPDATE price = VALUES(price), updated_at = NOW()`,
+        params,
+      );
     }
-    await manager.query(
-      `INSERT INTO price_list_version_items (
-         id, version_id, product_id, price_list_id, product_uom_id, price, previous_price, updated_at
-       ) VALUES ${placeholders.join(', ')}
-       ON DUPLICATE KEY UPDATE price = VALUES(price), updated_at = NOW()`,
-      params,
-    );
   }
 }
 
@@ -1182,6 +1342,11 @@ function toNumber(value: string | number | null | undefined): number | null {
   if (value == null || value === '') return null;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
+}
+
+/** Las compras vienen por unidad base; el costo base se captura por presentación (caja, docena). */
+function perPresentation(cost: number | null, divisor: number): number | null {
+  return cost == null ? null : roundUnitAmount(cost * divisor);
 }
 
 function nullableAmount(value: number | null): number | null {

@@ -8,6 +8,7 @@ import { PriceListVersionsController } from './controllers/price-list-versions.c
 import { PriceListExportService } from './services/price-list-export.service';
 import { PriceListSendService } from './services/price-list-send.service';
 import { PriceListVersionsService } from './services/price-list-versions.service';
+import { PriceRuleService } from './services/price-rule.service';
 import { PriceUpdateDataService } from './services/price-update-data.service';
 
 @Module({
@@ -15,6 +16,7 @@ import { PriceUpdateDataService } from './services/price-update-data.service';
   controllers: [PriceListVersionsController],
   providers: [
     PriceUpdateDataService,
+    PriceRuleService,
     PriceListVersionsService,
     PriceListExportService,
     PriceListSendService,

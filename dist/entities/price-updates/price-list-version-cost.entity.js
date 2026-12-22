@@ -24,6 +24,7 @@ let PriceListVersionCost = class PriceListVersionCost {
     purchase_1_at;
     purchase_2_folio;
     purchase_2_at;
+    note;
     updated_at;
 };
 exports.PriceListVersionCost = PriceListVersionCost;
@@ -75,6 +76,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'datetime', nullable: true }),
     __metadata("design:type", Object)
 ], PriceListVersionCost.prototype, "purchase_2_at", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 160, nullable: true }),
+    __metadata("design:type", Object)
+], PriceListVersionCost.prototype, "note", void 0);
 __decorate([
     (0, typeorm_1.UpdateDateColumn)({ type: 'timestamp' }),
     __metadata("design:type", Date)

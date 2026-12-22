@@ -11,5 +11,6 @@ export declare class PriceListVersionCost {
     purchase_1_at: string | null;
     purchase_2_folio: string | null;
     purchase_2_at: string | null;
+    note: string | null;
     updated_at: Date;
 }

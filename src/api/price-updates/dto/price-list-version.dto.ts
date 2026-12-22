@@ -161,7 +161,54 @@ export class VersionPriceDto {
   price: number;
 }
 
+export class VersionMarginDto {
+  @IsUUID()
+  price_list_id: string;
+
+  /** Margen propio del producto en la lista; `null` = usa el de la lista. */
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(-100)
+  @Max(999.99)
+  margin_percent: number | null;
+}
+
 export class UpdateVersionRowDto {
+  /** Aviso de compras para esta versión ("Posible incremento", "300/350"). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  note?: string | null;
+
+  /** Presentación del costo ("caja") y cuántas unidades base trae (9.4). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  cost_unit?: string | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 4 })
+  @Min(0.0001)
+  @Max(99999)
+  cost_divisor?: number;
+
+  /** Valor de la operación cuando el precio sale de otro producto (÷ 9.4). */
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 4 })
+  @Min(0.0001)
+  @Max(99999)
+  source_value?: number;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => VersionMarginDto)
+  margins?: VersionMarginDto[];
+
   /** Costo base. `null` regresa al de la versión vigente o, si no hay, a la última compra. */
   @IsOptional()
   @Type(() => Number)

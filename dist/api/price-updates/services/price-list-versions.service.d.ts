@@ -1,6 +1,7 @@
 import { DataSource } from 'typeorm';
 import { PriceListService } from '../../products/price-list.service';
 import { AddVersionListDto, ApplyMarginsDto, CreatePriceListVersionDto, PublishPriceListVersionDto, QueryPriceListVersionsDto, QueryVersionSheetDto, UpdatePriceListVersionDto, UpdateVersionListDto, UpdateVersionRowDto } from '../dto/price-list-version.dto';
+import { PriceRuleService, ProductPriceRule } from './price-rule.service';
 import { PriceListView, PriceUpdateDataService, ProductUomView } from './price-update-data.service';
 export type VersionStatus = 'draft' | 'published' | 'superseded';
 export type VersionDisplayStatus = 'draft' | 'active' | 'expired' | 'superseded';
@@ -36,6 +37,7 @@ export interface VersionListView extends PriceListView {
     editable: boolean;
     price_count: number;
     changed_count: number;
+    product_margins: number;
 }
 export interface VersionDetail {
     version: VersionSummary;
@@ -76,6 +78,13 @@ export interface VersionRowView {
     previous_average_cost: number | null;
     current_prices?: CurrentPriceView[];
     cost_change_pct: number | null;
+    note: string | null;
+    rule: Omit<ProductPriceRule, 'product_id'> | null;
+    dependents: Array<{
+        id: string;
+        name: string;
+        code: string;
+    }>;
     purchase_1: {
         folio: string;
         purchased_at: string;
@@ -103,7 +112,8 @@ export declare class PriceListVersionsService {
     private readonly dataSource;
     private readonly data;
     private readonly priceLists;
-    constructor(dataSource: DataSource, data: PriceUpdateDataService, priceLists: PriceListService);
+    private readonly rules;
+    constructor(dataSource: DataSource, data: PriceUpdateDataService, priceLists: PriceListService, rules: PriceRuleService);
     list(tenantId: string, query: QueryPriceListVersionsDto): Promise<{
         data: VersionSummary[];
         current_id: string | null;
@@ -148,6 +158,8 @@ export declare class PriceListVersionsService {
     private seedProducts;
     private seedItems;
     private snapshotCosts;
+    private sourceWrites;
+    private saveLinkedCosts;
     private upsertItems;
 }
 export declare function jsonIds(value: unknown): string[];

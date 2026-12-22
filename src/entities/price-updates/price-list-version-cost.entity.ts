@@ -19,7 +19,7 @@ export class PriceListVersionCost {
   @Column({ type: 'decimal', precision: 16, scale: 4, nullable: true })
   cost_2: string | null;
 
-  /** Costo base sobre el que se aplica el margen de cada lista. */
+  /** Costo base (por presentación, ver price_update_product_rules) sobre el que se aplica el margen de cada lista. */
   @Column({ type: 'decimal', precision: 16, scale: 4, nullable: true })
   average_cost: string | null;
 
@@ -41,6 +41,10 @@ export class PriceListVersionCost {
 
   @Column({ type: 'datetime', nullable: true })
   purchase_2_at: string | null;
+
+  /** Aviso de compras de esa versión: "Posible incremento", "300/350". */
+  @Column({ type: 'varchar', length: 160, nullable: true })
+  note: string | null;
 
   @UpdateDateColumn({ type: 'timestamp' })
   updated_at: Date;

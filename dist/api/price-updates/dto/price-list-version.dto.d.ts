@@ -37,7 +37,16 @@ export declare class VersionPriceDto {
     product_uom_id: string;
     price: number;
 }
+export declare class VersionMarginDto {
+    price_list_id: string;
+    margin_percent: number | null;
+}
 export declare class UpdateVersionRowDto {
+    note?: string | null;
+    cost_unit?: string | null;
+    cost_divisor?: number;
+    source_value?: number;
+    margins?: VersionMarginDto[];
     average_cost?: number | null;
     cost_1?: number | null;
     cost_2?: number | null;

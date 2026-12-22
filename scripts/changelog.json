@@ -7937,6 +7937,19 @@
       "requires": [
         "price_updates"
       ]
+    },
+    {
+      "id": "20261222-150315",
+      "at": "2026-12-22T15:03:15-08:00",
+      "scope": "both",
+      "message": "Actualización de precio: captura el costo por caja, docena o saco, con margen por producto en cada lista. El precio se redondea y el kilo sale solo de la caja. También puedes agregar una nota de compras.",
+      "status": "shipped",
+      "version": "0.0.443",
+      "shippedAt": "2026-12-22T15:04:31-08:00",
+      "module": "products",
+      "requires": [
+        "price_updates"
+      ]
     }
   ]
 }
