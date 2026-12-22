@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.441 · 22 dic
+
+- Productos · Actualización de precio: el costo base se captura a mano y sobre él se aplica el margen de cada lista; ya no se usa el promedio de compras.
+- Productos · Actualización de precio: la última compra se marca al alza o a la baja contra la compra anterior, con filtros para ver solo esos productos.
+- Productos · Actualización de precio: al dar clic en un precio o en el costo base se abre una ventana del producto para editar todas las listas visibles a la vez.
+
 #### Versión 0.0.440 · 21 dic
 
 - POS Ventas · Al buscar cliente en Punto de venta ya aparece también por teléfono, correo o RFC.

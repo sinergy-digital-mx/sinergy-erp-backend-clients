@@ -9,54 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.375:0.0.375-1797113696059",
-    "version": "0.0.375",
-    "buildId": "0.0.375-1797113696059",
-    "channel": "frontend",
-    "title": "Versión 0.0.375",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Recibir transferencia: si el viaje no ha iniciado, pregunta «¿Iniciar el viaje ahora y recibir?» y lo hace en un paso",
-        "module": "inventory",
-        "moduleLabel": "Inventario",
-        "requires": [
-          "shippings",
-          "trucks"
-        ]
-      },
-      {
-        "scope": "backend",
-        "message": "Iniciar ruta: el aviso de chofer o unidad ya en ruta dice la sucursal y la fecha del otro viaje",
-        "module": "logistics",
-        "moduleLabel": "Logística",
-        "requires": [
-          "shippings",
-          "trucks"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-12T22:14:56.059Z"
-  },
-  {
-    "releaseKey": "backend:0.0.341:0.0.341-backend-1797113732911",
-    "version": "0.0.341",
-    "buildId": "0.0.341-backend-1797113732911",
-    "channel": "backend",
-    "title": "Versión 0.0.341",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-12T22:15:32.911Z"
-  },
-  {
     "releaseKey": "frontend:0.0.376:0.0.376-1797114147053",
     "version": "0.0.376",
     "buildId": "0.0.376-1797114147053",
@@ -3517,5 +3469,56 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-22T00:48:42.630Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.477:0.0.477-1797974258171",
+    "version": "0.0.477",
+    "buildId": "0.0.477-1797974258171",
+    "channel": "frontend",
+    "title": "Versión 0.0.477",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de precio: el costo base se captura a mano y sobre él se aplica el margen de cada lista; ya no se usa el promedio de compras.",
+        "module": "products",
+        "moduleLabel": "Productos",
+        "requires": [
+          "price_updates"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Actualización de precio: la última compra se marca al alza o a la baja contra la compra anterior, con filtros para ver solo esos productos.",
+        "module": "products",
+        "moduleLabel": "Productos",
+        "requires": [
+          "price_updates"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Actualización de precio: al dar clic en un precio o en el costo base se abre una ventana del producto para editar todas las listas visibles a la vez.",
+        "module": "products",
+        "moduleLabel": "Productos",
+        "requires": [
+          "price_updates"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-22T21:17:38.171Z"
+  },
+  {
+    "releaseKey": "backend:0.0.441:0.0.441-backend-1797974307471",
+    "version": "0.0.441",
+    "buildId": "0.0.441-backend-1797974307471",
+    "channel": "backend",
+    "title": "Versión 0.0.441",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en price updates"
+      }
+    ],
+    "releasedAt": "2026-12-22T21:18:27.471Z"
   }
 ];

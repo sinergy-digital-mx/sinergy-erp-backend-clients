@@ -44,6 +44,8 @@ export interface VersionDetail {
     stats: {
         products: number;
         cost_changed: number;
+        cost_up: number;
+        cost_down: number;
         price_changed: number;
         no_purchase: number;
         no_price: number;

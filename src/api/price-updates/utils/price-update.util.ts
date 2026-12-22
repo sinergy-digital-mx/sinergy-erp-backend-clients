@@ -8,6 +8,18 @@ export function meanCost(costs: Array<number | null | undefined>): number | null
   return roundUnitAmount(values.reduce((sum, value) => sum + value, 0) / values.length);
 }
 
+/**
+ * Costo base cuando nadie lo ha capturado: el de la versión vigente y, si no hay, la última compra.
+ * No se promedian compras: en verdura el costo cambia demasiado entre una y otra.
+ */
+export function automaticBaseCost(
+  previousBase: number | null,
+  lastCost: number | null,
+  priorCost: number | null,
+): number | null {
+  return previousBase ?? lastCost ?? priorCost;
+}
+
 export function priceFromMargin(
   averageCost: number,
   marginPercent: number,

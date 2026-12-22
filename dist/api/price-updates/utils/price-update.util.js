@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.meanCost = meanCost;
+exports.automaticBaseCost = automaticBaseCost;
 exports.priceFromMargin = priceFromMargin;
 exports.priceListLabel = priceListLabel;
 exports.isManualPrice = isManualPrice;
@@ -10,6 +11,9 @@ function meanCost(costs) {
     if (!values.length)
         return null;
     return (0, unit_amount_util_1.roundUnitAmount)(values.reduce((sum, value) => sum + value, 0) / values.length);
+}
+function automaticBaseCost(previousBase, lastCost, priorCost) {
+    return previousBase ?? lastCost ?? priorCost;
 }
 function priceFromMargin(averageCost, marginPercent, uomFactor, baseFactor) {
     const base = baseFactor > 0 ? baseFactor : 1;

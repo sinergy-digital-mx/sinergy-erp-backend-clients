@@ -277,12 +277,14 @@ let PriceListVersionsService = class PriceListVersionsService {
             if (touchesCost) {
                 const cost1 = dto.cost_1 !== undefined ? nullableAmount(dto.cost_1) : toNumber(cost.cost_1);
                 const cost2 = dto.cost_2 !== undefined ? nullableAmount(dto.cost_2) : toNumber(cost.cost_2);
-                let average = toNumber(cost.average_cost);
+                const previousBase = toNumber(cost.previous_average_cost);
+                const before = toNumber(cost.average_cost);
+                let average = before;
                 let averageManual = isTrue(cost.average_is_manual);
                 if (dto.average_cost !== undefined) {
                     if (dto.average_cost === null) {
                         averageManual = false;
-                        average = (0, price_update_util_1.meanCost)([cost1, cost2]);
+                        average = (0, price_update_util_1.automaticBaseCost)(previousBase, cost1, cost2);
                     }
                     else {
                         averageManual = true;
@@ -290,12 +292,12 @@ let PriceListVersionsService = class PriceListVersionsService {
                     }
                 }
                 else if (!averageManual) {
-                    average = (0, price_update_util_1.meanCost)([cost1, cost2]);
+                    average = (0, price_update_util_1.automaticBaseCost)(previousBase, cost1, cost2);
                 }
                 await manager.query(`UPDATE price_list_version_costs
            SET cost_1 = ?, cost_2 = ?, average_cost = ?, average_is_manual = ?
            WHERE version_id = ? AND product_id = ?`, [cost1, cost2, average, averageManual ? 1 : 0, versionId, productId]);
-                if (average != null) {
+                if (average != null && (before == null || Math.abs(average - before) > COST_EPSILON)) {
                     const lists = await this.data.loadLists(tenantId, { ids: [...editable] }, manager);
                     const marginLists = lists.filter((list) => list.margin_percent != null);
                     if (marginLists.length) {
@@ -521,6 +523,12 @@ let PriceListVersionsService = class PriceListVersionsService {
                 where.push(`c.previous_average_cost IS NOT NULL AND c.average_cost IS NOT NULL
            AND ABS(c.average_cost - c.previous_average_cost) > ${COST_EPSILON}`);
                 break;
+            case 'cost_up':
+                where.push(`c.cost_1 - c.cost_2 > ${COST_EPSILON}`);
+                break;
+            case 'cost_down':
+                where.push(`c.cost_2 - c.cost_1 > ${COST_EPSILON}`);
+                break;
             case 'price_changed':
                 where.push(`EXISTS (SELECT 1 FROM price_list_version_items i
                    WHERE i.version_id = c.version_id AND i.product_id = c.product_id
@@ -543,6 +551,8 @@ let PriceListVersionsService = class PriceListVersionsService {
          COUNT(*) AS products,
          SUM(CASE WHEN c.previous_average_cost IS NOT NULL AND c.average_cost IS NOT NULL
                    AND ABS(c.average_cost - c.previous_average_cost) > ${COST_EPSILON} THEN 1 ELSE 0 END) AS cost_changed,
+         SUM(CASE WHEN c.cost_1 - c.cost_2 > ${COST_EPSILON} THEN 1 ELSE 0 END) AS cost_up,
+         SUM(CASE WHEN c.cost_2 - c.cost_1 > ${COST_EPSILON} THEN 1 ELSE 0 END) AS cost_down,
          SUM(CASE WHEN c.cost_1 IS NULL AND c.cost_2 IS NULL THEN 1 ELSE 0 END) AS no_purchase,
          SUM(CASE WHEN EXISTS (
                SELECT 1 FROM price_list_version_items i
@@ -559,6 +569,8 @@ let PriceListVersionsService = class PriceListVersionsService {
         return {
             products: Number(row.products ?? 0),
             cost_changed: Number(row.cost_changed ?? 0),
+            cost_up: Number(row.cost_up ?? 0),
+            cost_down: Number(row.cost_down ?? 0),
             price_changed: Number(row.price_changed ?? 0),
             no_purchase: Number(row.no_purchase ?? 0),
             no_price: Number(row.no_price ?? 0),
@@ -673,7 +685,7 @@ let PriceListVersionsService = class PriceListVersionsService {
     }
     async snapshotCosts(manager, tenantId, versionId, productIds) {
         const purchases = await this.data.loadPurchases(tenantId, productIds, manager);
-        const current = await manager.query(`SELECT product_id, average_is_manual, average_cost
+        const current = await manager.query(`SELECT product_id, average_is_manual, average_cost, previous_average_cost
          FROM price_list_version_costs WHERE version_id = ?`, [versionId]);
         const updates = [];
         for (const row of current) {
@@ -683,7 +695,7 @@ let PriceListVersionsService = class PriceListVersionsService {
             const manual = isTrue(row.average_is_manual);
             const average = manual
                 ? toNumber(row.average_cost)
-                : (0, price_update_util_1.meanCost)([first?.base_cost ?? null, second?.base_cost ?? null]);
+                : (0, price_update_util_1.automaticBaseCost)(toNumber(row.previous_average_cost), first?.base_cost ?? null, second?.base_cost ?? null);
             updates.push([row.product_id, first, second, average]);
         }
         for (let index = 0; index < updates.length; index += CHUNK) {

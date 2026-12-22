@@ -1,6 +1,6 @@
 import { Column, Entity, Index, PrimaryColumn, UpdateDateColumn } from 'typeorm';
 
-/** Foto de costos de un producto dentro de una versión (C1, C2, PC y el PC de la vigente). */
+/** Foto de costos de un producto dentro de una versión (dos últimas compras, costo base y el base de la vigente). */
 @Entity('price_list_version_costs')
 @Index('price_list_version_cost_unique', ['version_id', 'product_id'], { unique: true })
 export class PriceListVersionCost {
@@ -19,10 +19,11 @@ export class PriceListVersionCost {
   @Column({ type: 'decimal', precision: 16, scale: 4, nullable: true })
   cost_2: string | null;
 
+  /** Costo base sobre el que se aplica el margen de cada lista. */
   @Column({ type: 'decimal', precision: 16, scale: 4, nullable: true })
   average_cost: string | null;
 
-  /** PC capturado a mano: "Actualizar costos" ya no lo recalcula. */
+  /** Costo base capturado a mano: "Actualizar costos" ya no lo recalcula. */
   @Column({ type: 'tinyint', width: 1, default: 0 })
   average_is_manual: boolean;
 

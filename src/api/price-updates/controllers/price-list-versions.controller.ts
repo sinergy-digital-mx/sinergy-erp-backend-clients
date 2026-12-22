@@ -113,7 +113,7 @@ export class PriceListVersionsController {
   @RequirePermission(ENTITY, 'Update')
   @ApiOperation({
     summary: 'Guardar costo o precios de un producto en el borrador',
-    description: 'Al cambiar C1, C2 o PC se recalculan las listas editables con margen.',
+    description: 'Si cambia el costo base se recalculan las listas editables con margen; los precios enviados se respetan.',
   })
   updateRow(
     @Param('id', ParseUUIDPipe) id: string,

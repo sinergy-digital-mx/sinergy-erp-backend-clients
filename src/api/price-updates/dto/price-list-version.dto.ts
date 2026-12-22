@@ -20,6 +20,8 @@ import {
 export const VERSION_SHEET_FILTERS = [
   'all',
   'cost_changed',
+  'cost_up',
+  'cost_down',
   'price_changed',
   'no_purchase',
   'no_price',
@@ -160,7 +162,7 @@ export class VersionPriceDto {
 }
 
 export class UpdateVersionRowDto {
-  /** Nuevo PC. `null` regresa al promedio de C1 y C2. */
+  /** Costo base. `null` regresa al de la versión vigente o, si no hay, a la última compra. */
   @IsOptional()
   @Type(() => Number)
   @IsNumber()

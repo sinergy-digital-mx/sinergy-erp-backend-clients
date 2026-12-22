@@ -16,7 +16,7 @@ import {
   UpdateVersionRowDto,
   VersionPriceDto,
 } from '../dto/price-list-version.dto';
-import { meanCost, priceFromMargin } from '../utils/price-update.util';
+import { automaticBaseCost, priceFromMargin } from '../utils/price-update.util';
 import {
   PriceListView,
   PriceUpdateDataService,
@@ -69,6 +69,9 @@ export interface VersionDetail {
   stats: {
     products: number;
     cost_changed: number;
+    /** Última compra más cara / más barata que la anterior. */
+    cost_up: number;
+    cost_down: number;
     price_changed: number;
     no_purchase: number;
     no_price: number;
@@ -142,7 +145,7 @@ const CHUNK = 400;
  * Versiones de listas de precio.
  *
  * Una versión agrupa TODAS las listas activas. El borrador copia los precios en uso y
- * toma una foto de costos (C1, C2, PC). Al publicar, los precios cambiados se escriben en
+ * toma una foto de costos (dos últimas compras y costo base, `average_cost`). Al publicar, los precios cambiados se escriben en
  * `product_prices` (los que usan ventas y cotizaciones) y la versión anterior queda reemplazada.
  */
 @Injectable()
@@ -425,7 +428,7 @@ export class PriceListVersionsService {
   }
 
   /**
-   * Vuelve a leer C1 y C2 de las compras (el PC capturado a mano se respeta) y agrega
+   * Vuelve a leer las dos últimas compras (el costo base capturado a mano se respeta) y agrega
    * productos o precios que se dieron de alta después de crear el borrador.
    */
   async refresh(
@@ -523,18 +526,20 @@ export class PriceListVersionsService {
       if (touchesCost) {
         const cost1 = dto.cost_1 !== undefined ? nullableAmount(dto.cost_1) : toNumber(cost.cost_1);
         const cost2 = dto.cost_2 !== undefined ? nullableAmount(dto.cost_2) : toNumber(cost.cost_2);
-        let average = toNumber(cost.average_cost);
+        const previousBase = toNumber(cost.previous_average_cost);
+        const before = toNumber(cost.average_cost);
+        let average = before;
         let averageManual = isTrue(cost.average_is_manual);
         if (dto.average_cost !== undefined) {
           if (dto.average_cost === null) {
             averageManual = false;
-            average = meanCost([cost1, cost2]);
+            average = automaticBaseCost(previousBase, cost1, cost2);
           } else {
             averageManual = true;
             average = roundUnitAmount(dto.average_cost);
           }
         } else if (!averageManual) {
-          average = meanCost([cost1, cost2]);
+          average = automaticBaseCost(previousBase, cost1, cost2);
         }
 
         await manager.query(
@@ -544,8 +549,9 @@ export class PriceListVersionsService {
           [cost1, cost2, average, averageManual ? 1 : 0, versionId, productId],
         );
 
-        // Al cambiar el costo se recalculan las listas editables con margen (pisa lo capturado a mano).
-        if (average != null) {
+        // Solo si cambió el costo base se recalculan las listas editables con margen
+        // (pisa lo capturado a mano; los precios que vengan en la petición se escriben después).
+        if (average != null && (before == null || Math.abs(average - before) > COST_EPSILON)) {
           const lists = await this.data.loadLists(tenantId, { ids: [...editable] }, manager);
           const marginLists = lists.filter((list) => list.margin_percent != null);
           if (marginLists.length) {
@@ -847,6 +853,12 @@ export class PriceListVersionsService {
            AND ABS(c.average_cost - c.previous_average_cost) > ${COST_EPSILON}`,
         );
         break;
+      case 'cost_up':
+        where.push(`c.cost_1 - c.cost_2 > ${COST_EPSILON}`);
+        break;
+      case 'cost_down':
+        where.push(`c.cost_2 - c.cost_1 > ${COST_EPSILON}`);
+        break;
       case 'price_changed':
         where.push(
           `EXISTS (SELECT 1 FROM price_list_version_items i
@@ -875,6 +887,8 @@ export class PriceListVersionsService {
          COUNT(*) AS products,
          SUM(CASE WHEN c.previous_average_cost IS NOT NULL AND c.average_cost IS NOT NULL
                    AND ABS(c.average_cost - c.previous_average_cost) > ${COST_EPSILON} THEN 1 ELSE 0 END) AS cost_changed,
+         SUM(CASE WHEN c.cost_1 - c.cost_2 > ${COST_EPSILON} THEN 1 ELSE 0 END) AS cost_up,
+         SUM(CASE WHEN c.cost_2 - c.cost_1 > ${COST_EPSILON} THEN 1 ELSE 0 END) AS cost_down,
          SUM(CASE WHEN c.cost_1 IS NULL AND c.cost_2 IS NULL THEN 1 ELSE 0 END) AS no_purchase,
          SUM(CASE WHEN EXISTS (
                SELECT 1 FROM price_list_version_items i
@@ -893,6 +907,8 @@ export class PriceListVersionsService {
     return {
       products: Number(row.products ?? 0),
       cost_changed: Number(row.cost_changed ?? 0),
+      cost_up: Number(row.cost_up ?? 0),
+      cost_down: Number(row.cost_down ?? 0),
       price_changed: Number(row.price_changed ?? 0),
       no_purchase: Number(row.no_purchase ?? 0),
       no_price: Number(row.no_price ?? 0),
@@ -1053,7 +1069,7 @@ export class PriceListVersionsService {
     return Number(result?.affectedRows ?? 0);
   }
 
-  /** Lee C1 y C2 de las compras y recalcula el PC donde no se capturó a mano. */
+  /** Lee las dos últimas compras y fija el costo base donde no se capturó a mano. */
   private async snapshotCosts(
     manager: EntityManager,
     tenantId: string,
@@ -1061,9 +1077,9 @@ export class PriceListVersionsService {
     productIds: string[] | null,
   ): Promise<void> {
     const purchases = await this.data.loadPurchases(tenantId, productIds, manager);
-    const current: Array<{ product_id: string; average_is_manual: number; average_cost: string | null }> =
+    const current: Array<{ product_id: string; average_is_manual: number; average_cost: string | null; previous_average_cost: string | null }> =
       await manager.query(
-        `SELECT product_id, average_is_manual, average_cost
+        `SELECT product_id, average_is_manual, average_cost, previous_average_cost
          FROM price_list_version_costs WHERE version_id = ?`,
         [versionId],
       );
@@ -1076,7 +1092,11 @@ export class PriceListVersionsService {
       const manual = isTrue(row.average_is_manual);
       const average = manual
         ? toNumber(row.average_cost)
-        : meanCost([first?.base_cost ?? null, second?.base_cost ?? null]);
+        : automaticBaseCost(
+            toNumber(row.previous_average_cost),
+            first?.base_cost ?? null,
+            second?.base_cost ?? null,
+          );
       updates.push([row.product_id, first, second, average]);
     }
 

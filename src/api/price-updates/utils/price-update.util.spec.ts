@@ -1,4 +1,5 @@
 import {
+  automaticBaseCost,
   isManualPrice,
   meanCost,
   priceFromMargin,
@@ -13,6 +14,13 @@ describe('price update math', () => {
   it('uses the only purchase when the other is missing', () => {
     expect(meanCost([18.5, null])).toBe(18.5);
     expect(meanCost([null, undefined])).toBeNull();
+  });
+
+  it('keeps the published base cost and falls back to the last purchase', () => {
+    expect(automaticBaseCost(900, 500, 880)).toBe(900);
+    expect(automaticBaseCost(null, 500, 900)).toBe(500);
+    expect(automaticBaseCost(null, null, 900)).toBe(900);
+    expect(automaticBaseCost(null, null, null)).toBeNull();
   });
 
   it('applies margin on the base unit and scales the second unit', () => {

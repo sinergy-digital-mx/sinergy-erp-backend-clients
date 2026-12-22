@@ -165,7 +165,7 @@ __decorate([
     (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
     (0, swagger_1.ApiOperation)({
         summary: 'Guardar costo o precios de un producto en el borrador',
-        description: 'Al cambiar C1, C2 o PC se recalculan las listas editables con margen.',
+        description: 'Si cambia el costo base se recalculan las listas editables con margen; los precios enviados se respetan.',
     }),
     __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
     __param(1, (0, common_1.Param)('productId', common_1.ParseUUIDPipe)),

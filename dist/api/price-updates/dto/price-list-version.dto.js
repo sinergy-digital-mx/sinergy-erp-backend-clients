@@ -15,6 +15,8 @@ const class_validator_1 = require("class-validator");
 exports.VERSION_SHEET_FILTERS = [
     'all',
     'cost_changed',
+    'cost_up',
+    'cost_down',
     'price_changed',
     'no_purchase',
     'no_price',

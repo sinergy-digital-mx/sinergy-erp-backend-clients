@@ -7885,6 +7885,45 @@
       "version": "0.0.440",
       "shippedAt": "2026-12-21T16:49:14-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261222-131732",
+      "at": "2026-12-22T13:17:32-08:00",
+      "scope": "both",
+      "message": "Actualización de precio: el costo base se captura a mano y sobre él se aplica el margen de cada lista; ya no se usa el promedio de compras.",
+      "status": "shipped",
+      "version": "0.0.441",
+      "shippedAt": "2026-12-22T13:18:59-08:00",
+      "module": "products",
+      "requires": [
+        "price_updates"
+      ]
+    },
+    {
+      "id": "20261222-131732-2",
+      "at": "2026-12-22T13:17:32-08:00",
+      "scope": "both",
+      "message": "Actualización de precio: la última compra se marca al alza o a la baja contra la compra anterior, con filtros para ver solo esos productos.",
+      "status": "shipped",
+      "version": "0.0.441",
+      "shippedAt": "2026-12-22T13:18:59-08:00",
+      "module": "products",
+      "requires": [
+        "price_updates"
+      ]
+    },
+    {
+      "id": "20261222-131732-3",
+      "at": "2026-12-22T13:17:32-08:00",
+      "scope": "both",
+      "message": "Actualización de precio: al dar clic en un precio o en el costo base se abre una ventana del producto para editar todas las listas visibles a la vez.",
+      "status": "shipped",
+      "version": "0.0.441",
+      "shippedAt": "2026-12-22T13:18:59-08:00",
+      "module": "products",
+      "requires": [
+        "price_updates"
+      ]
     }
   ]
 }

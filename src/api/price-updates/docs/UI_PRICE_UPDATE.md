@@ -1,5 +1,13 @@
 # UI — Actualización de precio
 
+## 2026-12-22 — Costo base en lugar del promedio
+
+- `average_cost` ahora es el **costo base** que captura el equipo de precios. Ya no se promedian C1 y C2: en verdura el costo cambia demasiado entre compras.
+- Sin captura, el base es el de la versión vigente (`previous_average_cost`) y, si no hay, la última compra. `average_cost: null` regresa a ese valor.
+- Las listas con margen se recalculan solo si el costo base cambió. En `PATCH /:id/products/:productId` se pueden mandar base y precios juntos: primero aplica el margen y luego respeta los `prices` enviados.
+- Alza/baja: última compra contra la anterior. Filtros `cost_up` y `cost_down` en `/sheet`, y los mismos conteos en `stats`.
+- Sin migración. Un borrador ya abierto toma la regla nueva con «Actualizar costos».
+
 ## 2026-12-09 — Precio actual en la hoja
 
 - `GET /versions/:id/sheet` agrega `current_prices` por producto (lo que hoy tiene `product_prices`) para mostrarlo cuando la versión no trae precio.
