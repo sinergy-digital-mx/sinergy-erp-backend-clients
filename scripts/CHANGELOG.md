@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.440 · 21 dic
+
+- POS Ventas · Al buscar cliente en Punto de venta ya aparece también por teléfono, correo o RFC.
+
 #### Versión 0.0.439 · 21 dic
 
 - POS Ventas · Venta directa por sucursal: cada sucursal elige vender sin caja o usar POS Ventas y POS Caja (Configuración → Sucursal → Punto de venta).

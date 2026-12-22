@@ -7875,6 +7875,16 @@
       "requires": [
         "pos_direct_sale"
       ]
+    },
+    {
+      "id": "20261221-164743",
+      "at": "2026-12-21T16:47:43-08:00",
+      "scope": "frontend",
+      "message": "Al buscar cliente en Punto de venta ya aparece también por teléfono, correo o RFC.",
+      "status": "shipped",
+      "version": "0.0.440",
+      "shippedAt": "2026-12-21T16:49:14-08:00",
+      "module": "pos"
     }
   ]
 }

@@ -3,40 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.374:0.0.374-1797113279558",
-        "version": "0.0.374",
-        "buildId": "0.0.374-1797113279558",
-        "channel": "frontend",
-        "title": "Versión 0.0.374",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Transferencias: solo se reciben con el viaje en ruta; cancelar un viaje ya no se atora si alguna transferencia ya se recibió",
-                "module": "inventory",
-                "moduleLabel": "Inventario",
-                "requires": [
-                    "shippings",
-                    "trucks"
-                ]
-            }
-        ],
-        "releasedAt": "2026-12-12T22:07:59.558Z"
-    },
-    {
-        "releaseKey": "backend:0.0.340:0.0.340-backend-1797113320908",
-        "version": "0.0.340",
-        "buildId": "0.0.340-backend-1797113320908",
-        "channel": "backend",
-        "title": "Versión 0.0.340",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en inventario"
-            }
-        ],
-        "releasedAt": "2026-12-12T22:08:40.908Z"
-    },
-    {
         "releaseKey": "frontend:0.0.375:0.0.375-1797113696059",
         "version": "0.0.375",
         "buildId": "0.0.375-1797113696059",
@@ -3515,6 +3481,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-21T08:21:24.564Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.476:0.0.476-1797900478216",
+        "version": "0.0.476",
+        "buildId": "0.0.476-1797900478216",
+        "channel": "frontend",
+        "title": "Versión 0.0.476",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Al buscar cliente en Punto de venta ya aparece también por teléfono, correo o RFC.",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-22T00:47:58.216Z"
+    },
+    {
+        "releaseKey": "backend:0.0.440:0.0.440-backend-1797900522630",
+        "version": "0.0.440",
+        "buildId": "0.0.440-backend-1797900522630",
+        "channel": "backend",
+        "title": "Versión 0.0.440",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-22T00:48:42.630Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
