@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.442 · 22 dic
+
+- Productos · Actualización de precio: la ventana para editar un producto es más compacta, muestra todas las listas en una línea cada una y ya no usa scroll.
+
 #### Versión 0.0.441 · 22 dic
 
 - Productos · Actualización de precio: el costo base se captura a mano y sobre él se aplica el margen de cada lista; ya no se usa el promedio de compras.

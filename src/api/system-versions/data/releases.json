@@ -1,39 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.376:0.0.376-1797114147053",
-    "version": "0.0.376",
-    "buildId": "0.0.376-1797114147053",
-    "channel": "frontend",
-    "title": "Versión 0.0.376",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Viajes: selector de sucursal con «Todas las sucursales» para administradores y usuarios con varias sucursales; cada viaje muestra el código de su sucursal",
-        "module": "logistics",
-        "moduleLabel": "Logística",
-        "requires": [
-          "shippings",
-          "trucks"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-12T22:22:27.053Z"
-  },
-  {
-    "releaseKey": "backend:0.0.342:0.0.342-backend-1797114185607",
-    "version": "0.0.342",
-    "buildId": "0.0.342-backend-1797114185607",
-    "channel": "backend",
-    "title": "Versión 0.0.342",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-12T22:23:05.607Z"
-  },
-  {
     "releaseKey": "frontend:0.0.377:0.0.377-1797115020994",
     "version": "0.0.377",
     "buildId": "0.0.377-1797115020994",
@@ -3511,5 +3477,38 @@
       }
     ],
     "releasedAt": "2026-12-22T21:18:27.471Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.478:0.0.478-1797976652348",
+    "version": "0.0.478",
+    "buildId": "0.0.478-1797976652348",
+    "channel": "frontend",
+    "title": "Versión 0.0.478",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de precio: la ventana para editar un producto es más compacta, muestra todas las listas en una línea cada una y ya no usa scroll.",
+        "module": "products",
+        "moduleLabel": "Productos",
+        "requires": [
+          "price_updates"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-22T21:57:32.348Z"
+  },
+  {
+    "releaseKey": "backend:0.0.442:0.0.442-backend-1797976699763",
+    "version": "0.0.442",
+    "buildId": "0.0.442-backend-1797976699763",
+    "channel": "backend",
+    "title": "Versión 0.0.442",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-22T21:58:19.763Z"
   }
 ]

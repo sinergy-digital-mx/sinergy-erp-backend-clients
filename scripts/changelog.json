@@ -7924,6 +7924,19 @@
       "requires": [
         "price_updates"
       ]
+    },
+    {
+      "id": "20261222-135725",
+      "at": "2026-12-22T13:57:25-08:00",
+      "scope": "frontend",
+      "message": "Actualización de precio: la ventana para editar un producto es más compacta, muestra todas las listas en una línea cada una y ya no usa scroll.",
+      "status": "shipped",
+      "version": "0.0.442",
+      "shippedAt": "2026-12-22T13:58:50-08:00",
+      "module": "products",
+      "requires": [
+        "price_updates"
+      ]
     }
   ]
 }
