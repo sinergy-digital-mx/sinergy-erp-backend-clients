@@ -8313,6 +8313,32 @@
       "requires": [
         "shippings"
       ]
+    },
+    {
+      "id": "20261223-112334",
+      "at": "2026-12-23T11:23:34-08:00",
+      "scope": "backend",
+      "message": "Tickets: los montos ya no se cortan ni bajan de renglón en impresoras de 42 caracteres, y el ticket de retiro sale solo con el efectivo retirado, la nota y las firmas",
+      "status": "shipped",
+      "version": "0.0.464",
+      "shippedAt": "2026-12-23T11:26:12-08:00",
+      "module": "pos-cash",
+      "requires": [
+        "codes"
+      ]
+    },
+    {
+      "id": "20261223-112335",
+      "at": "2026-12-23T11:23:35-08:00",
+      "scope": "frontend",
+      "message": "POS: la vista de lista trae la «i» junto al nombre para abrir la configuración del producto sin agregarlo",
+      "status": "shipped",
+      "version": "0.0.464",
+      "shippedAt": "2026-12-23T11:26:12-08:00",
+      "module": "pos",
+      "requires": [
+        "codes"
+      ]
     }
   ]
 }

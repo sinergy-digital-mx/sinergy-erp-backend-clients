@@ -82,15 +82,14 @@ describe('ticket del corte de caja', () => {
     expect(text).not.toContain('DIFERENCIA');
   });
 
-  it('parcial: billetes y ventas que cubre', () => {
+  it('parcial: solo lo retirado, la nota y las firmas', () => {
     const text = flat(buildPartialShiftTicketLines(detail, 1)!);
     expect(text).toContain('10 x $500.00 $5,000.00');
-    expect(text).toContain('OV-1 9:00 am Efectivo $5,200.00');
-    expect(text).toContain('OV-2 10:00 am Efectivo + Tarjeta $1,500.00');
-    expect(text).toContain('en efectivo $500.00');
-    expect(text).toContain('TOTAL (2): $6,700.00');
-    expect(text).toContain('Gasto: Gasolina $200.00');
-    expect(text).not.toContain('OV-3');
+    expect(text).toContain('RETIRADO: $5,000.00');
+    expect(text).toContain('Nota: Retiro');
+    expect(text).toContain('Entrega');
+    expect(text).toContain('Recibe');
+    expect(text).not.toMatch(/OV-|VENTAS|TOTAL|SALIDAS|Gasolina/);
     expect(buildPartialShiftTicketLines(detail, 9)).toBeNull();
   });
 
@@ -99,13 +98,33 @@ describe('ticket del corte de caja', () => {
     expect(text).toContain('Ventas cobradas: 3');
     expect(text).toContain('-- Parcial 1');
     expect(text).toContain('-- Despues del ultimo parcial');
-    expect(text).toContain('OV-3 3:00 pm Transferencia $900.00');
+    expect(text).toContain('OV-3 3:00 pm Transf. $900.00');
+    expect(text).toContain('OV-2 10:00 am Efectivo+Tarjeta $1,500.00');
+    expect(text).toContain('en efectivo $500.00');
     expect(text).toContain('TOTAL (3): $7,600.00');
     expect(text).toContain('En efectivo: $5,700.00');
   });
 
-  it('ningún renglón pasa de 48 caracteres', () => {
+  it('un cobro como los del papel cabe en un renglón', () => {
+    const at = '2026-12-22 17:14:00';
+    const later = '2026-12-22 18:01:00';
+    const base = { at, folio: 'OSV-001544', cash_usd: 0 };
+    const entries = [
+      { ...base, kind: 'sale', total_mxn: 24606.24, cash_mxn: 24606.24, method_label: 'Efectivo + USD' },
+      { ...base, at: later, kind: 'advance', total_mxn: 3049.59, cash_mxn: 3049.59, method_label: 'Efectivo' },
+      { ...base, at: later, kind: 'advance', total_mxn: 1644.02, cash_mxn: 0, method_label: 'Transferencia' },
+    ];
+    const lines = buildDailyShiftTicketLines({ ...detail, segments: [{ partial_number: null, entries, outflows: [] }] })
+      .flatMap((line) => line.split('\n'));
+    const rows = lines.filter((line) => line.includes('OSV-001544'));
+    expect(rows).toHaveLength(3);
+    expect(rows.every((line) => /\$[\d,]+\.\d{2}$/.test(line) && line.length === 42 + '!N!'.length)).toBe(true);
+    const next = lines[lines.indexOf(rows[2]) + 1];
+    expect(next).toBe('');
+  });
+
+  it('ningún renglón pasa de 42 caracteres', () => {
     const all = [...buildDailyShiftTicketLines(detail), ...buildPartialShiftTicketLines(detail, 1)!].join('\n').split('\n');
-    expect(all.every((line) => line.replace(/^![A-Z]+!/, '').length <= 48)).toBe(true);
+    expect(all.every((line) => line.replace(/^![A-Z]+!/, '').length <= 42)).toBe(true);
   });
 });

@@ -1,13 +1,14 @@
 /**
  * Utilidades ESC/POS para impresoras térmicas 80mm (Bixolon SRP-330III y compatibles).
- * Ancho típico: 48 caracteres en fuente A.
+ * Unas imprimen 48 caracteres por renglón en fuente A y otras 42. Se usa 42: en las de 48 solo queda
+ * un margen a la derecha; al revés, la impresora baja los montos al renglón siguiente.
  */
 
 const ESC = 0x1b;
 const GS = 0x1d;
 const LF = 0x0a;
 
-export const ESCPOS_CHARS_PER_LINE = 48;
+export const ESCPOS_CHARS_PER_LINE = 42;
 
 /** Hex continuo para QZ Tray: format command, flavor hex (evita array de números). */
 export function bufferToEscPosHex(buffer: Buffer): string {

@@ -12,7 +12,7 @@ import {
 } from './escpos.util';
 
 describe('escpos.util', () => {
-  it('formats product lines within 48 chars', () => {
+  it('formats product lines within the ticket width', () => {
     const line = productLine('PINO 1X12 NO. 3', '32', '$17.64', '$564.48');
     expect(line.length).toBe(ESCPOS_CHARS_PER_LINE);
     expect(line).toContain('32');

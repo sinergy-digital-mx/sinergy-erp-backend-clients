@@ -110,7 +110,7 @@ describe('recibo del cobro', () => {
     expect(text).toContain('$250.00');
     expect(text).toMatch(/TOTAL PAGADO: +\$1,500\.00/);
     expect(text).toContain('CP PC-000007');
-    for (const line of text.split('\n')) expect(line.replace(/^!\w+!/, '').length).toBeLessThanOrEqual(48);
+    for (const line of text.split('\n')) expect(line.replace(/^!\w+!/, '').length).toBeLessThanOrEqual(42);
   });
   it('en dólares dice lo recibido y lo aplicado en pesos', () => {
     const text = buildCreditPaymentTicketLines({ ...ticket, currency: 'USD', amount: 80, exchange_rate: 19.1 }).join('\n');

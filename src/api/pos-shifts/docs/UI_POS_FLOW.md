@@ -1,5 +1,10 @@
 # Flujo POS — Guía para UI
 
+## 2026-12-23 — Ticket de retiro sin ventas y montos completos
+- Corte parcial (retiro): solo encabezado, efectivo retirado, nota y firmas. Se quitan «Ventas que cubre» y «Salidas de dinero»; siguen en el corte del día.
+- Montos: el ticket se arma a 42 caracteres (ver `UI_SALES_ORDER_POS_TICKET.md`). En la lista de ventas, «Anticipo Efectivo» sale como «Ant. Efec.» y «Transferencia» como «Transf.» para que cada cobro quepa en un renglón.
+- Los dólares llevan separador de miles.
+
 ## 2026-12-22 — Órdenes en dólares sin factura al tipo de cambio del día
 - `usdDebtRate`: manda el tipo de cambio de la factura vigente; sin factura, el de la orden. El listado devuelve `usd_debt` en lugar de `usd_invoice`.
 - El pago de la orden guarda `received_currency`, `received_amount` y `exchange_rate`.

@@ -9,44 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.398:0.0.398-1797280592578",
-    "version": "0.0.398",
-    "buildId": "0.0.398-1797280592578",
-    "channel": "frontend",
-    "title": "Versión 0.0.398",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Carta porte: valida placa de 5 a 7 caracteres y muestra el detalle del rechazo del SAT",
-        "module": "logistics",
-        "moduleLabel": "Logística",
-        "requires": [
-          "shippings",
-          "trucks"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-14T20:36:32.578Z"
-  },
-  {
-    "releaseKey": "backend:0.0.364:0.0.364-backend-1797280625220",
-    "version": "0.0.364",
-    "buildId": "0.0.364-backend-1797280625220",
-    "channel": "backend",
-    "title": "Versión 0.0.364",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en facturación electrónica"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-14T20:37:05.220Z"
-  },
-  {
     "releaseKey": "frontend:0.0.399:0.0.399-1797280844155",
     "version": "0.0.399",
     "buildId": "0.0.399-1797280844155",
@@ -3667,5 +3629,47 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-23T19:22:25.571Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.500:0.0.500-1798053913074",
+    "version": "0.0.500",
+    "buildId": "0.0.500-1798053913074",
+    "channel": "frontend",
+    "title": "Versión 0.0.500",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Tickets: los montos ya no se cortan ni bajan de renglón en impresoras de 42 caracteres, y el ticket de retiro sale solo con el efectivo retirado, la nota y las firmas",
+        "module": "pos-cash",
+        "moduleLabel": "POS Caja",
+        "requires": [
+          "codes"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "POS: la vista de lista trae la «i» junto al nombre para abrir la configuración del producto sin agregarlo",
+        "module": "pos",
+        "moduleLabel": "POS Ventas",
+        "requires": [
+          "codes"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-23T19:25:13.074Z"
+  },
+  {
+    "releaseKey": "backend:0.0.464:0.0.464-backend-1798053950213",
+    "version": "0.0.464",
+    "buildId": "0.0.464-backend-1798053950213",
+    "channel": "backend",
+    "title": "Versión 0.0.464",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-23T19:25:50.213Z"
   }
 ];

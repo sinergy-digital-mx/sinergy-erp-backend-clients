@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.464 · 23 dic
+
+- POS Caja · Tickets: los montos ya no se cortan ni bajan de renglón en impresoras de 42 caracteres, y el ticket de retiro sale solo con el efectivo retirado, la nota y las firmas
+- POS Ventas · POS: la vista de lista trae la «i» junto al nombre para abrir la configuración del producto sin agregarlo
+
 #### Versión 0.0.463 · 23 dic
 
 - Logística · Portal del chofer: lista de entregas con fecha y mapa fijos. En cada orden inicia la entrega, marca cada producto completo, parcial o nada con su motivo, y termina con foto o firma. Sin señal, se guarda y se envía sola.

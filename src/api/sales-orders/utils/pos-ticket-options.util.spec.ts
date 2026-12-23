@@ -27,25 +27,25 @@ describe('pos-ticket-options.util', () => {
   });
 });
 
-describe('líneas del ticket (48 columnas)', () => {
+describe('líneas del ticket (42 columnas)', () => {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const { compactMoneyLine, productLine } = require('./escpos.util');
 
   it('nombre largo: se parte a la izquierda y el monto queda a la derecha del primer renglón', () => {
     const out: string[] = compactMoneyLine('LATTE DE LA OLLA GRANDE CON LECHE DE ALMENDRA Y CANELA', '$65.00').split('\n');
     expect(out.length).toBe(2);
-    expect(out[0].length).toBe(48);
+    expect(out[0].length).toBe(42);
     expect(out[0].endsWith('$65.00')).toBe(true);
     expect(out[1].includes('$')).toBe(false);
   });
 
   it('totales alineados a la derecha', () => {
-    expect(compactMoneyLine('Total:', '$23.76')).toBe('Total:' + ' '.repeat(48 - 6 - 6) + '$23.76');
+    expect(compactMoneyLine('Total:', '$23.76')).toBe('Total:' + ' '.repeat(42 - 6 - 6) + '$23.76');
   });
 
   it('producto con columnas: el nombre largo no empuja las cantidades', () => {
     const out: string[] = productLine('FRAPPE DIRTY CHAI CON EXTRA SHOT', '1', '$65.00', '$65.00').split('\n');
-    expect(out[0].length).toBe(48);
+    expect(out[0].length).toBe(42);
     expect(out[0].endsWith('$65.00')).toBe(true);
     expect(out[1].trim().length).toBeGreaterThan(0);
   });

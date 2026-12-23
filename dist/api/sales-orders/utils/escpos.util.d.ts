@@ -1,4 +1,4 @@
-export declare const ESCPOS_CHARS_PER_LINE = 48;
+export declare const ESCPOS_CHARS_PER_LINE = 42;
 export declare function bufferToEscPosHex(buffer: Buffer): string;
 export declare class EscPosBuilder {
     private readonly chunks;

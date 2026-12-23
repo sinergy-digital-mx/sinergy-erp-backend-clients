@@ -18,7 +18,7 @@ exports.stripInvoiceUrlLines = stripInvoiceUrlLines;
 const ESC = 0x1b;
 const GS = 0x1d;
 const LF = 0x0a;
-exports.ESCPOS_CHARS_PER_LINE = 48;
+exports.ESCPOS_CHARS_PER_LINE = 42;
 function bufferToEscPosHex(buffer) {
     return buffer.toString('hex').toUpperCase();
 }
