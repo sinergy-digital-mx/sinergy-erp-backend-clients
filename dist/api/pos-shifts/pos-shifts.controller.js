@@ -138,6 +138,9 @@ let PosShiftsController = class PosShiftsController {
     async listCreditOrders(customerId, req, branchId) {
         return this.creditPayments.listOrders(req.user.tenant_id, req.user.id, Number(customerId) || 0, branchId);
     }
+    async getCreditOrder(orderId, req, branchId) {
+        return this.creditPayments.orderDetail(req.user.tenant_id, req.user.id, orderId, branchId);
+    }
     async listCreditPayments(req, branchId) {
         return { payments: await this.creditPayments.listRecent(req.user.tenant_id, req.user.id, branchId) };
     }
@@ -495,6 +498,17 @@ __decorate([
     __metadata("design:paramtypes", [String, Object, String]),
     __metadata("design:returntype", Promise)
 ], PosShiftsController.prototype, "listCreditOrders", null);
+__decorate([
+    (0, common_1.Get)('credit-payments/orders/:orderId'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'PosShift', action: 'Update' }, { entityType: 'pos', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Productos y pagos de una orden a crédito' }),
+    __param(0, (0, common_1.Param)('orderId')),
+    __param(1, (0, common_1.Req)()),
+    __param(2, (0, common_1.Query)('billing_branch_id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, String]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "getCreditOrder", null);
 __decorate([
     (0, common_1.Get)('credit-payments'),
     (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'PosShift', action: 'Update' }, { entityType: 'pos', action: 'Update' }),

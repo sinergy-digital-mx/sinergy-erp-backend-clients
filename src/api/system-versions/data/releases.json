@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.388:0.0.388-1797127861501",
-    "version": "0.0.388",
-    "buildId": "0.0.388-1797127861501",
-    "channel": "frontend",
-    "title": "Versión 0.0.388",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Caja del día: la tabla de órdenes muestra la hora del cobro (igual que movimientos) y la hora de la venta abajo si es distinta",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      }
-    ],
-    "releasedAt": "2026-12-13T02:11:01.501Z"
-  },
-  {
-    "releaseKey": "backend:0.0.354:0.0.354-backend-1797127901922",
-    "version": "0.0.354",
-    "buildId": "0.0.354-backend-1797127901922",
-    "channel": "backend",
-    "title": "Versión 0.0.354",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en contabilidad"
-      }
-    ],
-    "releasedAt": "2026-12-13T02:11:41.922Z"
-  },
-  {
     "releaseKey": "frontend:0.0.389:0.0.389-1797204363007",
     "version": "0.0.389",
     "buildId": "0.0.389-1797204363007",
@@ -3575,5 +3545,57 @@
       }
     ],
     "releasedAt": "2026-12-23T04:10:10.224Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.490:0.0.490-1798000083827",
+    "version": "0.0.490",
+    "buildId": "0.0.490-1798000083827",
+    "channel": "frontend",
+    "title": "Versión 0.0.490",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "«Cobrar créditos» es nueva por completo: muestra el crédito usado y disponible del cliente, y cada orden tiene su detalle y su ticket",
+        "module": "pos-cash",
+        "moduleLabel": "POS Caja",
+        "requires": [
+          "pos_credit_payments"
+        ]
+      },
+      {
+        "scope": "backend",
+        "message": "El PDF del complemento de pago trae la cantidad en letra, los documentos relacionados con sus saldos y la orden original",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta",
+        "requires": [
+          "sales_orders"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Nuevo cargador de pantalla, más moderno",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      }
+    ],
+    "releasedAt": "2026-12-23T04:28:03.827Z"
+  },
+  {
+    "releaseKey": "backend:0.0.454:0.0.454-backend-1798000131311",
+    "version": "0.0.454",
+    "buildId": "0.0.454-backend-1798000131311",
+    "channel": "backend",
+    "title": "Versión 0.0.454",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en facturación electrónica"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-23T04:28:51.311Z"
   }
 ]

@@ -52,6 +52,7 @@ export declare class ElectronicInvoicePdfService {
     private buildComprobanteHeader;
     private headerDivider;
     private buildPaymentComplementSection;
+    private orderFoliosByInvoice;
     private sectionBar;
     private buildFacturaBox;
     private facturaRow;

@@ -1,6 +1,7 @@
 import { compactMoneyLine, wrapLines } from '../../sales-orders/utils/escpos.util';
 import { formatCorteDate, formatCorteTime, toUtcDate } from './direct-sale-corte-ticket.util';
 import { getTodayDateString } from './unclosed-shift-alert';
+import { roundPosMoney } from './cash-drawer';
 
 const round = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 
@@ -96,4 +97,36 @@ export function buildCreditPaymentTicketLines(ticket: CreditPaymentTicket): stri
     lines.push('', ...text('Complemento de pago pendiente de timbrar'));
   }
   return [...lines, '', '', '!C!______________________', '!C!Firma'];
+}
+
+/** Fecha en que vence la orden: día de la venta más los días de crédito. */
+export function creditDueDate(createdAt: Date | string, days: number | null): string | null {
+  if (days == null) return null;
+  const date = new Date(`${getTodayDateString(toUtcDate(createdAt))}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + Number(days));
+  return date.toISOString().slice(0, 10);
+}
+
+export interface CreditLimitRow {
+  credit_enabled: number | boolean;
+  credit_amount: number | string | null;
+  credit_currency: string | null;
+  credit_days: number | null;
+}
+
+/** Límite, usado y disponible en pesos. Un límite en dólares se pasa con el tipo de cambio del día. */
+export function creditSummary(row: CreditLimitRow | undefined, used: number, overdue: number, dailyRate: number | null) {
+  const limit = row && Number(row.credit_enabled) ? Number(row.credit_amount ?? 0) : 0;
+  const currency = row?.credit_currency === 'USD' ? 'USD' : 'MXN';
+  const rate = currency === 'USD' ? dailyRate : 1;
+  const limitMxn = limit > 0 && rate ? roundPosMoney(limit * rate) : null;
+  return {
+    limit: limit > 0 ? limit : null,
+    currency,
+    limit_mxn: limitMxn,
+    days: row?.credit_days ?? null,
+    used_mxn: used,
+    available_mxn: limitMxn == null ? null : roundPosMoney(limitMxn - used),
+    overdue_mxn: overdue,
+  };
 }

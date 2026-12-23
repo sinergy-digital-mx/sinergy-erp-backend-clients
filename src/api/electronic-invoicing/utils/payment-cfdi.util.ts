@@ -307,44 +307,61 @@ export function taxesFromIncomeCfdi(cfdi: ParsedCfdi): {
   return { objetoImp: objeto, taxes };
 }
 
-export interface PaymentComplementPdfLine {
-  fecha: string;
-  formaPago: string;
-  monto: string;
-  parcialidad: string;
-  saldo: string;
+/** Factura que cubre un pago (`DoctoRelacionado`), tal como viene en el XML. */
+export interface PaymentComplementPdfDocument {
   uuid: string;
-  /** Serie y folio de la factura pagada. */
-  factura: string;
-  /** Moneda de `monto` y de `saldo`: puede no ser la misma. */
+  serie: string;
+  folio: string;
   moneda: string;
-  monedaSaldo: string;
+  equivalencia: string;
+  /** Pesos por dólar cuando las monedas no son la misma. */
+  tipoCambio: string;
+  parcialidad: string;
+  saldoAnterior: string;
+  pagado: string;
+  saldo: string;
 }
 
-export function readPaymentComplementLines(xml: string): PaymentComplementPdfLine[] {
+export interface PaymentComplementPdfPayment {
+  fecha: string;
+  formaPago: string;
+  moneda: string;
+  tipoCambio: string;
+  monto: string;
+  operacion: string;
+  documentos: PaymentComplementPdfDocument[];
+}
+
+export function readPaymentComplement(xml: string): PaymentComplementPdfPayment[] {
   const pagos = xml.match(/<(?:[\w.-]+:)?Pago\b[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?Pago>/gi) ?? [];
-  const lines: PaymentComplementPdfLine[] = [];
-  for (const block of pagos) {
+  return pagos.map((block) => {
     const open = /<(?:[\w.-]+:)?Pago\b[^>]*>/i.exec(block)?.[0] ?? '';
-    const doctos = block.match(/<(?:[\w.-]+:)?DoctoRelacionado\b[^>]*\/?>/gi) ?? [''];
-    for (const docto of doctos) {
-      const several = doctos.length > 1;
-      const monedaPago = readAttr(open, 'MonedaP') || 'MXN';
-      const monedaSaldo = readAttr(docto, 'MonedaDR') || monedaPago;
-      lines.push({
-        fecha: readAttr(open, 'FechaPago'),
-        formaPago: readAttr(open, 'FormaDePagoP'),
-        monto: several ? readAttr(docto, 'ImpPagado') : readAttr(open, 'Monto'),
-        parcialidad: readAttr(docto, 'NumParcialidad'),
-        saldo: readAttr(docto, 'ImpSaldoInsoluto'),
-        uuid: readAttr(docto, 'IdDocumento'),
-        factura: [readAttr(docto, 'Serie'), readAttr(docto, 'Folio')].filter(Boolean).join(' '),
-        moneda: several ? monedaSaldo : monedaPago,
-        monedaSaldo,
-      });
-    }
-  }
-  return lines;
+    const moneda = readAttr(open, 'MonedaP') || 'MXN';
+    return {
+      fecha: readAttr(open, 'FechaPago'),
+      formaPago: readAttr(open, 'FormaDePagoP'),
+      moneda,
+      tipoCambio: readAttr(open, 'TipoCambioP') || '1',
+      monto: readAttr(open, 'Monto'),
+      operacion: readAttr(open, 'NumOperacion'),
+      documentos: (block.match(/<(?:[\w.-]+:)?DoctoRelacionado\b[^>]*\/?>/gi) ?? []).map((docto) => {
+        const equivalencia = readAttr(docto, 'EquivalenciaDR') || '1';
+        const rate = Number(equivalencia);
+        return {
+          uuid: readAttr(docto, 'IdDocumento'),
+          serie: readAttr(docto, 'Serie'),
+          folio: readAttr(docto, 'Folio'),
+          moneda: readAttr(docto, 'MonedaDR') || moneda,
+          equivalencia,
+          tipoCambio: rate > 0 && rate !== 1 ? (rate < 1 ? 1 / rate : rate).toFixed(4) : '1',
+          parcialidad: readAttr(docto, 'NumParcialidad'),
+          saldoAnterior: readAttr(docto, 'ImpSaldoAnt'),
+          pagado: readAttr(docto, 'ImpPagado'),
+          saldo: readAttr(docto, 'ImpSaldoInsoluto'),
+        };
+      }),
+    };
+  });
 }
 
 function allocatePayments(payments: PaymentComplementPayment[], invoiceCents: number): PaymentSlice[] {

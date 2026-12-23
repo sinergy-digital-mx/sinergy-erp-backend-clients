@@ -63,6 +63,7 @@ const cfdi_xml_parser_1 = require("../utils/cfdi-xml.parser");
 const fiscal_domicile_util_1 = require("../../customers/utils/fiscal-domicile.util");
 const cfdi_qr_util_1 = require("../utils/cfdi-qr.util");
 const cfdi_catalog_labels_1 = require("../utils/cfdi-catalog-labels");
+const amount_in_words_util_1 = require("../../../common/utils/amount-in-words.util");
 const payment_cfdi_util_1 = require("../utils/payment-cfdi.util");
 let ElectronicInvoicePdfService = ElectronicInvoicePdfService_1 = class ElectronicInvoicePdfService {
     s3Service;
@@ -191,7 +192,7 @@ let ElectronicInvoicePdfService = ElectronicInvoicePdfService_1 = class Electron
             }
         }
         const paymentSection = cfdi.tipoComprobante === 'P' && options.xml
-            ? this.buildPaymentComplementSection(options.xml)
+            ? await this.buildPaymentComplementSection(options.xml, fiscal.tenant_id)
             : null;
         const previewBanner = isPreview
             ? {
@@ -204,7 +205,7 @@ let ElectronicInvoicePdfService = ElectronicInvoicePdfService_1 = class Electron
         const emisorNombre = cfdi.emisor.nombre || fiscal.razon_social;
         const docDefinition = {
             pageSize: 'LETTER',
-            pageMargins: [24, 22, 24, 22],
+            pageMargins: paymentSection ? [24, 14, 24, 14] : [24, 22, 24, 22],
             content: [
                 ...(previewBanner ? [previewBanner] : []),
                 {
@@ -264,20 +265,24 @@ let ElectronicInvoicePdfService = ElectronicInvoicePdfService_1 = class Electron
                     layout: this.tableLayout(),
                     margin: [0, 0, 0, 8],
                 },
-                {
-                    columns: [
-                        { width: '*', text: '' },
+                ...(paymentSection
+                    ? []
+                    : [
                         {
-                            width: 210,
-                            table: {
-                                widths: ['*', 78],
-                                body: this.buildTotalsRows(cfdi),
-                            },
-                            layout: this.totalsLayout(),
+                            columns: [
+                                { width: '*', text: '' },
+                                {
+                                    width: 210,
+                                    table: {
+                                        widths: ['*', 78],
+                                        body: this.buildTotalsRows(cfdi),
+                                    },
+                                    layout: this.totalsLayout(),
+                                },
+                            ],
+                            margin: [0, 0, 0, 12],
                         },
-                    ],
-                    margin: [0, 0, 0, 12],
-                },
+                    ]),
                 {
                     table: {
                         widths: [108, '*'],
@@ -574,8 +579,12 @@ let ElectronicInvoicePdfService = ElectronicInvoicePdfService_1 = class Electron
     }
     buildComprobanteHeader(cfdi) {
         const pairs = [
-            ['Forma de pago', (0, cfdi_catalog_labels_1.labelFormaPago)(cfdi.formaPago)],
-            ['Método de pago', (0, cfdi_catalog_labels_1.labelMetodoPago)(cfdi.metodoPago)],
+            ...(cfdi.tipoComprobante === 'P'
+                ? []
+                : [
+                    ['Forma de pago', (0, cfdi_catalog_labels_1.labelFormaPago)(cfdi.formaPago)],
+                    ['Método de pago', (0, cfdi_catalog_labels_1.labelMetodoPago)(cfdi.metodoPago)],
+                ]),
             ['Tipo', (0, cfdi_catalog_labels_1.labelTipoComprobante)(cfdi.tipoComprobante)],
             ['Moneda', cfdi.moneda || 'MXN'],
             ['Exportación', cfdi.exportacion || '01'],
@@ -611,45 +620,73 @@ let ElectronicInvoicePdfService = ElectronicInvoicePdfService_1 = class Electron
             margin: [0, 0, 0, 4],
         };
     }
-    buildPaymentComplementSection(xml) {
-        const lines = (0, payment_cfdi_util_1.readPaymentComplementLines)(xml);
-        if (!lines.length) {
+    async buildPaymentComplementSection(xml, tenantId) {
+        const payments = (0, payment_cfdi_util_1.readPaymentComplement)(xml);
+        if (!payments.length) {
             return null;
         }
-        const several = new Set(lines.map((line) => line.uuid)).size > 1;
-        const amount = (value, currency) => `${this.formatCurrency(value)}${currency === 'MXN' ? '' : ` ${currency}`}`;
-        const body = [
-            [
-                ...(several ? [{ text: 'Factura', style: 'tableTh' }] : []),
-                { text: 'Fecha de pago', style: 'tableTh' },
-                { text: 'Forma de pago', style: 'tableTh' },
-                { text: 'Monto', style: 'tableTh' },
-                { text: 'Parcialidad', style: 'tableTh' },
-                { text: 'Saldo', style: 'tableTh' },
-            ],
-        ];
-        for (const line of lines) {
-            body.push([
-                ...(several ? [line.factura || line.uuid] : []),
-                line.fecha || '—',
-                (0, cfdi_catalog_labels_1.labelFormaPago)(line.formaPago) || line.formaPago || '—',
-                amount(line.monto, line.moneda),
-                line.parcialidad || '—',
-                amount(line.saldo || '0', line.monedaSaldo),
-            ]);
-        }
-        return [
-            this.sectionBar('PAGOS'),
+        const orders = await this.orderFoliosByInvoice(tenantId, payments.flatMap((payment) => payment.documentos.map((row) => row.uuid)));
+        const heads = ['Id Documento', 'Factura', 'Orden', 'Moneda', 'Equivalencia', 'Tipo C.', 'Parc.', 'Saldo anterior', 'Pagado', 'Saldo insoluto'];
+        const right = (text) => ({ text, alignment: 'right' });
+        const label = (text) => ({ text, style: 'infoLabel', margin: [6, 4, 4, 4] });
+        const value = (text) => ({ text: text || '—', style: 'infoValue', margin: [4, 4, 6, 4] });
+        const cells = (a, b, c, d) => [label(a), value(b), label(c), value(d)];
+        return payments.flatMap((payment) => [
+            this.sectionBar('DATOS DEL PAGO / ABONO'),
+            {
+                table: {
+                    widths: ['19%', '31%', '19%', '31%'],
+                    body: [
+                        cells('Fecha de pago', payment.fecha.replace('T', ' '), 'Monto', this.formatCurrency(payment.monto)),
+                        cells('Forma de pago', (0, cfdi_catalog_labels_1.labelFormaPago)(payment.formaPago) || payment.formaPago, 'Moneda', payment.moneda),
+                        cells('No. de operación', payment.operacion, 'Tipo de cambio', payment.tipoCambio),
+                        [
+                            label('Cantidad en letra'),
+                            { ...value((0, amount_in_words_util_1.amountInWords)(Number(payment.monto) || 0, payment.moneda)), colSpan: 3 },
+                            {},
+                            {},
+                        ],
+                    ],
+                },
+                layout: this.boxLayout(),
+                margin: [0, 0, 0, 10],
+            },
+            this.sectionBar('DOCUMENTOS RELACIONADOS'),
             {
                 table: {
                     headerRows: 1,
-                    widths: [...(several ? [95] : []), '*', '*', 70, 60, 70],
-                    body,
+                    dontBreakRows: true,
+                    widths: ['*', 48, 48, 33, 50, 34, 22, 54, 54, 54],
+                    body: [
+                        heads.map((text) => ({ text, style: 'tableTh', fontSize: 6.5 })),
+                        ...payment.documentos.map((row) => [
+                            this.wrapUnbreakable(row.uuid, 19),
+                            [row.serie, row.folio].filter(Boolean).join(' ') || '—',
+                            orders.get(row.uuid.toUpperCase()) ?? '—',
+                            row.moneda,
+                            row.equivalencia,
+                            row.tipoCambio,
+                            row.parcialidad || '—',
+                            right(this.formatCurrency(row.saldoAnterior || '0')),
+                            right(this.formatCurrency(row.pagado || '0')),
+                            right(this.formatCurrency(row.saldo || '0')),
+                        ]),
+                    ],
                 },
+                fontSize: 7,
                 layout: this.tableLayout(),
                 margin: [0, 0, 0, 8],
             },
-        ];
+        ]);
+    }
+    async orderFoliosByInvoice(tenantId, uuids) {
+        if (!uuids.length) {
+            return new Map();
+        }
+        const rows = await this.salesOrderRepo.manager.query(`SELECT i.uuid, o.folio FROM electronic_invoices i
+         JOIN inv_s_sales_orders o ON o.id = i.source_id AND o.tenant_id = i.tenant_id
+        WHERE i.tenant_id = ? AND i.source_module = 'sales_orders' AND i.uuid IN (?)`, [tenantId, uuids]);
+        return new Map(rows.map((row) => [row.uuid.toUpperCase(), row.folio]));
     }
     sectionBar(title) {
         return {

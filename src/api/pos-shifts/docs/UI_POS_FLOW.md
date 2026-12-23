@@ -1,5 +1,10 @@
 # Flujo POS — Guía para UI
 
+## 2026-12-22 — Créditos: crédito del cliente y detalle de la orden
+- `credit-payments/customers` agrega `rfc`.
+- `credit-payments/customers/:customerId/orders` agrega `credit` (`limit`, `currency`, `limit_mxn`, `days`, `used_mxn`, `available_mxn`, `overdue_mxn`) y por orden `due_date`, `overdue`, `paid_mxn`. Un límite en dólares se pasa a pesos con el tipo de cambio del día.
+- Nuevo `GET credit-payments/orders/:orderId?billing_branch_id`: productos, abonos, vendedor y notas de la orden. Mismo submódulo y permisos.
+
 ## 2026-12-22 — Cobro de varios créditos con un solo pago
 Submódulo `pos_credit_payments` (hijo de `pos`; solo Maderería Zona Norte). Sin él, 403. Migración `1799350000000-pos-credit-payments`.
 

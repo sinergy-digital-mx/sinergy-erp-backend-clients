@@ -81,17 +81,27 @@ export declare function taxesFromIncomeCfdi(cfdi: ParsedCfdi): {
     objetoImp: '01' | '02';
     taxes: PaymentComplementTax[];
 };
-export interface PaymentComplementPdfLine {
+export interface PaymentComplementPdfDocument {
+    uuid: string;
+    serie: string;
+    folio: string;
+    moneda: string;
+    equivalencia: string;
+    tipoCambio: string;
+    parcialidad: string;
+    saldoAnterior: string;
+    pagado: string;
+    saldo: string;
+}
+export interface PaymentComplementPdfPayment {
     fecha: string;
     formaPago: string;
-    monto: string;
-    parcialidad: string;
-    saldo: string;
-    uuid: string;
-    factura: string;
     moneda: string;
-    monedaSaldo: string;
+    tipoCambio: string;
+    monto: string;
+    operacion: string;
+    documentos: PaymentComplementPdfDocument[];
 }
-export declare function readPaymentComplementLines(xml: string): PaymentComplementPdfLine[];
+export declare function readPaymentComplement(xml: string): PaymentComplementPdfPayment[];
 export declare function resolveFechaPago(paymentDate: string, relatedFecha: string, comprobanteFecha: string): string;
 export {};

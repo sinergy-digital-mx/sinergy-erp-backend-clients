@@ -3,7 +3,9 @@ import {
   CreditPaymentTicket,
   appliedMxn,
   buildCreditPaymentTicketLines,
+  creditDueDate,
   creditPaymentFolio,
+  creditSummary,
   orderPaymentRate,
   pendingInUsd,
 } from './credit-payment.util';
@@ -73,5 +75,19 @@ describe('recibo del cobro', () => {
     const text = buildCreditPaymentTicketLines({ ...ticket, currency: 'USD', amount: 80, exchange_rate: 19.1 }).join('\n');
     expect(text).toContain('USD 80.00');
     expect(text).toContain('Aplicado en pesos:');
+  });
+});
+
+describe('crédito del cliente', () => {
+  it('vence según el día de la venta en Tijuana', () => {
+    expect(creditDueDate('2026-12-16 03:00:00', 30)).toBe('2027-01-14');
+    expect(creditDueDate('2026-12-15 19:00:00', null)).toBeNull();
+  });
+  it('pasa a pesos un límite en dólares y muestra si se pasó', () => {
+    const row = { credit_enabled: 1, credit_amount: '10000.00', credit_currency: 'USD', credit_days: 45 };
+    expect(creditSummary(row, 200000, 0, 19.1)).toMatchObject({ limit: 10000, limit_mxn: 191000, available_mxn: -9000 });
+    expect(creditSummary(row, 5, 0, null)).toMatchObject({ limit: 10000, limit_mxn: null, available_mxn: null });
+    expect(creditSummary({ ...row, credit_enabled: 0 }, 5, 0, 19.1).limit).toBeNull();
+    expect(creditSummary(undefined, 5, 0, 19.1).limit).toBeNull();
   });
 });

@@ -33,6 +33,8 @@ import {
   appliedMxn,
   buildCreditPaymentTicketLines,
   creditPaymentFolio,
+  creditDueDate,
+  creditSummary,
   orderPaymentRate,
   pendingInUsd,
 } from '../utils/credit-payment.util';
@@ -100,15 +102,16 @@ export class PosCreditPaymentService {
       params.push(like, like, like, like);
     }
     const rows: Array<Record<string, unknown>> = await this.dataSource.query(
-      `SELECT c.id AS customer_id, ${CUSTOMER_NAME_SQL} AS customer_name, COUNT(*) AS orders_count,
+      `SELECT c.id AS customer_id, ${CUSTOMER_NAME_SQL} AS customer_name, c.fiscal_rfc AS rfc, COUNT(*) AS orders_count,
               SUM(so.total - COALESCE(p.paid, 0)) AS pending_mxn, MIN(so.created_at) AS oldest_at
          ${OPEN_CREDIT_SQL}${filter}
-        GROUP BY c.id, customer_name ORDER BY pending_mxn DESC LIMIT 60`,
+        GROUP BY c.id, customer_name, c.fiscal_rfc ORDER BY pending_mxn DESC LIMIT 60`,
       params,
     );
     return rows.map((row) => ({
       customer_id: Number(row.customer_id),
       customer_name: String(row.customer_name),
+      rfc: row.rfc || null,
       orders_count: Number(row.orders_count),
       pending_mxn: roundPosMoney(Number(row.pending_mxn)),
       oldest_at: row.oldest_at,
@@ -118,9 +121,20 @@ export class PosCreditPaymentService {
   /** Órdenes con saldo del cliente, la más vieja primero, de cualquier sucursal de la razón social. */
   async listOrders(tenantId: string, userId: string, customerId: number, branchId?: string) {
     const { branch } = await this.context(tenantId, userId, branchId);
-    const dailyRate = await this.dailyRate(tenantId);
+    const [dailyRate, creditRows] = await Promise.all([
+      this.dailyRate(tenantId),
+      this.dataSource.query(
+        `SELECT credit_enabled, credit_amount, credit_currency, credit_days FROM customer_credits
+          WHERE tenant_id = ? AND customer_id = ? AND fiscal_configuration_id = ? LIMIT 1`,
+        [tenantId, customerId, branch.fiscal_configuration_id],
+      ),
+    ]);
+    const creditDays: number | null = creditRows[0]?.credit_days ?? null;
+    const today = getTodayDateString();
     const rows: Array<Record<string, any>> = await this.dataSource.query(
       `SELECT so.id, so.folio, so.created_at, so.total, so.currency, so.exchange_rate, COALESCE(p.paid, 0) AS paid,
+              (SELECT DATE_FORMAT(MAX(l.due_date), '%Y-%m-%d') FROM acc_customer_debt_ledger l
+                WHERE l.tenant_id = so.tenant_id AND l.sales_order_id = so.id AND l.movement_type = 'charge') AS due_date,
               (SELECT CONCAT_WS(' ', b.code, b.city) FROM billing_branches b WHERE b.id = so.billing_branch_id) AS branch_name
          ${OPEN_CREDIT_SQL} AND so.customer_id = ?
         ORDER BY so.created_at ASC, so.folio ASC LIMIT 300`,
@@ -137,6 +151,7 @@ export class PosCreditPaymentService {
           sumVigenteCommercialCreditNotes(own),
         ).amount_pending;
         const rate = orderPaymentRate(row, dailyRate);
+        const dueDate: string | null = row.due_date ?? creditDueDate(row.created_at, creditDays);
         const income = own.find((invoice) => invoice.tipo_comprobante === 'I' && invoice.invoice_role !== 'advance' && isInvoiceVigente(invoice));
         return {
           id: String(row.id),
@@ -144,7 +159,10 @@ export class PosCreditPaymentService {
           created_at: row.created_at,
           branch_name: row.branch_name ?? null,
           document_currency: row.currency === 'USD' ? 'USD' : 'MXN',
+          due_date: dueDate,
+          overdue: !!dueDate && dueDate < today,
           total_mxn: total,
+          paid_mxn: roundPosMoney(total - pending),
           pending_mxn: pending,
           exchange_rate: rate,
           pending_usd: rate ? pendingInUsd(pending, rate) : null,
@@ -154,7 +172,58 @@ export class PosCreditPaymentService {
         };
       })
       .filter((order) => order.pending_mxn > 0.009);
-    return { orders, usd_exchange_rate: dailyRate };
+    const used = roundPosMoney(orders.reduce((sum, order) => sum + order.pending_mxn, 0));
+    const overdue = roundPosMoney(orders.reduce((sum, order) => sum + (order.overdue ? order.pending_mxn : 0), 0));
+    return { orders, usd_exchange_rate: dailyRate, credit: creditSummary(creditRows[0], used, overdue, dailyRate) };
+  }
+
+  /** Productos y pagos de una orden a crédito, para revisarla antes de cobrar. Importes en pesos, con impuestos. */
+  async orderDetail(tenantId: string, userId: string, orderId: string, branchId?: string) {
+    const { branch } = await this.context(tenantId, userId, branchId);
+    const [order] = await this.dataSource.query(
+      `SELECT so.id, so.folio, so.notes, TRIM(CONCAT_WS(' ', u.first_name, u.last_name)) AS seller_name
+         FROM inv_s_sales_orders so LEFT JOIN users u ON u.id = COALESCE(so.seller_user_id, so.created_by)
+        WHERE so.id = ? AND so.tenant_id = ? AND so.fiscal_configuration_id = ? AND so.is_credit = 1`,
+      [orderId, tenantId, branch.fiscal_configuration_id],
+    );
+    if (!order) throw new NotFoundException('Orden a crédito no encontrada');
+    const [lines, payments]: Array<Array<Record<string, any>>> = await Promise.all([
+      this.dataSource.query(
+        `SELECT d.id, COALESCE(NULLIF(d.custom_description, ''), p.name) AS name, d.quantity, uc.name AS uom,
+                d.quantity * (d.unit_price - d.discount_unit + d.iva_unit + d.ieps_unit) AS total
+           FROM inv_s_sales_order_details d
+           LEFT JOIN products p ON p.id = d.product_id
+           LEFT JOIN product_uoms pu ON pu.id = d.product_uom_id
+           LEFT JOIN uom_catalog uc ON uc.id = pu.uom_catalog_id
+          WHERE d.sales_order_id = ? ORDER BY d.created_at, d.id`,
+        [orderId],
+      ),
+      this.dataSource.query(
+        `SELECT id, amount, DATE_FORMAT(payment_date, '%Y-%m-%d') AS payment_date, payment_method, reference_number
+           FROM inv_s_sales_order_payments WHERE tenant_id = ? AND sales_order_id = ? ORDER BY payment_date, created_at`,
+        [tenantId, orderId],
+      ),
+    ]);
+    return {
+      id: order.id,
+      folio: order.folio,
+      seller_name: order.seller_name || null,
+      notes: order.notes || null,
+      lines: lines.map((line) => ({
+        id: line.id,
+        name: line.name || 'Producto',
+        quantity: Number(line.quantity),
+        uom: line.uom || null,
+        total_mxn: roundPosMoney(Number(line.total)),
+      })),
+      payments: payments.map((payment) => ({
+        id: payment.id,
+        amount_mxn: roundPosMoney(Number(payment.amount)),
+        payment_date: payment.payment_date,
+        method_label: METHOD_LABELS[payment.payment_method] ?? payment.payment_method ?? '',
+        reference: payment.reference_number || null,
+      })),
+    };
   }
 
   async register(tenantId: string, userId: string, dto: RegisterCreditPaymentDto) {

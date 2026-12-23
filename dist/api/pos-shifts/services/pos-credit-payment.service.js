@@ -88,13 +88,14 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
           AND f.is_credit = 1 AND f.folio LIKE ?))`;
             params.push(like, like, like, like);
         }
-        const rows = await this.dataSource.query(`SELECT c.id AS customer_id, ${CUSTOMER_NAME_SQL} AS customer_name, COUNT(*) AS orders_count,
+        const rows = await this.dataSource.query(`SELECT c.id AS customer_id, ${CUSTOMER_NAME_SQL} AS customer_name, c.fiscal_rfc AS rfc, COUNT(*) AS orders_count,
               SUM(so.total - COALESCE(p.paid, 0)) AS pending_mxn, MIN(so.created_at) AS oldest_at
          ${OPEN_CREDIT_SQL}${filter}
-        GROUP BY c.id, customer_name ORDER BY pending_mxn DESC LIMIT 60`, params);
+        GROUP BY c.id, customer_name, c.fiscal_rfc ORDER BY pending_mxn DESC LIMIT 60`, params);
         return rows.map((row) => ({
             customer_id: Number(row.customer_id),
             customer_name: String(row.customer_name),
+            rfc: row.rfc || null,
             orders_count: Number(row.orders_count),
             pending_mxn: (0, cash_drawer_1.roundPosMoney)(Number(row.pending_mxn)),
             oldest_at: row.oldest_at,
@@ -102,8 +103,16 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
     }
     async listOrders(tenantId, userId, customerId, branchId) {
         const { branch } = await this.context(tenantId, userId, branchId);
-        const dailyRate = await this.dailyRate(tenantId);
+        const [dailyRate, creditRows] = await Promise.all([
+            this.dailyRate(tenantId),
+            this.dataSource.query(`SELECT credit_enabled, credit_amount, credit_currency, credit_days FROM customer_credits
+          WHERE tenant_id = ? AND customer_id = ? AND fiscal_configuration_id = ? LIMIT 1`, [tenantId, customerId, branch.fiscal_configuration_id]),
+        ]);
+        const creditDays = creditRows[0]?.credit_days ?? null;
+        const today = (0, unclosed_shift_alert_1.getTodayDateString)();
         const rows = await this.dataSource.query(`SELECT so.id, so.folio, so.created_at, so.total, so.currency, so.exchange_rate, COALESCE(p.paid, 0) AS paid,
+              (SELECT DATE_FORMAT(MAX(l.due_date), '%Y-%m-%d') FROM acc_customer_debt_ledger l
+                WHERE l.tenant_id = so.tenant_id AND l.sales_order_id = so.id AND l.movement_type = 'charge') AS due_date,
               (SELECT CONCAT_WS(' ', b.code, b.city) FROM billing_branches b WHERE b.id = so.billing_branch_id) AS branch_name
          ${OPEN_CREDIT_SQL} AND so.customer_id = ?
         ORDER BY so.created_at ASC, so.folio ASC LIMIT 300`, [tenantId, tenantId, branch.fiscal_configuration_id, customerId]);
@@ -114,6 +123,7 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
             const total = (0, cash_drawer_1.roundPosMoney)(Number(row.total));
             const pending = this.salesOrders.buildPaymentSummary({ total, currency: row.currency }, [{ amount: Number(row.paid) }], (0, credit_note_util_1.sumVigenteCommercialCreditNotes)(own)).amount_pending;
             const rate = (0, credit_payment_util_1.orderPaymentRate)(row, dailyRate);
+            const dueDate = row.due_date ?? (0, credit_payment_util_1.creditDueDate)(row.created_at, creditDays);
             const income = own.find((invoice) => invoice.tipo_comprobante === 'I' && invoice.invoice_role !== 'advance' && (0, credit_note_util_1.isInvoiceVigente)(invoice));
             return {
                 id: String(row.id),
@@ -121,7 +131,10 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
                 created_at: row.created_at,
                 branch_name: row.branch_name ?? null,
                 document_currency: row.currency === 'USD' ? 'USD' : 'MXN',
+                due_date: dueDate,
+                overdue: !!dueDate && dueDate < today,
                 total_mxn: total,
+                paid_mxn: (0, cash_drawer_1.roundPosMoney)(total - pending),
                 pending_mxn: pending,
                 exchange_rate: rate,
                 pending_usd: rate ? (0, credit_payment_util_1.pendingInUsd)(pending, rate) : null,
@@ -131,7 +144,48 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
             };
         })
             .filter((order) => order.pending_mxn > 0.009);
-        return { orders, usd_exchange_rate: dailyRate };
+        const used = (0, cash_drawer_1.roundPosMoney)(orders.reduce((sum, order) => sum + order.pending_mxn, 0));
+        const overdue = (0, cash_drawer_1.roundPosMoney)(orders.reduce((sum, order) => sum + (order.overdue ? order.pending_mxn : 0), 0));
+        return { orders, usd_exchange_rate: dailyRate, credit: (0, credit_payment_util_1.creditSummary)(creditRows[0], used, overdue, dailyRate) };
+    }
+    async orderDetail(tenantId, userId, orderId, branchId) {
+        const { branch } = await this.context(tenantId, userId, branchId);
+        const [order] = await this.dataSource.query(`SELECT so.id, so.folio, so.notes, TRIM(CONCAT_WS(' ', u.first_name, u.last_name)) AS seller_name
+         FROM inv_s_sales_orders so LEFT JOIN users u ON u.id = COALESCE(so.seller_user_id, so.created_by)
+        WHERE so.id = ? AND so.tenant_id = ? AND so.fiscal_configuration_id = ? AND so.is_credit = 1`, [orderId, tenantId, branch.fiscal_configuration_id]);
+        if (!order)
+            throw new common_1.NotFoundException('Orden a crédito no encontrada');
+        const [lines, payments] = await Promise.all([
+            this.dataSource.query(`SELECT d.id, COALESCE(NULLIF(d.custom_description, ''), p.name) AS name, d.quantity, uc.name AS uom,
+                d.quantity * (d.unit_price - d.discount_unit + d.iva_unit + d.ieps_unit) AS total
+           FROM inv_s_sales_order_details d
+           LEFT JOIN products p ON p.id = d.product_id
+           LEFT JOIN product_uoms pu ON pu.id = d.product_uom_id
+           LEFT JOIN uom_catalog uc ON uc.id = pu.uom_catalog_id
+          WHERE d.sales_order_id = ? ORDER BY d.created_at, d.id`, [orderId]),
+            this.dataSource.query(`SELECT id, amount, DATE_FORMAT(payment_date, '%Y-%m-%d') AS payment_date, payment_method, reference_number
+           FROM inv_s_sales_order_payments WHERE tenant_id = ? AND sales_order_id = ? ORDER BY payment_date, created_at`, [tenantId, orderId]),
+        ]);
+        return {
+            id: order.id,
+            folio: order.folio,
+            seller_name: order.seller_name || null,
+            notes: order.notes || null,
+            lines: lines.map((line) => ({
+                id: line.id,
+                name: line.name || 'Producto',
+                quantity: Number(line.quantity),
+                uom: line.uom || null,
+                total_mxn: (0, cash_drawer_1.roundPosMoney)(Number(line.total)),
+            })),
+            payments: payments.map((payment) => ({
+                id: payment.id,
+                amount_mxn: (0, cash_drawer_1.roundPosMoney)(Number(payment.amount)),
+                payment_date: payment.payment_date,
+                method_label: METHOD_LABELS[payment.payment_method] ?? payment.payment_method ?? '',
+                reference: payment.reference_number || null,
+            })),
+        };
     }
     async register(tenantId, userId, dto) {
         const { branch, collector } = await this.context(tenantId, userId, dto.billing_branch_id, dto.collected_by_user_id);

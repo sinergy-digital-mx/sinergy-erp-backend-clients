@@ -5,9 +5,12 @@ exports.orderPaymentRate = orderPaymentRate;
 exports.pendingInUsd = pendingInUsd;
 exports.appliedMxn = appliedMxn;
 exports.buildCreditPaymentTicketLines = buildCreditPaymentTicketLines;
+exports.creditDueDate = creditDueDate;
+exports.creditSummary = creditSummary;
 const escpos_util_1 = require("../../sales-orders/utils/escpos.util");
 const direct_sale_corte_ticket_util_1 = require("./direct-sale-corte-ticket.util");
 const unclosed_shift_alert_1 = require("./unclosed-shift-alert");
+const cash_drawer_1 = require("./cash-drawer");
 const round = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
 function creditPaymentFolio(number) {
     return `PC-${String(number).padStart(6, '0')}`;
@@ -66,5 +69,27 @@ function buildCreditPaymentTicketLines(ticket) {
         lines.push('', ...text('Complemento de pago pendiente de timbrar'));
     }
     return [...lines, '', '', '!C!______________________', '!C!Firma'];
+}
+function creditDueDate(createdAt, days) {
+    if (days == null)
+        return null;
+    const date = new Date(`${(0, unclosed_shift_alert_1.getTodayDateString)((0, direct_sale_corte_ticket_util_1.toUtcDate)(createdAt))}T12:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + Number(days));
+    return date.toISOString().slice(0, 10);
+}
+function creditSummary(row, used, overdue, dailyRate) {
+    const limit = row && Number(row.credit_enabled) ? Number(row.credit_amount ?? 0) : 0;
+    const currency = row?.credit_currency === 'USD' ? 'USD' : 'MXN';
+    const rate = currency === 'USD' ? dailyRate : 1;
+    const limitMxn = limit > 0 && rate ? (0, cash_drawer_1.roundPosMoney)(limit * rate) : null;
+    return {
+        limit: limit > 0 ? limit : null,
+        currency,
+        limit_mxn: limitMxn,
+        days: row?.credit_days ?? null,
+        used_mxn: used,
+        available_mxn: limitMxn == null ? null : (0, cash_drawer_1.roundPosMoney)(limitMxn - used),
+        overdue_mxn: overdue,
+    };
 }
 //# sourceMappingURL=credit-payment.util.js.map

@@ -21,6 +21,7 @@ export declare class PosCreditPaymentService {
     listCustomers(tenantId: string, userId: string, branchId?: string, search?: string): Promise<{
         customer_id: number;
         customer_name: string;
+        rfc: {} | null;
         orders_count: number;
         pending_mxn: number;
         oldest_at: unknown;
@@ -32,7 +33,10 @@ export declare class PosCreditPaymentService {
             created_at: any;
             branch_name: any;
             document_currency: string;
+            due_date: string | null;
+            overdue: boolean;
             total_mxn: number;
+            paid_mxn: number;
             pending_mxn: number;
             exchange_rate: number | null;
             pending_usd: number | null;
@@ -42,6 +46,35 @@ export declare class PosCreditPaymentService {
             } | null;
         }[];
         usd_exchange_rate: number | null;
+        credit: {
+            limit: number | null;
+            currency: string;
+            limit_mxn: number | null;
+            days: number | null;
+            used_mxn: number;
+            available_mxn: number | null;
+            overdue_mxn: number;
+        };
+    }>;
+    orderDetail(tenantId: string, userId: string, orderId: string, branchId?: string): Promise<{
+        id: any;
+        folio: any;
+        seller_name: any;
+        notes: any;
+        lines: {
+            id: any;
+            name: any;
+            quantity: number;
+            uom: any;
+            total_mxn: number;
+        }[];
+        payments: {
+            id: any;
+            amount_mxn: number;
+            payment_date: any;
+            method_label: string;
+            reference: any;
+        }[];
     }>;
     register(tenantId: string, userId: string, dto: RegisterCreditPaymentDto): Promise<{
         complement_status: import("../../../entities/pos/pos-credit-payment.entity").PosCreditComplementStatus;

@@ -8114,6 +8114,42 @@
       "requires": [
         "pos_credit_payments"
       ]
+    },
+    {
+      "id": "20261222-202749",
+      "at": "2026-12-22T20:27:49-08:00",
+      "scope": "both",
+      "message": "«Cobrar créditos» es nueva por completo: muestra el crédito usado y disponible del cliente, y cada orden tiene su detalle y su ticket",
+      "status": "shipped",
+      "version": "0.0.454",
+      "shippedAt": "2026-12-22T20:29:20-08:00",
+      "module": "pos-cash",
+      "requires": [
+        "pos_credit_payments"
+      ]
+    },
+    {
+      "id": "20261222-202749-2",
+      "at": "2026-12-22T20:27:49-08:00",
+      "scope": "backend",
+      "message": "El PDF del complemento de pago trae la cantidad en letra, los documentos relacionados con sus saldos y la orden original",
+      "status": "shipped",
+      "version": "0.0.454",
+      "shippedAt": "2026-12-22T20:29:20-08:00",
+      "module": "sales-orders",
+      "requires": [
+        "sales_orders"
+      ]
+    },
+    {
+      "id": "20261222-202749-3",
+      "at": "2026-12-22T20:27:49-08:00",
+      "scope": "frontend",
+      "message": "Nuevo cargador de pantalla, más moderno",
+      "status": "shipped",
+      "version": "0.0.454",
+      "shippedAt": "2026-12-22T20:29:20-08:00",
+      "module": "platform"
     }
   ]
 }

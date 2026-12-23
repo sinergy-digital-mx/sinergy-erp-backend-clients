@@ -1,5 +1,11 @@
 # UI — Comprobante electrónico de pago (CEP)
 
+## 2026-12-22 — PDF del complemento con el detalle del abono
+- Petición: que se vea como el comprobante de su sistema anterior y diga la orden original.
+- «Datos del pago / abono»: fecha, forma, moneda, tipo de cambio, monto, número de operación y cantidad en letra (`amount-in-words.util.ts`).
+- «Documentos relacionados»: UUID, factura, orden original, moneda, equivalencia, tipo de cambio, parcialidad, saldo anterior, pagado y saldo insoluto. La orden sale de `electronic_invoices.source_id`; no está en el XML.
+- Se quitan los totales en cero y las formas de pago vacías del encabezado. Aplica al PDF de cualquier CFDI tipo P; las facturas de ingreso no cambian. Los PDF ya guardados se quedan como estaban.
+
 ## 2026-12-22 — Un complemento para varias facturas y pagos parciales
 - El cobro de créditos de Caja timbra un solo CFDI P con un `DoctoRelacionado` por factura PPD: parcialidad, saldo anterior, pagado y saldo que queda. Se timbra aunque la orden siga con saldo. Las órdenes sin factura o PUE no entran.
 - Si la factura es en otra moneda se manda `EquivalenciaDR`. El ambiente tiene que ser el mismo que el de las facturas.

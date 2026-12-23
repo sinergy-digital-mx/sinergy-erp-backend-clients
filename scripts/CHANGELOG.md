@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.454 · 22 dic
+
+- POS Caja · «Cobrar créditos» es nueva por completo: muestra el crédito usado y disponible del cliente, y cada orden tiene su detalle y su ticket
+- Órdenes de venta · El PDF del complemento de pago trae la cantidad en letra, los documentos relacionados con sus saldos y la orden original
+- Plataforma · Nuevo cargador de pantalla, más moderno
+
 #### Versión 0.0.453 · 22 dic
 
 - POS Caja · Caja: nuevo botón «Cobrar créditos». Registra un solo pago para varias órdenes a crédito, imprime un recibo con lo abonado y lo que queda de cada una, y timbra un solo complemento de pago para sus facturas.

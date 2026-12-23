@@ -31,3 +31,19 @@ export interface CreditPaymentTicket {
     complement_pending: boolean;
 }
 export declare function buildCreditPaymentTicketLines(ticket: CreditPaymentTicket): string[];
+export declare function creditDueDate(createdAt: Date | string, days: number | null): string | null;
+export interface CreditLimitRow {
+    credit_enabled: number | boolean;
+    credit_amount: number | string | null;
+    credit_currency: string | null;
+    credit_days: number | null;
+}
+export declare function creditSummary(row: CreditLimitRow | undefined, used: number, overdue: number, dailyRate: number | null): {
+    limit: number | null;
+    currency: string;
+    limit_mxn: number | null;
+    days: number | null;
+    used_mxn: number;
+    available_mxn: number | null;
+    overdue_mxn: number;
+};

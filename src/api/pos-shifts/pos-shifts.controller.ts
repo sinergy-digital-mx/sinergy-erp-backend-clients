@@ -475,6 +475,16 @@ export class PosShiftsController {
     return this.creditPayments.listOrders(req.user.tenant_id, req.user.id, Number(customerId) || 0, branchId);
   }
 
+  @Get('credit-payments/orders/:orderId')
+  @RequireAnyPermissions(
+    { entityType: 'PosShift', action: 'Update' },
+    { entityType: 'pos', action: 'Update' },
+  )
+  @ApiOperation({ summary: 'Productos y pagos de una orden a crédito' })
+  async getCreditOrder(@Param('orderId') orderId: string, @Req() req: any, @Query('billing_branch_id') branchId?: string) {
+    return this.creditPayments.orderDetail(req.user.tenant_id, req.user.id, orderId, branchId);
+  }
+
   @Get('credit-payments')
   @RequireAnyPermissions(
     { entityType: 'PosShift', action: 'Update' },

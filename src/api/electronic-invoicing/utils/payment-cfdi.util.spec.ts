@@ -1,7 +1,7 @@
 import {
   buildPaymentComplementXml,
   buildPaymentsComplementXml,
-  readPaymentComplementLines,
+  readPaymentComplement,
   resolveFechaPago,
   taxesFromIncomeCfdi,
 } from './payment-cfdi.util';
@@ -153,9 +153,11 @@ describe('buildPaymentsComplementXml', () => {
     expect(xml).toContain('NumParcialidad="2" ImpSaldoAnt="900.00" ImpPagado="540.00" ImpSaldoInsoluto="360.00"');
     expect(xml).toContain('BaseP="1500.00"');
     expect(xml).toContain('MontoTotalPagos="1620.00" TotalTrasladosBaseIVA8="1500.00" TotalTrasladosImpuestoIVA8="120.00"');
-    expect(readPaymentComplementLines(xml).map((line) => [line.factura, line.monto, line.saldo])).toEqual([
-      ['MZN OSV-1', '1080.00', '0.00'],
-      ['MZN OSV-2', '540.00', '360.00'],
+    const [payment] = readPaymentComplement(xml);
+    expect(payment).toMatchObject({ monto: '1620.00', formaPago: '03', operacion: 'SPEI-9' });
+    expect(payment.documentos.map((row) => [row.folio, row.parcialidad, row.saldoAnterior, row.pagado, row.saldo])).toEqual([
+      ['OSV-1', '1', '1080.00', '1080.00', '0.00'],
+      ['OSV-2', '2', '900.00', '540.00', '360.00'],
     ]);
   });
 
@@ -168,6 +170,7 @@ describe('buildPaymentsComplementXml', () => {
     expect(amountMxn).toBe(955);
     expect(xml).toContain('MonedaP="MXN" TipoCambioP="1" Monto="955.00"');
     expect(xml).toContain('MonedaDR="USD" EquivalenciaDR="0.0523560209"');
+    expect(readPaymentComplement(xml)[0].documentos[0].tipoCambio).toBe('19.1000');
     expect(xml).toMatch(/BaseP="884\.3\d{5}"/);
   });
 
