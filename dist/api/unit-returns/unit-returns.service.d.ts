@@ -31,6 +31,8 @@ export declare class UnitReturnsService {
             origin_billing_branch_id: string | null;
             origin_billing_branch_name: string | null;
             returned_at: Date | null;
+            return_started_at: Date | null;
+            folio: string | null;
             progress: import("../shippings/services/shipping-delivery.service").ShippingDeliveryProgress | null;
         }[];
         total: number;
@@ -49,12 +51,15 @@ export declare class UnitReturnsService {
         closed_today: number;
     }>;
     findOne(id: string, tenantId: string): Promise<import("../shippings/services/shipping-delivery.service").DeliveryShipmentView>;
+    start(id: string, tenantId: string, userId: string): Promise<import("../shippings/services/shipping-delivery.service").DeliveryShipmentView>;
+    private markStarted;
     approveStop(shippingId: string, stopId: string, tenantId: string, userId: string, dto: ApproveStopDto): Promise<import("../shippings/services/shipping-delivery.service").DeliveryShipmentView>;
     reopenStop(shippingId: string, stopId: string, tenantId: string): Promise<import("../shippings/services/shipping-delivery.service").DeliveryShipmentView>;
     private decide;
     close(id: string, tenantId: string, userId: string, dto: CloseUnitReturnDto): Promise<{
         warnings: string[];
         id: string;
+        folio: string | null;
         shipping_date: Date;
         status: string;
         driver_id: string;
@@ -64,6 +69,9 @@ export declare class UnitReturnsService {
         truck_placa: string | null;
         origin_billing_branch_id: string | null;
         origin_billing_branch_name: string | null;
+        origin_latitude: number | null;
+        origin_longitude: number | null;
+        return_started_at: Date | null;
         notes: string | null;
         returned_at: Date | null;
         return_notes: string | null;

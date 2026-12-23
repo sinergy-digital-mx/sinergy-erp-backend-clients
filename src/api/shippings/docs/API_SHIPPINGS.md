@@ -1,5 +1,10 @@
 # API — Envíos / Logística (`/api/tenant/shippings`)
 
+## 2026-12-23 — Mover una orden entre viajes
+- `POST /:id/stops/:salesOrderId/move` (`Shipping:Update`) `{ target_shipping_id | null }`: la pasa a otro viaje Creado o En Ruta de la misma sucursal, o la deja libre (vuelve a Lista para envío si ya estaba cargada). Renumera paradas, recalcula distancias y actualiza el Planificador.
+- Se rechaza si el chofer la inició o reportó, si el viaje está en retorno o cerrado, si tiene carta porte real, o si no está cargada y el destino ya va en ruta. La carta porte de demo se limpia.
+- Avisa a los choferes (`shipping_driver_notices`); también al cambiar chofer o cancelar un viaje en ruta.
+
 ## 2026-12-15 — Alta de choferes desde Logística
 
 - `POST tenant/shippings/drivers` (permiso `Shipping:Read`, igual que la lista de choferes) con `CreateDriverDto`: crea el usuario activo con `is_driver` y nada más (`ShippingDriversService`), en la sucursal elegida si el usuario tiene acceso a ella.

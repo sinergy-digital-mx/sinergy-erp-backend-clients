@@ -159,6 +159,8 @@ export class UnitReturnsService {
           origin_billing_branch_id: row.origin_billing_branch_id,
           origin_billing_branch_name: row.origin_billing_branch?.code ?? null,
           returned_at: row.returned_at,
+          return_started_at: row.return_started_at ?? null,
+          folio: row.folio ?? null,
           progress: progress.get(row.id) ?? null,
         };
       }),
@@ -226,6 +228,26 @@ export class UnitReturnsService {
 
   // ---------------------------------------------------------------- Aprobación
 
+  /** La unidad llegó: desde aquí Logística ya no mueve órdenes ni cambia chofer. */
+  async start(id: string, tenantId: string, userId: string) {
+    const shipping = await this.getOpenShipping(id, tenantId);
+    if (shipping.status !== 'En Ruta') {
+      throw new BadRequestException('El viaje todavía no sale a ruta');
+    }
+    if (!shipping.return_started_at) {
+      await this.markStarted(shipping, userId);
+      await this.delivery.emitChange(tenantId, id, { return_started: true, source: 'operator' });
+    }
+    return this.delivery.getShipmentView(id, tenantId);
+  }
+
+  private async markStarted(shipping: Shipping, userId: string): Promise<void> {
+    await this.shippingRepo.update(
+      { id: shipping.id, tenant_id: shipping.tenant_id },
+      { return_started_at: new Date(), return_started_by: userId },
+    );
+  }
+
   /** Aprueba el resultado de una orden (no mueve inventario: eso pasa al cerrar). */
   async approveStop(
     shippingId: string,
@@ -246,6 +268,7 @@ export class UnitReturnsService {
       where: { tenant_id: tenantId, shipping_stop_id: stop.id },
     });
     const decisions = this.decide(dto, stop, details, existing);
+    if (!shipping.return_started_at) await this.markStarted(shipping, userId);
 
     await this.dataSource.transaction(async (manager) => {
       const repo = manager.getRepository(ShippingStopLine);
@@ -304,7 +327,6 @@ export class UnitReturnsService {
     existing: ShippingStopLine[],
   ): LineDecision[] {
     const input = new Map((dto.lines ?? []).map((l) => [l.sales_order_detail_id, l]));
-    const damagedByDefault = stop.delivery_reason === 'damaged';
     let anyDelivered = false;
     let anyReturned = false;
 
@@ -329,6 +351,7 @@ export class UnitReturnsService {
             ? 0
             : toQty(reported?.reported_delivered_quantity ?? ordered);
         const returned = toQty(ordered - delivered);
+        const damagedByDefault = (reported?.reported_reason ?? stop.delivery_reason) === 'damaged';
         good = damagedByDefault ? 0 : returned;
         damaged = damagedByDefault ? returned : 0;
       }
@@ -435,7 +458,7 @@ export class UnitReturnsService {
                 quantity: portion.quantityBase,
                 source: WasteSource.RETURN,
                 reason:
-                  stop.delivery_reason === 'damaged' ? WasteReason.DAMAGE : WasteReason.RETURN,
+                  (line.reported_reason ?? stop.delivery_reason) === 'damaged' ? WasteReason.DAMAGE : WasteReason.RETURN,
                 notes: `Devolución de ${folio ?? 'orden de venta'} en retorno de unidad`,
                 userId,
               });

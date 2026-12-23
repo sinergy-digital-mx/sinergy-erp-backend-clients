@@ -26,11 +26,23 @@ let DriverPortalController = class DriverPortalController {
     constructor(service) {
         this.service = service;
     }
-    listMine(req) {
-        return this.service.listMyShipments(req.user.tenant_id, req.user.id);
+    listMine(req, date) {
+        return this.service.listMyShipments(req.user.tenant_id, req.user.id, date);
     }
     getMine(id, req) {
         return this.service.getMyShipment(id, req.user.tenant_id, req.user.id);
+    }
+    notices(req) {
+        return this.service.listNotices(req.user.tenant_id, req.user.id);
+    }
+    acknowledge(noticeId, req) {
+        return this.service.acknowledgeNotice(req.user.tenant_id, req.user.id, noticeId);
+    }
+    start(id, stopId, req) {
+        return this.service.startStop(id, stopId, req.user.tenant_id, req.user.id);
+    }
+    cancelStart(id, stopId, req) {
+        return this.service.cancelStart(id, stopId, req.user.tenant_id, req.user.id);
     }
     report(id, stopId, payload, files, req) {
         return this.service.reportStop(id, stopId, req.user.tenant_id, req.user.id, payload, {
@@ -43,10 +55,11 @@ exports.DriverPortalController = DriverPortalController;
 __decorate([
     (0, common_1.Get)('shipments'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: driver_portal_constants_1.DRIVER_PORTAL_ENTITY_CODE, action: 'Read' }),
-    (0, swagger_1.ApiOperation)({ summary: 'Mis envíos activos (Creado / En Ruta) con avance' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Mis viajes activos, o los de un día (?date=YYYY-MM-DD, también cerrados)' }),
     __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)('date')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
+    __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", void 0)
 ], DriverPortalController.prototype, "listMine", null);
 __decorate([
@@ -59,6 +72,47 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], DriverPortalController.prototype, "getMine", null);
+__decorate([
+    (0, common_1.Get)('notices'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: driver_portal_constants_1.DRIVER_PORTAL_ENTITY_CODE, action: 'Read' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Avisos sin leer: órdenes o viajes que cambió Logística' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], DriverPortalController.prototype, "notices", null);
+__decorate([
+    (0, common_1.Post)('notices/:noticeId/ack'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: driver_portal_constants_1.DRIVER_PORTAL_ENTITY_CODE, action: 'Read' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Marcar un aviso como enterado' }),
+    __param(0, (0, common_1.Param)('noticeId')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], DriverPortalController.prototype, "acknowledge", null);
+__decorate([
+    (0, common_1.Post)('shipments/:id/stops/:stopId/start'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: driver_portal_constants_1.DRIVER_PORTAL_ENTITY_CODE, action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Iniciar la entrega de una orden (la primera pone el viaje En Ruta)' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Param)('stopId')),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, Object]),
+    __metadata("design:returntype", void 0)
+], DriverPortalController.prototype, "start", null);
+__decorate([
+    (0, common_1.Post)('shipments/:id/stops/:stopId/cancel-start'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: driver_portal_constants_1.DRIVER_PORTAL_ENTITY_CODE, action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Dejar para después una entrega iniciada y no reportada' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Param)('stopId')),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, Object]),
+    __metadata("design:returntype", void 0)
+], DriverPortalController.prototype, "cancelStart", null);
 __decorate([
     (0, common_1.Post)('shipments/:id/stops/:stopId/report'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: driver_portal_constants_1.DRIVER_PORTAL_ENTITY_CODE, action: 'Update' }),

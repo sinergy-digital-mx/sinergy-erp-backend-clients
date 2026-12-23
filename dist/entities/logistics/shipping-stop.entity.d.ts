@@ -5,7 +5,7 @@ import { Shipping } from './shipping.entity';
 export type LocationStatus = 'ok' | 'without_location';
 export declare const STOP_DELIVERY_STATUSES: readonly ["delivered", "partial", "not_delivered"];
 export type StopDeliveryStatus = (typeof STOP_DELIVERY_STATUSES)[number];
-export declare const STOP_DELIVERY_REASONS: readonly ["customer_rejected_good", "damaged", "other"];
+export declare const STOP_DELIVERY_REASONS: readonly ["customer_rejected_good", "damaged", "missing", "customer_absent", "other"];
 export type StopDeliveryReason = (typeof STOP_DELIVERY_REASONS)[number];
 export declare class ShippingStop {
     id: string;
@@ -22,9 +22,11 @@ export declare class ShippingStop {
     delivery_latitude: number | null;
     delivery_longitude: number | null;
     distance_from_previous_km: number | null;
+    delivery_started_at: Date | null;
     delivery_status: StopDeliveryStatus | null;
     delivery_reason: StopDeliveryReason | null;
     delivery_notes: string | null;
+    delivery_receiver_name: string | null;
     delivery_photo: string | null;
     delivery_signature: string | null;
     delivery_reported_at: Date | null;

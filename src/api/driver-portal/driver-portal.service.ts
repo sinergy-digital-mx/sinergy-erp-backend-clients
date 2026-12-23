@@ -7,7 +7,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
-import { DataSource, In, Repository } from 'typeorm';
+import { DataSource, In, Not, Raw, Repository } from 'typeorm';
 import {
   ACTIVE_SHIPPING_STATUSES,
   Shipping,
@@ -21,7 +21,12 @@ import {
   ShippingDeliveryService,
   toQty,
 } from '../shippings/services/shipping-delivery.service';
+import { DriverNoticesService } from '../shippings/services/driver-notices.service';
+import { ShippingsService } from '../shippings/shippings.service';
+import { isOnTruckStatus } from '../sales-orders/sales-order-desk-status';
+import { SalesOrder } from '../../entities/sales-orders/sales-order.entity';
 import { ReportDeliveryDto } from './dto/report-delivery.dto';
+import { resolveReturnReasons } from './return-reasons.util';
 
 const MAX_EVIDENCE_BYTES = 8 * 1024 * 1024;
 const QTY_EPSILON = 0.0005;
@@ -45,15 +50,23 @@ export class DriverPortalService {
     private readonly dataSource: DataSource,
     private readonly s3: S3Service,
     private readonly delivery: ShippingDeliveryService,
+    private readonly shippings: ShippingsService,
+    private readonly notices: DriverNoticesService,
   ) {}
 
   /** Envíos activos del chofer (Creado / En Ruta) con su avance. */
-  async listMyShipments(tenantId: string, userId: string) {
+  /** Activos; con fecha, los de ese día aunque ya estén cerrados. */
+  async listMyShipments(tenantId: string, userId: string, date?: string) {
+    if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      throw new BadRequestException('Fecha no válida');
+    }
     const rows = await this.shippingRepo.find({
       where: {
         tenant_id: tenantId,
         driver_id: userId,
-        status: In([...ACTIVE_SHIPPING_STATUSES]),
+        ...(date
+          ? { shipping_date: Raw((column) => `${column} = :date`, { date }), status: Not('Cancelado') }
+          : { status: In([...ACTIVE_SHIPPING_STATUSES]) }),
       },
       relations: ['truck', 'origin_billing_branch'],
       order: { shipping_date: 'ASC', created_at: 'ASC' },
@@ -65,6 +78,7 @@ export class DriverPortalService {
     );
     return rows.map((row) => ({
       id: row.id,
+      folio: row.folio ?? null,
       shipping_date: row.shipping_date,
       status: row.status,
       truck_name: row.truck?.name ?? null,
@@ -79,6 +93,89 @@ export class DriverPortalService {
     return this.delivery.getShipmentView(id, tenantId);
   }
 
+  listNotices(tenantId: string, userId: string) {
+    return this.notices.pending(tenantId, userId);
+  }
+
+  acknowledgeNotice(tenantId: string, userId: string, id: string) {
+    return this.notices.acknowledge(tenantId, userId, id);
+  }
+
+  /** «Iniciar entrega». La primera pone el viaje En Ruta con las mismas reglas que Logística. */
+  async startStop(shippingId: string, stopId: string, tenantId: string, userId: string) {
+    const shipping = await this.assertOwnShipment(shippingId, tenantId, userId);
+    this.assertActive(shipping);
+    if (shipping.return_started_at) {
+      throw new BadRequestException('La unidad ya está en retorno; avisa en la bodega');
+    }
+    const stop = await this.requireStop(shippingId, stopId, tenantId, userId);
+    if (stop.approved_status) {
+      throw new BadRequestException('Esta entrega ya fue aprobada por un operador');
+    }
+    const order = await this.dataSource.getRepository(SalesOrder).findOne({
+      where: { id: stop.sales_order_id, tenant_id: tenantId },
+    });
+    if (!isOnTruckStatus(order?.general_status)) {
+      throw new BadRequestException(
+        `${order?.folio ?? 'La orden'} todavía no está cargada en la unidad. Avisa a Logística.`,
+      );
+    }
+    if (shipping.status === 'Creado') {
+      await this.shippings.updateStatus(shippingId, { status: 'En Ruta' }, tenantId, userId);
+    }
+    if (!stop.delivery_started_at) {
+      // Si Logística la movió en este instante, la parada ya no es de este viaje y no se toca.
+      const result = await this.stopRepo.update(
+        { id: stopId, shipping_id: shippingId, tenant_id: tenantId },
+        { delivery_started_at: new Date() },
+      );
+      if (!result.affected) await this.throwRemoved(shippingId, tenantId, userId);
+    }
+    await this.delivery.emitChange(tenantId, shippingId, {
+      stop_id: stopId,
+      sales_order_id: stop.sales_order_id,
+      started: true,
+      source: 'driver',
+    });
+    return this.delivery.getShipmentView(shippingId, tenantId);
+  }
+
+  /** Dejarla para después: Logística la puede volver a mover. */
+  async cancelStart(shippingId: string, stopId: string, tenantId: string, userId: string) {
+    this.assertActive(await this.assertOwnShipment(shippingId, tenantId, userId));
+    const stop = await this.requireStop(shippingId, stopId, tenantId, userId);
+    if (!stop.delivery_status && stop.delivery_started_at) {
+      await this.stopRepo.update({ id: stopId, tenant_id: tenantId }, { delivery_started_at: null });
+      await this.delivery.emitChange(tenantId, shippingId, { stop_id: stopId, source: 'driver' });
+    }
+    return this.delivery.getShipmentView(shippingId, tenantId);
+  }
+
+  private assertActive(shipping: Shipping): void {
+    if (!ACTIVE_SHIPPING_STATUSES.includes(shipping.status)) {
+      throw new BadRequestException(`El viaje ya está ${shipping.status}`);
+    }
+  }
+
+  private async requireStop(
+    shippingId: string,
+    stopId: string,
+    tenantId: string,
+    userId: string,
+  ): Promise<ShippingStop> {
+    const stop = await this.stopRepo.findOne({
+      where: { id: stopId, shipping_id: shippingId, tenant_id: tenantId },
+    });
+    if (!stop) return this.throwRemoved(shippingId, tenantId, userId);
+    return stop;
+  }
+
+  /** La orden ya no va en este viaje: se explica con el aviso que dejó Logística. */
+  private async throwRemoved(shippingId: string, tenantId: string, userId: string): Promise<never> {
+    const message = await this.notices.removedMessage(tenantId, userId, shippingId);
+    throw new NotFoundException(message ?? 'Logística quitó esta orden de tu viaje. No la entregues.');
+  }
+
   /** Pre-reporte de una parada: resultado, motivo, cantidades y evidencia. */
   async reportStop(
     shippingId: string,
@@ -89,28 +186,14 @@ export class DriverPortalService {
     files: EvidenceFiles,
   ) {
     const shipping = await this.assertOwnShipment(shippingId, tenantId, userId);
-    if (!ACTIVE_SHIPPING_STATUSES.includes(shipping.status)) {
-      throw new BadRequestException('El envío ya no está activo');
-    }
+    this.assertActive(shipping);
     const dto = await this.parsePayload(rawPayload);
 
-    const stop = await this.stopRepo.findOne({
-      where: { id: stopId, shipping_id: shippingId, tenant_id: tenantId },
-    });
-    if (!stop) throw new NotFoundException('Parada no encontrada');
+    const stop = await this.requireStop(shippingId, stopId, tenantId, userId);
     if (stop.approved_status) {
       throw new BadRequestException('Esta entrega ya fue aprobada por un operador');
     }
-
-    // Motivo obligatorio en parcial / no entregada; "otro" pide nota.
     const notes = dto.notes?.trim() || null;
-    const reason = dto.status === 'delivered' ? null : dto.reason ?? null;
-    if (dto.status !== 'delivered' && !reason) {
-      throw new BadRequestException('Indica por qué no se entregó completo');
-    }
-    if (reason === 'other' && !notes) {
-      throw new BadRequestException('Escribe una nota con el motivo');
-    }
 
     this.assertImage(files.photo, 'La foto');
     this.assertImage(files.signature, 'La firma');
@@ -126,6 +209,10 @@ export class DriverPortalService {
     ).filter((d) => d.product?.item_kind !== ProductItemKind.Service);
 
     const deliveredByDetail = this.resolveDeliveredQuantities(dto, details);
+    const returned = resolveReturnReasons(dto, details, deliveredByDetail);
+    // Motivo de la orden: el de sus productos si todos coinciden; mezclado queda por producto.
+    const reasons = [...new Set([...returned.values()].map((r) => r.reason))];
+    const reason = reasons.length === 1 ? reasons[0] : null;
 
     const photoKey = files.photo
       ? await this.upload(tenantId, stop.id, 'delivery-photo', files.photo)
@@ -135,10 +222,21 @@ export class DriverPortalService {
       : stop.delivery_signature;
 
     await this.dataSource.transaction(async (manager) => {
+      // Entre que abrió la orden y la envió, Logística pudo moverla o la bodega aprobarla.
+      const current = await manager.findOne(ShippingStop, {
+        where: { id: stop.id, shipping_id: shippingId, tenant_id: tenantId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!current) return this.throwRemoved(shippingId, tenantId, userId);
+      if (current.approved_status) {
+        throw new BadRequestException('Esta entrega ya fue aprobada por un operador');
+      }
       await manager.update(
         ShippingStop,
         { id: stop.id },
         {
+          delivery_started_at: current.delivery_started_at ?? new Date(),
+          delivery_receiver_name: dto.receiver_name?.trim() || null,
           delivery_status: dto.status,
           delivery_reason: reason,
           delivery_notes: notes,
@@ -166,6 +264,8 @@ export class DriverPortalService {
         row.ordered_quantity = ordered;
         row.reported_delivered_quantity = delivered;
         row.reported_returned_quantity = toQty(ordered - delivered);
+        row.reported_reason = returned.get(detail.id)?.reason ?? null;
+        row.reported_notes = returned.get(detail.id)?.notes ?? null;
         await lineRepo.save(row);
       }
       // El chofer ya está entregando: el viaje queda En Ruta.
@@ -283,7 +383,7 @@ export class DriverPortalService {
     });
     if (!shipping) throw new NotFoundException('Envío no encontrado');
     if (shipping.driver_id !== userId) {
-      throw new ForbiddenException('Este envío está asignado a otro chofer');
+      throw new ForbiddenException('Este viaje ya está asignado a otro chofer');
     }
     return shipping;
   }

@@ -2,6 +2,10 @@
 
 Cuando el camión regresa: por envío se revisa lo que vuelve contra el pre-reporte del chofer, se aprueba el resultado de cada orden y se cierra el envío (la unidad queda libre).
 
+## 2026-12-23 — Inicio del retorno
+- `POST /:id/start` (`UnitReturn:Update`): marca `return_started_at/by`. Desde ahí Logística no mueve órdenes ni cambia chofer, y el chofer no inicia entregas; un reporte guardado sin señal todavía entra mientras no esté aprobado. Aprobar una orden también lo marca.
+- La propuesta de bueno / merma sale del motivo de cada producto (`reported_reason`).
+
 ## 2026-12-08 — Creación (LOG-02)
 
 - Módulo nuevo `unit-returns` con entidad RBAC `UnitReturn` (`ViewMenu`, `Read`, `Update`). Permisos a Admin/Direccion y a roles con `Shipping:Update` (migración `1798830000002`).

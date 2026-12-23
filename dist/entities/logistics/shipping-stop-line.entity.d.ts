@@ -1,4 +1,5 @@
 import { ShippingStop } from './shipping-stop.entity';
+import type { StopDeliveryReason } from './shipping-stop.entity';
 export type ShippingStopLineWasteStatus = 'pending' | 'registered';
 export declare class ShippingStopLine {
     id: string;
@@ -10,6 +11,8 @@ export declare class ShippingStopLine {
     ordered_quantity: number;
     reported_delivered_quantity: number | null;
     reported_returned_quantity: number | null;
+    reported_reason: StopDeliveryReason | null;
+    reported_notes: string | null;
     delivered_quantity: number | null;
     returned_good_quantity: number | null;
     returned_damaged_quantity: number | null;

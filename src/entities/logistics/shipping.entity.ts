@@ -134,6 +134,13 @@ export class Shipping {
   @Column({ type: 'varchar', length: 20, nullable: true })
   carta_porte_environment: 'demo' | 'production' | null;
 
+  /** Bodega empezó a recibir la unidad (Retorno de unidad). */
+  @Column({ type: 'timestamp', nullable: true })
+  return_started_at: Date | null;
+
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  return_started_by: string | null;
+
   /** Cierre en Retorno de unidad: el camión regresó y se aprobaron las entregas. */
   @Column({ type: 'timestamp', nullable: true })
   returned_at: Date | null;

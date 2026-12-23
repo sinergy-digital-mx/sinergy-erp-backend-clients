@@ -59,6 +59,8 @@ let Shipping = class Shipping {
     carta_porte_error;
     carta_porte_peso_kg;
     carta_porte_environment;
+    return_started_at;
+    return_started_by;
     returned_at;
     returned_by;
     return_notes;
@@ -187,6 +189,14 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 20, nullable: true }),
     __metadata("design:type", Object)
 ], Shipping.prototype, "carta_porte_environment", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "return_started_at", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "return_started_by", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
     __metadata("design:type", Object)

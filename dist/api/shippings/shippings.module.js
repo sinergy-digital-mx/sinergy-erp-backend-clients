@@ -16,6 +16,9 @@ const shipping_stop_entity_1 = require("../../entities/logistics/shipping-stop.e
 const shipping_stop_line_entity_1 = require("../../entities/logistics/shipping-stop-line.entity");
 const s3_service_1 = require("../../common/services/s3.service");
 const shipping_delivery_service_1 = require("./services/shipping-delivery.service");
+const shipping_driver_notice_entity_1 = require("../../entities/logistics/shipping-driver-notice.entity");
+const driver_notices_service_1 = require("./services/driver-notices.service");
+const shipping_stop_move_service_1 = require("./services/shipping-stop-move.service");
 const truck_entity_1 = require("../../entities/logistics/truck.entity");
 const warehouse_entity_1 = require("../../entities/warehouse/warehouse.entity");
 const billing_branch_entity_1 = require("../../entities/billing/billing-branch.entity");
@@ -41,6 +44,7 @@ exports.ShippingsModule = ShippingsModule = __decorate([
                 shipping_entity_1.Shipping,
                 shipping_stop_entity_1.ShippingStop,
                 shipping_stop_line_entity_1.ShippingStopLine,
+                shipping_driver_notice_entity_1.ShippingDriverNotice,
                 truck_entity_1.Truck,
                 warehouse_entity_1.Warehouse,
                 billing_branch_entity_1.BillingBranch,
@@ -63,8 +67,10 @@ exports.ShippingsModule = ShippingsModule = __decorate([
             shipping_delivery_service_1.ShippingDeliveryService,
             s3_service_1.S3Service,
             shipping_drivers_service_1.ShippingDriversService,
+            driver_notices_service_1.DriverNoticesService,
+            shipping_stop_move_service_1.ShippingStopMoveService,
         ],
-        exports: [shippings_service_1.ShippingsService, shipping_delivery_service_1.ShippingDeliveryService],
+        exports: [shippings_service_1.ShippingsService, shipping_delivery_service_1.ShippingDeliveryService, driver_notices_service_1.DriverNoticesService],
     })
 ], ShippingsModule);
 //# sourceMappingURL=shippings.module.js.map

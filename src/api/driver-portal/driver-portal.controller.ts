@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   Post,
+  Query,
   Req,
   UploadedFiles,
   UseGuards,
@@ -26,9 +27,9 @@ export class DriverPortalController {
 
   @Get('shipments')
   @RequirePermissions({ entityType: DRIVER_PORTAL_ENTITY_CODE, action: 'Read' })
-  @ApiOperation({ summary: 'Mis envíos activos (Creado / En Ruta) con avance' })
-  listMine(@Req() req: any) {
-    return this.service.listMyShipments(req.user.tenant_id, req.user.id);
+  @ApiOperation({ summary: 'Mis viajes activos, o los de un día (?date=YYYY-MM-DD, también cerrados)' })
+  listMine(@Req() req: any, @Query('date') date?: string) {
+    return this.service.listMyShipments(req.user.tenant_id, req.user.id, date);
   }
 
   @Get('shipments/:id')
@@ -36,6 +37,34 @@ export class DriverPortalController {
   @ApiOperation({ summary: 'Mi envío: paradas, órdenes, líneas y estado del reporte' })
   getMine(@Param('id') id: string, @Req() req: any) {
     return this.service.getMyShipment(id, req.user.tenant_id, req.user.id);
+  }
+
+  @Get('notices')
+  @RequirePermissions({ entityType: DRIVER_PORTAL_ENTITY_CODE, action: 'Read' })
+  @ApiOperation({ summary: 'Avisos sin leer: órdenes o viajes que cambió Logística' })
+  notices(@Req() req: any) {
+    return this.service.listNotices(req.user.tenant_id, req.user.id);
+  }
+
+  @Post('notices/:noticeId/ack')
+  @RequirePermissions({ entityType: DRIVER_PORTAL_ENTITY_CODE, action: 'Read' })
+  @ApiOperation({ summary: 'Marcar un aviso como enterado' })
+  acknowledge(@Param('noticeId') noticeId: string, @Req() req: any) {
+    return this.service.acknowledgeNotice(req.user.tenant_id, req.user.id, noticeId);
+  }
+
+  @Post('shipments/:id/stops/:stopId/start')
+  @RequirePermissions({ entityType: DRIVER_PORTAL_ENTITY_CODE, action: 'Update' })
+  @ApiOperation({ summary: 'Iniciar la entrega de una orden (la primera pone el viaje En Ruta)' })
+  start(@Param('id') id: string, @Param('stopId') stopId: string, @Req() req: any) {
+    return this.service.startStop(id, stopId, req.user.tenant_id, req.user.id);
+  }
+
+  @Post('shipments/:id/stops/:stopId/cancel-start')
+  @RequirePermissions({ entityType: DRIVER_PORTAL_ENTITY_CODE, action: 'Update' })
+  @ApiOperation({ summary: 'Dejar para después una entrega iniciada y no reportada' })
+  cancelStart(@Param('id') id: string, @Param('stopId') stopId: string, @Req() req: any) {
+    return this.service.cancelStart(id, stopId, req.user.tenant_id, req.user.id);
   }
 
   @Post('shipments/:id/stops/:stopId/report')

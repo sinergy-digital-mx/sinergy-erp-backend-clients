@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.463 · 23 dic
+
+- Logística · Portal del chofer: lista de entregas con fecha y mapa fijos. En cada orden inicia la entrega, marca cada producto completo, parcial o nada con su motivo, y termina con foto o firma. Sin señal, se guarda y se envía sola.
+- Logística · Logística puede pasar una orden a otro viaje, o quitarla, aunque la unidad ya vaya en ruta. A los choferes les llega un aviso.
+- Logística · Retorno de unidad: al iniciar el retorno se ve lo que debe venir en la unidad, y cada producto muestra el motivo que dio el chofer.
+
 #### Versión 0.0.462 · 23 dic
 
 - POS Ventas · Punto de venta: al buscar salen siempre todos los productos, aunque no tengan inventario; el filtro ahora se llama «Agregar sin inventario» y solo permite agregarlos para cotizar

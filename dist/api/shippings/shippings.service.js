@@ -29,6 +29,7 @@ const carta_porte_util_1 = require("./utils/carta-porte.util");
 const shipping_cargo_util_1 = require("./utils/shipping-cargo.util");
 const inventory_transfer_service_1 = require("../inventory/services/inventory-transfer.service");
 const shipping_delivery_service_1 = require("./services/shipping-delivery.service");
+const driver_notices_service_1 = require("./services/driver-notices.service");
 const shipping_stop_line_entity_1 = require("../../entities/logistics/shipping-stop-line.entity");
 const inventory_transfer_entity_1 = require("../../entities/inventory/inventory-transfer.entity");
 const shipping_inventory_transfer_entity_1 = require("../../entities/logistics/shipping-inventory-transfer.entity");
@@ -57,7 +58,8 @@ let ShippingsService = class ShippingsService {
     dataSource;
     transfers;
     delivery;
-    constructor(shippingRepo, stopRepo, truckRepo, warehouseRepo, branchRepo, userRepo, soRepo, addressRepo, dataSource, transfers, delivery) {
+    notices;
+    constructor(shippingRepo, stopRepo, truckRepo, warehouseRepo, branchRepo, userRepo, soRepo, addressRepo, dataSource, transfers, delivery, notices) {
         this.shippingRepo = shippingRepo;
         this.stopRepo = stopRepo;
         this.truckRepo = truckRepo;
@@ -69,6 +71,7 @@ let ShippingsService = class ShippingsService {
         this.dataSource = dataSource;
         this.transfers = transfers;
         this.delivery = delivery;
+        this.notices = notices;
     }
     async preview(dto, tenantId) {
         const origin = await this.getRouteOriginFromBranch(dto.billing_branch_id, tenantId);
@@ -758,7 +761,7 @@ let ShippingsService = class ShippingsService {
             await qr.release();
         }
     }
-    async updateCrew(id, dto, tenantId) {
+    async updateCrew(id, dto, tenantId, userId) {
         const current = await this.shippingRepo.findOne({
             where: { id, tenant_id: tenantId },
         });
@@ -766,6 +769,9 @@ let ShippingsService = class ShippingsService {
             throw new common_1.NotFoundException('Envío no encontrado');
         if (current.status !== 'Creado' && current.status !== 'En Ruta') {
             throw new common_1.BadRequestException('Solo se puede cambiar el chofer y el camión mientras el viaje está creado o en ruta');
+        }
+        if (current.return_started_at) {
+            throw new common_1.BadRequestException('La unidad ya está en retorno; no se puede cambiar el chofer ni el camión');
         }
         if (current.carta_porte_uuid && current.carta_porte_environment !== 'demo') {
             throw new common_1.BadRequestException('Este viaje ya tiene carta porte timbrada. No se puede cambiar el chofer ni el camión.');
@@ -809,6 +815,22 @@ let ShippingsService = class ShippingsService {
         }
         finally {
             await qr.release();
+        }
+        if (current.status === 'En Ruta' && driver.id !== current.driver_id) {
+            await this.notices.notify(tenantId, {
+                driverId: current.driver_id,
+                kind: 'trip_removed',
+                shippingId: id,
+                createdBy: userId,
+                message: 'Tu viaje pasó a otro chofer. Ya no entregues sus órdenes.',
+            });
+            await this.notices.notify(tenantId, {
+                driverId: driver.id,
+                kind: 'trip_assigned',
+                shippingId: id,
+                createdBy: userId,
+                message: 'Te asignaron un viaje que ya va en ruta.',
+            });
         }
         return this.findOne(id, tenantId);
     }
@@ -875,6 +897,15 @@ ${note}` : note });
                 }
             }
             await qr.commitTransaction();
+            if (next === 'Cancelado' && shipping.status === 'En Ruta') {
+                await this.notices.notify(tenantId, {
+                    driverId: shipping.driver_id,
+                    kind: 'trip_cancelled',
+                    shippingId: shipping.id,
+                    createdBy: userId,
+                    message: 'Cancelaron tu viaje. Regresa la mercancía a la bodega.',
+                });
+            }
             return this.findOne(id, tenantId);
         }
         catch (err) {
@@ -1695,6 +1726,7 @@ exports.ShippingsService = ShippingsService = __decorate([
         typeorm_2.Repository,
         typeorm_2.DataSource,
         inventory_transfer_service_1.InventoryTransferService,
-        shipping_delivery_service_1.ShippingDeliveryService])
+        shipping_delivery_service_1.ShippingDeliveryService,
+        driver_notices_service_1.DriverNoticesService])
 ], ShippingsService);
 //# sourceMappingURL=shippings.service.js.map

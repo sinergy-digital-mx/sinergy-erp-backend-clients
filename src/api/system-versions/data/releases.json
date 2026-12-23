@@ -1,39 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.397:0.0.397-1797279880152",
-    "version": "0.0.397",
-    "buildId": "0.0.397-1797279880152",
-    "channel": "frontend",
-    "title": "Versión 0.0.397",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Carta porte: avisa y evita el error CP184 (C2/C3 sin remolque); «Sin remolque» ya borra el remolque del camión.",
-        "module": "logistics",
-        "moduleLabel": "Logística",
-        "requires": [
-          "shippings",
-          "trucks"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-14T20:24:40.152Z"
-  },
-  {
-    "releaseKey": "backend:0.0.363:0.0.363-backend-1797279924132",
-    "version": "0.0.363",
-    "buildId": "0.0.363-backend-1797279924132",
-    "channel": "backend",
-    "title": "Versión 0.0.363",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-14T20:25:24.132Z"
-  },
-  {
     "releaseKey": "frontend:0.0.398:0.0.398-1797280592578",
     "version": "0.0.398",
     "buildId": "0.0.398-1797280592578",
@@ -3633,5 +3599,64 @@
       }
     ],
     "releasedAt": "2026-12-23T19:14:13.031Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.499:0.0.499-1798053707201",
+    "version": "0.0.499",
+    "buildId": "0.0.499-1798053707201",
+    "channel": "frontend",
+    "title": "Versión 0.0.499",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Portal del chofer: lista de entregas con fecha y mapa fijos. En cada orden inicia la entrega, marca cada producto completo, parcial o nada con su motivo, y termina con foto o firma. Sin señal, se guarda y se envía sola.",
+        "module": "logistics",
+        "moduleLabel": "Logística",
+        "requires": [
+          "shippings"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Logística puede pasar una orden a otro viaje, o quitarla, aunque la unidad ya vaya en ruta. A los choferes les llega un aviso.",
+        "module": "logistics",
+        "moduleLabel": "Logística",
+        "requires": [
+          "shippings"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Retorno de unidad: al iniciar el retorno se ve lo que debe venir en la unidad, y cada producto muestra el motivo que dio el chofer.",
+        "module": "logistics",
+        "moduleLabel": "Logística",
+        "requires": [
+          "shippings"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-23T19:21:47.201Z"
+  },
+  {
+    "releaseKey": "backend:0.0.463:0.0.463-backend-1798053745571",
+    "version": "0.0.463",
+    "buildId": "0.0.463-backend-1798053745571",
+    "channel": "backend",
+    "title": "Versión 0.0.463",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en driver portal"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en logística"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en unit returns"
+      }
+    ],
+    "releasedAt": "2026-12-23T19:22:25.571Z"
   }
 ]

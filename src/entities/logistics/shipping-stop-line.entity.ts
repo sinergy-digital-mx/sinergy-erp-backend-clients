@@ -9,6 +9,7 @@ import {
   Index,
 } from 'typeorm';
 import { ShippingStop } from './shipping-stop.entity';
+import type { StopDeliveryReason } from './shipping-stop.entity';
 
 /** Estado del registro de merma de lo devuelto en mal estado. */
 export type ShippingStopLineWasteStatus = 'pending' | 'registered';
@@ -48,6 +49,13 @@ export class ShippingStopLine {
 
   @Column({ type: 'decimal', precision: 12, scale: 3, nullable: true })
   reported_returned_quantity: number | null;
+
+  /** Por qué regresa lo que no se entregó de este producto. */
+  @Column({ type: 'varchar', length: 30, nullable: true })
+  reported_reason: StopDeliveryReason | null;
+
+  @Column({ type: 'varchar', length: 300, nullable: true })
+  reported_notes: string | null;
 
   @Column({ type: 'decimal', precision: 12, scale: 3, nullable: true })
   delivered_quantity: number | null;

@@ -25,7 +25,12 @@ const sales_order_detail_entity_1 = require("../../entities/sales-orders/sales-o
 const product_item_kind_enum_1 = require("../../entities/products/product-item-kind.enum");
 const s3_service_1 = require("../../common/services/s3.service");
 const shipping_delivery_service_1 = require("../shippings/services/shipping-delivery.service");
+const driver_notices_service_1 = require("../shippings/services/driver-notices.service");
+const shippings_service_1 = require("../shippings/shippings.service");
+const sales_order_desk_status_1 = require("../sales-orders/sales-order-desk-status");
+const sales_order_entity_1 = require("../../entities/sales-orders/sales-order.entity");
 const report_delivery_dto_1 = require("./dto/report-delivery.dto");
+const return_reasons_util_1 = require("./return-reasons.util");
 const MAX_EVIDENCE_BYTES = 8 * 1024 * 1024;
 const QTY_EPSILON = 0.0005;
 let DriverPortalService = class DriverPortalService {
@@ -34,19 +39,28 @@ let DriverPortalService = class DriverPortalService {
     dataSource;
     s3;
     delivery;
-    constructor(shippingRepo, stopRepo, dataSource, s3, delivery) {
+    shippings;
+    notices;
+    constructor(shippingRepo, stopRepo, dataSource, s3, delivery, shippings, notices) {
         this.shippingRepo = shippingRepo;
         this.stopRepo = stopRepo;
         this.dataSource = dataSource;
         this.s3 = s3;
         this.delivery = delivery;
+        this.shippings = shippings;
+        this.notices = notices;
     }
-    async listMyShipments(tenantId, userId) {
+    async listMyShipments(tenantId, userId, date) {
+        if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            throw new common_1.BadRequestException('Fecha no válida');
+        }
         const rows = await this.shippingRepo.find({
             where: {
                 tenant_id: tenantId,
                 driver_id: userId,
-                status: (0, typeorm_2.In)([...shipping_entity_1.ACTIVE_SHIPPING_STATUSES]),
+                ...(date
+                    ? { shipping_date: (0, typeorm_2.Raw)((column) => `${column} = :date`, { date }), status: (0, typeorm_2.Not)('Cancelado') }
+                    : { status: (0, typeorm_2.In)([...shipping_entity_1.ACTIVE_SHIPPING_STATUSES]) }),
             },
             relations: ['truck', 'origin_billing_branch'],
             order: { shipping_date: 'ASC', created_at: 'ASC' },
@@ -55,6 +69,7 @@ let DriverPortalService = class DriverPortalService {
         const progress = await this.delivery.progressByShipping(tenantId, rows.map((r) => r.id));
         return rows.map((row) => ({
             id: row.id,
+            folio: row.folio ?? null,
             shipping_date: row.shipping_date,
             status: row.status,
             truck_name: row.truck?.name ?? null,
@@ -67,28 +82,79 @@ let DriverPortalService = class DriverPortalService {
         await this.assertOwnShipment(id, tenantId, userId);
         return this.delivery.getShipmentView(id, tenantId);
     }
-    async reportStop(shippingId, stopId, tenantId, userId, rawPayload, files) {
+    listNotices(tenantId, userId) {
+        return this.notices.pending(tenantId, userId);
+    }
+    acknowledgeNotice(tenantId, userId, id) {
+        return this.notices.acknowledge(tenantId, userId, id);
+    }
+    async startStop(shippingId, stopId, tenantId, userId) {
         const shipping = await this.assertOwnShipment(shippingId, tenantId, userId);
-        if (!shipping_entity_1.ACTIVE_SHIPPING_STATUSES.includes(shipping.status)) {
-            throw new common_1.BadRequestException('El envío ya no está activo');
+        this.assertActive(shipping);
+        if (shipping.return_started_at) {
+            throw new common_1.BadRequestException('La unidad ya está en retorno; avisa en la bodega');
         }
-        const dto = await this.parsePayload(rawPayload);
+        const stop = await this.requireStop(shippingId, stopId, tenantId, userId);
+        if (stop.approved_status) {
+            throw new common_1.BadRequestException('Esta entrega ya fue aprobada por un operador');
+        }
+        const order = await this.dataSource.getRepository(sales_order_entity_1.SalesOrder).findOne({
+            where: { id: stop.sales_order_id, tenant_id: tenantId },
+        });
+        if (!(0, sales_order_desk_status_1.isOnTruckStatus)(order?.general_status)) {
+            throw new common_1.BadRequestException(`${order?.folio ?? 'La orden'} todavía no está cargada en la unidad. Avisa a Logística.`);
+        }
+        if (shipping.status === 'Creado') {
+            await this.shippings.updateStatus(shippingId, { status: 'En Ruta' }, tenantId, userId);
+        }
+        if (!stop.delivery_started_at) {
+            const result = await this.stopRepo.update({ id: stopId, shipping_id: shippingId, tenant_id: tenantId }, { delivery_started_at: new Date() });
+            if (!result.affected)
+                await this.throwRemoved(shippingId, tenantId, userId);
+        }
+        await this.delivery.emitChange(tenantId, shippingId, {
+            stop_id: stopId,
+            sales_order_id: stop.sales_order_id,
+            started: true,
+            source: 'driver',
+        });
+        return this.delivery.getShipmentView(shippingId, tenantId);
+    }
+    async cancelStart(shippingId, stopId, tenantId, userId) {
+        this.assertActive(await this.assertOwnShipment(shippingId, tenantId, userId));
+        const stop = await this.requireStop(shippingId, stopId, tenantId, userId);
+        if (!stop.delivery_status && stop.delivery_started_at) {
+            await this.stopRepo.update({ id: stopId, tenant_id: tenantId }, { delivery_started_at: null });
+            await this.delivery.emitChange(tenantId, shippingId, { stop_id: stopId, source: 'driver' });
+        }
+        return this.delivery.getShipmentView(shippingId, tenantId);
+    }
+    assertActive(shipping) {
+        if (!shipping_entity_1.ACTIVE_SHIPPING_STATUSES.includes(shipping.status)) {
+            throw new common_1.BadRequestException(`El viaje ya está ${shipping.status}`);
+        }
+    }
+    async requireStop(shippingId, stopId, tenantId, userId) {
         const stop = await this.stopRepo.findOne({
             where: { id: stopId, shipping_id: shippingId, tenant_id: tenantId },
         });
         if (!stop)
-            throw new common_1.NotFoundException('Parada no encontrada');
+            return this.throwRemoved(shippingId, tenantId, userId);
+        return stop;
+    }
+    async throwRemoved(shippingId, tenantId, userId) {
+        const message = await this.notices.removedMessage(tenantId, userId, shippingId);
+        throw new common_1.NotFoundException(message ?? 'Logística quitó esta orden de tu viaje. No la entregues.');
+    }
+    async reportStop(shippingId, stopId, tenantId, userId, rawPayload, files) {
+        const shipping = await this.assertOwnShipment(shippingId, tenantId, userId);
+        this.assertActive(shipping);
+        const dto = await this.parsePayload(rawPayload);
+        const stop = await this.requireStop(shippingId, stopId, tenantId, userId);
         if (stop.approved_status) {
             throw new common_1.BadRequestException('Esta entrega ya fue aprobada por un operador');
         }
         const notes = dto.notes?.trim() || null;
-        const reason = dto.status === 'delivered' ? null : dto.reason ?? null;
-        if (dto.status !== 'delivered' && !reason) {
-            throw new common_1.BadRequestException('Indica por qué no se entregó completo');
-        }
-        if (reason === 'other' && !notes) {
-            throw new common_1.BadRequestException('Escribe una nota con el motivo');
-        }
         this.assertImage(files.photo, 'La foto');
         this.assertImage(files.signature, 'La firma');
         if (!files.photo && !files.signature && !stop.delivery_photo && !stop.delivery_signature) {
@@ -99,6 +165,9 @@ let DriverPortalService = class DriverPortalService {
             relations: ['product'],
         })).filter((d) => d.product?.item_kind !== product_item_kind_enum_1.ProductItemKind.Service);
         const deliveredByDetail = this.resolveDeliveredQuantities(dto, details);
+        const returned = (0, return_reasons_util_1.resolveReturnReasons)(dto, details, deliveredByDetail);
+        const reasons = [...new Set([...returned.values()].map((r) => r.reason))];
+        const reason = reasons.length === 1 ? reasons[0] : null;
         const photoKey = files.photo
             ? await this.upload(tenantId, stop.id, 'delivery-photo', files.photo)
             : stop.delivery_photo;
@@ -106,7 +175,18 @@ let DriverPortalService = class DriverPortalService {
             ? await this.upload(tenantId, stop.id, 'delivery-signature', files.signature)
             : stop.delivery_signature;
         await this.dataSource.transaction(async (manager) => {
+            const current = await manager.findOne(shipping_stop_entity_1.ShippingStop, {
+                where: { id: stop.id, shipping_id: shippingId, tenant_id: tenantId },
+                lock: { mode: 'pessimistic_write' },
+            });
+            if (!current)
+                return this.throwRemoved(shippingId, tenantId, userId);
+            if (current.approved_status) {
+                throw new common_1.BadRequestException('Esta entrega ya fue aprobada por un operador');
+            }
             await manager.update(shipping_stop_entity_1.ShippingStop, { id: stop.id }, {
+                delivery_started_at: current.delivery_started_at ?? new Date(),
+                delivery_receiver_name: dto.receiver_name?.trim() || null,
                 delivery_status: dto.status,
                 delivery_reason: reason,
                 delivery_notes: notes,
@@ -132,6 +212,8 @@ let DriverPortalService = class DriverPortalService {
                 row.ordered_quantity = ordered;
                 row.reported_delivered_quantity = delivered;
                 row.reported_returned_quantity = (0, shipping_delivery_service_1.toQty)(ordered - delivered);
+                row.reported_reason = returned.get(detail.id)?.reason ?? null;
+                row.reported_notes = returned.get(detail.id)?.notes ?? null;
                 await lineRepo.save(row);
             }
             if (shipping.status === 'Creado') {
@@ -224,7 +306,7 @@ let DriverPortalService = class DriverPortalService {
         if (!shipping)
             throw new common_1.NotFoundException('Envío no encontrado');
         if (shipping.driver_id !== userId) {
-            throw new common_1.ForbiddenException('Este envío está asignado a otro chofer');
+            throw new common_1.ForbiddenException('Este viaje ya está asignado a otro chofer');
         }
         return shipping;
     }
@@ -238,6 +320,8 @@ exports.DriverPortalService = DriverPortalService = __decorate([
         typeorm_2.Repository,
         typeorm_2.DataSource,
         s3_service_1.S3Service,
-        shipping_delivery_service_1.ShippingDeliveryService])
+        shipping_delivery_service_1.ShippingDeliveryService,
+        shippings_service_1.ShippingsService,
+        driver_notices_service_1.DriverNoticesService])
 ], DriverPortalService);
 //# sourceMappingURL=driver-portal.service.js.map

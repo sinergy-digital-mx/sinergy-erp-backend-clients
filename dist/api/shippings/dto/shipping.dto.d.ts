@@ -58,6 +58,9 @@ export declare class UpdateShippingCrewDto {
     driver_id: string;
     truck_id: string;
 }
+export declare class MoveShippingStopDto {
+    target_shipping_id?: string | null;
+}
 export declare class StampCartaPorteDto {
     peso_bruto_kg: number;
     environment?: 'demo' | 'production';

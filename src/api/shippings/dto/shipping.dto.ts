@@ -194,6 +194,13 @@ export class UpdateShippingCrewDto {
   truck_id: string;
 }
 
+/** Pasar una orden a otro viaje; sin destino, queda libre para otro envío. */
+export class MoveShippingStopDto {
+  @IsOptional()
+  @IsUUID()
+  target_shipping_id?: string | null;
+}
+
 export class StampCartaPorteDto {
   @Type(() => Number)
   @IsNumber()

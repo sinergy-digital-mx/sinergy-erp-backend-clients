@@ -597,7 +597,7 @@ export declare class SalesOrderController {
                 status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
                 delivery: {
                     reported_status: "delivered" | "partial" | "not_delivered" | null;
-                    reason: "customer_rejected_good" | "damaged" | "other" | null;
+                    reason: "missing" | "customer_rejected_good" | "damaged" | "customer_absent" | "other" | null;
                     notes: string | null;
                     reported_at: Date | null;
                     approved_status: "delivered" | "partial" | "not_delivered" | null;
@@ -1155,7 +1155,7 @@ export declare class SalesOrderController {
                 status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
                 delivery: {
                     reported_status: "delivered" | "partial" | "not_delivered" | null;
-                    reason: "customer_rejected_good" | "damaged" | "other" | null;
+                    reason: "missing" | "customer_rejected_good" | "damaged" | "customer_absent" | "other" | null;
                     notes: string | null;
                     reported_at: Date | null;
                     approved_status: "delivered" | "partial" | "not_delivered" | null;
@@ -1713,7 +1713,7 @@ export declare class SalesOrderController {
                 status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
                 delivery: {
                     reported_status: "delivered" | "partial" | "not_delivered" | null;
-                    reason: "customer_rejected_good" | "damaged" | "other" | null;
+                    reason: "missing" | "customer_rejected_good" | "damaged" | "customer_absent" | "other" | null;
                     notes: string | null;
                     reported_at: Date | null;
                     approved_status: "delivered" | "partial" | "not_delivered" | null;
@@ -2273,7 +2273,7 @@ export declare class SalesOrderController {
                 status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
                 delivery: {
                     reported_status: "delivered" | "partial" | "not_delivered" | null;
-                    reason: "customer_rejected_good" | "damaged" | "other" | null;
+                    reason: "missing" | "customer_rejected_good" | "damaged" | "customer_absent" | "other" | null;
                     notes: string | null;
                     reported_at: Date | null;
                     approved_status: "delivered" | "partial" | "not_delivered" | null;
@@ -2831,7 +2831,7 @@ export declare class SalesOrderController {
                 status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
                 delivery: {
                     reported_status: "delivered" | "partial" | "not_delivered" | null;
-                    reason: "customer_rejected_good" | "damaged" | "other" | null;
+                    reason: "missing" | "customer_rejected_good" | "damaged" | "customer_absent" | "other" | null;
                     notes: string | null;
                     reported_at: Date | null;
                     approved_status: "delivered" | "partial" | "not_delivered" | null;
@@ -4003,7 +4003,7 @@ export declare class SalesOrderController {
                 status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
                 delivery: {
                     reported_status: "delivered" | "partial" | "not_delivered" | null;
-                    reason: "customer_rejected_good" | "damaged" | "other" | null;
+                    reason: "missing" | "customer_rejected_good" | "damaged" | "customer_absent" | "other" | null;
                     notes: string | null;
                     reported_at: Date | null;
                     approved_status: "delivered" | "partial" | "not_delivered" | null;

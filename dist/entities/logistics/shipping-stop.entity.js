@@ -19,6 +19,8 @@ exports.STOP_DELIVERY_STATUSES = ['delivered', 'partial', 'not_delivered'];
 exports.STOP_DELIVERY_REASONS = [
     'customer_rejected_good',
     'damaged',
+    'missing',
+    'customer_absent',
     'other',
 ];
 let ShippingStop = class ShippingStop {
@@ -36,9 +38,11 @@ let ShippingStop = class ShippingStop {
     delivery_latitude;
     delivery_longitude;
     distance_from_previous_km;
+    delivery_started_at;
     delivery_status;
     delivery_reason;
     delivery_notes;
+    delivery_receiver_name;
     delivery_photo;
     delivery_signature;
     delivery_reported_at;
@@ -115,6 +119,10 @@ __decorate([
     __metadata("design:type", Object)
 ], ShippingStop.prototype, "distance_from_previous_km", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
+    __metadata("design:type", Object)
+], ShippingStop.prototype, "delivery_started_at", void 0);
+__decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 20, nullable: true }),
     __metadata("design:type", Object)
 ], ShippingStop.prototype, "delivery_status", void 0);
@@ -126,6 +134,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'text', nullable: true }),
     __metadata("design:type", Object)
 ], ShippingStop.prototype, "delivery_notes", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 120, nullable: true }),
+    __metadata("design:type", Object)
+], ShippingStop.prototype, "delivery_receiver_name", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 500, nullable: true }),
     __metadata("design:type", Object)

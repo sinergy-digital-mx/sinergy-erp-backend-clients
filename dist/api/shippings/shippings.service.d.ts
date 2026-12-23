@@ -9,6 +9,7 @@ import { SalesOrder } from '../../entities/sales-orders/sales-order.entity';
 import { CustomerAddress } from '../../entities/customers/customer-address.entity';
 import { InventoryTransferService } from '../inventory/services/inventory-transfer.service';
 import { ShippingDeliveryService } from './services/shipping-delivery.service';
+import { DriverNoticesService } from './services/driver-notices.service';
 import { AddShippingStopsDto, AddShippingTransfersDto, CreateShippingDto, PreviewShippingDto, QueryAvailableShippingOrdersDto, QueryShippingDto, ResolveOrdersDto, UpdateShippingCrewDto, UpdateShippingStatusDto } from './dto/shipping.dto';
 export interface CustomerAddressOption {
     id: number;
@@ -32,7 +33,8 @@ export declare class ShippingsService {
     private readonly dataSource;
     private readonly transfers;
     private readonly delivery;
-    constructor(shippingRepo: Repository<Shipping>, stopRepo: Repository<ShippingStop>, truckRepo: Repository<Truck>, warehouseRepo: Repository<Warehouse>, branchRepo: Repository<BillingBranch>, userRepo: Repository<User>, soRepo: Repository<SalesOrder>, addressRepo: Repository<CustomerAddress>, dataSource: DataSource, transfers: InventoryTransferService, delivery: ShippingDeliveryService);
+    private readonly notices;
+    constructor(shippingRepo: Repository<Shipping>, stopRepo: Repository<ShippingStop>, truckRepo: Repository<Truck>, warehouseRepo: Repository<Warehouse>, branchRepo: Repository<BillingBranch>, userRepo: Repository<User>, soRepo: Repository<SalesOrder>, addressRepo: Repository<CustomerAddress>, dataSource: DataSource, transfers: InventoryTransferService, delivery: ShippingDeliveryService, notices: DriverNoticesService);
     preview(dto: PreviewShippingDto, tenantId: string): Promise<{
         origin: {
             label: string;
@@ -174,7 +176,7 @@ export declare class ShippingsService {
     recalculateDistance(id: string, tenantId: string): Promise<Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
     }>;
-    updateCrew(id: string, dto: UpdateShippingCrewDto, tenantId: string): Promise<Shipping & {
+    updateCrew(id: string, dto: UpdateShippingCrewDto, tenantId: string, userId?: string): Promise<Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
     }>;
     updateStatus(id: string, dto: UpdateShippingStatusDto, tenantId: string, userId: string): Promise<Shipping & {
@@ -209,7 +211,7 @@ export declare class ShippingsService {
         status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
         delivery: {
             reported_status: "delivered" | "partial" | "not_delivered" | null;
-            reason: "customer_rejected_good" | "damaged" | "other" | null;
+            reason: "missing" | "customer_rejected_good" | "damaged" | "customer_absent" | "other" | null;
             notes: string | null;
             reported_at: Date | null;
             approved_status: "delivered" | "partial" | "not_delivered" | null;

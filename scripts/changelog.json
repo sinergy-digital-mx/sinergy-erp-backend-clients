@@ -8274,6 +8274,45 @@
       "requires": [
         "codes"
       ]
+    },
+    {
+      "id": "20261223-111028",
+      "at": "2026-12-23T11:10:28-08:00",
+      "scope": "both",
+      "message": "Portal del chofer: lista de entregas con fecha y mapa fijos. En cada orden inicia la entrega, marca cada producto completo, parcial o nada con su motivo, y termina con foto o firma. Sin señal, se guarda y se envía sola.",
+      "status": "shipped",
+      "version": "0.0.463",
+      "shippedAt": "2026-12-23T11:22:46-08:00",
+      "module": "logistics",
+      "requires": [
+        "shippings"
+      ]
+    },
+    {
+      "id": "20261223-111028-2",
+      "at": "2026-12-23T11:10:28-08:00",
+      "scope": "both",
+      "message": "Logística puede pasar una orden a otro viaje, o quitarla, aunque la unidad ya vaya en ruta. A los choferes les llega un aviso.",
+      "status": "shipped",
+      "version": "0.0.463",
+      "shippedAt": "2026-12-23T11:22:46-08:00",
+      "module": "logistics",
+      "requires": [
+        "shippings"
+      ]
+    },
+    {
+      "id": "20261223-111029",
+      "at": "2026-12-23T11:10:29-08:00",
+      "scope": "both",
+      "message": "Retorno de unidad: al iniciar el retorno se ve lo que debe venir en la unidad, y cada producto muestra el motivo que dio el chofer.",
+      "status": "shipped",
+      "version": "0.0.463",
+      "shippedAt": "2026-12-23T11:22:46-08:00",
+      "module": "logistics",
+      "requires": [
+        "shippings"
+      ]
     }
   ]
 }

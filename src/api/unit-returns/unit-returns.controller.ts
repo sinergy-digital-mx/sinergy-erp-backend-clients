@@ -42,6 +42,13 @@ export class UnitReturnsController {
     return this.service.findOne(id, req.user.tenant_id);
   }
 
+  @Post(':id/start')
+  @RequirePermissions({ entityType: ENTITY, action: 'Update' })
+  @ApiOperation({ summary: 'Iniciar el retorno: la unidad llegó y se empieza a recibir' })
+  start(@Param('id') id: string, @Req() req: any) {
+    return this.service.start(id, req.user.tenant_id, req.user.id);
+  }
+
   @Post(':id/stops/:stopId/approve')
   @RequirePermissions({ entityType: ENTITY, action: 'Update' })
   @ApiOperation({ summary: 'Aprobar el resultado de una orden (completa / parcial / no entregada)' })

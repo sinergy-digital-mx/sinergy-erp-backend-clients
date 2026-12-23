@@ -7,6 +7,9 @@ import { ShippingStop } from '../../entities/logistics/shipping-stop.entity';
 import { ShippingStopLine } from '../../entities/logistics/shipping-stop-line.entity';
 import { S3Service } from '../../common/services/s3.service';
 import { ShippingDeliveryService } from './services/shipping-delivery.service';
+import { ShippingDriverNotice } from '../../entities/logistics/shipping-driver-notice.entity';
+import { DriverNoticesService } from './services/driver-notices.service';
+import { ShippingStopMoveService } from './services/shipping-stop-move.service';
 import { Truck } from '../../entities/logistics/truck.entity';
 import { Warehouse } from '../../entities/warehouse/warehouse.entity';
 import { BillingBranch } from '../../entities/billing/billing-branch.entity';
@@ -29,6 +32,7 @@ import { InventoryModule } from '../inventory/inventory.module';
       Shipping,
       ShippingStop,
       ShippingStopLine,
+      ShippingDriverNotice,
       Truck,
       Warehouse,
       BillingBranch,
@@ -51,7 +55,9 @@ import { InventoryModule } from '../inventory/inventory.module';
     ShippingDeliveryService,
     S3Service,
     ShippingDriversService,
+    DriverNoticesService,
+    ShippingStopMoveService,
   ],
-  exports: [ShippingsService, ShippingDeliveryService],
+  exports: [ShippingsService, ShippingDeliveryService, DriverNoticesService],
 })
 export class ShippingsModule {}

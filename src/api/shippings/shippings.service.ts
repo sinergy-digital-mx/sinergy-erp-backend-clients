@@ -36,6 +36,7 @@ import {
 import { resolveCargoKind } from './utils/shipping-cargo.util';
 import { InventoryTransferService } from '../inventory/services/inventory-transfer.service';
 import { ShippingDeliveryService } from './services/shipping-delivery.service';
+import { DriverNoticesService } from './services/driver-notices.service';
 import { ShippingStopLine } from '../../entities/logistics/shipping-stop-line.entity';
 import { InventoryTransfer } from '../../entities/inventory/inventory-transfer.entity';
 import { ShippingInventoryTransfer } from '../../entities/logistics/shipping-inventory-transfer.entity';
@@ -146,6 +147,7 @@ export class ShippingsService {
     private readonly dataSource: DataSource,
     private readonly transfers: InventoryTransferService,
     private readonly delivery: ShippingDeliveryService,
+    private readonly notices: DriverNoticesService,
   ) {}
 
   async preview(dto: PreviewShippingDto, tenantId: string) {
@@ -1104,7 +1106,7 @@ export class ShippingsService {
     }
   }
 
-  async updateCrew(id: string, dto: UpdateShippingCrewDto, tenantId: string) {
+  async updateCrew(id: string, dto: UpdateShippingCrewDto, tenantId: string, userId?: string) {
     const current = await this.shippingRepo.findOne({
       where: { id, tenant_id: tenantId },
     });
@@ -1113,6 +1115,9 @@ export class ShippingsService {
       throw new BadRequestException(
         'Solo se puede cambiar el chofer y el camión mientras el viaje está creado o en ruta',
       );
+    }
+    if (current.return_started_at) {
+      throw new BadRequestException('La unidad ya está en retorno; no se puede cambiar el chofer ni el camión');
     }
     if (current.carta_porte_uuid && current.carta_porte_environment !== 'demo') {
       throw new BadRequestException(
@@ -1159,6 +1164,23 @@ export class ShippingsService {
       throw error;
     } finally {
       await qr.release();
+    }
+    // Con el viaje en la calle, los dos choferes deben enterarse del cambio.
+    if (current.status === 'En Ruta' && driver.id !== current.driver_id) {
+      await this.notices.notify(tenantId, {
+        driverId: current.driver_id,
+        kind: 'trip_removed',
+        shippingId: id,
+        createdBy: userId,
+        message: 'Tu viaje pasó a otro chofer. Ya no entregues sus órdenes.',
+      });
+      await this.notices.notify(tenantId, {
+        driverId: driver.id,
+        kind: 'trip_assigned',
+        shippingId: id,
+        createdBy: userId,
+        message: 'Te asignaron un viaje que ya va en ruta.',
+      });
     }
     return this.findOne(id, tenantId);
   }
@@ -1276,6 +1298,15 @@ ${note}` : note },
       }
 
       await qr.commitTransaction();
+      if (next === 'Cancelado' && shipping.status === 'En Ruta') {
+        await this.notices.notify(tenantId, {
+          driverId: shipping.driver_id,
+          kind: 'trip_cancelled',
+          shippingId: shipping.id,
+          createdBy: userId,
+          message: 'Cancelaron tu viaje. Regresa la mercancía a la bodega.',
+        });
+      }
       return this.findOne(id, tenantId);
     } catch (err) {
       await qr.rollbackTransaction();

@@ -24,11 +24,13 @@ function seesAllBranches(user: any): boolean {
 import { CartaPorteService } from './services/carta-porte.service';
 import { CartaPortePdfService } from './services/carta-porte-pdf.service';
 import { ShippingDriversService } from './services/shipping-drivers.service';
+import { ShippingStopMoveService } from './services/shipping-stop-move.service';
 import { CreateDriverDto } from './dto/create-driver.dto';
 import {
   AddShippingStopsDto,
   AddShippingTransfersDto,
   CreateShippingDto,
+  MoveShippingStopDto,
   PreviewShippingDto,
   QueryAvailableShippingOrdersDto,
   QueryDriversDto,
@@ -50,6 +52,7 @@ export class ShippingsController {
     private readonly cartaPorte: CartaPorteService,
     private readonly cartaPortePdf: CartaPortePdfService,
     private readonly drivers: ShippingDriversService,
+    private readonly stopMove: ShippingStopMoveService,
   ) {}
 
   @Post('preview')
@@ -202,6 +205,21 @@ export class ShippingsController {
     );
   }
 
+  @Post(':id/stops/:salesOrderId/move')
+  @RequirePermissions({ entityType: 'Shipping', action: 'Update' })
+  @ApiOperation({
+    summary: 'Pasar una orden a otro viaje o quitarla (Creado o En Ruta)',
+    description: 'Solo si el chofer no la ha iniciado ni reportado. Avisa a los choferes.',
+  })
+  moveStop(
+    @Param('id') id: string,
+    @Param('salesOrderId') salesOrderId: string,
+    @Body() dto: MoveShippingStopDto,
+    @Req() req: any,
+  ) {
+    return this.stopMove.move(id, salesOrderId, dto, req.user.tenant_id, req.user.id);
+  }
+
   @Post(':id/stops')
   @RequirePermissions({ entityType: 'Shipping', action: 'Create' })
   @ApiOperation({ summary: 'Agregar paradas (solo estado Creado)' })
@@ -245,7 +263,7 @@ export class ShippingsController {
     @Body() dto: UpdateShippingCrewDto,
     @Req() req: any,
   ) {
-    return this.service.updateCrew(id, dto, req.user.tenant_id);
+    return this.service.updateCrew(id, dto, req.user.tenant_id, req.user.id);
   }
 
   @Patch(':id/status')

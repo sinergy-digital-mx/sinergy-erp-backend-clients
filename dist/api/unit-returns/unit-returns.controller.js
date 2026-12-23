@@ -35,6 +35,9 @@ let UnitReturnsController = class UnitReturnsController {
     findOne(id, req) {
         return this.service.findOne(id, req.user.tenant_id);
     }
+    start(id, req) {
+        return this.service.start(id, req.user.tenant_id, req.user.id);
+    }
     approve(id, stopId, dto, req) {
         return this.service.approveStop(id, stopId, req.user.tenant_id, req.user.id, dto);
     }
@@ -76,6 +79,16 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], UnitReturnsController.prototype, "findOne", null);
+__decorate([
+    (0, common_1.Post)(':id/start'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: ENTITY, action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Iniciar el retorno: la unidad llegó y se empieza a recibir' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], UnitReturnsController.prototype, "start", null);
 __decorate([
     (0, common_1.Post)(':id/stops/:stopId/approve'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: ENTITY, action: 'Update' }),

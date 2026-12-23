@@ -31,6 +31,16 @@ export class ReportDeliveryLineDto {
   @IsNumber()
   @Min(0)
   delivered_quantity: number;
+
+  /** Por qué no se entregó completo este producto. */
+  @IsOptional()
+  @IsIn([...STOP_DELIVERY_REASONS])
+  reason?: StopDeliveryReason | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  notes?: string | null;
 }
 
 /**
@@ -51,6 +61,12 @@ export class ReportDeliveryDto {
   @IsString()
   @MaxLength(2000)
   notes?: string | null;
+
+  /** Quién recibió la mercancía. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  receiver_name?: string | null;
 
   @IsOptional()
   @IsArray()

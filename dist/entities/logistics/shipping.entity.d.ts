@@ -39,6 +39,8 @@ export declare class Shipping {
     carta_porte_error: string | null;
     carta_porte_peso_kg: number | null;
     carta_porte_environment: 'demo' | 'production' | null;
+    return_started_at: Date | null;
+    return_started_by: string | null;
     returned_at: Date | null;
     returned_by: string | null;
     return_notes: string | null;

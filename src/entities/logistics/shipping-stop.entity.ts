@@ -22,7 +22,9 @@ export type StopDeliveryStatus = (typeof STOP_DELIVERY_STATUSES)[number];
 /** Motivo cuando la entrega es parcial o no se entregó. */
 export const STOP_DELIVERY_REASONS = [
   'customer_rejected_good', // el cliente ya no lo quiere; producto en buen estado
-  'damaged', // producto en mal estado
+  'damaged', // producto en mal estado (merma)
+  'missing', // no venía en la unidad
+  'customer_absent', // cerrado o no había quién recibiera
   'other', // otro motivo (nota obligatoria)
 ] as const;
 export type StopDeliveryReason = (typeof STOP_DELIVERY_REASONS)[number];
@@ -81,6 +83,10 @@ export class ShippingStop {
   @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
   distance_from_previous_km: number | null;
 
+  /** El chofer tocó «Iniciar entrega»; mientras tanto Logística no la puede mover. */
+  @Column({ type: 'timestamp', nullable: true })
+  delivery_started_at: Date | null;
+
   // ---- Pre-reporte del chofer (pendiente de aprobación) ----
   @Column({ type: 'varchar', length: 20, nullable: true })
   delivery_status: StopDeliveryStatus | null;
@@ -90,6 +96,10 @@ export class ShippingStop {
 
   @Column({ type: 'text', nullable: true })
   delivery_notes: string | null;
+
+  /** Quién recibió la mercancía. */
+  @Column({ type: 'varchar', length: 120, nullable: true })
+  delivery_receiver_name: string | null;
 
   /** Clave S3 de la foto de evidencia. */
   @Column({ type: 'varchar', length: 500, nullable: true })

@@ -25,6 +25,8 @@ export interface DeliveryLineView {
     ordered_quantity: number;
     reported_delivered_quantity: number | null;
     reported_returned_quantity: number | null;
+    reported_reason: StopDeliveryReason | null;
+    reported_notes: string | null;
     delivered_quantity: number | null;
     returned_good_quantity: number | null;
     returned_damaged_quantity: number | null;
@@ -42,6 +44,8 @@ export interface DeliveryStopView {
     address_summary: string | null;
     latitude: number | null;
     longitude: number | null;
+    delivery_started_at: Date | null;
+    delivery_receiver_name: string | null;
     delivery_status: StopDeliveryStatus | null;
     delivery_reason: StopDeliveryReason | null;
     delivery_notes: string | null;
@@ -55,6 +59,7 @@ export interface DeliveryStopView {
 }
 export interface DeliveryShipmentView {
     id: string;
+    folio: string | null;
     shipping_date: Date;
     status: string;
     driver_id: string;
@@ -64,6 +69,9 @@ export interface DeliveryShipmentView {
     truck_placa: string | null;
     origin_billing_branch_id: string | null;
     origin_billing_branch_name: string | null;
+    origin_latitude: number | null;
+    origin_longitude: number | null;
+    return_started_at: Date | null;
     notes: string | null;
     returned_at: Date | null;
     return_notes: string | null;

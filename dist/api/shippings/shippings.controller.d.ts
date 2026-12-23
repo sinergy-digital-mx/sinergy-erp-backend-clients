@@ -2,14 +2,16 @@ import { ShippingsService } from './shippings.service';
 import { CartaPorteService } from './services/carta-porte.service';
 import { CartaPortePdfService } from './services/carta-porte-pdf.service';
 import { ShippingDriversService } from './services/shipping-drivers.service';
+import { ShippingStopMoveService } from './services/shipping-stop-move.service';
 import { CreateDriverDto } from './dto/create-driver.dto';
-import { AddShippingStopsDto, AddShippingTransfersDto, CreateShippingDto, PreviewShippingDto, QueryAvailableShippingOrdersDto, QueryDriversDto, QueryShippingDto, ResolveOrdersDto, SetShippingStopAddressDto, StampCartaPorteDto, UpdateShippingCrewDto, UpdateShippingStatusDto } from './dto/shipping.dto';
+import { AddShippingStopsDto, AddShippingTransfersDto, CreateShippingDto, MoveShippingStopDto, PreviewShippingDto, QueryAvailableShippingOrdersDto, QueryDriversDto, QueryShippingDto, ResolveOrdersDto, SetShippingStopAddressDto, StampCartaPorteDto, UpdateShippingCrewDto, UpdateShippingStatusDto } from './dto/shipping.dto';
 export declare class ShippingsController {
     private readonly service;
     private readonly cartaPorte;
     private readonly cartaPortePdf;
     private readonly drivers;
-    constructor(service: ShippingsService, cartaPorte: CartaPorteService, cartaPortePdf: CartaPortePdfService, drivers: ShippingDriversService);
+    private readonly stopMove;
+    constructor(service: ShippingsService, cartaPorte: CartaPorteService, cartaPortePdf: CartaPortePdfService, drivers: ShippingDriversService, stopMove: ShippingStopMoveService);
     preview(dto: PreviewShippingDto, req: any): Promise<{
         origin: {
             label: string;
@@ -225,6 +227,9 @@ export declare class ShippingsController {
     cartaPorteRoute(id: string, req: any): Promise<import("./services/carta-porte.service").CartaPorteRoute>;
     downloadCartaPortePdf(id: string, req: any, res: any): Promise<void>;
     setStopAddress(id: string, salesOrderId: string, dto: SetShippingStopAddressDto, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping & {
+        delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+    }>;
+    moveStop(id: string, salesOrderId: string, dto: MoveShippingStopDto, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
     }>;
     addStops(id: string, dto: AddShippingStopsDto, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping & {

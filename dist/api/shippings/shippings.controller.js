@@ -26,6 +26,7 @@ function seesAllBranches(user) {
 const carta_porte_service_1 = require("./services/carta-porte.service");
 const carta_porte_pdf_service_1 = require("./services/carta-porte-pdf.service");
 const shipping_drivers_service_1 = require("./services/shipping-drivers.service");
+const shipping_stop_move_service_1 = require("./services/shipping-stop-move.service");
 const create_driver_dto_1 = require("./dto/create-driver.dto");
 const shipping_dto_1 = require("./dto/shipping.dto");
 let ShippingsController = class ShippingsController {
@@ -33,11 +34,13 @@ let ShippingsController = class ShippingsController {
     cartaPorte;
     cartaPortePdf;
     drivers;
-    constructor(service, cartaPorte, cartaPortePdf, drivers) {
+    stopMove;
+    constructor(service, cartaPorte, cartaPortePdf, drivers, stopMove) {
         this.service = service;
         this.cartaPorte = cartaPorte;
         this.cartaPortePdf = cartaPortePdf;
         this.drivers = drivers;
+        this.stopMove = stopMove;
     }
     preview(dto, req) {
         return this.service.preview(dto, req.user.tenant_id);
@@ -79,6 +82,9 @@ let ShippingsController = class ShippingsController {
     setStopAddress(id, salesOrderId, dto, req) {
         return this.service.setStopAddress(id, salesOrderId, dto.customer_address_id, req.user.tenant_id);
     }
+    moveStop(id, salesOrderId, dto, req) {
+        return this.stopMove.move(id, salesOrderId, dto, req.user.tenant_id, req.user.id);
+    }
     addStops(id, dto, req) {
         return this.service.addStops(id, dto, req.user.tenant_id);
     }
@@ -89,7 +95,7 @@ let ShippingsController = class ShippingsController {
         return this.service.recalculateDistance(id, req.user.tenant_id);
     }
     updateCrew(id, dto, req) {
-        return this.service.updateCrew(id, dto, req.user.tenant_id);
+        return this.service.updateCrew(id, dto, req.user.tenant_id, req.user.id);
     }
     updateStatus(id, dto, req) {
         return this.service.updateStatus(id, dto, req.user.tenant_id, req.user.id);
@@ -238,6 +244,21 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], ShippingsController.prototype, "setStopAddress", null);
 __decorate([
+    (0, common_1.Post)(':id/stops/:salesOrderId/move'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Shipping', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Pasar una orden a otro viaje o quitarla (Creado o En Ruta)',
+        description: 'Solo si el chofer no la ha iniciado ni reportado. Avisa a los choferes.',
+    }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Param)('salesOrderId')),
+    __param(2, (0, common_1.Body)()),
+    __param(3, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, shipping_dto_1.MoveShippingStopDto, Object]),
+    __metadata("design:returntype", void 0)
+], ShippingsController.prototype, "moveStop", null);
+__decorate([
     (0, common_1.Post)(':id/stops'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Shipping', action: 'Create' }),
     (0, swagger_1.ApiOperation)({ summary: 'Agregar paradas (solo estado Creado)' }),
@@ -304,6 +325,7 @@ exports.ShippingsController = ShippingsController = __decorate([
     __metadata("design:paramtypes", [shippings_service_1.ShippingsService,
         carta_porte_service_1.CartaPorteService,
         carta_porte_pdf_service_1.CartaPortePdfService,
-        shipping_drivers_service_1.ShippingDriversService])
+        shipping_drivers_service_1.ShippingDriversService,
+        shipping_stop_move_service_1.ShippingStopMoveService])
 ], ShippingsController);
 //# sourceMappingURL=shippings.controller.js.map

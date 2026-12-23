@@ -38,6 +38,8 @@ export interface DeliveryLineView {
   ordered_quantity: number;
   reported_delivered_quantity: number | null;
   reported_returned_quantity: number | null;
+  reported_reason: StopDeliveryReason | null;
+  reported_notes: string | null;
   delivered_quantity: number | null;
   returned_good_quantity: number | null;
   returned_damaged_quantity: number | null;
@@ -56,6 +58,8 @@ export interface DeliveryStopView {
   address_summary: string | null;
   latitude: number | null;
   longitude: number | null;
+  delivery_started_at: Date | null;
+  delivery_receiver_name: string | null;
   delivery_status: StopDeliveryStatus | null;
   delivery_reason: StopDeliveryReason | null;
   delivery_notes: string | null;
@@ -70,6 +74,7 @@ export interface DeliveryStopView {
 
 export interface DeliveryShipmentView {
   id: string;
+  folio: string | null;
   shipping_date: Date;
   status: string;
   driver_id: string;
@@ -79,6 +84,9 @@ export interface DeliveryShipmentView {
   truck_placa: string | null;
   origin_billing_branch_id: string | null;
   origin_billing_branch_name: string | null;
+  origin_latitude: number | null;
+  origin_longitude: number | null;
+  return_started_at: Date | null;
   notes: string | null;
   returned_at: Date | null;
   return_notes: string | null;
@@ -89,6 +97,12 @@ export interface DeliveryShipmentView {
 export function toQty(value: unknown): number {
   const n = Number(value);
   return Number.isFinite(n) ? Math.round(n * 1000) / 1000 : 0;
+}
+
+function toCoord(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
 }
 
 function toQtyOrNull(value: unknown): number | null {
@@ -233,6 +247,7 @@ export class ShippingDeliveryService {
     const driver = shipping.driver;
     return {
       id: shipping.id,
+      folio: shipping.folio ?? null,
       shipping_date: shipping.shipping_date,
       status: shipping.status,
       driver_id: shipping.driver_id,
@@ -244,6 +259,9 @@ export class ShippingDeliveryService {
       truck_placa: shipping.truck?.placa ?? null,
       origin_billing_branch_id: shipping.origin_billing_branch_id,
       origin_billing_branch_name: shipping.origin_billing_branch?.code ?? null,
+      origin_latitude: toCoord(shipping.origin_billing_branch?.latitude),
+      origin_longitude: toCoord(shipping.origin_billing_branch?.longitude),
+      return_started_at: shipping.return_started_at ?? null,
       notes: shipping.notes,
       returned_at: shipping.returned_at ?? null,
       return_notes: shipping.return_notes ?? null,
@@ -276,6 +294,8 @@ export class ShippingDeliveryService {
           ordered_quantity: toQty(detail.quantity),
           reported_delivered_quantity: toQtyOrNull(line?.reported_delivered_quantity),
           reported_returned_quantity: toQtyOrNull(line?.reported_returned_quantity),
+          reported_reason: line?.reported_reason ?? null,
+          reported_notes: line?.reported_notes ?? null,
           delivered_quantity: toQtyOrNull(line?.delivered_quantity),
           returned_good_quantity: toQtyOrNull(line?.returned_good_quantity),
           returned_damaged_quantity: toQtyOrNull(line?.returned_damaged_quantity),
@@ -296,6 +316,8 @@ export class ShippingDeliveryService {
         : null,
       latitude: stop.delivery_latitude != null ? Number(stop.delivery_latitude) : null,
       longitude: stop.delivery_longitude != null ? Number(stop.delivery_longitude) : null,
+      delivery_started_at: stop.delivery_started_at ?? null,
+      delivery_receiver_name: stop.delivery_receiver_name ?? null,
       delivery_status: stop.delivery_status ?? null,
       delivery_reason: stop.delivery_reason ?? null,
       delivery_notes: stop.delivery_notes ?? null,

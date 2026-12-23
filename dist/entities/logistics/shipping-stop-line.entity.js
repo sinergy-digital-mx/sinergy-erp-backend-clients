@@ -22,6 +22,8 @@ let ShippingStopLine = class ShippingStopLine {
     ordered_quantity;
     reported_delivered_quantity;
     reported_returned_quantity;
+    reported_reason;
+    reported_notes;
     delivered_quantity;
     returned_good_quantity;
     returned_damaged_quantity;
@@ -69,6 +71,14 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'decimal', precision: 12, scale: 3, nullable: true }),
     __metadata("design:type", Object)
 ], ShippingStopLine.prototype, "reported_returned_quantity", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 30, nullable: true }),
+    __metadata("design:type", Object)
+], ShippingStopLine.prototype, "reported_reason", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 300, nullable: true }),
+    __metadata("design:type", Object)
+], ShippingStopLine.prototype, "reported_notes", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'decimal', precision: 12, scale: 3, nullable: true }),
     __metadata("design:type", Object)

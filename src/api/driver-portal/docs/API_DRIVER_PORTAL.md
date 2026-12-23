@@ -2,6 +2,13 @@
 
 El chofer (usuario asignado como `driver_id` del envío) ve su envío activo y pre-reporta cada orden. El pre-reporte **no es final**: queda pendiente hasta que un operador lo aprueba en Retorno de unidad (`/api/tenant/unit-returns`).
 
+## 2026-12-23 — Iniciar entrega, motivo por producto y avisos
+- `POST /shipments/:id/stops/:stopId/start` (la primera pone el viaje En Ruta con las reglas de Logística) y `/cancel-start` (dejarla para después).
+- `payload.lines[]` acepta `reason` y `notes` por producto; `payload.receiver_name` guarda quién recibió. Todo producto incompleto exige motivo; el general de la orden se sigue aceptando para versiones anteriores. Motivos nuevos: `missing`, `customer_absent`.
+- `GET /notices` y `POST /notices/:id/ack`: avisos pendientes del chofer. Evento `driver:notice` `{ driver_id }`; el texto no viaja en el evento.
+- `GET /shipments?date=YYYY-MM-DD`: viajes de ese día, también cerrados.
+- Si Logística quitó la orden, iniciar o reportar responde 404 con el aviso. Migración `1799370000000`.
+
 ## 2026-12-08 — Creación (LOG-01)
 
 - Módulo nuevo `driver-portal` con entidad RBAC `DriverPortal` (`ViewMenu`, `Read`, `Update`). Migraciones `1798830000001` (columnas y tabla de líneas) y `1798830000002` (permisos; se dan a Admin/Direccion y a los roles de usuarios con `is_driver = 1`).

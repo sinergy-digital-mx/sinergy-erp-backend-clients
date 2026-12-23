@@ -17,6 +17,8 @@ const shipping_stop_entity_1 = require("../../../entities/logistics/shipping-sto
 class ReportDeliveryLineDto {
     sales_order_detail_id;
     delivered_quantity;
+    reason;
+    notes;
 }
 exports.ReportDeliveryLineDto = ReportDeliveryLineDto;
 __decorate([
@@ -30,10 +32,22 @@ __decorate([
     (0, class_validator_1.Min)(0),
     __metadata("design:type", Number)
 ], ReportDeliveryLineDto.prototype, "delivered_quantity", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)([...shipping_stop_entity_1.STOP_DELIVERY_REASONS]),
+    __metadata("design:type", Object)
+], ReportDeliveryLineDto.prototype, "reason", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(300),
+    __metadata("design:type", Object)
+], ReportDeliveryLineDto.prototype, "notes", void 0);
 class ReportDeliveryDto {
     status;
     reason;
     notes;
+    receiver_name;
     lines;
 }
 exports.ReportDeliveryDto = ReportDeliveryDto;
@@ -54,6 +68,12 @@ __decorate([
     (0, class_validator_1.MaxLength)(2000),
     __metadata("design:type", Object)
 ], ReportDeliveryDto.prototype, "notes", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(120),
+    __metadata("design:type", Object)
+], ReportDeliveryDto.prototype, "receiver_name", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsArray)(),

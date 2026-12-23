@@ -119,6 +119,8 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
                     origin_billing_branch_id: row.origin_billing_branch_id,
                     origin_billing_branch_name: row.origin_billing_branch?.code ?? null,
                     returned_at: row.returned_at,
+                    return_started_at: row.return_started_at ?? null,
+                    folio: row.folio ?? null,
                     progress: progress.get(row.id) ?? null,
                 };
             }),
@@ -174,6 +176,20 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
     findOne(id, tenantId) {
         return this.delivery.getShipmentView(id, tenantId);
     }
+    async start(id, tenantId, userId) {
+        const shipping = await this.getOpenShipping(id, tenantId);
+        if (shipping.status !== 'En Ruta') {
+            throw new common_1.BadRequestException('El viaje todavía no sale a ruta');
+        }
+        if (!shipping.return_started_at) {
+            await this.markStarted(shipping, userId);
+            await this.delivery.emitChange(tenantId, id, { return_started: true, source: 'operator' });
+        }
+        return this.delivery.getShipmentView(id, tenantId);
+    }
+    async markStarted(shipping, userId) {
+        await this.shippingRepo.update({ id: shipping.id, tenant_id: shipping.tenant_id }, { return_started_at: new Date(), return_started_by: userId });
+    }
     async approveStop(shippingId, stopId, tenantId, userId, dto) {
         const shipping = await this.getOpenShipping(shippingId, tenantId);
         const stop = await this.stopRepo.findOne({
@@ -187,6 +203,8 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
             where: { tenant_id: tenantId, shipping_stop_id: stop.id },
         });
         const decisions = this.decide(dto, stop, details, existing);
+        if (!shipping.return_started_at)
+            await this.markStarted(shipping, userId);
         await this.dataSource.transaction(async (manager) => {
             const repo = manager.getRepository(shipping_stop_line_entity_1.ShippingStopLine);
             for (const d of decisions) {
@@ -228,7 +246,6 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
     }
     decide(dto, stop, details, existing) {
         const input = new Map((dto.lines ?? []).map((l) => [l.sales_order_detail_id, l]));
-        const damagedByDefault = stop.delivery_reason === 'damaged';
         let anyDelivered = false;
         let anyReturned = false;
         const decisions = details.map((detail) => {
@@ -252,6 +269,7 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
                         ? 0
                         : (0, shipping_delivery_service_1.toQty)(reported?.reported_delivered_quantity ?? ordered);
                 const returned = (0, shipping_delivery_service_1.toQty)(ordered - delivered);
+                const damagedByDefault = (reported?.reported_reason ?? stop.delivery_reason) === 'damaged';
                 good = damagedByDefault ? 0 : returned;
                 damaged = damagedByDefault ? returned : 0;
             }
@@ -332,7 +350,7 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
                                 batchId: portion.batchId,
                                 quantity: portion.quantityBase,
                                 source: waste_enums_1.WasteSource.RETURN,
-                                reason: stop.delivery_reason === 'damaged' ? waste_enums_1.WasteReason.DAMAGE : waste_enums_1.WasteReason.RETURN,
+                                reason: (line.reported_reason ?? stop.delivery_reason) === 'damaged' ? waste_enums_1.WasteReason.DAMAGE : waste_enums_1.WasteReason.RETURN,
                                 notes: `Devolución de ${folio ?? 'orden de venta'} en retorno de unidad`,
                                 userId,
                             });
