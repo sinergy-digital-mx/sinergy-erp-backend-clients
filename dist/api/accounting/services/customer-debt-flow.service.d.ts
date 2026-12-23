@@ -100,6 +100,8 @@ export declare class CustomerDebtFlowService {
     private toOpeningRow;
     private toMovementRow;
     private movementsUntil;
+    private pendingSaleMovements;
+    private loadMovements;
     private baseWhere;
     private attachCredit;
     private filtersApplied;

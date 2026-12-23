@@ -9,47 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.407:0.0.407-1797361899810",
-    "version": "0.0.407",
-    "buildId": "0.0.407-1797361899810",
-    "channel": "frontend",
-    "title": "Versión 0.0.407",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Nueva opción Vender sin inventario: el punto de venta vende sin revisar ni descontar existencias y el menú oculta Almacén. Activada para La Góndola de la Venecia.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas",
-        "requires": [
-          "pos_no_inventory"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-15T19:11:39.810Z"
-  },
-  {
-    "releaseKey": "backend:0.0.373:0.0.373-backend-1797361932640",
-    "version": "0.0.373",
-    "buildId": "0.0.373-backend-1797361932640",
-    "channel": "backend",
-    "title": "Versión 0.0.373",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en accesos y permisos"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      }
-    ],
-    "releasedAt": "2026-12-15T19:12:12.640Z"
-  },
-  {
     "releaseKey": "frontend:0.0.408:0.0.408-1797362909893",
     "version": "0.0.408",
     "buildId": "0.0.408-1797362909893",
@@ -3866,5 +3825,41 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-23T22:37:16.861Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.509:0.0.509-1798066963745",
+    "version": "0.0.509",
+    "buildId": "0.0.509-1798066963745",
+    "channel": "frontend",
+    "title": "Versión 0.0.509",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cuentas por cobrar incluye las órdenes pendientes sin almacén asignado, que antes no aparecían.",
+        "module": "accounting",
+        "moduleLabel": "Cobranza y pagos"
+      },
+      {
+        "scope": "backend",
+        "message": "Flujo de deuda muestra las órdenes pendientes de clientes con crédito activo, aunque la orden no se haya marcado a crédito.",
+        "module": "accounting",
+        "moduleLabel": "Cobranza y pagos"
+      }
+    ],
+    "releasedAt": "2026-12-23T23:02:43.745Z"
+  },
+  {
+    "releaseKey": "backend:0.0.473:0.0.473-backend-1798066994279",
+    "version": "0.0.473",
+    "buildId": "0.0.473-backend-1798066994279",
+    "channel": "backend",
+    "title": "Versión 0.0.473",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cobranza: Cuentas por cobrar y Flujo de deuda con la misma regla"
+      }
+    ],
+    "releasedAt": "2026-12-23T23:03:14.279Z"
   }
 ];

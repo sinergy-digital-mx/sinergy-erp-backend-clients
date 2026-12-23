@@ -6,14 +6,16 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **23 dic** · Cobranza y pagos · Flujo de deuda muestra las órdenes pendientes de clientes con crédito activo, aunque la orden no se haya marcado a crédito.
-- **23 dic** · Cobranza y pagos · Cuentas por cobrar incluye las órdenes pendientes sin almacén asignado, que antes no aparecían.
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.473 · 23 dic
+
+- Cobranza y pagos · Cuentas por cobrar incluye las órdenes pendientes sin almacén asignado, que antes no aparecían.
+- Cobranza y pagos · Flujo de deuda muestra las órdenes pendientes de clientes con crédito activo, aunque la orden no se haya marcado a crédito.
 
 #### Versión 0.0.472 · 23 dic
 
