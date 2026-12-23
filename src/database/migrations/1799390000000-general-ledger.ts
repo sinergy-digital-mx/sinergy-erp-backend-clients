@@ -2,8 +2,6 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 
 const CODE = 'general_ledger';
 const VERDULERIA_TENANT_ID = 'a9c67ebf-715f-4cec-9af5-ba233e9f8e05';
-const MADERIA_ZONA_NORTE_TENANT_ID = 'afff1757-dbcf-4715-a756-6b22bb2c59d5';
-const ENABLED = [VERDULERIA_TENANT_ID, MADERIA_ZONA_NORTE_TENANT_ID];
 
 const PERMISSIONS: Array<[string, string]> = [
   ['ViewMenu', 'Ver Contabilidad en el menú'],
@@ -17,6 +15,7 @@ const OPTIONS = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_c
 
 /**
  * Contabilidad: catálogo de cuentas, pólizas y estado de resultados por razón social.
+ * Se activa solo en Verdulería; las demás organizaciones quedan con el módulo apagado.
  * El módulo anterior (`accounting`) pasa a llamarse "Cobranza y pagos"; su código no cambia.
  */
 export class GeneralLedger1799390000000 implements MigrationInterface {
@@ -154,10 +153,10 @@ export class GeneralLedger1799390000000 implements MigrationInterface {
     );
     await queryRunner.query(
       `INSERT INTO tenant_modules (id, tenant_id, module_id, is_enabled, created_at)
-       SELECT UUID(), t.id, m.id, IF(t.id IN (?, ?), 1, 0), NOW()
+       SELECT UUID(), t.id, m.id, IF(t.id = ?, 1, 0), NOW()
        FROM rbac_tenants t JOIN modules m ON m.code = ?
        WHERE NOT EXISTS (SELECT 1 FROM tenant_modules tm WHERE tm.tenant_id = t.id AND tm.module_id = m.id)`,
-      [...ENABLED, CODE],
+      [VERDULERIA_TENANT_ID, CODE],
     );
     for (const [action, description] of PERMISSIONS) {
       await queryRunner.query(
@@ -179,18 +178,18 @@ export class GeneralLedger1799390000000 implements MigrationInterface {
          JOIN rbac_permissions ap ON ap.id = rp.permission_id AND ap.action = 'Read'
          JOIN modules am ON am.id = ap.module_id AND am.code = 'accounting'
          JOIN rbac_roles r ON r.id = rp.role_id
-         WHERE r.tenant_id IN (?, ?) AND (r.is_system_role = 1 OR r.name LIKE 'Contab%')
+         WHERE r.tenant_id = ? AND (r.is_system_role = 1 OR r.name LIKE 'Contab%')
        ) roles
        JOIN modules m ON m.code = ?
        JOIN rbac_permissions p ON p.module_id = m.id
        WHERE NOT EXISTS (
          SELECT 1 FROM rbac_role_permissions x WHERE x.role_id = roles.role_id AND x.permission_id = p.id
        )`,
-      [...ENABLED, CODE],
+      [VERDULERIA_TENANT_ID, CODE],
     );
     await queryRunner.query(
-      'UPDATE users SET permissions_version = COALESCE(permissions_version, 0) + 1 WHERE tenant_id IN (?, ?)',
-      ENABLED,
+      'UPDATE users SET permissions_version = COALESCE(permissions_version, 0) + 1 WHERE tenant_id = ?',
+      [VERDULERIA_TENANT_ID],
     );
   }
 

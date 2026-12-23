@@ -4,6 +4,8 @@ Catálogo de cuentas, pólizas y estado de resultados por razón social. Base: `
 
 ## 2026-12-23 — Primera versión
 
+La migración `1799390000000-general-ledger` lo activa solo en Verdulería. Las demás organizaciones quedan con el módulo apagado; al activarlo en otra hay que dar los permisos a sus roles.
+
 ### Cómo se arma una póliza
 - Una póliza **agrupa varios documentos** (como la llevan hoy en CONTPAQi). Cada documento queda ligado con su folio, factura, UUID y RFC, y solo puede estar en una póliza vigente.
 - Cada cuánto sale una se configura por regla:
