@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.406:0.0.406-1797317627844",
-    "version": "0.0.406",
-    "buildId": "0.0.406-1797317627844",
-    "channel": "frontend",
-    "title": "Versión 0.0.406",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Relojes checadores: ahora cada reloj tiene su zona horaria (Tijuana, Sonora, Centro, etc.) y el cambio de horario de verano se aplica solo. No cambia la zona horaria del resto del sistema.",
-        "module": "employees",
-        "moduleLabel": "Empleados"
-      }
-    ],
-    "releasedAt": "2026-12-15T06:53:47.844Z"
-  },
-  {
-    "releaseKey": "backend:0.0.372:0.0.372-backend-1797317666429",
-    "version": "0.0.372",
-    "buildId": "0.0.372-backend-1797317666429",
-    "channel": "backend",
-    "title": "Versión 0.0.372",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en attendance"
-      }
-    ],
-    "releasedAt": "2026-12-15T06:54:26.429Z"
-  },
-  {
     "releaseKey": "frontend:0.0.407:0.0.407-1797361899810",
     "version": "0.0.407",
     "buildId": "0.0.407-1797361899810",
@@ -3854,5 +3824,47 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-23T22:34:10.515Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.508:0.0.508-1798065405424",
+    "version": "0.0.508",
+    "buildId": "0.0.508-1798065405424",
+    "channel": "frontend",
+    "title": "Versión 0.0.508",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Contabilidad estrena Balance general, Balanza e IVA del mes, con descarga a Excel en los dos primeros. Un clic en una cuenta abre su auxiliar con saldo inicial, saldo final y el saldo de cada movimiento.",
+        "module": "general-ledger",
+        "moduleLabel": "Contabilidad",
+        "requires": [
+          "general_ledger"
+        ]
+      },
+      {
+        "scope": "backend",
+        "message": "El catálogo inicial de cuentas incluye activo fijo, depreciación, sueldos, IMSS e impuestos por pagar y retenidos.",
+        "module": "general-ledger",
+        "moduleLabel": "Contabilidad",
+        "requires": [
+          "general_ledger"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-23T22:36:45.424Z"
+  },
+  {
+    "releaseKey": "backend:0.0.472:0.0.472-backend-1798065436861",
+    "version": "0.0.472",
+    "buildId": "0.0.472-backend-1798065436861",
+    "channel": "backend",
+    "title": "Versión 0.0.472",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-23T22:37:16.861Z"
   }
 ];

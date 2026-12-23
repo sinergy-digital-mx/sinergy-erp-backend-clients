@@ -21,6 +21,38 @@ export declare class LedgerReportsService {
         buffer: Buffer<ArrayBufferLike>;
         filename: string;
     }>;
+    trialBalance(tenantId: string, query: AccountMovementsDto): Promise<{
+        drafts: number;
+        rows: import("../utils/ledger-balances.util").TrialBalanceRow[];
+        debit: number;
+        credit: number;
+        debit_balance: number;
+        credit_balance: number;
+    }>;
+    balanceSheet(tenantId: string, query: AccountMovementsDto): Promise<{
+        drafts: number;
+        assets: number;
+        liabilities: number;
+        equity: number;
+        groups: import("../utils/ledger-balances.util").BalanceSheetGroup[];
+    }>;
+    exportTrialBalance(tenantId: string, query: AccountMovementsDto): Promise<{
+        buffer: Buffer<ArrayBufferLike>;
+        filename: string;
+    }>;
+    exportBalanceSheet(tenantId: string, query: AccountMovementsDto): Promise<{
+        buffer: Buffer<ArrayBufferLike>;
+        filename: string;
+    }>;
+    vat(tenantId: string, query: StatementQueryDto): Promise<{
+        year: number;
+        months: import("../utils/ledger-balances.util").VatMonth[];
+        accounts: {
+            collected: string;
+            paid: string;
+        };
+        drafts: number;
+    }>;
     accountMovements(tenantId: string, accountId: string, query: AccountMovementsDto): Promise<{
         account: {
             id: string;
@@ -29,10 +61,14 @@ export declare class LedgerReportsService {
             nature: import("../../../entities/general-ledger/ledger-account.entity").LedgerNature;
         };
         total: number;
+        opening: number;
         debit: number;
         credit: number;
+        closing: number;
         data: any;
     }>;
+    private loadBalances;
+    private draftCount;
     private statementLines;
     private monthStatus;
 }

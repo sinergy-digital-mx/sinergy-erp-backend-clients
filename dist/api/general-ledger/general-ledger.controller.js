@@ -103,6 +103,21 @@ let GeneralLedgerController = class GeneralLedgerController {
     reopen(req, dto) {
         return this.entries.reopenPeriod(req.user.tenant_id, dto.fiscal_configuration_id, dto.period);
     }
+    trialBalance(req, query) {
+        return this.reports.trialBalance(req.user.tenant_id, query);
+    }
+    async exportTrialBalance(req, query, res) {
+        sendExcel(res, await this.reports.exportTrialBalance(req.user.tenant_id, query));
+    }
+    balanceSheet(req, query) {
+        return this.reports.balanceSheet(req.user.tenant_id, query);
+    }
+    async exportBalanceSheet(req, query, res) {
+        sendExcel(res, await this.reports.exportBalanceSheet(req.user.tenant_id, query));
+    }
+    vat(req, query) {
+        return this.reports.vat(req.user.tenant_id, query);
+    }
     incomeStatement(req, query) {
         return this.reports.incomeStatement(req.user.tenant_id, query);
     }
@@ -327,6 +342,56 @@ __decorate([
     __metadata("design:paramtypes", [Object, general_ledger_dto_1.PeriodDto]),
     __metadata("design:returntype", Promise)
 ], GeneralLedgerController.prototype, "reopen", null);
+__decorate([
+    (0, common_1.Get)('trial-balance'),
+    Can('Read'),
+    (0, swagger_1.ApiOperation)({ summary: 'Balanza de comprobación' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, general_ledger_dto_1.AccountMovementsDto]),
+    __metadata("design:returntype", void 0)
+], GeneralLedgerController.prototype, "trialBalance", null);
+__decorate([
+    (0, common_1.Get)('trial-balance/export/excel'),
+    Can('Read'),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)()),
+    __param(2, (0, common_1.Res)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, general_ledger_dto_1.AccountMovementsDto, Object]),
+    __metadata("design:returntype", Promise)
+], GeneralLedgerController.prototype, "exportTrialBalance", null);
+__decorate([
+    (0, common_1.Get)('balance-sheet'),
+    Can('Read'),
+    (0, swagger_1.ApiOperation)({ summary: 'Balance general al cierre de to_month' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, general_ledger_dto_1.AccountMovementsDto]),
+    __metadata("design:returntype", void 0)
+], GeneralLedgerController.prototype, "balanceSheet", null);
+__decorate([
+    (0, common_1.Get)('balance-sheet/export/excel'),
+    Can('Read'),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)()),
+    __param(2, (0, common_1.Res)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, general_ledger_dto_1.AccountMovementsDto, Object]),
+    __metadata("design:returntype", Promise)
+], GeneralLedgerController.prototype, "exportBalanceSheet", null);
+__decorate([
+    (0, common_1.Get)('vat'),
+    Can('Read'),
+    (0, swagger_1.ApiOperation)({ summary: 'IVA cobrado menos IVA pagado por mes' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, general_ledger_dto_1.StatementQueryDto]),
+    __metadata("design:returntype", void 0)
+], GeneralLedgerController.prototype, "vat", null);
 __decorate([
     (0, common_1.Get)('income-statement'),
     Can('Read'),

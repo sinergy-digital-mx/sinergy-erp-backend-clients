@@ -26,8 +26,10 @@ export declare class GeneralLedgerController {
             nature: import("../../entities/general-ledger/ledger-account.entity").LedgerNature;
         };
         total: number;
+        opening: number;
         debit: number;
         credit: number;
+        closing: number;
         data: any;
     }>;
     pending(req: any, query: PeriodDto): Promise<{
@@ -253,6 +255,32 @@ export declare class GeneralLedgerController {
     remove(req: any, id: string): Promise<void>;
     close(req: any, dto: PeriodDto): Promise<void>;
     reopen(req: any, dto: PeriodDto): Promise<void>;
+    trialBalance(req: any, query: AccountMovementsDto): Promise<{
+        drafts: number;
+        rows: import("./utils/ledger-balances.util").TrialBalanceRow[];
+        debit: number;
+        credit: number;
+        debit_balance: number;
+        credit_balance: number;
+    }>;
+    exportTrialBalance(req: any, query: AccountMovementsDto, res: any): Promise<void>;
+    balanceSheet(req: any, query: AccountMovementsDto): Promise<{
+        drafts: number;
+        assets: number;
+        liabilities: number;
+        equity: number;
+        groups: import("./utils/ledger-balances.util").BalanceSheetGroup[];
+    }>;
+    exportBalanceSheet(req: any, query: AccountMovementsDto, res: any): Promise<void>;
+    vat(req: any, query: StatementQueryDto): Promise<{
+        year: number;
+        months: import("./utils/ledger-balances.util").VatMonth[];
+        accounts: {
+            collected: string;
+            paid: string;
+        };
+        drafts: number;
+    }>;
     incomeStatement(req: any, query: StatementQueryDto): Promise<{
         year: number;
         lines: import("./utils/income-statement.util").StatementLine[];
