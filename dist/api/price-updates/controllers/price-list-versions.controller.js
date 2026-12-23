@@ -57,6 +57,9 @@ let PriceListVersionsController = class PriceListVersionsController {
     updateRow(id, productId, dto, req) {
         return this.versions.updateRow(req.user.tenant_id, id, productId, dto);
     }
+    productHistory(id, productId, req) {
+        return this.versions.productHistory(req.user.tenant_id, id, productId);
+    }
     pullCost(id, productId, req) {
         return this.versions.pullCost(req.user.tenant_id, id, productId);
     }
@@ -178,6 +181,17 @@ __decorate([
     __metadata("design:paramtypes", [String, String, price_list_version_dto_1.UpdateVersionRowDto, Object]),
     __metadata("design:returntype", void 0)
 ], PriceListVersionsController.prototype, "updateRow", null);
+__decorate([
+    (0, common_1.Get)(':id/products/:productId/history'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...READ),
+    (0, swagger_1.ApiOperation)({ summary: 'Versiones del costo de compra de un producto y sus precios en las listas publicadas' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Param)('productId', common_1.ParseUUIDPipe)),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "productHistory", null);
 __decorate([
     (0, common_1.Post)(':id/products/:productId/pull-cost'),
     (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),

@@ -38,7 +38,18 @@ type DbRow = {
   updated_by_name: string | null;
 };
 
-const HISTORY_SIZE = 30;
+/** Cambio de costo numerado: la v1 es el primer costo que se capturó del producto. */
+export interface PurchaseCostVersion {
+  version: number;
+  cost: number;
+  /** Costo que reemplazó; `null` en la v1. */
+  previous_cost: number | null;
+  note: string | null;
+  created_at: Date;
+  created_by_name: string | null;
+}
+
+const HISTORY_SIZE = 200;
 const FROM_SQL = `
   FROM products p
   LEFT JOIN price_update_product_rules r ON r.product_id = p.id AND r.tenant_id = p.tenant_id
@@ -113,19 +124,33 @@ export class PurchaseCostService {
     };
   }
 
-  async history(tenantId: string, productId: string) {
-    const rows: Array<{ cost: string; note: string | null; created_at: Date; created_by_name: string | null }> =
+  /** Versiones del costo de un producto, la más reciente primero. */
+  async history(tenantId: string, productId: string): Promise<PurchaseCostVersion[]> {
+    const rows: Array<
+      Omit<PurchaseCostVersion, 'version' | 'cost' | 'previous_cost'> & {
+        version: string;
+        cost: string;
+        previous_cost: string | null;
+      }
+    > =
       await this.dataSource.query(
-        `SELECT l.cost, l.note, l.created_at,
+        `SELECT ROW_NUMBER() OVER (ORDER BY l.created_at, l.id) AS version,
+                LAG(l.cost) OVER (ORDER BY l.created_at, l.id) AS previous_cost,
+                l.cost, l.note, l.created_at,
                 NULLIF(TRIM(CONCAT(IFNULL(u.first_name, ''), ' ', IFNULL(u.last_name, ''))), '') AS created_by_name
          FROM price_update_purchase_cost_logs l
          LEFT JOIN users u ON u.id = l.created_by
          WHERE l.tenant_id = ? AND l.product_id = ?
-         ORDER BY l.created_at DESC
+         ORDER BY version DESC
          LIMIT ${HISTORY_SIZE}`,
         [tenantId, productId],
       );
-    return rows.map((row) => ({ ...row, cost: Number(row.cost) }));
+    return rows.map((row) => ({
+      ...row,
+      version: Number(row.version),
+      cost: Number(row.cost),
+      previous_cost: row.previous_cost == null ? null : Number(row.previous_cost),
+    }));
   }
 
   async save(
@@ -146,11 +171,13 @@ export class PurchaseCostService {
         throw new BadRequestException(`El costo de este producto sale de ${rule.source.name} (${rule.source.code}).`);
       }
 
-      const [saved]: Array<{ note: string | null }> = await manager.query(
-        `SELECT note FROM price_update_purchase_costs WHERE tenant_id = ? AND product_id = ?`,
+      const [saved]: Array<{ cost: string; note: string | null }> = await manager.query(
+        `SELECT cost, note FROM price_update_purchase_costs WHERE tenant_id = ? AND product_id = ?`,
         [tenantId, productId],
       );
       const note = dto.note === undefined ? (saved?.note ?? null) : dto.note?.trim() || null;
+      // Cada cambio de costo o de nota es una versión; guardar lo mismo no crea otra.
+      if (saved && Number(saved.cost) === cost && (saved.note ?? null) === note) return;
       const now = new Date();
       // `previous_cost` se asigna antes que `cost`: guarda el que se reemplaza, no la recaptura del mismo.
       await manager.query(

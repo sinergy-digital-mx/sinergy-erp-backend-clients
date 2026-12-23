@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.447 · 22 dic
+
+- Productos · Actualización de precio: cada cambio de costo queda como versión (v1, v2…) y la ventana del producto dice qué costo usas, de qué fecha, quién lo puso y la nota de Compras.
+- Productos · Actualización de precio: la ventana muestra cuántos precios cambiaron, el precio anterior y el historial. Al cambiar el margen cambia el precio, y al revés.
+- Productos · Actualización de precio: las tarjetas de arriba ahora son filtros junto a «Listas».
+
 #### Versión 0.0.446 · 22 dic
 
 - Productos · En Editar producto las pestañas ya no se cortan: siempre se ven todas, incluida Fotos

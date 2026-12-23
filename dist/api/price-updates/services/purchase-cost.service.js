@@ -16,7 +16,7 @@ const typeorm_1 = require("typeorm");
 const unit_amount_util_1 = require("../../../common/utils/unit-amount.util");
 const price_rule_service_1 = require("./price-rule.service");
 const price_update_data_service_1 = require("./price-update-data.service");
-const HISTORY_SIZE = 30;
+const HISTORY_SIZE = 200;
 const FROM_SQL = `
   FROM products p
   LEFT JOIN price_update_product_rules r ON r.product_id = p.id AND r.tenant_id = p.tenant_id
@@ -82,14 +82,21 @@ let PurchaseCostService = class PurchaseCostService {
         };
     }
     async history(tenantId, productId) {
-        const rows = await this.dataSource.query(`SELECT l.cost, l.note, l.created_at,
+        const rows = await this.dataSource.query(`SELECT ROW_NUMBER() OVER (ORDER BY l.created_at, l.id) AS version,
+                LAG(l.cost) OVER (ORDER BY l.created_at, l.id) AS previous_cost,
+                l.cost, l.note, l.created_at,
                 NULLIF(TRIM(CONCAT(IFNULL(u.first_name, ''), ' ', IFNULL(u.last_name, ''))), '') AS created_by_name
          FROM price_update_purchase_cost_logs l
          LEFT JOIN users u ON u.id = l.created_by
          WHERE l.tenant_id = ? AND l.product_id = ?
-         ORDER BY l.created_at DESC
+         ORDER BY version DESC
          LIMIT ${HISTORY_SIZE}`, [tenantId, productId]);
-        return rows.map((row) => ({ ...row, cost: Number(row.cost) }));
+        return rows.map((row) => ({
+            ...row,
+            version: Number(row.version),
+            cost: Number(row.cost),
+            previous_cost: row.previous_cost == null ? null : Number(row.previous_cost),
+        }));
     }
     async save(tenantId, userId, productId, dto) {
         const cost = (0, unit_amount_util_1.roundUnitAmount)(dto.cost);
@@ -101,8 +108,10 @@ let PurchaseCostService = class PurchaseCostService {
             if (rule?.source) {
                 throw new common_1.BadRequestException(`El costo de este producto sale de ${rule.source.name} (${rule.source.code}).`);
             }
-            const [saved] = await manager.query(`SELECT note FROM price_update_purchase_costs WHERE tenant_id = ? AND product_id = ?`, [tenantId, productId]);
+            const [saved] = await manager.query(`SELECT cost, note FROM price_update_purchase_costs WHERE tenant_id = ? AND product_id = ?`, [tenantId, productId]);
             const note = dto.note === undefined ? (saved?.note ?? null) : dto.note?.trim() || null;
+            if (saved && Number(saved.cost) === cost && (saved.note ?? null) === note)
+                return;
             const now = new Date();
             await manager.query(`INSERT INTO price_update_purchase_costs
            (id, tenant_id, product_id, cost, previous_cost, note, updated_by, updated_at)

@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.381:0.0.381-1797123099364",
-    "version": "0.0.381",
-    "buildId": "0.0.381-1797123099364",
-    "channel": "frontend",
-    "title": "Versión 0.0.381",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Caja: corte parcial y cierre con contador nuevo (monedas, centavos, total en pesos), tabla pesos/dólares en Caja esperada y cierre, salida de dinero arreglada y botones más claros",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-13T00:51:39.364Z"
-  },
-  {
-    "releaseKey": "backend:0.0.347:0.0.347-backend-1797123140116",
-    "version": "0.0.347",
-    "buildId": "0.0.347-backend-1797123140116",
-    "channel": "backend",
-    "title": "Versión 0.0.347",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-13T00:52:20.116Z"
-  },
-  {
     "releaseKey": "frontend:0.0.382:0.0.382-1797123266204",
     "version": "0.0.382",
     "buildId": "0.0.382-1797123266204",
@@ -3559,5 +3529,56 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-23T01:22:05.381Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.483:0.0.483-1797991953111",
+    "version": "0.0.483",
+    "buildId": "0.0.483-1797991953111",
+    "channel": "frontend",
+    "title": "Versión 0.0.483",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de precio: cada cambio de costo queda como versión (v1, v2…) y la ventana del producto dice qué costo usas, de qué fecha, quién lo puso y la nota de Compras.",
+        "module": "products",
+        "moduleLabel": "Productos",
+        "requires": [
+          "price_updates"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Actualización de precio: la ventana muestra cuántos precios cambiaron, el precio anterior y el historial. Al cambiar el margen cambia el precio, y al revés.",
+        "module": "products",
+        "moduleLabel": "Productos",
+        "requires": [
+          "price_updates"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Actualización de precio: las tarjetas de arriba ahora son filtros junto a «Listas».",
+        "module": "products",
+        "moduleLabel": "Productos",
+        "requires": [
+          "price_updates"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-23T02:12:33.111Z"
+  },
+  {
+    "releaseKey": "backend:0.0.447:0.0.447-backend-1797991997709",
+    "version": "0.0.447",
+    "buildId": "0.0.447-backend-1797991997709",
+    "channel": "backend",
+    "title": "Versión 0.0.447",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en price updates"
+      }
+    ],
+    "releasedAt": "2026-12-23T02:13:17.709Z"
   }
 ];

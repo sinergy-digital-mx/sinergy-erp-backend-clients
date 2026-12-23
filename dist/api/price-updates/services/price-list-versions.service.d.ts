@@ -3,6 +3,7 @@ import { PriceListService } from '../../products/price-list.service';
 import { AddVersionListDto, ApplyMarginsDto, CreatePriceListVersionDto, PublishPriceListVersionDto, QueryPriceListVersionsDto, QueryVersionSheetDto, UpdatePriceListVersionDto, UpdateVersionListDto, UpdateVersionRowDto } from '../dto/price-list-version.dto';
 import { PriceRuleService, ProductPriceRule } from './price-rule.service';
 import { PriceListView, PriceUpdateDataService, ProductUomView } from './price-update-data.service';
+import { PurchaseCostService, PurchaseCostVersion } from './purchase-cost.service';
 export type VersionStatus = 'draft' | 'published' | 'superseded';
 export type VersionDisplayStatus = 'draft' | 'active' | 'expired' | 'superseded';
 export interface VersionSummary {
@@ -90,6 +91,7 @@ export interface VersionRowView {
         cost: number;
         updated_at: Date | null;
     } | null;
+    purchase_entry: PurchaseEntry | null;
     pending_cost: {
         product_id: string;
         cost: number;
@@ -123,12 +125,32 @@ type VersionRecord = {
     editable_list_ids: unknown;
     base_version_id: string | null;
 };
+export interface PurchaseEntry {
+    product_id: string;
+    version: number;
+    versions: number;
+    cost: number;
+    note: string | null;
+    updated_at: Date;
+    updated_by_name: string | null;
+}
+export interface PublishedPrices {
+    id: string;
+    name: string;
+    published_at: Date | null;
+    prices: Array<{
+        price_list_id: string;
+        product_uom_id: string;
+        price: number;
+    }>;
+}
 export declare class PriceListVersionsService {
     private readonly dataSource;
     private readonly data;
     private readonly priceLists;
     private readonly rules;
-    constructor(dataSource: DataSource, data: PriceUpdateDataService, priceLists: PriceListService, rules: PriceRuleService);
+    private readonly purchaseCosts;
+    constructor(dataSource: DataSource, data: PriceUpdateDataService, priceLists: PriceListService, rules: PriceRuleService, purchaseCosts: PurchaseCostService);
     list(tenantId: string, query: QueryPriceListVersionsDto): Promise<{
         data: VersionSummary[];
         current_id: string | null;
@@ -173,6 +195,12 @@ export declare class PriceListVersionsService {
     private sheetStats;
     private loadRow;
     private hydrateRows;
+    productHistory(tenantId: string, versionId: string, productId: string): Promise<{
+        cost_product_id: string;
+        costs: PurchaseCostVersion[];
+        prices: PublishedPrices[];
+    }>;
+    private purchaseEntries;
     private pendingCosts;
     private sourceCosts;
     private seedProducts;

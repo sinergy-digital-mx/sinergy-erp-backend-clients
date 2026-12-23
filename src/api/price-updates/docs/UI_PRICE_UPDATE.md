@@ -1,5 +1,13 @@
 # UI — Actualización de precio
 
+## 2026-12-22 — Versiones del costo de compra
+
+- `GET costs/:productId/history` devuelve `version` y `previous_cost`, hasta 200 versiones. El número sale del orden en `price_update_purchase_cost_logs`; no hay migración.
+- `PUT costs/:productId` con el mismo costo y la misma nota no crea otra versión.
+- Hoja: cada renglón trae `purchase_entry` (versión, total de versiones, costo, nota, fecha y quién). Es la última versión con el costo copiado en esa lista; en lo publicado solo cuentan las anteriores a `published_at`. El producto ligado trae la de su origen.
+- `price_list_version_costs.note` es solo la nota de quien pone precios: traer costos ya no la escribe.
+- Nuevo `GET versions/:id/products/:productId/history` (permiso `Read` o `ViewMenu`): versiones del costo y precios en las últimas 12 listas publicadas.
+
 ## 2026-12-23 — El costo de compra se trae al borrador cuando se pide
 
 Motivo: la lista de costos es una sola y se mueve a diario; una versión debe conservar el costo con el que se hizo.

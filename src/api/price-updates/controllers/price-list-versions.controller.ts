@@ -124,6 +124,17 @@ export class PriceListVersionsController {
     return this.versions.updateRow(req.user.tenant_id, id, productId, dto);
   }
 
+  @Get(':id/products/:productId/history')
+  @RequireAnyPermissions(...READ)
+  @ApiOperation({ summary: 'Versiones del costo de compra de un producto y sus precios en las listas publicadas' })
+  productHistory(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('productId', ParseUUIDPipe) productId: string,
+    @Req() req: AuthRequest,
+  ) {
+    return this.versions.productHistory(req.user.tenant_id, id, productId);
+  }
+
   @Post(':id/products/:productId/pull-cost')
   @RequirePermission(ENTITY, 'Update')
   @ApiOperation({

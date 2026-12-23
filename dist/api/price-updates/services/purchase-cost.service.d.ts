@@ -24,6 +24,14 @@ export interface PurchaseCostRow {
         value: number;
     }>;
 }
+export interface PurchaseCostVersion {
+    version: number;
+    cost: number;
+    previous_cost: number | null;
+    note: string | null;
+    created_at: Date;
+    created_by_name: string | null;
+}
 export declare class PurchaseCostService {
     private readonly dataSource;
     private readonly data;
@@ -44,12 +52,7 @@ export declare class PurchaseCostService {
             missing: number;
         };
     }>;
-    history(tenantId: string, productId: string): Promise<{
-        cost: number;
-        note: string | null;
-        created_at: Date;
-        created_by_name: string | null;
-    }[]>;
+    history(tenantId: string, productId: string): Promise<PurchaseCostVersion[]>;
     save(tenantId: string, userId: string | null, productId: string, dto: SavePurchaseCostDto): Promise<PurchaseCostRow>;
     private hydrate;
 }

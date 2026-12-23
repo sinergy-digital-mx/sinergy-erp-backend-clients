@@ -24,12 +24,7 @@ export declare class PurchaseCostsController {
             missing: number;
         };
     }>;
-    history(productId: string, req: AuthRequest): Promise<{
-        cost: number;
-        note: string | null;
-        created_at: Date;
-        created_by_name: string | null;
-    }[]>;
+    history(productId: string, req: AuthRequest): Promise<import("../services/purchase-cost.service").PurchaseCostVersion[]>;
     save(productId: string, dto: SavePurchaseCostDto, req: AuthRequest): Promise<import("../services/purchase-cost.service").PurchaseCostRow>;
 }
 export {};
