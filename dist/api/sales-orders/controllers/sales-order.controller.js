@@ -39,6 +39,7 @@ const inventory_service_1 = require("../../inventory/inventory.service");
 const sales_order_products_picker_service_1 = require("../services/sales-order-products-picker.service");
 const dto_1 = require("../dto");
 const sales_order_creation_settings_service_1 = require("../services/sales-order-creation-settings.service");
+const sales_order_redelivery_service_1 = require("../services/sales-order-redelivery.service");
 const sales_order_stock_wait_service_1 = require("../services/sales-order-stock-wait.service");
 const update_sales_order_stock_policy_dto_1 = require("../dto/update-sales-order-stock-policy.dto");
 const update_manual_caja_settings_dto_1 = require("../dto/update-manual-caja-settings.dto");
@@ -54,8 +55,9 @@ let SalesOrderController = class SalesOrderController {
     shippingsService;
     creationSettings;
     stockWait;
+    redeliveries;
     dataSource;
-    constructor(salesOrderService, documentsService, posReceiptService, inventoryService, productsPicker, exportService, invoicingService, invoiceEmailService, shippingsService, creationSettings, stockWait, dataSource) {
+    constructor(salesOrderService, documentsService, posReceiptService, inventoryService, productsPicker, exportService, invoicingService, invoiceEmailService, shippingsService, creationSettings, stockWait, redeliveries, dataSource) {
         this.salesOrderService = salesOrderService;
         this.documentsService = documentsService;
         this.posReceiptService = posReceiptService;
@@ -67,6 +69,7 @@ let SalesOrderController = class SalesOrderController {
         this.shippingsService = shippingsService;
         this.creationSettings = creationSettings;
         this.stockWait = stockWait;
+        this.redeliveries = redeliveries;
         this.dataSource = dataSource;
     }
     async getSalesTrend(filters, req) {
@@ -355,12 +358,19 @@ let SalesOrderController = class SalesOrderController {
                 applied_line_discounts: detail.applied_line_discounts,
                 applied_global_discount: detail.applied_global_discount,
                 shipping,
+                redeliveries: await this.redeliveries.forOrder(id, req.user.tenant_id),
                 backorder_links: await this.salesOrderService.backorderLinks(id, req.user.tenant_id),
             },
         };
     }
     async setDeliveryDate(id, body, req) {
         return this.salesOrderService.setDeliveryDate(id, String(body?.expected_delivery_date || ''), req.user.tenant_id, req.user.id);
+    }
+    async cancelRedelivery(id, req) {
+        return this.redeliveries.cancelOpen(id, req.user.tenant_id, req.user.id);
+    }
+    async applyDeliveryDrops(id, req) {
+        return this.redeliveries.applyPendingDrops(id, req.user.tenant_id, req.user.id);
     }
     async holdStock(id, req) {
         return this.salesOrderService.holdCreatedOrder(id, req.user.tenant_id, req.user.id);
@@ -1094,6 +1104,32 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], SalesOrderController.prototype, "setDeliveryDate", null);
 __decorate([
+    (0, common_1.Post)(':id/redelivery/cancel'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Cancelar la entrega pendiente',
+        description: 'El cliente ya no la quiere: libera lo apartado y la orden cierra con lo entregado.',
+    }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], SalesOrderController.prototype, "cancelRedelivery", null);
+__decorate([
+    (0, common_1.Post)(':id/delivery-drops/apply'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Bajar del total lo que el cliente ya no quiso',
+        description: 'Solo cuando la factura que lo impedía ya no está vigente.',
+    }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], SalesOrderController.prototype, "applyDeliveryDrops", null);
+__decorate([
     (0, common_1.Post)(':id/hold-stock'),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, swagger_1.ApiOperation)({
@@ -1194,6 +1230,7 @@ exports.SalesOrderController = SalesOrderController = __decorate([
         shippings_service_1.ShippingsService,
         sales_order_creation_settings_service_1.SalesOrderCreationSettingsService,
         sales_order_stock_wait_service_1.SalesOrderStockWaitService,
+        sales_order_redelivery_service_1.SalesOrderRedeliveryService,
         typeorm_1.DataSource])
 ], SalesOrderController);
 //# sourceMappingURL=sales-order.controller.js.map

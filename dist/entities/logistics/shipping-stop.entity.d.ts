@@ -16,6 +16,8 @@ export declare class ShippingStop {
     sales_order: SalesOrder;
     sales_order_id: string;
     stop_sequence: number;
+    redelivery_id: string | null;
+    redelivery_number: number | null;
     customer_address: CustomerAddress | null;
     customer_address_id: number | null;
     location_status: LocationStatus;

@@ -1,4 +1,5 @@
-import type { StopDeliveryStatus } from '../../../entities/logistics/shipping-stop.entity';
+import type { ShippingStopLinePendingAction } from '../../../entities/logistics/shipping-stop-line.entity';
+import type { StopDeliveryReason, StopDeliveryStatus } from '../../../entities/logistics/shipping-stop.entity';
 export declare const UNIT_RETURN_LIST_STATUSES: readonly ["pending", "closed", "all"];
 export type UnitReturnListStatus = (typeof UNIT_RETURN_LIST_STATUSES)[number];
 export declare class QueryUnitReturnsDto {
@@ -18,6 +19,9 @@ export declare class ApproveStopLineDto {
     delivered_quantity: number;
     returned_good_quantity: number;
     returned_damaged_quantity: number;
+    pending_action?: ShippingStopLinePendingAction | null;
+    reason?: StopDeliveryReason | null;
+    reason_notes?: string | null;
 }
 export declare class ApproveStopDto {
     status: StopDeliveryStatus;

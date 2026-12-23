@@ -48,6 +48,8 @@ const public_invoice_code_util_1 = require("../../../common/utils/public-invoice
 const unit_amount_util_1 = require("../../../common/utils/unit-amount.util");
 const fiscal_tax_policy_util_1 = require("../../billing/utils/fiscal-tax-policy.util");
 const quoted_pricing_util_1 = require("../utils/quoted-pricing.util");
+const current_delivery_util_1 = require("../utils/current-delivery.util");
+const sales_order_redelivery_entity_1 = require("../../../entities/sales-orders/sales-order-redelivery.entity");
 const sales_order_folio_service_1 = require("./sales-order-folio.service");
 const sales_order_fulfillment_service_1 = require("./sales-order-fulfillment.service");
 const sales_order_pdf_service_1 = require("./sales-order-pdf.service");
@@ -1127,7 +1129,9 @@ let SalesOrderService = class SalesOrderService {
             can_stamp_advance: advance.canStamp && !(0, advances_pos_only_util_1.isAdvancesPosOnly)(so.fiscal_configuration),
             can_apply_advance: advance.canApply && !(0, advances_pos_only_util_1.isAdvancesPosOnly)(so.fiscal_configuration),
             advance_invoice: advance.summary,
-            can_edit_lines: this.resolveCanEditLines(so.general_status, controlDesk) && !advance.summary,
+            can_edit_lines: this.resolveCanEditLines(so.general_status, controlDesk) &&
+                !advance.summary &&
+                !(await this.dataSource.manager.count(sales_order_redelivery_entity_1.SalesOrderRedelivery, { where: { sales_order_id: so.id } })),
             control_desk: controlDesk,
         };
         return {
@@ -1719,6 +1723,9 @@ let SalesOrderService = class SalesOrderService {
         if (so.general_status === 'En Selección' || so.general_status === 'Reservada') {
             throw new common_1.BadRequestException(`La orden ${so.folio} está en selección; debe corroborarse en Mesa de Control`);
         }
+        if (await (0, current_delivery_util_1.openRedelivery)(this.dataSource.manager, id)) {
+            throw new common_1.BadRequestException(`Lo que falta de ${so.folio} se surte en Mesa de Control.`);
+        }
         if (so.general_status !== 'Creada') {
             throw new common_1.BadRequestException(`La orden ${so.folio} ya fue ${so.general_status.toLowerCase()}`);
         }
@@ -1769,6 +1776,7 @@ let SalesOrderService = class SalesOrderService {
                 general_status: 'Cancelada',
                 updated_by: userId,
             });
+            await qr.manager.update(sales_order_redelivery_entity_1.SalesOrderRedelivery, { sales_order_id: id, status: 'open' }, { status: 'cancelled', closed_at: new Date() });
             if (so.converted_from_quotation_id) {
                 await qr.manager.update(quotation_entity_1.Quotation, {
                     id: so.converted_from_quotation_id,
@@ -1828,6 +1836,10 @@ let SalesOrderService = class SalesOrderService {
     async getCancelBlockedReason(so, tenantId) {
         if (so.general_status === 'Cancelada') {
             return 'La orden ya está cancelada';
+        }
+        const delivered = (so.line_items ?? []).some((line) => (line.batch_allocations ?? []).some((row) => !!row.delivered_at));
+        if (delivered) {
+            return 'El cliente ya recibió parte de la orden. Si ya no quiere lo que falta, cancela la entrega pendiente.';
         }
         if (so.converted_from_quotation_id) {
             if (so.payment_status === 'Pagado') {
@@ -1898,6 +1910,7 @@ let SalesOrderService = class SalesOrderService {
             existing.general_status !== 'En Selección') {
             throw new common_1.BadRequestException(`Cannot edit sales order with status: ${existing.general_status}`);
         }
+        await this.assertNoRedeliveries(this.dataSource.manager, id);
         const isPosSale = (dto.sales_order_type || existing.sales_order_type) === 'POS';
         await this.applyCreationDefaults(tenantId, dto, isPosSale);
         const location = await this.resolveSalesOrderLocation(tenantId, dto, isPosSale, userId);
@@ -2206,13 +2219,13 @@ let SalesOrderService = class SalesOrderService {
         await qr.connect();
         await qr.startTransaction();
         try {
-            const details = await qr.manager.find(sales_order_detail_entity_1.SalesOrderDetail, { where: { sales_order_id: so.id } });
+            const details = (0, current_delivery_util_1.applyRedelivery)(await qr.manager.find(sales_order_detail_entity_1.SalesOrderDetail, { where: { sales_order_id: so.id } }), await (0, current_delivery_util_1.openRedelivery)(qr.manager, so.id));
             const goods = await this.filterGoodsDetails(qr, details);
             let fullyHeld = true;
             const lines = [];
             for (const detail of goods) {
                 const rows = await qr.manager.query(`SELECT COALESCE(SUM(quantity_allocated), 0) AS held
-             FROM inv_s_sales_order_batch_allocations WHERE sales_order_detail_id = ?`, [detail.id]);
+             FROM inv_s_sales_order_batch_allocations WHERE sales_order_detail_id = ? AND delivered_at IS NULL`, [detail.id]);
                 const held = Number(rows[0]?.held ?? 0);
                 const needed = Number(detail.quantity_base_uom || 0);
                 const remaining = parseFloat((needed - held).toFixed(3));
@@ -2261,7 +2274,9 @@ let SalesOrderService = class SalesOrderService {
             params.push(...productIds);
         }
         const waiting = await this.dataSource.query(`SELECT so.id FROM inv_s_sales_orders so
-        WHERE so.tenant_id = ? AND so.general_status = 'Creada' AND so.backorder_of_id IS NOT NULL
+        WHERE so.tenant_id = ? AND so.general_status = 'Creada'
+          AND (so.backorder_of_id IS NOT NULL OR EXISTS (
+            SELECT 1 FROM sales_order_redeliveries rd WHERE rd.sales_order_id = so.id AND rd.status = 'open'))
           AND so.requires_selection_assembly = 1 ${productFilter}
         ORDER BY so.expected_delivery_date ASC, so.created_at ASC`, params);
         const reserved = [];
@@ -2297,14 +2312,21 @@ let SalesOrderService = class SalesOrderService {
         };
     }
     async listWaitingBackorders(tenantId) {
-        const rows = await this.dataSource.query(`SELECT so.id, so.folio, so.general_status, DATE_FORMAT(so.expected_delivery_date, '%Y-%m-%d') AS expected_delivery_date,
+        const rows = await this.dataSource.query(`SELECT so.id, IF(rd.id IS NULL, so.folio, CONCAT(so.folio, '-R', rd.number)) AS folio, so.general_status,
+              DATE_FORMAT(so.expected_delivery_date, '%Y-%m-%d') AS expected_delivery_date,
+              IF(rd.id IS NULL, 'shortage', 'redelivery') AS kind,
               so.delivery_date_pending,
-              so.total, so.currency, parent.id AS backorder_of_id, parent.folio AS backorder_of_folio,
+              so.total, so.currency, COALESCE(parent.id, so.id) AS backorder_of_id,
+              COALESCE(parent.folio, so.folio) AS backorder_of_folio,
               COALESCE(NULLIF(TRIM(CONCAT_WS(' ', c.name, c.lastname)), ''), NULLIF(c.company_name, ''), so.folio) AS customer_name
          FROM inv_s_sales_orders so
          LEFT JOIN inv_s_sales_orders parent ON parent.id = so.backorder_of_id
          LEFT JOIN customers c ON c.id = so.customer_id
-        WHERE so.tenant_id = ? AND so.backorder_of_id IS NOT NULL AND so.general_status = 'Creada'
+         LEFT JOIN sales_order_redeliveries rd ON rd.sales_order_id = so.id AND rd.status = 'open'
+        WHERE so.tenant_id = ?
+          AND ((so.backorder_of_id IS NOT NULL AND so.general_status = 'Creada')
+            OR (rd.id IS NOT NULL AND (so.general_status = 'Creada'
+              OR (so.delivery_date_pending = 1 AND so.general_status <> 'Cancelada'))))
         ORDER BY so.delivery_date_pending DESC, so.expected_delivery_date ASC, so.created_at ASC`, [tenantId]);
         const items = rows.map((row) => ({ ...row, delivery_date_pending: Number(row.delivery_date_pending) === 1 }));
         return {
@@ -2489,8 +2511,14 @@ let SalesOrderService = class SalesOrderService {
         if (so.general_status !== 'Creada' && so.general_status !== 'En Selección') {
             throw new common_1.BadRequestException(`No se puede actualizar la línea de la orden de venta con estado: ${so.general_status}`);
         }
+        await this.assertNoRedeliveries(qr.manager, so.id);
         const existingJob = await this.controlDeskLifecycle.findActiveJob(qr.manager, tenantId, so.id);
         this.controlDeskLifecycle.assertJobEditable(existingJob);
+    }
+    async assertNoRedeliveries(manager, salesOrderId) {
+        if (await manager.count(sales_order_redelivery_entity_1.SalesOrderRedelivery, { where: { sales_order_id: salesOrderId } })) {
+            throw new common_1.BadRequestException('La orden ya tuvo una entrega: sus productos no se pueden cambiar.');
+        }
     }
     applyPersistedLineTaxes(line) {
         const qty = Number(line.quantity || 0);
@@ -2696,6 +2724,7 @@ let SalesOrderService = class SalesOrderService {
             if (so.sales_order_type === 'POS' || so.sale_scope === sales_order_sale_scope_enum_1.SalesOrderSaleScope.Services) {
                 throw new common_1.BadRequestException('Esta orden no pasa por Mesa de Control');
             }
+            await this.assertNoRedeliveries(qr.manager, so.id);
             if (!so.billing_branch_id) {
                 throw new common_1.BadRequestException('La orden necesita sucursal para entrar a Mesa de Control');
             }

@@ -13,6 +13,8 @@ export interface ControlDeskSettings {
   realtime: boolean;
   /** Al verificar con faltante: lo que no había pasa a otra OV relacionada (queda Creada hasta que haya inventario). */
   backorder_on_shortage: boolean;
+  /** Retorno de unidad: por producto se decide si se repone (otra entrega) o ya no lo quiere (baja el total). */
+  redelivery_on_return: boolean;
 }
 
 export const CONTROL_DESK_SETTING_KEYS: (keyof ControlDeskSettings)[] = [
@@ -21,6 +23,7 @@ export const CONTROL_DESK_SETTING_KEYS: (keyof ControlDeskSettings)[] = [
   'storage_positions',
   'realtime',
   'backorder_on_shortage',
+  'redelivery_on_return',
 ];
 
 export const DEFAULT_CONTROL_DESK_SETTINGS: ControlDeskSettings = {
@@ -29,6 +32,7 @@ export const DEFAULT_CONTROL_DESK_SETTINGS: ControlDeskSettings = {
   storage_positions: false,
   realtime: false,
   backorder_on_shortage: false,
+  redelivery_on_return: false,
 };
 
 export function normalizeControlDeskSettings(raw: unknown): ControlDeskSettings {

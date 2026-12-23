@@ -20,6 +20,7 @@ let SalesOrderBatchAllocation = class SalesOrderBatchAllocation {
     inventory_batch;
     inventory_batch_id;
     quantity_allocated;
+    delivered_at;
     created_by;
     created_at;
 };
@@ -53,6 +54,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'decimal', precision: 12, scale: 3 }),
     __metadata("design:type", Number)
 ], SalesOrderBatchAllocation.prototype, "quantity_allocated", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
+    __metadata("design:type", Object)
+], SalesOrderBatchAllocation.prototype, "delivered_at", void 0);
 __decorate([
     (0, typeorm_1.Column)(),
     __metadata("design:type", String)

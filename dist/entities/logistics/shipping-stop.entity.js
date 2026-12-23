@@ -32,6 +32,8 @@ let ShippingStop = class ShippingStop {
     sales_order;
     sales_order_id;
     stop_sequence;
+    redelivery_id;
+    redelivery_number;
     customer_address;
     customer_address_id;
     location_status;
@@ -93,6 +95,14 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'int' }),
     __metadata("design:type", Number)
 ], ShippingStop.prototype, "stop_sequence", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], ShippingStop.prototype, "redelivery_id", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'int', nullable: true }),
+    __metadata("design:type", Object)
+], ShippingStop.prototype, "redelivery_number", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => customer_address_entity_1.CustomerAddress, { onDelete: 'SET NULL', nullable: true }),
     (0, typeorm_1.JoinColumn)({ name: 'customer_address_id' }),

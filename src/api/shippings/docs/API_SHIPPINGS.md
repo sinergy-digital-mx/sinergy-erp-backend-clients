@@ -1,5 +1,9 @@
 # API — Envíos / Logística (`/api/tenant/shippings`)
 
+## 2026-12-23 — Reposiciones
+- `shipping_stops.redelivery_id` / `redelivery_number`: qué entrega de la orden lleva la parada. Una orden puede estar en varios viajes, uno por entrega; solo la entrega en curso bloquea asignarla otra vez.
+- Carta porte: solo la mercancía de esa entrega.
+
 ## 2026-12-23 — Mover una orden entre viajes
 - `POST /:id/stops/:salesOrderId/move` (`Shipping:Update`) `{ target_shipping_id | null }`: la pasa a otro viaje Creado o En Ruta de la misma sucursal, o la deja libre (vuelve a Lista para envío si ya estaba cargada). Renumera paradas, recalcula distancias y actualiza el Planificador.
 - Se rechaza si el chofer la inició o reportó, si el viaje está en retorno o cerrado, si tiene carta porte real, o si no está cargada y el destino ya va en ruta. La carta porte de demo se limpia.

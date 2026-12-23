@@ -15,6 +15,7 @@ const warehouse_entity_1 = require("../../entities/warehouse/warehouse.entity");
 const control_desk_job_entity_1 = require("../../entities/control-desk/control-desk-job.entity");
 const control_desk_pick_task_entity_1 = require("../../entities/control-desk/control-desk-pick-task.entity");
 const control_desk_pick_line_entity_1 = require("../../entities/control-desk/control-desk-pick-line.entity");
+const current_delivery_util_1 = require("../sales-orders/utils/current-delivery.util");
 const control_desk_constants_1 = require("../../entities/control-desk/control-desk.constants");
 let ControlDeskLifecycleService = ControlDeskLifecycleService_1 = class ControlDeskLifecycleService {
     logger = new common_1.Logger(ControlDeskLifecycleService_1.name);
@@ -35,7 +36,8 @@ let ControlDeskLifecycleService = ControlDeskLifecycleService_1 = class ControlD
         }
     }
     async syncJobForSalesOrder(manager, params) {
-        const { tenantId, userId, salesOrder, details, requiresSelection } = params;
+        const { tenantId, userId, salesOrder, requiresSelection } = params;
+        const details = (0, current_delivery_util_1.applyRedelivery)(params.details, await (0, current_delivery_util_1.openRedelivery)(manager, salesOrder.id));
         const existing = await this.findActiveJob(manager, tenantId, salesOrder.id);
         if (!requiresSelection) {
             if (existing && existing.status !== 'cancelled') {

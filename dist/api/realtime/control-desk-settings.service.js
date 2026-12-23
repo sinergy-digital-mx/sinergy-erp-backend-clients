@@ -20,6 +20,7 @@ exports.CONTROL_DESK_SETTING_KEYS = [
     'storage_positions',
     'realtime',
     'backorder_on_shortage',
+    'redelivery_on_return',
 ];
 exports.DEFAULT_CONTROL_DESK_SETTINGS = {
     planner_shipments: false,
@@ -27,6 +28,7 @@ exports.DEFAULT_CONTROL_DESK_SETTINGS = {
     storage_positions: false,
     realtime: false,
     backorder_on_shortage: false,
+    redelivery_on_return: false,
 };
 function normalizeControlDeskSettings(raw) {
     let source = {};

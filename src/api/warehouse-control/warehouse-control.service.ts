@@ -59,6 +59,13 @@ import {
   SALES_ORDER_STATUS_READY_TO_SHIP,
   SALES_ORDER_STATUS_SELECTING,
 } from '../sales-orders/sales-order-desk-status';
+import {
+  deliveryFolio,
+  openRedeliveriesByOrder,
+  openRedelivery,
+} from '../sales-orders/utils/current-delivery.util';
+import { SalesOrderRedelivery } from '../../entities/sales-orders/sales-order-redelivery.entity';
+import { SalesOrderRedeliveryLine } from '../../entities/sales-orders/sales-order-redelivery-line.entity';
 
 type Actor = {
   userId: string;
@@ -359,6 +366,7 @@ export class WarehouseControlService {
 
     const jobs = await qb.getMany();
     const mappedJobs = jobs.map((job) => this.mapJob(job, scope.warehouseIds));
+    await this.attachRedeliveries(mappedJobs);
     await this.attachDeskDates(tenantId, mappedJobs);
     await this.attachPlannerSeq(tenantId, mappedJobs);
     const plannedShipments = settings.planner_shipments
@@ -421,9 +429,9 @@ export class WarehouseControlService {
           'No tienes acceso a este pedido en Mesa de Control',
         );
       }
-      return this.mapJob(job, [...allowed]);
+      return this.withRedelivery(this.mapJob(job, [...allowed]));
     }
-    return this.mapJob(job);
+    return this.withRedelivery(this.mapJob(job));
   }
 
   async assignPosition(
@@ -644,6 +652,7 @@ export class WarehouseControlService {
         }
       }
 
+      const redelivery = await openRedelivery(qr.manager, job.sales_order_id);
       let hasShort = false;
       let weightAdjusted = false;
       for (const line of task.lines ?? []) {
@@ -679,7 +688,7 @@ export class WarehouseControlService {
           `SELECT COALESCE(SUM(a.quantity_allocated), 0) AS held
              FROM inv_s_sales_order_batch_allocations a
              JOIN inv_s_batches b ON b.id = a.inventory_batch_id
-            WHERE a.sales_order_detail_id = ? AND b.warehouse_id = ?`,
+            WHERE a.sales_order_detail_id = ? AND b.warehouse_id = ? AND a.delivered_at IS NULL`,
           [detail.id, task.warehouse_id],
         );
         const held = Number(heldRows[0]?.held ?? 0);
@@ -711,7 +720,19 @@ export class WarehouseControlService {
         );
 
         // Peso real: la línea de la OV queda con lo entregado (se cobra y factura eso) y guarda lo pedido.
-        if (weighed) {
+        if (weighed && redelivery) {
+          // Reposición: el total ya se cobró completo; solo cambia lo que lleva esta entrega.
+          const detailQty = this.toQty(detail.quantity);
+          const detailBase = this.toQty(detail.quantity_base_uom);
+          const ratio = detailBase > 0 && detailQty > 0 ? detailQty / detailBase : 1;
+          if (picked > 0.0005) {
+            await qr.manager.update(
+              SalesOrderRedeliveryLine,
+              { redelivery_id: redelivery.id, sales_order_detail_id: detail.id },
+              { quantity: parseFloat((picked * ratio).toFixed(3)), quantity_base: parseFloat(picked.toFixed(3)) },
+            );
+          }
+        } else if (weighed) {
           const detailQty = this.toQty(detail.quantity);
           const detailBase = this.toQty(detail.quantity_base_uom);
           const ordered = detail.quantity_ordered != null ? this.toQty(detail.quantity_ordered) : detailQty;
@@ -828,7 +849,9 @@ export class WarehouseControlService {
     // Faltantes (solo con «Faltantes en otra orden»): lo que no había pasa a otra OV relacionada.
     const settings = await this.settingsService.get(tenantId);
     const preview = await this.loadJobOrFail(jobId, tenantId);
-    const plan = settings.backorder_on_shortage ? this.shortagePlan(preview, dto) : [];
+    const redelivery = await openRedelivery(this.dataSource.manager, preview.sales_order_id);
+    // En una reposición lo que falte pasa a la siguiente (R2), no a otra orden.
+    const plan = settings.backorder_on_shortage && !redelivery ? this.shortagePlan(preview, dto) : [];
     let backorder: SalesOrder | null = null;
     if (plan.length) {
       if (preview.sales_order?.general_status !== SALES_ORDER_STATUS_SELECTING) {
@@ -879,6 +902,10 @@ export class WarehouseControlService {
             'La orden todavía tiene almacenes pendientes de surtir',
           );
         }
+      }
+
+      if (redelivery) {
+        await this.trimRedelivery(qr, redelivery, this.shortagePlan(job, {} as CorroborateSalesOrderDto), so, actor.userId);
       }
 
       let notes = dto.notes !== undefined ? dto.notes : so.notes;
@@ -946,6 +973,53 @@ export class WarehouseControlService {
     return backorder
       ? { ...(result ?? {}), backorder: { id: backorder.id, folio: backorder.folio }, original_cancelled: allMoved }
       : result;
+  }
+
+  /** Reposición incompleta: sale con lo que hay y lo que faltó queda anotado para la siguiente. */
+  private async trimRedelivery(
+    qr: QueryRunner,
+    redelivery: SalesOrderRedelivery,
+    plan: ShortageItem[],
+    so: SalesOrder,
+    userId: string,
+  ): Promise<void> {
+    if (!plan.length) return;
+    const lines = new Map(redelivery.lines.map((line) => [line.sales_order_detail_id, line]));
+    const folio = deliveryFolio(so.folio, redelivery.number);
+    for (const item of plan) {
+      const line = lines.get(item.detail.id);
+      if (!line) continue;
+      const total = this.toQty(line.quantity) + this.toQty(line.missing_quantity);
+      const totalBase = this.toQty(line.quantity_base) + this.toQty(line.missing_quantity_base);
+      const base = Math.min(item.pickedBase, totalBase);
+      const quantity = totalBase > 0 ? parseFloat(((base * total) / totalBase).toFixed(3)) : 0;
+      line.quantity = quantity;
+      line.quantity_base = parseFloat(base.toFixed(3));
+      line.missing_quantity = parseFloat((total - quantity).toFixed(3));
+      line.missing_quantity_base = parseFloat((totalBase - base).toFixed(3));
+      const rows: { held: string | number | null }[] = await qr.manager.query(
+        `SELECT COALESCE(SUM(a.quantity_allocated), 0) AS held
+           FROM inv_s_sales_order_batch_allocations a WHERE a.sales_order_detail_id = ? AND a.delivered_at IS NULL`,
+        [item.detail.id],
+      );
+      const writeOff = Math.max(0, Number(rows[0]?.held ?? 0) - base);
+      await this.fulfillmentService.trimAllocations(
+        item.detail.id, writeOff, 0, qr.manager, userId, `Faltante al verificar ${folio}`,
+      );
+      await qr.manager.update(
+        SalesOrderRedeliveryLine,
+        { id: line.id },
+        {
+          quantity: line.quantity,
+          quantity_base: line.quantity_base,
+          missing_quantity: line.missing_quantity,
+          missing_quantity_base: line.missing_quantity_base,
+        },
+      );
+    }
+    if (!redelivery.lines.some((line) => this.toQty(line.quantity) > 0.0005)) {
+      throw new BadRequestException(`${folio}: no salió ningún producto. Regrésala al almacén para completarla.`);
+    }
   }
 
   /** Productos con faltante según lo surtido (por línea de la OV, sumando almacenes). */
@@ -1085,7 +1159,7 @@ export class WarehouseControlService {
     for (const item of plan) {
       const rows: { held: string | number | null }[] = await qr.manager.query(
         `SELECT COALESCE(SUM(quantity_allocated), 0) AS held
-           FROM inv_s_sales_order_batch_allocations WHERE sales_order_detail_id = ?`,
+           FROM inv_s_sales_order_batch_allocations WHERE sales_order_detail_id = ? AND delivered_at IS NULL`,
         [item.detail.id],
       );
       const held = Number(rows[0]?.held ?? 0);
@@ -1218,6 +1292,7 @@ export class WarehouseControlService {
     const mappedJobs = jobs
       .filter((job) => job.status !== 'cancelled')
       .map((job) => this.mapJob(job));
+    await this.attachRedeliveries(mappedJobs);
     return this.listPositionsInternal(
       tenantId,
       query.billing_branch_id,
@@ -1704,6 +1779,29 @@ export class WarehouseControlService {
       }
       await this.lifecycle.refreshJobProgress(this.dataSource.manager, job.id, userId);
     }
+  }
+
+  /** Reposición en curso: la tarjeta dice OSV-000126-R1. */
+  private async attachRedeliveries(
+    jobs: Array<{ sales_order_id: string; folio: string | null; sales_order: { folio: string } | null;
+      redelivery_number?: number | null;
+    }>,
+  ) {
+    const open = await openRedeliveriesByOrder(this.dataSource.manager, jobs.map((job) => job.sales_order_id));
+    for (const job of jobs) {
+      const number = open.get(job.sales_order_id)?.number;
+      if (!number) continue;
+      job.redelivery_number = number;
+      job.folio = deliveryFolio(job.folio, number);
+      if (job.sales_order) job.sales_order.folio = deliveryFolio(job.sales_order.folio, number);
+    }
+  }
+
+  private async withRedelivery<T extends Parameters<WarehouseControlService['attachRedeliveries']>[0][number]>(
+    job: T,
+  ): Promise<T> {
+    await this.attachRedeliveries([job]);
+    return job;
   }
 
   private async attachDeskDates(

@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Repository } from 'typeorm';
+import { EntityManager, IsNull, Repository } from 'typeorm';
 import { InventoryBatch } from '../../../entities/purchase-orders/inventory-batch.entity';
 import { SalesOrder } from '../../../entities/sales-orders/sales-order.entity';
 import { SalesOrderDetail } from '../../../entities/sales-orders/sales-order-detail.entity';
@@ -317,7 +317,7 @@ export class SalesOrderFulfillmentService {
     if (writeOff <= 0.0005 && release <= 0.0005) return;
 
     const allocations = await manager.find(SalesOrderBatchAllocation, {
-      where: { sales_order_detail_id: salesOrderDetailId },
+      where: { sales_order_detail_id: salesOrderDetailId, delivered_at: IsNull() },
       order: { created_at: 'DESC' },
     });
     const detail = await manager.findOne(SalesOrderDetail, { where: { id: salesOrderDetailId } });

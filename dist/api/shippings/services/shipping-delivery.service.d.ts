@@ -1,7 +1,7 @@
 import { Repository } from 'typeorm';
 import { Shipping } from '../../../entities/logistics/shipping.entity';
 import { ShippingStop, StopDeliveryReason, StopDeliveryStatus } from '../../../entities/logistics/shipping-stop.entity';
-import { ShippingStopLine } from '../../../entities/logistics/shipping-stop-line.entity';
+import { ShippingStopLine, ShippingStopLinePendingAction } from '../../../entities/logistics/shipping-stop-line.entity';
 import { SalesOrderDetail } from '../../../entities/sales-orders/sales-order-detail.entity';
 import { S3Service } from '../../../common/services/s3.service';
 import { RealtimeGateway } from '../../realtime/realtime.gateway';
@@ -32,12 +32,16 @@ export interface DeliveryLineView {
     returned_damaged_quantity: number | null;
     restocked_quantity: number;
     waste_status: string | null;
+    pending_action: ShippingStopLinePendingAction | null;
+    approved_reason: string | null;
+    approved_notes: string | null;
 }
 export interface DeliveryStopView {
     id: string;
     stop_sequence: number;
     sales_order_id: string;
     folio: string | null;
+    redelivery_number: number | null;
     order_status: string | null;
     customer_name: string | null;
     customer_phone: string | null;

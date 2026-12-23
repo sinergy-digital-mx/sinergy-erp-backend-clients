@@ -17,6 +17,7 @@ const rbac_module_1 = require("../rbac/rbac.module");
 const shippings_module_1 = require("../shippings/shippings.module");
 const inventory_module_1 = require("../inventory/inventory.module");
 const inventory_stock_ledger_module_1 = require("../inventory/inventory-stock-ledger.module");
+const sales_orders_module_1 = require("../sales-orders/sales-orders.module");
 const waste_module_1 = require("../waste/waste.module");
 const unit_returns_controller_1 = require("./unit-returns.controller");
 const unit_returns_service_1 = require("./unit-returns.service");
@@ -33,6 +34,7 @@ exports.UnitReturnsModule = UnitReturnsModule = __decorate([
             inventory_module_1.InventoryModule,
             inventory_stock_ledger_module_1.InventoryStockLedgerModule,
             waste_module_1.WasteModule,
+            sales_orders_module_1.SalesOrdersModule,
         ],
         controllers: [unit_returns_controller_1.UnitReturnsController],
         providers: [unit_returns_service_1.UnitReturnsService],

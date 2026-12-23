@@ -2,6 +2,11 @@
 
 Cuando el camión regresa: por envío se revisa lo que vuelve contra el pre-reporte del chofer, se aprueba el resultado de cada orden y se cierra el envío (la unidad queda libre).
 
+## 2026-12-23 — Reposiciones (`redelivery_on_return`)
+- La vista trae `redelivery_enabled` y, por línea, `pending_action`. Al aprobar, cada línea con devolución lleva `pending_action`: `redeliver` o `drop` (400 si falta).
+- `reason` y `reason_notes` por línea: motivo de quien revisa (`shipping_stop_lines.approved_reason` / `approved_notes`). El del chofer se conserva.
+- Al cerrar, `SalesOrderRedeliveryService` (`sales-orders`) abre la reposición (`sales_order_redeliveries` + líneas) o baja el total (`sales_order_delivery_drops`). Apagado: mismo cierre de antes.
+
 ## 2026-12-23 — Inicio del retorno
 - `POST /:id/start` (`UnitReturn:Update`): marca `return_started_at/by`. Desde ahí Logística no mueve órdenes ni cambia chofer, y el chofer no inicia entregas; un reporte guardado sin señal todavía entra mientras no esté aprobado. Aprobar una orden también lo marca.
 - La propuesta de bueno / merma sale del motivo de cada producto (`reported_reason`).

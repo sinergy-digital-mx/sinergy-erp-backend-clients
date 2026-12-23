@@ -7,6 +7,7 @@ export declare class SalesOrderBatchAllocation {
     inventory_batch: InventoryBatch;
     inventory_batch_id: string;
     quantity_allocated: number;
+    delivered_at: Date | null;
     created_by: string;
     created_at: Date;
 }

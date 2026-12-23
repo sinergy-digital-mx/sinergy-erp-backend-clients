@@ -22,6 +22,7 @@ import { GlobalDiscountsModule } from '../global-discounts/global-discounts.modu
 import { S3Service } from '../../common/services/s3.service';
 import { SalesOrderController } from './controllers/sales-order.controller';
 import { SalesOrderService } from './services/sales-order.service';
+import { SalesOrderRedeliveryService } from './services/sales-order-redelivery.service';
 import { SalesOrderFolioService } from './services/sales-order-folio.service';
 import { SalesOrderFulfillmentService } from './services/sales-order-fulfillment.service';
 import { SalesOrderPdfService } from './services/sales-order-pdf.service';
@@ -108,6 +109,7 @@ import { SalesOrderStockWaitService } from './services/sales-order-stock-wait.se
     SalesOrderInvoiceEmailService,
     SalesOrderCreationSettingsService,
     SalesOrderStockWaitService,
+    SalesOrderRedeliveryService,
     S3Service,
   ],
   exports: [
@@ -119,6 +121,7 @@ import { SalesOrderStockWaitService } from './services/sales-order-stock-wait.se
     SalesOrderPdfService,
     SalesOrderProductsPickerService,
     SalesOrderStockWaitService,
+    SalesOrderRedeliveryService,
     SalesOrderCreationSettingsService,
   ],
 })

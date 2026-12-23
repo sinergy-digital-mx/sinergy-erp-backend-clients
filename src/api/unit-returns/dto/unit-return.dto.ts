@@ -15,8 +15,10 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { STOP_DELIVERY_STATUSES } from '../../../entities/logistics/shipping-stop.entity';
-import type { StopDeliveryStatus } from '../../../entities/logistics/shipping-stop.entity';
+import { STOP_DELIVERY_REASONS, STOP_DELIVERY_STATUSES } from '../../../entities/logistics/shipping-stop.entity';
+import { STOP_LINE_PENDING_ACTIONS } from '../../../entities/logistics/shipping-stop-line.entity';
+import type { ShippingStopLinePendingAction } from '../../../entities/logistics/shipping-stop-line.entity';
+import type { StopDeliveryReason, StopDeliveryStatus } from '../../../entities/logistics/shipping-stop.entity';
 
 export const UNIT_RETURN_LIST_STATUSES = ['pending', 'closed', 'all'] as const;
 export type UnitReturnListStatus = (typeof UNIT_RETURN_LIST_STATUSES)[number];
@@ -84,6 +86,21 @@ export class ApproveStopLineDto {
   @IsNumber()
   @Min(0)
   returned_damaged_quantity: number;
+
+  /** Lo que no se entregó: redeliver = se repone en otra entrega · drop = ya no lo quiere. */
+  @IsOptional()
+  @IsIn([...STOP_LINE_PENDING_ACTIONS])
+  pending_action?: ShippingStopLinePendingAction | null;
+
+  /** Por qué no se entregó completo. */
+  @IsOptional()
+  @IsIn([...STOP_DELIVERY_REASONS])
+  reason?: StopDeliveryReason | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  reason_notes?: string | null;
 }
 
 /** Aprobación del resultado de una orden al regresar el camión. */

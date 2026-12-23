@@ -16,6 +16,7 @@ import { InventoryService } from '../../inventory/inventory.service';
 import { SalesOrderProductsPickerService } from '../services/sales-order-products-picker.service';
 import { CreateSalesOrderDto, CreateSalesOrderLineItemDto, CloneSalesOrderDto, UpdateSalesOrderLineItemDto, QuerySalesOrderDto, QuerySalesOrderProductsSummaryDto, FulfillSalesOrderDto, RegenerateDocumentDto, UpdateSalesOrderNotesDto, UpdateSalesOrderForShippingDto, QuerySalesOrderHeaderExportDto, QuerySalesOrderDetailExportDto, CreateSalesOrderPaymentDto, UpdateSalesOrderSellerDto, UpdateSalesOrderAssignedSellerDto, SendSalesOrderInvoiceEmailDto, SendSalesOrderInvoiceWhatsappDto, UpdateInvoiceEmailTemplateDto, UpdateSalesOrderCreationSettingsDto } from '../dto';
 import { SalesOrderCreationSettingsService } from '../services/sales-order-creation-settings.service';
+import { SalesOrderRedeliveryService } from '../services/sales-order-redelivery.service';
 import { SalesOrderStockWaitService } from '../services/sales-order-stock-wait.service';
 import { UpdateSalesOrderStockPolicyDto } from '../dto/update-sales-order-stock-policy.dto';
 import { UpdateManualCajaSettingsDto } from '../dto/update-manual-caja-settings.dto';
@@ -31,8 +32,9 @@ export declare class SalesOrderController {
     private readonly shippingsService;
     private readonly creationSettings;
     private readonly stockWait;
+    private readonly redeliveries;
     private readonly dataSource;
-    constructor(salesOrderService: SalesOrderService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, inventoryService: InventoryService, productsPicker: SalesOrderProductsPickerService, exportService: SalesOrderExportService, invoicingService: SalesOrderInvoicingService, invoiceEmailService: SalesOrderInvoiceEmailService, shippingsService: ShippingsService, creationSettings: SalesOrderCreationSettingsService, stockWait: SalesOrderStockWaitService, dataSource: DataSource);
+    constructor(salesOrderService: SalesOrderService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, inventoryService: InventoryService, productsPicker: SalesOrderProductsPickerService, exportService: SalesOrderExportService, invoicingService: SalesOrderInvoicingService, invoiceEmailService: SalesOrderInvoiceEmailService, shippingsService: ShippingsService, creationSettings: SalesOrderCreationSettingsService, stockWait: SalesOrderStockWaitService, redeliveries: SalesOrderRedeliveryService, dataSource: DataSource);
     getSalesTrend(filters: QuerySalesOrderDto, req: any): Promise<{
         from: string;
         to: string;
@@ -618,6 +620,52 @@ export declare class SalesOrderController {
                     stops_count: number;
                 };
             };
+            redeliveries: {
+                deliveries: {
+                    number: number;
+                    folio: string;
+                    status: import("../../../entities/sales-orders/sales-order-redelivery.entity").SalesOrderRedeliveryStatus;
+                    result: "delivered" | "partial" | "not_delivered" | null;
+                    trip_id: string | null;
+                    trip_folio: string | null;
+                    trip_status: string | null;
+                    shipping_date: string | null;
+                    driver_name: string | null;
+                    receiver_name: string | null;
+                    reported_at: Date | null;
+                    lines: ({
+                        quantity: number;
+                        delivered: number | null;
+                        product_name: string;
+                        uom_name: string;
+                    } | {
+                        quantity: number;
+                        delivered: number | null;
+                        product_name: string;
+                        uom_name: null;
+                    })[];
+                }[];
+                open_number: number | null;
+                can_cancel_open: boolean;
+                dropped: ({
+                    quantity: number;
+                    amount: number;
+                    status: import("../../../entities/sales-orders/sales-order-delivery-drop.entity").SalesOrderDeliveryDropStatus;
+                    created_at: Date;
+                    product_name: string;
+                    uom_name: string;
+                } | {
+                    quantity: number;
+                    amount: number;
+                    status: import("../../../entities/sales-orders/sales-order-delivery-drop.entity").SalesOrderDeliveryDropStatus;
+                    created_at: Date;
+                    product_name: string;
+                    uom_name: null;
+                })[];
+                customer_credit: number;
+                credit_note_pending: number;
+                can_apply_drops: boolean;
+            } | null;
             backorder_links: {
                 parent: {
                     id: string;
@@ -1176,6 +1224,52 @@ export declare class SalesOrderController {
                     stops_count: number;
                 };
             };
+            redeliveries: {
+                deliveries: {
+                    number: number;
+                    folio: string;
+                    status: import("../../../entities/sales-orders/sales-order-redelivery.entity").SalesOrderRedeliveryStatus;
+                    result: "delivered" | "partial" | "not_delivered" | null;
+                    trip_id: string | null;
+                    trip_folio: string | null;
+                    trip_status: string | null;
+                    shipping_date: string | null;
+                    driver_name: string | null;
+                    receiver_name: string | null;
+                    reported_at: Date | null;
+                    lines: ({
+                        quantity: number;
+                        delivered: number | null;
+                        product_name: string;
+                        uom_name: string;
+                    } | {
+                        quantity: number;
+                        delivered: number | null;
+                        product_name: string;
+                        uom_name: null;
+                    })[];
+                }[];
+                open_number: number | null;
+                can_cancel_open: boolean;
+                dropped: ({
+                    quantity: number;
+                    amount: number;
+                    status: import("../../../entities/sales-orders/sales-order-delivery-drop.entity").SalesOrderDeliveryDropStatus;
+                    created_at: Date;
+                    product_name: string;
+                    uom_name: string;
+                } | {
+                    quantity: number;
+                    amount: number;
+                    status: import("../../../entities/sales-orders/sales-order-delivery-drop.entity").SalesOrderDeliveryDropStatus;
+                    created_at: Date;
+                    product_name: string;
+                    uom_name: null;
+                })[];
+                customer_credit: number;
+                credit_note_pending: number;
+                can_apply_drops: boolean;
+            } | null;
             backorder_links: {
                 parent: {
                     id: string;
@@ -1734,6 +1828,52 @@ export declare class SalesOrderController {
                     stops_count: number;
                 };
             };
+            redeliveries: {
+                deliveries: {
+                    number: number;
+                    folio: string;
+                    status: import("../../../entities/sales-orders/sales-order-redelivery.entity").SalesOrderRedeliveryStatus;
+                    result: "delivered" | "partial" | "not_delivered" | null;
+                    trip_id: string | null;
+                    trip_folio: string | null;
+                    trip_status: string | null;
+                    shipping_date: string | null;
+                    driver_name: string | null;
+                    receiver_name: string | null;
+                    reported_at: Date | null;
+                    lines: ({
+                        quantity: number;
+                        delivered: number | null;
+                        product_name: string;
+                        uom_name: string;
+                    } | {
+                        quantity: number;
+                        delivered: number | null;
+                        product_name: string;
+                        uom_name: null;
+                    })[];
+                }[];
+                open_number: number | null;
+                can_cancel_open: boolean;
+                dropped: ({
+                    quantity: number;
+                    amount: number;
+                    status: import("../../../entities/sales-orders/sales-order-delivery-drop.entity").SalesOrderDeliveryDropStatus;
+                    created_at: Date;
+                    product_name: string;
+                    uom_name: string;
+                } | {
+                    quantity: number;
+                    amount: number;
+                    status: import("../../../entities/sales-orders/sales-order-delivery-drop.entity").SalesOrderDeliveryDropStatus;
+                    created_at: Date;
+                    product_name: string;
+                    uom_name: null;
+                })[];
+                customer_credit: number;
+                credit_note_pending: number;
+                can_apply_drops: boolean;
+            } | null;
             backorder_links: {
                 parent: {
                     id: string;
@@ -2294,6 +2434,52 @@ export declare class SalesOrderController {
                     stops_count: number;
                 };
             };
+            redeliveries: {
+                deliveries: {
+                    number: number;
+                    folio: string;
+                    status: import("../../../entities/sales-orders/sales-order-redelivery.entity").SalesOrderRedeliveryStatus;
+                    result: "delivered" | "partial" | "not_delivered" | null;
+                    trip_id: string | null;
+                    trip_folio: string | null;
+                    trip_status: string | null;
+                    shipping_date: string | null;
+                    driver_name: string | null;
+                    receiver_name: string | null;
+                    reported_at: Date | null;
+                    lines: ({
+                        quantity: number;
+                        delivered: number | null;
+                        product_name: string;
+                        uom_name: string;
+                    } | {
+                        quantity: number;
+                        delivered: number | null;
+                        product_name: string;
+                        uom_name: null;
+                    })[];
+                }[];
+                open_number: number | null;
+                can_cancel_open: boolean;
+                dropped: ({
+                    quantity: number;
+                    amount: number;
+                    status: import("../../../entities/sales-orders/sales-order-delivery-drop.entity").SalesOrderDeliveryDropStatus;
+                    created_at: Date;
+                    product_name: string;
+                    uom_name: string;
+                } | {
+                    quantity: number;
+                    amount: number;
+                    status: import("../../../entities/sales-orders/sales-order-delivery-drop.entity").SalesOrderDeliveryDropStatus;
+                    created_at: Date;
+                    product_name: string;
+                    uom_name: null;
+                })[];
+                customer_credit: number;
+                credit_note_pending: number;
+                can_apply_drops: boolean;
+            } | null;
             backorder_links: {
                 parent: {
                     id: string;
@@ -2852,6 +3038,52 @@ export declare class SalesOrderController {
                     stops_count: number;
                 };
             };
+            redeliveries: {
+                deliveries: {
+                    number: number;
+                    folio: string;
+                    status: import("../../../entities/sales-orders/sales-order-redelivery.entity").SalesOrderRedeliveryStatus;
+                    result: "delivered" | "partial" | "not_delivered" | null;
+                    trip_id: string | null;
+                    trip_folio: string | null;
+                    trip_status: string | null;
+                    shipping_date: string | null;
+                    driver_name: string | null;
+                    receiver_name: string | null;
+                    reported_at: Date | null;
+                    lines: ({
+                        quantity: number;
+                        delivered: number | null;
+                        product_name: string;
+                        uom_name: string;
+                    } | {
+                        quantity: number;
+                        delivered: number | null;
+                        product_name: string;
+                        uom_name: null;
+                    })[];
+                }[];
+                open_number: number | null;
+                can_cancel_open: boolean;
+                dropped: ({
+                    quantity: number;
+                    amount: number;
+                    status: import("../../../entities/sales-orders/sales-order-delivery-drop.entity").SalesOrderDeliveryDropStatus;
+                    created_at: Date;
+                    product_name: string;
+                    uom_name: string;
+                } | {
+                    quantity: number;
+                    amount: number;
+                    status: import("../../../entities/sales-orders/sales-order-delivery-drop.entity").SalesOrderDeliveryDropStatus;
+                    created_at: Date;
+                    product_name: string;
+                    uom_name: null;
+                })[];
+                customer_credit: number;
+                credit_note_pending: number;
+                can_apply_drops: boolean;
+            } | null;
             backorder_links: {
                 parent: {
                     id: string;
@@ -4024,6 +4256,52 @@ export declare class SalesOrderController {
                     stops_count: number;
                 };
             };
+            redeliveries: {
+                deliveries: {
+                    number: number;
+                    folio: string;
+                    status: import("../../../entities/sales-orders/sales-order-redelivery.entity").SalesOrderRedeliveryStatus;
+                    result: "delivered" | "partial" | "not_delivered" | null;
+                    trip_id: string | null;
+                    trip_folio: string | null;
+                    trip_status: string | null;
+                    shipping_date: string | null;
+                    driver_name: string | null;
+                    receiver_name: string | null;
+                    reported_at: Date | null;
+                    lines: ({
+                        quantity: number;
+                        delivered: number | null;
+                        product_name: string;
+                        uom_name: string;
+                    } | {
+                        quantity: number;
+                        delivered: number | null;
+                        product_name: string;
+                        uom_name: null;
+                    })[];
+                }[];
+                open_number: number | null;
+                can_cancel_open: boolean;
+                dropped: ({
+                    quantity: number;
+                    amount: number;
+                    status: import("../../../entities/sales-orders/sales-order-delivery-drop.entity").SalesOrderDeliveryDropStatus;
+                    created_at: Date;
+                    product_name: string;
+                    uom_name: string;
+                } | {
+                    quantity: number;
+                    amount: number;
+                    status: import("../../../entities/sales-orders/sales-order-delivery-drop.entity").SalesOrderDeliveryDropStatus;
+                    created_at: Date;
+                    product_name: string;
+                    uom_name: null;
+                })[];
+                customer_credit: number;
+                credit_note_pending: number;
+                can_apply_drops: boolean;
+            } | null;
             backorder_links: {
                 parent: {
                     id: string;
@@ -4046,6 +4324,98 @@ export declare class SalesOrderController {
         expected_delivery_date: string;
         delivery_date_pending: boolean;
     }>;
+    cancelRedelivery(id: string, req: any): Promise<{
+        deliveries: {
+            number: number;
+            folio: string;
+            status: import("../../../entities/sales-orders/sales-order-redelivery.entity").SalesOrderRedeliveryStatus;
+            result: "delivered" | "partial" | "not_delivered" | null;
+            trip_id: string | null;
+            trip_folio: string | null;
+            trip_status: string | null;
+            shipping_date: string | null;
+            driver_name: string | null;
+            receiver_name: string | null;
+            reported_at: Date | null;
+            lines: ({
+                quantity: number;
+                delivered: number | null;
+                product_name: string;
+                uom_name: string;
+            } | {
+                quantity: number;
+                delivered: number | null;
+                product_name: string;
+                uom_name: null;
+            })[];
+        }[];
+        open_number: number | null;
+        can_cancel_open: boolean;
+        dropped: ({
+            quantity: number;
+            amount: number;
+            status: import("../../../entities/sales-orders/sales-order-delivery-drop.entity").SalesOrderDeliveryDropStatus;
+            created_at: Date;
+            product_name: string;
+            uom_name: string;
+        } | {
+            quantity: number;
+            amount: number;
+            status: import("../../../entities/sales-orders/sales-order-delivery-drop.entity").SalesOrderDeliveryDropStatus;
+            created_at: Date;
+            product_name: string;
+            uom_name: null;
+        })[];
+        customer_credit: number;
+        credit_note_pending: number;
+        can_apply_drops: boolean;
+    } | null>;
+    applyDeliveryDrops(id: string, req: any): Promise<{
+        deliveries: {
+            number: number;
+            folio: string;
+            status: import("../../../entities/sales-orders/sales-order-redelivery.entity").SalesOrderRedeliveryStatus;
+            result: "delivered" | "partial" | "not_delivered" | null;
+            trip_id: string | null;
+            trip_folio: string | null;
+            trip_status: string | null;
+            shipping_date: string | null;
+            driver_name: string | null;
+            receiver_name: string | null;
+            reported_at: Date | null;
+            lines: ({
+                quantity: number;
+                delivered: number | null;
+                product_name: string;
+                uom_name: string;
+            } | {
+                quantity: number;
+                delivered: number | null;
+                product_name: string;
+                uom_name: null;
+            })[];
+        }[];
+        open_number: number | null;
+        can_cancel_open: boolean;
+        dropped: ({
+            quantity: number;
+            amount: number;
+            status: import("../../../entities/sales-orders/sales-order-delivery-drop.entity").SalesOrderDeliveryDropStatus;
+            created_at: Date;
+            product_name: string;
+            uom_name: string;
+        } | {
+            quantity: number;
+            amount: number;
+            status: import("../../../entities/sales-orders/sales-order-delivery-drop.entity").SalesOrderDeliveryDropStatus;
+            created_at: Date;
+            product_name: string;
+            uom_name: null;
+        })[];
+        customer_credit: number;
+        credit_note_pending: number;
+        can_apply_drops: boolean;
+    } | null>;
     holdStock(id: string, req: any): Promise<{
         id: string;
         folio: string;

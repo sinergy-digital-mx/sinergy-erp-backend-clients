@@ -214,7 +214,7 @@ let SalesOrderFulfillmentService = SalesOrderFulfillmentService_1 = class SalesO
         if (writeOff <= 0.0005 && release <= 0.0005)
             return;
         const allocations = await manager.find(sales_order_batch_allocation_entity_1.SalesOrderBatchAllocation, {
-            where: { sales_order_detail_id: salesOrderDetailId },
+            where: { sales_order_detail_id: salesOrderDetailId, delivered_at: (0, typeorm_2.IsNull)() },
             order: { created_at: 'DESC' },
         });
         const detail = await manager.findOne(sales_order_detail_entity_1.SalesOrderDetail, { where: { id: salesOrderDetailId } });

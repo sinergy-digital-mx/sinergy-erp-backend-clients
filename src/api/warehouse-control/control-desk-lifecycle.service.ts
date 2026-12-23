@@ -8,6 +8,7 @@ import { Warehouse } from '../../entities/warehouse/warehouse.entity';
 import { ControlDeskJob } from '../../entities/control-desk/control-desk-job.entity';
 import { ControlDeskPickTask } from '../../entities/control-desk/control-desk-pick-task.entity';
 import { ControlDeskPickLine } from '../../entities/control-desk/control-desk-pick-line.entity';
+import { applyRedelivery, openRedelivery } from '../sales-orders/utils/current-delivery.util';
 import {
   CONTROL_DESK_TERMINAL_TASK_STATUSES,
   ControlDeskJobStatus,
@@ -61,7 +62,9 @@ export class ControlDeskLifecycleService {
       requiresSelection: boolean;
     },
   ): Promise<ControlDeskJob | null> {
-    const { tenantId, userId, salesOrder, details, requiresSelection } = params;
+    const { tenantId, userId, salesOrder, requiresSelection } = params;
+    // Con una reposición abierta el almacén solo surte lo que falta entregar.
+    const details = applyRedelivery(params.details, await openRedelivery(manager, salesOrder.id));
     const existing = await this.findActiveJob(manager, tenantId, salesOrder.id);
 
     if (!requiresSelection) {

@@ -9,9 +9,10 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ShippingStopLine = void 0;
+exports.ShippingStopLine = exports.STOP_LINE_PENDING_ACTIONS = void 0;
 const typeorm_1 = require("typeorm");
 const shipping_stop_entity_1 = require("./shipping-stop.entity");
+exports.STOP_LINE_PENDING_ACTIONS = ['redeliver', 'drop'];
 let ShippingStopLine = class ShippingStopLine {
     id;
     tenant_id;
@@ -27,6 +28,9 @@ let ShippingStopLine = class ShippingStopLine {
     delivered_quantity;
     returned_good_quantity;
     returned_damaged_quantity;
+    approved_reason;
+    approved_notes;
+    pending_action;
     restocked_quantity;
     waste_status;
     waste_reference_id;
@@ -91,6 +95,18 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'decimal', precision: 12, scale: 3, nullable: true }),
     __metadata("design:type", Object)
 ], ShippingStopLine.prototype, "returned_damaged_quantity", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 30, nullable: true }),
+    __metadata("design:type", Object)
+], ShippingStopLine.prototype, "approved_reason", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 300, nullable: true }),
+    __metadata("design:type", Object)
+], ShippingStopLine.prototype, "approved_notes", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 12, nullable: true }),
+    __metadata("design:type", Object)
+], ShippingStopLine.prototype, "pending_action", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'decimal', precision: 12, scale: 3, default: 0 }),
     __metadata("design:type", Number)

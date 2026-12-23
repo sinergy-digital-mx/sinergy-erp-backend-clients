@@ -64,6 +64,14 @@ export class ShippingStop {
   @Column({ type: 'int' })
   stop_sequence: number;
 
+  /** Reposición que lleva esta parada (null = la entrega original de la orden). */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  redelivery_id: string | null;
+
+  /** 1 → OSV-000126-R1. */
+  @Column({ type: 'int', nullable: true })
+  redelivery_number: number | null;
+
   @ManyToOne(() => CustomerAddress, { onDelete: 'SET NULL', nullable: true })
   @JoinColumn({ name: 'customer_address_id' })
   customer_address: CustomerAddress | null;

@@ -1282,7 +1282,7 @@ export class SalesOrderInvoicingService {
     const parties = this.parties(order);
     const iepsEnabled = isFiscalFlagOn(order.fiscal_configuration?.ieps_enabled, true);
 
-    const lines: MerchandiseLineInput[] = (order.line_items ?? []).map((line) => {
+    const lines: MerchandiseLineInput[] = (order.line_items ?? []).filter((line) => Number(line.quantity) > 0).map((line) => {
       const unit = resolveSatUnit(line.product_uom?.uom?.name, line.product?.item_kind);
       const quantity = Number(line.quantity) || 0;
       return {

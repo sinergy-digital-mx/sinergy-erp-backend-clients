@@ -1496,7 +1496,7 @@ export class InventoryService {
          JOIN inv_s_sales_order_details d ON d.id = a.sales_order_detail_id
          JOIN inv_s_sales_orders so ON so.id = d.sales_order_id
          LEFT JOIN customers c ON c.id = so.customer_id
-        WHERE a.inventory_batch_id = ? AND so.tenant_id = ?
+        WHERE a.inventory_batch_id = ? AND so.tenant_id = ? AND a.delivered_at IS NULL
           AND so.general_status IN (${HELD_ORDER_STATUSES.map(() => '?').join(', ')})
         GROUP BY so.id, so.folio, so.general_status, so.expected_delivery_date, c.name
         ORDER BY so.expected_delivery_date IS NULL, so.expected_delivery_date, so.folio`,

@@ -20,6 +20,8 @@ const typeorm_2 = require("typeorm");
 const shipping_entity_1 = require("../../entities/logistics/shipping.entity");
 const shipping_stop_entity_1 = require("../../entities/logistics/shipping-stop.entity");
 const shipping_stop_line_entity_1 = require("../../entities/logistics/shipping-stop-line.entity");
+const sales_order_redelivery_service_1 = require("../sales-orders/services/sales-order-redelivery.service");
+const current_delivery_util_1 = require("../sales-orders/utils/current-delivery.util");
 const sales_order_entity_1 = require("../../entities/sales-orders/sales-order.entity");
 const sales_order_detail_entity_1 = require("../../entities/sales-orders/sales-order-detail.entity");
 const sales_order_batch_allocation_entity_1 = require("../../entities/sales-orders/sales-order-batch-allocation.entity");
@@ -48,8 +50,9 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
     stockLedgerValuation;
     transfers;
     waste;
+    redeliveries;
     logger = new common_1.Logger(UnitReturnsService_1.name);
-    constructor(shippingRepo, stopRepo, dataSource, delivery, stockLedger, stockLedgerValuation, transfers, waste) {
+    constructor(shippingRepo, stopRepo, dataSource, delivery, stockLedger, stockLedgerValuation, transfers, waste, redeliveries) {
         this.shippingRepo = shippingRepo;
         this.stopRepo = stopRepo;
         this.dataSource = dataSource;
@@ -58,6 +61,7 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
         this.stockLedgerValuation = stockLedgerValuation;
         this.transfers = transfers;
         this.waste = waste;
+        this.redeliveries = redeliveries;
     }
     async list(tenantId, query) {
         const page = Math.max(1, Number(query.page) || 1);
@@ -174,7 +178,14 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
         };
     }
     findOne(id, tenantId) {
-        return this.delivery.getShipmentView(id, tenantId);
+        return this.view(id, tenantId);
+    }
+    async view(id, tenantId) {
+        const [view, managed] = await Promise.all([
+            this.delivery.getShipmentView(id, tenantId),
+            this.redeliveries.isEnabled(tenantId),
+        ]);
+        return { ...view, redelivery_enabled: managed };
     }
     async start(id, tenantId, userId) {
         const shipping = await this.getOpenShipping(id, tenantId);
@@ -185,7 +196,7 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
             await this.markStarted(shipping, userId);
             await this.delivery.emitChange(tenantId, id, { return_started: true, source: 'operator' });
         }
-        return this.delivery.getShipmentView(id, tenantId);
+        return this.view(id, tenantId);
     }
     async markStarted(shipping, userId) {
         await this.shippingRepo.update({ id: shipping.id, tenant_id: shipping.tenant_id }, { return_started_at: new Date(), return_started_by: userId });
@@ -197,12 +208,15 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
         });
         if (!stop)
             throw new common_1.NotFoundException('Parada no encontrada');
-        const details = await this.goodsDetails(this.dataSource.manager, stop.sales_order_id);
+        const details = await this.goodsDetails(this.dataSource.manager, stop);
         const lineRepo = this.dataSource.getRepository(shipping_stop_line_entity_1.ShippingStopLine);
         const existing = await lineRepo.find({
             where: { tenant_id: tenantId, shipping_stop_id: stop.id },
         });
         const decisions = this.decide(dto, stop, details, existing);
+        const managed = !!stop.redelivery_id || (await this.redeliveries.isEnabled(tenantId));
+        const actions = this.pendingActions(dto, decisions, managed);
+        const reasons = new Map((dto.lines ?? []).map((l) => [l.sales_order_detail_id, l]));
         if (!shipping.return_started_at)
             await this.markStarted(shipping, userId);
         await this.dataSource.transaction(async (manager) => {
@@ -219,6 +233,10 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
                 row.delivered_quantity = d.delivered;
                 row.returned_good_quantity = d.good;
                 row.returned_damaged_quantity = d.damaged;
+                row.pending_action = actions.get(d.detail.id) ?? null;
+                const given = d.good + d.damaged > QTY_EPSILON ? reasons.get(d.detail.id) : undefined;
+                row.approved_reason = given?.reason ?? null;
+                row.approved_notes = given?.reason_notes?.trim() || null;
                 await repo.save(row);
             }
             await manager.update(shipping_stop_entity_1.ShippingStop, { id: stop.id }, {
@@ -234,7 +252,7 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
             approved_status: dto.status,
             source: 'operator',
         });
-        return this.delivery.getShipmentView(shipping.id, tenantId);
+        return this.view(shipping.id, tenantId);
     }
     async reopenStop(shippingId, stopId, tenantId) {
         const shipping = await this.getOpenShipping(shippingId, tenantId);
@@ -242,7 +260,23 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
         if (!result.affected)
             throw new common_1.NotFoundException('Parada no encontrada');
         await this.delivery.emitChange(tenantId, shipping.id, { stop_id: stopId, source: 'operator' });
-        return this.delivery.getShipmentView(shipping.id, tenantId);
+        return this.view(shipping.id, tenantId);
+    }
+    pendingActions(dto, decisions, managed) {
+        const result = new Map();
+        if (!managed)
+            return result;
+        const input = new Map((dto.lines ?? []).map((l) => [l.sales_order_detail_id, l.pending_action]));
+        for (const { detail, good, damaged } of decisions) {
+            if (good + damaged <= QTY_EPSILON)
+                continue;
+            const action = input.get(detail.id);
+            if (!action) {
+                throw new common_1.BadRequestException(`${this.label(detail)}: indica si se le lleva después o ya no lo quiere`);
+            }
+            result.set(detail.id, action);
+        }
+        return result;
     }
     decide(dto, stop, details, existing) {
         const input = new Map((dto.lines ?? []).map((l) => [l.sales_order_detail_id, l]));
@@ -306,6 +340,8 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
                 : `Faltan aprobar ${pending.length} órdenes antes de cerrar`);
         }
         const warnings = [];
+        const managed = await this.redeliveries.isEnabled(tenantId);
+        const followUps = [];
         await this.dataSource.transaction(async (manager) => {
             const locked = await manager.findOne(shipping_entity_1.Shipping, {
                 where: { id: shipping.id, tenant_id: tenantId },
@@ -316,7 +352,7 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
             }
             await this.transfers.assertReceivedBeforeClose(manager, tenantId, shipping.id);
             for (const stop of stops) {
-                const folio = stop.sales_order?.folio ?? null;
+                const folio = (0, current_delivery_util_1.deliveryFolio)(stop.sales_order?.folio ?? null, stop.redelivery_number);
                 const lines = await manager.find(shipping_stop_line_entity_1.ShippingStopLine, {
                     where: { tenant_id: tenantId, shipping_stop_id: stop.id },
                 });
@@ -366,6 +402,17 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
                     line.restocked_quantity = (0, shipping_delivery_service_1.toQty)(restocked);
                     await manager.save(shipping_stop_line_entity_1.ShippingStopLine, line);
                 }
+                const followUp = await this.redeliveries.resolveStop(manager, {
+                    tenantId,
+                    userId,
+                    stop,
+                    lines,
+                    enabled: managed,
+                });
+                if (followUp) {
+                    followUps.push(followUp);
+                    continue;
+                }
                 await manager.update(sales_order_entity_1.SalesOrder, { id: stop.sales_order_id, tenant_id: tenantId }, { general_status: exports.SALES_ORDER_DELIVERY_STATUS[stop.approved_status] });
             }
             await manager.update(shipping_entity_1.Shipping, { id: shipping.id }, {
@@ -376,18 +423,21 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
                 edited_by: userId,
             });
         });
+        for (const followUp of followUps) {
+            warnings.push(...(await this.redeliveries.afterCommit(followUp)));
+        }
         if (warnings.length) {
             this.logger.warn(`Retorno ${shipping.id}: ${warnings.join(' | ')}`);
         }
         await this.delivery.emitChange(tenantId, shipping.id, { closed: true, source: 'operator' });
-        const view = await this.delivery.getShipmentView(shipping.id, tenantId);
+        const view = await this.view(shipping.id, tenantId);
         return { ...view, warnings };
     }
     async returnToBatches(manager, tenantId, detail, quantityBase, userId, folio, salesOrderId, notes) {
         let remaining = parseFloat(quantityBase.toFixed(3));
         const portions = [];
         const allocations = await manager.find(sales_order_batch_allocation_entity_1.SalesOrderBatchAllocation, {
-            where: { sales_order_detail_id: detail.id },
+            where: { sales_order_detail_id: detail.id, delivered_at: (0, typeorm_2.IsNull)() },
             order: { created_at: 'DESC' },
         });
         const unitPrice = parseFloat(String(detail.unit_price ?? 0));
@@ -449,11 +499,14 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
         }
         return shipping;
     }
-    async goodsDetails(manager, salesOrderId) {
-        const details = await manager.find(sales_order_detail_entity_1.SalesOrderDetail, {
-            where: { sales_order_id: salesOrderId },
+    async goodsDetails(manager, stop) {
+        const redelivery = stop.redelivery_id
+            ? (await (0, current_delivery_util_1.redeliveriesById)(manager, [stop.redelivery_id])).get(stop.redelivery_id) ?? { lines: [] }
+            : null;
+        const details = (0, current_delivery_util_1.applyRedelivery)(await manager.find(sales_order_detail_entity_1.SalesOrderDetail, {
+            where: { sales_order_id: stop.sales_order_id },
             relations: ['product'],
-        });
+        }), redelivery);
         return details.filter((d) => d.product?.item_kind !== product_item_kind_enum_1.ProductItemKind.Service);
     }
     baseFactor(detail) {
@@ -479,6 +532,7 @@ exports.UnitReturnsService = UnitReturnsService = UnitReturnsService_1 = __decor
         inventory_stock_ledger_service_1.InventoryStockLedgerService,
         inventory_stock_ledger_valuation_service_1.InventoryStockLedgerValuationService,
         inventory_transfer_service_1.InventoryTransferService,
-        waste_service_1.WasteService])
+        waste_service_1.WasteService,
+        sales_order_redelivery_service_1.SalesOrderRedeliveryService])
 ], UnitReturnsService);
 //# sourceMappingURL=unit-returns.service.js.map

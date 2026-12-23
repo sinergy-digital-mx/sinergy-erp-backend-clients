@@ -37,6 +37,7 @@ import {
     satStateCode,
     splitWeightKg,
 } from '../utils/carta-porte.util';
+import { applyRedelivery, redeliveriesById } from '../../sales-orders/utils/current-delivery.util';
 
 interface TransferAddress {
     street: string | null;
@@ -268,12 +269,19 @@ export class CartaPorteService {
         missing: string[],
     ): Promise<CartaPorteGoodsLine[]> {
         const orderIds = (shipping.stops ?? []).map((stop) => stop.sales_order_id);
-        const details = orderIds.length
+        const stored = orderIds.length
             ? await this.detailRepo.find({
                 where: { sales_order_id: In(orderIds) },
                 relations: ['product'],
             })
             : [];
+        // Una reposición solo transporta lo que falta entregar.
+        const redeliveries = await redeliveriesById(this.detailRepo.manager, (shipping.stops ?? []).map((stop) => stop.redelivery_id));
+        const details = (shipping.stops ?? []).flatMap((stop) =>
+            applyRedelivery(
+                stored.filter((line) => line.sales_order_id === stop.sales_order_id),
+                stop.redelivery_id ? redeliveries.get(stop.redelivery_id) ?? { lines: [] } : null,
+            ));
         const transferLines = (shipping.transfer_links ?? []).flatMap((link) => link.inventory_transfer?.lines ?? []);
         if (!details.length && !transferLines.length) {
             missing.push('El viaje no tiene productos');

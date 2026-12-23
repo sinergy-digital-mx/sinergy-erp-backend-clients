@@ -36,6 +36,7 @@ const shipping_inventory_transfer_entity_1 = require("../../entities/logistics/s
 const geo_helper_1 = require("../../common/utils/geo.helper");
 const user_branch_scope_util_1 = require("../../common/user-branch-scope.util");
 const shipping_folio_util_1 = require("./utils/shipping-folio.util");
+const current_delivery_util_1 = require("../sales-orders/utils/current-delivery.util");
 const ELIGIBLE_SHIPPING_STATUSES = ['Surtida', 'Lista para entrega', 'Lista para envío'];
 const ALLOWED_TRANSITIONS = {
     Creado: ['En Ruta', 'Cancelado'],
@@ -43,6 +44,10 @@ const ALLOWED_TRANSITIONS = {
     Completado: [],
     Cancelado: [],
 };
+function redeliveryOf(open, salesOrderId) {
+    const row = open.get(salesOrderId);
+    return row ? { redelivery_id: row.id, redelivery_number: row.number } : {};
+}
 function routeLabel(index) {
     return String.fromCharCode(65 + index);
 }
@@ -122,12 +127,14 @@ let ShippingsService = class ShippingsService {
             if (stagedTransfers.length) {
                 await this.transfers.attachToShipping(qr.manager, tenantId, saved.id, stagedTransfers.map((transfer) => transfer.id), dto.billing_branch_id);
             }
+            const redeliveries = await (0, current_delivery_util_1.openRedeliveriesByOrder)(qr.manager, resolved.map((r) => r.sales_order.id));
             for (const r of resolved) {
                 const dist = distances.byOrderId.get(r.sales_order.id) ?? null;
                 await qr.manager.save(qr.manager.create(shipping_stop_entity_1.ShippingStop, {
                     tenant_id: tenantId,
                     shipping_id: saved.id,
                     sales_order_id: r.sales_order.id,
+                    ...redeliveryOf(redeliveries, r.sales_order.id),
                     stop_sequence: r.stop_sequence,
                     customer_address_id: r.customer_address_id,
                     location_status: r.location_status,
@@ -282,6 +289,9 @@ let ShippingsService = class ShippingsService {
           WHERE ss.sales_order_id = so.id
             AND ss.tenant_id = :tenantId
             AND s.status <> 'Cancelado'
+            AND COALESCE(ss.redelivery_id, '') = COALESCE((
+              SELECT rd.id FROM sales_order_redeliveries rd
+              WHERE rd.sales_order_id = so.id AND rd.status = 'open' LIMIT 1), '')
         )`);
         if (query.fiscal_configuration_id) {
             qb.andWhere('so.fiscal_configuration_id = :fiscalId', {
@@ -299,11 +309,12 @@ let ShippingsService = class ShippingsService {
         qb.orderBy('so.created_at', 'DESC');
         const total = await qb.getCount();
         const rows = await qb.skip((page - 1) * limit).take(limit).getMany();
+        const redeliveries = await (0, current_delivery_util_1.openRedeliveriesByOrder)(this.dataSource.manager, rows.map((so) => so.id));
         const data = rows.map((so) => {
             const branch = so.billing_branch ?? so.warehouse?.billing_branch ?? null;
             return {
                 id: so.id,
-                folio: so.folio,
+                folio: (0, current_delivery_util_1.deliveryFolio)(so.folio, redeliveries.get(so.id)?.number),
                 general_status: so.general_status,
                 payment_status: so.payment_status,
                 total: so.total,
@@ -441,11 +452,13 @@ let ShippingsService = class ShippingsService {
         await qr.connect();
         await qr.startTransaction();
         try {
+            const redeliveries = await (0, current_delivery_util_1.openRedeliveriesByOrder)(qr.manager, resolved.map((r) => r.sales_order.id));
             for (const r of resolved) {
                 await qr.manager.save(qr.manager.create(shipping_stop_entity_1.ShippingStop, {
                     tenant_id: tenantId,
                     shipping_id: shipping.id,
                     sales_order_id: r.sales_order.id,
+                    ...redeliveryOf(redeliveries, r.sales_order.id),
                     stop_sequence: r.stop_sequence,
                     customer_address_id: r.customer_address_id,
                     location_status: r.location_status,
@@ -534,7 +547,10 @@ let ShippingsService = class ShippingsService {
                 where: { sales_order_id: (0, typeorm_2.In)(toAdd), tenant_id: tenantId },
                 relations: ['shipping', 'sales_order'],
             });
-            const taken = elsewhere.find((stop) => stop.shipping_id !== id && stop.shipping?.status !== 'Cancelado');
+            const current = await (0, current_delivery_util_1.openRedeliveriesByOrder)(this.dataSource.manager, toAdd);
+            const taken = elsewhere.find((stop) => stop.shipping_id !== id &&
+                stop.shipping?.status !== 'Cancelado' &&
+                stop.redelivery_id === (current.get(stop.sales_order_id)?.id ?? null));
             if (taken) {
                 throw new common_1.BadRequestException(`La orden ${taken.sales_order?.folio ?? taken.sales_order_id} ya va en otro viaje (${taken.shipping?.folio ?? ''}).`);
             }
@@ -570,6 +586,7 @@ let ShippingsService = class ShippingsService {
             if (remove.length) {
                 await manager.delete(shipping_stop_entity_1.ShippingStop, { id: (0, typeorm_2.In)(remove.map((stop) => stop.id)) });
             }
+            const redeliveries = await (0, current_delivery_util_1.openRedeliveriesByOrder)(manager, toAdd);
             for (const stop of all) {
                 const dist = distances.byOrderId.get(stop.sales_order.id) ?? null;
                 const stopId = keepIds.get(stop.sales_order.id);
@@ -581,6 +598,7 @@ let ShippingsService = class ShippingsService {
                         tenant_id: tenantId,
                         shipping_id: id,
                         sales_order_id: stop.sales_order.id,
+                        ...redeliveryOf(redeliveries, stop.sales_order.id),
                         stop_sequence: stop.stop_sequence,
                         customer_address_id: stop.customer_address_id,
                         location_status: stop.location_status,
@@ -947,7 +965,8 @@ ${note}` : note });
         };
     }
     async getShippingSummaryForOrder(salesOrderId, tenantId) {
-        const stop = await this.stopRepo
+        const open = (await (0, current_delivery_util_1.openRedeliveriesByOrder)(this.dataSource.manager, [salesOrderId])).get(salesOrderId);
+        const query = this.stopRepo
             .createQueryBuilder('stop')
             .innerJoinAndSelect('stop.shipping', 'shipping')
             .leftJoinAndSelect('shipping.driver', 'driver')
@@ -956,8 +975,10 @@ ${note}` : note });
             .where('stop.sales_order_id = :salesOrderId', { salesOrderId })
             .andWhere('stop.tenant_id = :tenantId', { tenantId })
             .andWhere('shipping.status != :cancelled', { cancelled: 'Cancelado' })
-            .orderBy('shipping.created_at', 'DESC')
-            .getOne();
+            .orderBy('shipping.created_at', 'DESC');
+        if (open)
+            query.andWhere('stop.redelivery_id = :redeliveryId', { redeliveryId: open.id });
+        const stop = await query.getOne();
         if (!stop?.shipping) {
             return {
                 has_shipping: false,
@@ -1149,8 +1170,10 @@ ${note}` : note });
                 where: { sales_order_id: (0, typeorm_2.In)(ids), tenant_id: tenantId },
                 relations: ['shipping'],
             });
+            const current = await (0, current_delivery_util_1.openRedeliveriesByOrder)(this.dataSource.manager, ids);
             for (const stop of existing) {
-                if (stop.shipping?.status !== 'Cancelado') {
+                if (stop.shipping?.status !== 'Cancelado' &&
+                    stop.redelivery_id === (current.get(stop.sales_order_id)?.id ?? null)) {
                     throw new common_1.BadRequestException(`La orden ${stop.sales_order_id} ya está asignada a otro envío`);
                 }
             }
