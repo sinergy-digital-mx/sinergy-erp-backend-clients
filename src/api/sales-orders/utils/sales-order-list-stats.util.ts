@@ -8,7 +8,7 @@ export interface SalesOrderCurrencyStats {
   amount: number;
   /** Aún no entregadas y no canceladas. */
   open: SalesOrderStatBucket;
-  /** Estado Surtida. */
+  /** Surtida o Entregada (retorno de unidad). */
   delivered: SalesOrderStatBucket;
   paid: SalesOrderStatBucket;
   pending: SalesOrderStatBucket;
@@ -34,6 +34,8 @@ export interface SalesOrderListStatRow {
   cnt?: string | number | null;
   amount?: string | number | null;
 }
+
+const DELIVERED_STATUSES = ['Surtida', 'Entregada'];
 
 function emptyBucket(): SalesOrderStatBucket {
   return { count: 0, amount: 0 };
@@ -81,7 +83,7 @@ export function buildSalesOrderListStats(rows: SalesOrderListStatRow[]): SalesOr
     bucket.count += count;
     bucket.amount = roundMoney(bucket.amount + amount);
 
-    if (row.general_status === 'Surtida') {
+    if (DELIVERED_STATUSES.includes(row.general_status ?? '')) {
       bucket.delivered.count += count;
       bucket.delivered.amount = roundMoney(bucket.delivered.amount + amount);
       if (row.payment_status === 'Pendiente') {

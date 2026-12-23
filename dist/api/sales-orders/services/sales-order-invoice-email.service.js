@@ -239,7 +239,8 @@ let SalesOrderInvoiceEmailService = class SalesOrderInvoiceEmailService {
             (invoice.id === order.advance_invoice_id ||
                 invoice.related_advance_invoice_id === order.advance_invoice_id);
         if ((invoice.source_module !== 'sales_orders' || invoice.source_id !== salesOrderId) &&
-            !linkedAdvance) {
+            !linkedAdvance &&
+            !(await this.electronicInvoiceService.coversOrder(tenantId, invoice.id, salesOrderId))) {
             throw new common_1.NotFoundException('La factura no pertenece a esta orden de venta');
         }
         if (requireSendable && !this.isSendable(invoice)) {

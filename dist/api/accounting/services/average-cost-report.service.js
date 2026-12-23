@@ -10,6 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AverageCostReportService = void 0;
+const electronic_invoice_order_entity_1 = require("../../../entities/electronic-invoicing/electronic-invoice-order.entity");
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("typeorm");
 const billing_branch_entity_1 = require("../../../entities/billing/billing-branch.entity");
@@ -286,6 +287,18 @@ let AverageCostReportService = class AverageCostReportService {
                 .getRawMany();
             for (const row of rows) {
                 invoiced.add(row.source_id);
+            }
+            const grouped = await this.dataSource
+                .getRepository(electronic_invoice_order_entity_1.ElectronicInvoiceOrder)
+                .createQueryBuilder('eio')
+                .innerJoin(electronic_invoice_entity_1.ElectronicInvoice, 'ei', 'ei.id = eio.electronic_invoice_id')
+                .select('eio.sales_order_id', 'sales_order_id')
+                .where('eio.tenant_id = :tenantId', { tenantId })
+                .andWhere('eio.sales_order_id IN (:...ids)', { ids })
+                .andWhere('ei.stamp_status IN (:...statuses)', { statuses: ACTIVE_STAMP })
+                .getRawMany();
+            for (const row of grouped) {
+                invoiced.add(row.sales_order_id);
             }
         }
         return invoiced;

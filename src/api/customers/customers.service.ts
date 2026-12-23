@@ -1267,7 +1267,9 @@ export class CustomersService {
             SELECT 1 FROM electronic_invoices ei
             WHERE ei.tenant_id = so.tenant_id
               AND ei.source_module = 'sales_orders'
-              AND ei.source_id = so.id
+              AND (ei.source_id = so.id OR ei.id IN (
+                SELECT eio.electronic_invoice_id FROM electronic_invoice_orders eio WHERE eio.sales_order_id = so.id
+              ))
               AND ei.stamp_status IN ('stamped', 'cancel_pending', 'cancel_error')
               AND (ei.sat_status IS NULL OR ei.sat_status <> 'Cancelado')
         )`;

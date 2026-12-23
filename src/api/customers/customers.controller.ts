@@ -38,6 +38,9 @@ import { CustomerGroupsService } from './customer-groups.service';
 import { CheckCustomerDuplicatesDto } from './dto/check-customer-duplicates.dto';
 import { UpsertCustomerCreditsDto } from './dto/upsert-customer-credit.dto';
 import { UpsertCustomerPriceListsDto } from './dto/upsert-customer-price-lists.dto';
+import { SaveCustomerProductsDto } from './dto/save-customer-products.dto';
+import { CustomerProductService } from './services/customer-product.service';
+import { resolveRequestUserId } from '../../common/utils/request-user.util';
 import { CustomerPriceListService } from './services/customer-price-list.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PermissionGuard } from '../rbac/guards/permission.guard';
@@ -58,6 +61,7 @@ export class CustomersController {
         private readonly consumptionService: CustomerConsumptionService,
         private readonly customerGroupsService: CustomerGroupsService,
         private readonly customerPriceListService: CustomerPriceListService,
+        private readonly customerProducts: CustomerProductService,
         private readonly permissionService: PermissionService,
         private readonly listSettings: CustomerListSettingsService,
     ) { }
@@ -390,6 +394,25 @@ export class CustomersController {
             Number(id),
             req.user.tenantId ?? req.user.tenant_id,
             dto.price_lists ?? [],
+        );
+    }
+
+    @Get(':id/products')
+    @RequirePermissions({ entityType: 'customers', action: 'Read' })
+    @ApiOperation({ summary: 'Productos de interés del cliente' })
+    listProducts(@Param('id') id: string, @Req() req) {
+        return this.customerProducts.list(req.user.tenantId ?? req.user.tenant_id, Number(id));
+    }
+
+    @Put(':id/products')
+    @RequirePermissions({ entityType: 'customers', action: 'Update' })
+    @ApiOperation({ summary: 'Reemplaza los productos de interés del cliente' })
+    saveProducts(@Param('id') id: string, @Body() dto: SaveCustomerProductsDto, @Req() req) {
+        return this.customerProducts.replace(
+            req.user.tenantId ?? req.user.tenant_id,
+            Number(id),
+            resolveRequestUserId(req.user),
+            dto.product_ids,
         );
     }
 

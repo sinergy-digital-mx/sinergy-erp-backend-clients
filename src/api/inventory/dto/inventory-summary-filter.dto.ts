@@ -3,6 +3,9 @@ import { Transform, Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class InventorySummaryFilterDto {
+  /** Interno: limita a estos productos (no se recibe por HTTP). */
+  product_ids?: string[];
+
   @ApiProperty({
     description:
       'Nombre o SKU. Si termina en ! el código es exacto (SKU o código externo). Ejemplo: 1x12!',

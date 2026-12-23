@@ -644,6 +644,12 @@ export class GlobalInvoiceService {
             OR ei.stamp_status IN ('stamped', 'cancel_pending', 'cancel_error')
           )
       )`).andWhere(`NOT EXISTS (
+        SELECT 1 FROM electronic_invoice_orders eio
+        INNER JOIN electronic_invoices gei ON gei.id = eio.electronic_invoice_id
+        WHERE eio.tenant_id = so.tenant_id AND eio.sales_order_id = so.id
+          AND gei.stamp_status IN ('stamped', 'cancel_pending', 'cancel_error')
+          AND (gei.sat_status IS NULL OR gei.sat_status <> 'Cancelado')
+      )`).andWhere(`NOT EXISTS (
         SELECT 1 FROM global_invoice_orders gio
         INNER JOIN global_invoices gi ON gi.id = gio.global_invoice_id
         WHERE gio.sales_order_id = so.id

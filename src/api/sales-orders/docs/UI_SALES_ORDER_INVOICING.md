@@ -22,6 +22,13 @@ Guía de implementación para Pollux. Una OV puede tener **varias facturas** tim
 
 ---
 
+## 2026-12-23 — Remisiones: una factura para varias órdenes
+
+- `tenant/remissions`: `GET customers`, `GET customers/:id`, `POST invoice`, `POST payment`. Exige la regla `remissions`.
+- La factura queda ligada a la primera orden (serie `REM`) y a todas en `electronic_invoice_orders`; `metadata.grouped_order_ids` lleva la lista.
+- El pago se reparte de la más vieja a la más nueva. `expected_pending` y un candado por cliente evitan cobrar dos veces.
+- Reportes, contabilidad, factura global y estadísticas tratan como facturadas todas las órdenes del grupo.
+
 ## 1. Dónde va en pantalla
 
 ### Detalle de orden de venta

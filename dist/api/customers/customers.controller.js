@@ -32,6 +32,9 @@ const customer_groups_service_1 = require("./customer-groups.service");
 const check_customer_duplicates_dto_1 = require("./dto/check-customer-duplicates.dto");
 const upsert_customer_credit_dto_1 = require("./dto/upsert-customer-credit.dto");
 const upsert_customer_price_lists_dto_1 = require("./dto/upsert-customer-price-lists.dto");
+const save_customer_products_dto_1 = require("./dto/save-customer-products.dto");
+const customer_product_service_1 = require("./services/customer-product.service");
+const request_user_util_1 = require("../../common/utils/request-user.util");
 const customer_price_list_service_1 = require("./services/customer-price-list.service");
 const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
 const permission_guard_1 = require("../rbac/guards/permission.guard");
@@ -46,15 +49,17 @@ let CustomersController = class CustomersController {
     consumptionService;
     customerGroupsService;
     customerPriceListService;
+    customerProducts;
     permissionService;
     listSettings;
-    constructor(customersService, exportService, productInsightsService, consumptionService, customerGroupsService, customerPriceListService, permissionService, listSettings) {
+    constructor(customersService, exportService, productInsightsService, consumptionService, customerGroupsService, customerPriceListService, customerProducts, permissionService, listSettings) {
         this.customersService = customersService;
         this.exportService = exportService;
         this.productInsightsService = productInsightsService;
         this.consumptionService = consumptionService;
         this.customerGroupsService = customerGroupsService;
         this.customerPriceListService = customerPriceListService;
+        this.customerProducts = customerProducts;
         this.permissionService = permissionService;
         this.listSettings = listSettings;
     }
@@ -145,6 +150,12 @@ let CustomersController = class CustomersController {
     }
     upsertPriceLists(id, dto, req) {
         return this.customerPriceListService.replace(Number(id), req.user.tenantId ?? req.user.tenant_id, dto.price_lists ?? []);
+    }
+    listProducts(id, req) {
+        return this.customerProducts.list(req.user.tenantId ?? req.user.tenant_id, Number(id));
+    }
+    saveProducts(id, dto, req) {
+        return this.customerProducts.replace(req.user.tenantId ?? req.user.tenant_id, Number(id), (0, request_user_util_1.resolveRequestUserId)(req.user), dto.product_ids);
     }
     findOne(id, fiscalConfigurationId, req) {
         return this.customersService.findOne(Number(id), req.user.tenantId, fiscalConfigurationId);
@@ -462,6 +473,27 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], CustomersController.prototype, "upsertPriceLists", null);
 __decorate([
+    (0, common_1.Get)(':id/products'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customers', action: 'Read' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Productos de interés del cliente' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], CustomersController.prototype, "listProducts", null);
+__decorate([
+    (0, common_1.Put)(':id/products'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customers', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Reemplaza los productos de interés del cliente' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, save_customer_products_dto_1.SaveCustomerProductsDto, Object]),
+    __metadata("design:returntype", void 0)
+], CustomersController.prototype, "saveProducts", null);
+__decorate([
     (0, common_1.Get)(':id'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customers', action: 'Read' }),
     (0, swagger_1.ApiOperation)({ summary: 'Get a specific customer by ID' }),
@@ -611,6 +643,7 @@ exports.CustomersController = CustomersController = __decorate([
         customer_consumption_service_1.CustomerConsumptionService,
         customer_groups_service_1.CustomerGroupsService,
         customer_price_list_service_1.CustomerPriceListService,
+        customer_product_service_1.CustomerProductService,
         permission_service_1.PermissionService,
         customer_list_settings_service_1.CustomerListSettingsService])
 ], CustomersController);

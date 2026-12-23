@@ -54,6 +54,7 @@ import { invoiceCurrencyMismatchMessage } from '../utils/sales-order-currency.ut
 import { isFiscalFlagOn } from '../../billing/utils/fiscal-tax-policy.util';
 import { CustomerDebtLedgerService } from '../../accounting/services/customer-debt-ledger.service';
 import { CustomerCreditLedgerService } from '../../accounting/services/customer-credit-ledger.service';
+import { groupedOrderIds } from '../../electronic-invoicing/utils/grouped-invoice.util';
 import { ComplementPayment, PaymentComplementService } from './payment-complement.service';
 import { buildSalesCreditNoteCfdi } from '../utils/credit-note-cfdi.util';
 import {
@@ -533,7 +534,7 @@ export class SalesOrderInvoicingService {
   ): Promise<ElectronicInvoice> {
     const order = await this.getSalesOrderOrFail(salesOrderId, tenantId);
     const income = await this.electronicInvoiceService.findOne(invoiceId, tenantId);
-    if (!this.invoiceBelongsToOrder(order, income)) {
+    if (!(await this.invoiceBelongsToOrder(order, income))) {
       throw new NotFoundException('La factura no pertenece a esta orden de venta');
     }
     if (!isCreditableIncomeInvoice(income) || !this.electronicInvoiceService.isCfdiVigente(income)) {
@@ -668,7 +669,7 @@ export class SalesOrderInvoicingService {
     const order = await this.getSalesOrderOrFail(salesOrderId, tenantId);
     const invoice = await this.electronicInvoiceService.findOne(invoiceId, tenantId);
 
-    if (!this.invoiceBelongsToOrder(order, invoice)) {
+    if (!(await this.invoiceBelongsToOrder(order, invoice))) {
       throw new NotFoundException('La factura no pertenece a esta orden de venta');
     }
 
@@ -689,7 +690,7 @@ export class SalesOrderInvoicingService {
     const order = await this.getSalesOrderOrFail(salesOrderId, tenantId);
     const invoice = await this.electronicInvoiceService.findOne(invoiceId, tenantId);
 
-    if (!this.invoiceBelongsToOrder(order, invoice)) {
+    if (!(await this.invoiceBelongsToOrder(order, invoice))) {
       throw new NotFoundException('La factura no pertenece a esta orden de venta');
     }
 
@@ -713,7 +714,7 @@ export class SalesOrderInvoicingService {
     const order = await this.getSalesOrderOrFail(salesOrderId, tenantId);
     const invoice = await this.electronicInvoiceService.findOne(invoiceId, tenantId);
 
-    if (!this.invoiceBelongsToOrder(order, invoice)) {
+    if (!(await this.invoiceBelongsToOrder(order, invoice))) {
       throw new NotFoundException('La factura no pertenece a esta orden de venta');
     }
 
@@ -724,7 +725,7 @@ export class SalesOrderInvoicingService {
     const order = await this.getSalesOrderOrFail(salesOrderId, tenantId);
     const invoice = await this.electronicInvoiceService.findOne(invoiceId, tenantId);
 
-    if (!this.invoiceBelongsToOrder(order, invoice)) {
+    if (!(await this.invoiceBelongsToOrder(order, invoice))) {
       throw new NotFoundException('La factura no pertenece a esta orden de venta');
     }
 
@@ -796,7 +797,8 @@ export class SalesOrderInvoicingService {
     if (
       income &&
       this.readMetodoPago(income) === 'PPD' &&
-      payments.some((payment) => payment.received_currency === 'USD' || payment.exchange_rate != null)
+      (groupedOrderIds(income).length > 0 ||
+        payments.some((payment) => payment.received_currency === 'USD' || payment.exchange_rate != null))
     ) {
       return this.prepareRemainingComplement(order, payments, [], empty, income);
     }
@@ -1148,17 +1150,17 @@ export class SalesOrderInvoicingService {
     return value === 'demo' || value === 'production' ? value : undefined;
   }
 
-  private invoiceBelongsToOrder(order: SalesOrder, invoice: ElectronicInvoice): boolean {
+  private async invoiceBelongsToOrder(order: SalesOrder, invoice: ElectronicInvoice): Promise<boolean> {
     if (invoice.source_module === 'sales_orders' && invoice.source_id === order.id) {
       return true;
     }
     if (order.advance_invoice_id && invoice.id === order.advance_invoice_id) {
       return true;
     }
-    return (
-      !!order.advance_invoice_id &&
-      invoice.related_advance_invoice_id === order.advance_invoice_id
-    );
+    if (!!order.advance_invoice_id && invoice.related_advance_invoice_id === order.advance_invoice_id) {
+      return true;
+    }
+    return this.electronicInvoiceService.coversOrder(order.tenant_id, invoice.id, order.id);
   }
 
   private async getSalesOrderOrFail(id: string, tenantId: string): Promise<SalesOrder> {

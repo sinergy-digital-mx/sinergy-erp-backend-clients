@@ -10,6 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.QuerySalesOrderDto = void 0;
+const sales_order_operation_stats_util_1 = require("../utils/sales-order-operation-stats.util");
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 const GENERAL_STATUS_VALUES = [
@@ -42,6 +43,13 @@ function parseGeneralStatuses(value) {
         .filter(Boolean);
     return parts.length > 0 ? parts : undefined;
 }
+function parseYesNo(value) {
+    if (value === true || value === 'true' || value === '1')
+        return true;
+    if (value === false || value === 'false' || value === '0')
+        return false;
+    return value;
+}
 class QuerySalesOrderDto {
     search;
     general_status;
@@ -57,6 +65,9 @@ class QuerySalesOrderDto {
     customer_id;
     with_downloads;
     invoiced;
+    remission;
+    with_ai;
+    focus;
     created_from;
     created_to;
     page = 1;
@@ -95,13 +106,7 @@ __decorate([
 ], QuerySalesOrderDto.prototype, "has_advance", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_transformer_1.Transform)(({ value }) => {
-        if (value === true || value === 'true' || value === '1')
-            return true;
-        if (value === false || value === 'false' || value === '0')
-            return false;
-        return value;
-    }),
+    (0, class_transformer_1.Transform)(({ obj, key }) => parseYesNo(obj[key])),
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], QuerySalesOrderDto.prototype, "is_credit", void 0);
@@ -137,28 +142,33 @@ __decorate([
 ], QuerySalesOrderDto.prototype, "customer_id", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_transformer_1.Transform)(({ value }) => {
-        if (value === true || value === 'true' || value === '1')
-            return true;
-        if (value === false || value === 'false' || value === '0')
-            return false;
-        return value;
-    }),
+    (0, class_transformer_1.Transform)(({ obj, key }) => parseYesNo(obj[key])),
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], QuerySalesOrderDto.prototype, "with_downloads", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_transformer_1.Transform)(({ value }) => {
-        if (value === true || value === 'true' || value === '1')
-            return true;
-        if (value === false || value === 'false' || value === '0')
-            return false;
-        return value;
-    }),
+    (0, class_transformer_1.Transform)(({ obj, key }) => parseYesNo(obj[key])),
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], QuerySalesOrderDto.prototype, "invoiced", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(({ value }) => value === true || value === 'true' || value === '1'),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], QuerySalesOrderDto.prototype, "remission", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(({ obj, key }) => parseYesNo(obj[key])),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], QuerySalesOrderDto.prototype, "with_ai", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)(sales_order_operation_stats_util_1.SALES_ORDER_FOCUS),
+    __metadata("design:type", String)
+], QuerySalesOrderDto.prototype, "focus", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsDateString)(),

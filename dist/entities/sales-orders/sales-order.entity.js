@@ -91,6 +91,7 @@ let SalesOrder = class SalesOrder {
     created_at;
     updated_by;
     updated_at;
+    created_with_ai;
     line_items;
 };
 exports.SalesOrder = SalesOrder;
@@ -410,6 +411,10 @@ __decorate([
     (0, typeorm_1.UpdateDateColumn)({ type: 'timestamp' }),
     __metadata("design:type", Date)
 ], SalesOrder.prototype, "updated_at", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'boolean', default: false }),
+    __metadata("design:type", Boolean)
+], SalesOrder.prototype, "created_with_ai", void 0);
 __decorate([
     (0, typeorm_1.OneToMany)(() => sales_order_detail_entity_1.SalesOrderDetail, (detail) => detail.sales_order),
     __metadata("design:type", Array)

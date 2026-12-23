@@ -412,11 +412,16 @@ let LedgerSourceService = class LedgerSourceService {
         const map = new Map();
         if (!orderIds.length)
             return map;
-        const rows = await this.dataSource.query(`SELECT source_id, uuid, CONCAT(COALESCE(series, ''), COALESCE(folio, '')) AS folio
+        const rows = await this.dataSource.query(`SELECT source_id, uuid, CONCAT(COALESCE(series, ''), COALESCE(folio, '')) AS folio, stamped_at
        FROM electronic_invoices
        WHERE source_module = 'sales_orders' AND source_id IN (?) AND tipo_comprobante = 'I'
          AND invoice_role IN ('standard', 'merchandise') AND stamp_status = 'stamped'
-       ORDER BY stamped_at`, [orderIds]);
+       UNION
+       SELECT eio.sales_order_id, ei.uuid, CONCAT(COALESCE(ei.series, ''), COALESCE(ei.folio, '')), ei.stamped_at
+       FROM electronic_invoice_orders eio
+       JOIN electronic_invoices ei ON ei.id = eio.electronic_invoice_id AND ei.stamp_status = 'stamped'
+       WHERE eio.sales_order_id IN (?)
+       ORDER BY stamped_at`, [orderIds, orderIds]);
         for (const row of rows)
             map.set(row.source_id, { folio: row.folio, uuid: row.uuid });
         return map;

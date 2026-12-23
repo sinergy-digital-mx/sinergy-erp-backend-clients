@@ -28,4 +28,13 @@ export class QuerySalesOrderProductsSummaryDto {
   @IsOptional()
   @IsEnum(SalesOrderSaleScope)
   sale_scope?: SalesOrderSaleScope;
+
+  /** Solo los productos de interés de este cliente. */
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  only_customer_id?: number;
+
+  /** Interno: lo llena el servidor, no se recibe por HTTP. */
+  product_ids?: string[];
 }

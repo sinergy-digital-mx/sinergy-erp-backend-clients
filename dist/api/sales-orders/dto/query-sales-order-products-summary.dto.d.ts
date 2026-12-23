@@ -6,4 +6,6 @@ export declare class QuerySalesOrderProductsSummaryDto {
     page?: number;
     limit?: number;
     sale_scope?: SalesOrderSaleScope;
+    only_customer_id?: number;
+    product_ids?: string[];
 }

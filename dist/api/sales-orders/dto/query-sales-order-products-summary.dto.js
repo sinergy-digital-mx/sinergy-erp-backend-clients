@@ -20,6 +20,8 @@ class QuerySalesOrderProductsSummaryDto {
     page = 1;
     limit = 40;
     sale_scope;
+    only_customer_id;
+    product_ids;
 }
 exports.QuerySalesOrderProductsSummaryDto = QuerySalesOrderProductsSummaryDto;
 __decorate([
@@ -54,4 +56,10 @@ __decorate([
     (0, class_validator_1.IsEnum)(sales_order_sale_scope_enum_1.SalesOrderSaleScope),
     __metadata("design:type", String)
 ], QuerySalesOrderProductsSummaryDto.prototype, "sale_scope", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Type)(() => Number),
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Number)
+], QuerySalesOrderProductsSummaryDto.prototype, "only_customer_id", void 0);
 //# sourceMappingURL=query-sales-order-products-summary.dto.js.map

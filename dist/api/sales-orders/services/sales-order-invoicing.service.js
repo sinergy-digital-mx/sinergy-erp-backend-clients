@@ -36,6 +36,7 @@ const sales_order_currency_util_1 = require("../utils/sales-order-currency.util"
 const fiscal_tax_policy_util_1 = require("../../billing/utils/fiscal-tax-policy.util");
 const customer_debt_ledger_service_1 = require("../../accounting/services/customer-debt-ledger.service");
 const customer_credit_ledger_service_1 = require("../../accounting/services/customer-credit-ledger.service");
+const grouped_invoice_util_1 = require("../../electronic-invoicing/utils/grouped-invoice.util");
 const payment_complement_service_1 = require("./payment-complement.service");
 const credit_note_cfdi_util_1 = require("../utils/credit-note-cfdi.util");
 const credit_note_util_1 = require("../utils/credit-note.util");
@@ -363,7 +364,7 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
     async stampCreditNote(salesOrderId, invoiceId, tenantId, userId, dto) {
         const order = await this.getSalesOrderOrFail(salesOrderId, tenantId);
         const income = await this.electronicInvoiceService.findOne(invoiceId, tenantId);
-        if (!this.invoiceBelongsToOrder(order, income)) {
+        if (!(await this.invoiceBelongsToOrder(order, income))) {
             throw new common_1.NotFoundException('La factura no pertenece a esta orden de venta');
         }
         if (!(0, credit_note_util_1.isCreditableIncomeInvoice)(income) || !this.electronicInvoiceService.isCfdiVigente(income)) {
@@ -479,7 +480,7 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
     async cancelInvoice(salesOrderId, invoiceId, tenantId, userId, dto) {
         const order = await this.getSalesOrderOrFail(salesOrderId, tenantId);
         const invoice = await this.electronicInvoiceService.findOne(invoiceId, tenantId);
-        if (!this.invoiceBelongsToOrder(order, invoice)) {
+        if (!(await this.invoiceBelongsToOrder(order, invoice))) {
             throw new common_1.NotFoundException('La factura no pertenece a esta orden de venta');
         }
         await this.advanceCfdi.assertAdvanceCancellable(tenantId, invoice);
@@ -492,7 +493,7 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
     async syncInvoiceSat(salesOrderId, invoiceId, tenantId, userId) {
         const order = await this.getSalesOrderOrFail(salesOrderId, tenantId);
         const invoice = await this.electronicInvoiceService.findOne(invoiceId, tenantId);
-        if (!this.invoiceBelongsToOrder(order, invoice)) {
+        if (!(await this.invoiceBelongsToOrder(order, invoice))) {
             throw new common_1.NotFoundException('La factura no pertenece a esta orden de venta');
         }
         const synced = await this.electronicInvoiceService.syncSatStatus(invoiceId, tenantId, userId, 'manual');
@@ -502,7 +503,7 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
     async getInvoicePdf(salesOrderId, invoiceId, tenantId, regenerate = false, preview = false) {
         const order = await this.getSalesOrderOrFail(salesOrderId, tenantId);
         const invoice = await this.electronicInvoiceService.findOne(invoiceId, tenantId);
-        if (!this.invoiceBelongsToOrder(order, invoice)) {
+        if (!(await this.invoiceBelongsToOrder(order, invoice))) {
             throw new common_1.NotFoundException('La factura no pertenece a esta orden de venta');
         }
         return this.electronicInvoiceService.getPdfDownload(invoiceId, tenantId, regenerate, preview);
@@ -510,7 +511,7 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
     async getInvoiceXml(salesOrderId, invoiceId, tenantId) {
         const order = await this.getSalesOrderOrFail(salesOrderId, tenantId);
         const invoice = await this.electronicInvoiceService.findOne(invoiceId, tenantId);
-        if (!this.invoiceBelongsToOrder(order, invoice)) {
+        if (!(await this.invoiceBelongsToOrder(order, invoice))) {
             throw new common_1.NotFoundException('La factura no pertenece a esta orden de venta');
         }
         return this.electronicInvoiceService.getXmlDownload(invoiceId, tenantId);
@@ -560,7 +561,8 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
         }
         if (income &&
             this.readMetodoPago(income) === 'PPD' &&
-            payments.some((payment) => payment.received_currency === 'USD' || payment.exchange_rate != null)) {
+            ((0, grouped_invoice_util_1.groupedOrderIds)(income).length > 0 ||
+                payments.some((payment) => payment.received_currency === 'USD' || payment.exchange_rate != null))) {
             return this.prepareRemainingComplement(order, payments, [], empty, income);
         }
         if (!income) {
@@ -866,15 +868,17 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
         const value = invoice.metadata?.finkok_environment;
         return value === 'demo' || value === 'production' ? value : undefined;
     }
-    invoiceBelongsToOrder(order, invoice) {
+    async invoiceBelongsToOrder(order, invoice) {
         if (invoice.source_module === 'sales_orders' && invoice.source_id === order.id) {
             return true;
         }
         if (order.advance_invoice_id && invoice.id === order.advance_invoice_id) {
             return true;
         }
-        return (!!order.advance_invoice_id &&
-            invoice.related_advance_invoice_id === order.advance_invoice_id);
+        if (!!order.advance_invoice_id && invoice.related_advance_invoice_id === order.advance_invoice_id) {
+            return true;
+        }
+        return this.electronicInvoiceService.coversOrder(order.tenant_id, invoice.id, order.id);
     }
     async getSalesOrderOrFail(id, tenantId) {
         const order = await this.salesOrderRepo.findOne({

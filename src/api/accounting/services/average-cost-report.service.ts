@@ -1,3 +1,4 @@
+import { ElectronicInvoiceOrder } from '../../../entities/electronic-invoicing/electronic-invoice-order.entity';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { BillingBranch } from '../../../entities/billing/billing-branch.entity';
@@ -452,6 +453,18 @@ export class AverageCostReportService {
         .getRawMany<{ source_id: string }>();
       for (const row of rows) {
         invoiced.add(row.source_id);
+      }
+      const grouped = await this.dataSource
+        .getRepository(ElectronicInvoiceOrder)
+        .createQueryBuilder('eio')
+        .innerJoin(ElectronicInvoice, 'ei', 'ei.id = eio.electronic_invoice_id')
+        .select('eio.sales_order_id', 'sales_order_id')
+        .where('eio.tenant_id = :tenantId', { tenantId })
+        .andWhere('eio.sales_order_id IN (:...ids)', { ids })
+        .andWhere('ei.stamp_status IN (:...statuses)', { statuses: ACTIVE_STAMP })
+        .getRawMany<{ sales_order_id: string }>();
+      for (const row of grouped) {
+        invoiced.add(row.sales_order_id);
       }
     }
 

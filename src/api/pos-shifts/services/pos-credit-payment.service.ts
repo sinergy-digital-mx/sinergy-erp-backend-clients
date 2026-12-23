@@ -25,6 +25,7 @@ import { POS_CREDIT_PAYMENTS_SUBMODULE, isSubmoduleEnabled } from '../../rbac/ut
 import { PaymentComplementService } from '../../sales-orders/services/payment-complement.service';
 import { SalesOrderPosReceiptService } from '../../sales-orders/services/sales-order-pos-receipt.service';
 import { SalesOrderService } from '../../sales-orders/services/sales-order.service';
+import { loadGroupedInvoiceLinks, spreadGroupedInvoices } from '../../electronic-invoicing/utils/grouped-invoice.util';
 import { isInvoiceVigente, sumVigenteCommercialCreditNotes } from '../../sales-orders/utils/credit-note.util';
 import { CreditPaymentAllocationDto, RegisterCreditPaymentDto } from '../dto/register-credit-payment.dto';
 import { formatCustomerDisplayName } from '../mappers/pos-sale-collection.mapper';
@@ -708,16 +709,19 @@ export class PosCreditPaymentService {
   private async invoicesByOrder(tenantId: string, ids: string[]): Promise<Map<string, OrderInvoiceRow[]>> {
     const map = new Map<string, OrderInvoiceRow[]>();
     if (!ids.length) return map;
-    const rows: OrderInvoiceRow[] = await this.dataSource.query(
+    const links = await loadGroupedInvoiceLinks(this.dataSource.manager, tenantId, ids);
+    const grouped = [...new Set(links.map((link) => link.electronic_invoice_id))];
+    const found: OrderInvoiceRow[] = await this.dataSource.query(
       `SELECT id, source_id, uuid, series, folio, total, COALESCE(tipo_comprobante, 'I') AS tipo_comprobante, invoice_role,
               related_invoice_id, stamp_status, sat_status, LOCATE('MetodoPago="PPD"', xml_stamped) > 0 AS is_ppd, currency,
               REGEXP_SUBSTR(xml_stamped, 'TipoCambio="[0-9.]+"') AS rate_attribute
          FROM electronic_invoices
-        WHERE tenant_id = ? AND source_module = 'sales_orders' AND source_id IN (${ids.map(() => '?').join(', ')})
+        WHERE tenant_id = ? AND ((source_module = 'sales_orders' AND source_id IN (${ids.map(() => '?').join(', ')}))
+          ${grouped.length ? `OR id IN (${grouped.map(() => '?').join(', ')})` : ''})
         ORDER BY is_ppd DESC, total DESC`,
-      [tenantId, ...ids],
+      [tenantId, ...ids, ...grouped],
     );
-    for (const row of rows) map.set(row.source_id, [...(map.get(row.source_id) ?? []), row]);
+    for (const row of spreadGroupedInvoices(found, links, ids)) map.set(row.source_id, [...(map.get(row.source_id) ?? []), row]);
     return map;
   }
 }

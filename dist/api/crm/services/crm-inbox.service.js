@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const customer_activity_entity_1 = require("../../../entities/customers/customer-activity.entity");
+const customer_entity_1 = require("../../../entities/customers/customer.entity");
 const user_entity_1 = require("../../../entities/users/user.entity");
 const query_crm_activity_dto_1 = require("../dto/query-crm-activity.dto");
 const OPEN_STATUSES = [
@@ -41,6 +42,76 @@ let CrmInboxService = class CrmInboxService {
     constructor(activityRepo, userRepo) {
         this.activityRepo = activityRepo;
         this.userRepo = userRepo;
+    }
+    async create(tenantId, actorUserId, dto) {
+        const title = dto.title?.trim();
+        if (!title)
+            throw new common_1.BadRequestException('Escribe un título');
+        const customerId = await this.assertCustomer(tenantId, dto.customer_id);
+        const saved = await this.activityRepo.save(this.activityRepo.create({
+            type: dto.type,
+            status: dto.status,
+            title,
+            description: dto.description,
+            notes: dto.notes,
+            duration_minutes: dto.duration_minutes,
+            outcome: dto.outcome,
+            customer_id: customerId,
+            user_id: actorUserId,
+            tenant_id: tenantId,
+            activity_date: new Date(),
+            follow_up_date: dto.follow_up_date ? new Date(dto.follow_up_date) : undefined,
+        }));
+        return this.loadItem(tenantId, saved.id);
+    }
+    async update(tenantId, actorUserId, hasAdminRole, activityId, dto) {
+        const scope = await this.resolveActivityScope(tenantId, actorUserId, hasAdminRole);
+        const visible = await this.countQuery(tenantId, scope.userId, scope.branchIds)
+            .andWhere('activity.id = :activityId', { activityId })
+            .getCount();
+        if (!visible)
+            throw new common_1.NotFoundException('No se encontró la nota');
+        const patch = {};
+        if (dto.title !== undefined) {
+            const title = dto.title.trim();
+            if (!title)
+                throw new common_1.BadRequestException('Escribe un título');
+            patch.title = title;
+        }
+        if (dto.type !== undefined)
+            patch.type = dto.type;
+        if (dto.status !== undefined)
+            patch.status = dto.status;
+        if (dto.description !== undefined)
+            patch.description = dto.description;
+        if (dto.notes !== undefined)
+            patch.notes = dto.notes;
+        if (dto.duration_minutes !== undefined)
+            patch.duration_minutes = dto.duration_minutes;
+        if (dto.outcome !== undefined)
+            patch.outcome = dto.outcome;
+        if (dto.follow_up_date !== undefined)
+            patch.follow_up_date = new Date(dto.follow_up_date);
+        if (dto.customer_id !== undefined)
+            patch.customer_id = await this.assertCustomer(tenantId, dto.customer_id);
+        if (Object.keys(patch).length) {
+            await this.activityRepo.update({ id: activityId, tenant_id: tenantId }, patch);
+        }
+        return this.loadItem(tenantId, activityId);
+    }
+    async assertCustomer(tenantId, customerId) {
+        if (customerId == null)
+            return null;
+        const found = await this.userRepo.manager.countBy(customer_entity_1.Customer, { id: customerId, tenant_id: tenantId });
+        if (!found)
+            throw new common_1.BadRequestException('El cliente no existe en esta organización');
+        return customerId;
+    }
+    async loadItem(tenantId, activityId) {
+        const row = await this.baseQuery(tenantId, null)
+            .andWhere('activity.id = :activityId', { activityId })
+            .getOneOrFail();
+        return this.mapActivity(row, new Date());
     }
     async list(tenantId, actorUserId, hasAdminRole, query) {
         const scope = await this.resolveActivityScope(tenantId, actorUserId, hasAdminRole, query.user_id);
@@ -261,7 +332,7 @@ let CrmInboxService = class CrmInboxService {
         }
         const rows = await this.userRepo.manager.query(`SELECT billing_branch_id AS id
        FROM user_billing_branches
-       WHERE tenant_id = $1 AND user_id = $2`, [tenantId, actorUserId]);
+       WHERE tenant_id = ? AND user_id = ?`, [tenantId, actorUserId]);
         const branchIds = new Set(rows.map((row) => row.id).filter(Boolean));
         if (user.billing_branch_id) {
             branchIds.add(user.billing_branch_id);
@@ -404,7 +475,7 @@ let CrmInboxService = class CrmInboxService {
         return {
             id: row.id,
             customer_id: row.customer_id,
-            customer: this.mapCustomer(row.customer, row.customer_id),
+            customer: row.customer_id == null ? null : this.mapCustomer(row.customer, row.customer_id),
             user_id: row.user_id,
             user: this.mapUser(row.user),
             seller: this.resolveSeller(row),

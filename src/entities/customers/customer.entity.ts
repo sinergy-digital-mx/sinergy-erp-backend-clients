@@ -19,6 +19,15 @@ import { BillingBranch } from '../billing/billing-branch.entity';
 import { FiscalConfiguration } from '../billing/fiscal-configuration.entity';
 import { User } from '../users/user.entity';
 
+export interface CustomerOrderConfirmation {
+    whatsapp?: boolean;
+    phone?: string | null;
+    group_id?: string | null;
+    group_name?: string | null;
+    send_email?: boolean;
+    email?: string | null;
+}
+
 @Entity('customers')
 export class Customer {
     @PrimaryGeneratedColumn()
@@ -199,6 +208,14 @@ export class Customer {
     /** Ruta de reparto habitual. La orden puede usar otra. */
     @Column({ type: 'varchar', length: 36, nullable: true })
     default_route_id: string | null;
+
+    /** Se le entrega con remisión y después se facturan varias órdenes juntas. */
+    @Column({ type: 'boolean', default: false })
+    uses_remissions: boolean;
+
+    /** A dónde se mandan sus confirmaciones de orden. null = sin configurar. */
+    @Column({ type: 'json', nullable: true })
+    order_confirmation: CustomerOrderConfirmation | null;
 
     @OneToMany(() => CustomerAddress, address => address.customer)
     addresses: CustomerAddress[];

@@ -15,6 +15,17 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ### Diciembre 2026
 
+#### Versión 0.0.471 · 23 dic
+
+- Órdenes de venta · Tarjetas de operación en Órdenes de venta (para hoy, atrasadas, faltantes, por surtir, en mesa, listas). Se activan por rol con un permiso nuevo.
+- Órdenes de venta · Colores de la lista y del detalle de órdenes: cada usuario elige los suyos, por valor o por columna. Se activa en Configuración › Órdenes de venta.
+- Órdenes de venta · Las órdenes capturadas con IA llevan una marca y se pueden filtrar. Se activa en Configuración › Órdenes de venta.
+- Órdenes de venta · Enviar la confirmación al cliente al crear la orden o desde el detalle: foto con el folio y su documento, por WhatsApp, correo o ambos. Se activa en Configuración › Órdenes de venta.
+- Órdenes de venta · Productos ligados a cada cliente: salen primero al capturar su orden y se puede dejar solo esos. Se activa en Configuración › Órdenes de venta.
+- Órdenes de venta · El filtro «Sin factura» ya muestra las órdenes sin factura; antes mostraba las que sí tenían.
+- Cobranza y pagos · Remisiones: junta varias de un cliente en una sola factura y regístrales un solo pago, completo o en abonos. Se activa en Configuración › Órdenes de venta.
+- CRM · Nueva nota desde CRM, con cliente o sin cliente, y se edita desde la misma lista.
+
 #### Versión 0.0.470 · 23 dic
 
 - Contabilidad · Iniciar la contabilidad ahora es más claro: preguntas en lenguaje sencillo, con lo recomendado para tu régimen ya elegido. La «i» explica cada opción con un ejemplo y qué cambia en las deducciones.

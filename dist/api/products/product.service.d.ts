@@ -68,6 +68,7 @@ export declare class ProductService {
         limit?: number;
         billing_branch_id?: string;
         fiscal_configuration_id?: string;
+        product_ids?: string[];
     }): Promise<{
         billing_branch_id: string | null;
         fiscal_configuration_id: string | null;
@@ -121,6 +122,7 @@ export declare class ProductService {
         billing_branch_id?: string;
         fiscal_configuration_id?: string;
         exclude_product_ids?: string[];
+        product_ids?: string[];
     }, itemKind: ProductItemKind): Promise<{
         billing_branch_id: string | null;
         fiscal_configuration_id: string | null;

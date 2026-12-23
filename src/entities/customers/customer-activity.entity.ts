@@ -42,12 +42,13 @@ export class CustomerActivity {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @ManyToOne(() => Customer, customer => customer.activities, { onDelete: 'CASCADE' })
+    /** Vacío = nota general de CRM, sin cliente. */
+    @ManyToOne(() => Customer, customer => customer.activities, { onDelete: 'CASCADE', nullable: true })
     @JoinColumn({ name: 'customer_id' })
-    customer: Customer;
+    customer: Customer | null;
 
-    @Column({ type: 'int' })
-    customer_id: number;
+    @Column({ type: 'int', nullable: true })
+    customer_id: number | null;
 
     @ManyToOne(() => User, { onDelete: 'SET NULL' })
     @JoinColumn({ name: 'user_id' })

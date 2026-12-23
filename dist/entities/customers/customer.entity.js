@@ -75,6 +75,8 @@ let Customer = class Customer {
     auto_generate_invoice;
     legacy_customer_id;
     default_route_id;
+    uses_remissions;
+    order_confirmation;
     addresses;
     activities;
     contracts;
@@ -301,6 +303,14 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
     __metadata("design:type", Object)
 ], Customer.prototype, "default_route_id", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'boolean', default: false }),
+    __metadata("design:type", Boolean)
+], Customer.prototype, "uses_remissions", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'json', nullable: true }),
+    __metadata("design:type", Object)
+], Customer.prototype, "order_confirmation", void 0);
 __decorate([
     (0, typeorm_1.OneToMany)(() => customer_address_entity_1.CustomerAddress, address => address.customer),
     __metadata("design:type", Array)

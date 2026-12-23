@@ -1,5 +1,9 @@
 # UI — Comprobante electrónico de pago (CEP)
 
+## 2026-12-23 — Complemento de factura agrupada
+
+- Las órdenes que comparten factura comparten saldo y parcialidad: un solo documento relacionado por factura.
+
 ## 2026-12-22 — El complemento de Pagos usa lo recibido
 - Si algún pago se convirtió, el CEP de la orden sale con la moneda, el importe y el tipo de cambio recibidos. Con pagos de siempre no cambia.
 

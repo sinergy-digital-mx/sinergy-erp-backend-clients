@@ -282,6 +282,11 @@ export class CreateSalesOrderDto {
   @IsUUID()
   global_discount_id?: string;
 
+  @ApiProperty({ required: false, description: 'La orden se capturó con el asistente de IA.' })
+  @IsOptional()
+  @IsBoolean()
+  created_with_ai?: boolean;
+
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => CreateSalesOrderLineItemDto)

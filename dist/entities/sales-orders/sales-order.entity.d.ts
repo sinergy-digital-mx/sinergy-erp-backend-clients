@@ -78,5 +78,6 @@ export declare class SalesOrder {
     created_at: Date;
     updated_by: string;
     updated_at: Date;
+    created_with_ai: boolean;
     line_items: SalesOrderDetail[];
 }

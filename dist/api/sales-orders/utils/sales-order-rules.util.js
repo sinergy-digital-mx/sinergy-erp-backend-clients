@@ -16,6 +16,11 @@ function defaultSalesOrderRules() {
         full_edit: false,
         product_history: false,
         notify_group_on_change: false,
+        list_ai: false,
+        row_colors: false,
+        customer_products: false,
+        confirm_to_customer: false,
+        remissions: false,
         notify_group: null,
     };
 }

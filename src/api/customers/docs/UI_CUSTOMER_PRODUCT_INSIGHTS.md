@@ -4,6 +4,10 @@ Secciones en el **detalle del cliente** (Pollux): **Productos más comprados** y
 
 ---
 
+## 2026-12-23 — Productos ligados al cliente
+
+- `GET/PUT tenant/customers/:id/products`; `products-summary` acepta `only_customer_id`.
+
 ## Endpoint
 
 ```http

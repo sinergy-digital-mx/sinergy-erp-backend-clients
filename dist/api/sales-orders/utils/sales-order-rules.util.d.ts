@@ -10,6 +10,11 @@ export interface SalesOrderRules {
     full_edit: boolean;
     product_history: boolean;
     notify_group_on_change: boolean;
+    list_ai: boolean;
+    row_colors: boolean;
+    customer_products: boolean;
+    confirm_to_customer: boolean;
+    remissions: boolean;
     notify_group: {
         id: string;
         name: string;

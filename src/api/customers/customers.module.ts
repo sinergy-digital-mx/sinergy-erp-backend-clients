@@ -41,6 +41,8 @@ import { CustomerCreditService } from './services/customer-credit.service';
 import { CustomerPriceListService } from './services/customer-price-list.service';
 import { CustomerAssignmentService } from './services/customer-assignment.service';
 import { CustomerListSettingsService } from './services/customer-list-settings.service';
+import { CustomerProduct } from '../../entities/customers/customer-product.entity';
+import { CustomerProductService } from './services/customer-product.service';
 import { CustomerListSettings } from '../../entities/customers/customer-list-settings.entity';
 import { ExchangeRateModule } from '../exchange-rate/exchange-rate.module';
 import { LogisticsRoutesModule } from '../logistics-routes/logistics-routes.module';
@@ -71,6 +73,7 @@ import { LogisticsRoutesModule } from '../logistics-routes/logistics-routes.modu
             AdvanceShiftPayment,
             Product,
             CustomerListSettings,
+            CustomerProduct,
             ProductUoM,
         ]),
         RBACModule,
@@ -87,6 +90,7 @@ import { LogisticsRoutesModule } from '../logistics-routes/logistics-routes.modu
         CustomerConsumptionService,
         CustomerCreditService,
         CustomerPriceListService,
+        CustomerProductService,
         CustomerAssignmentService,
         CustomerListSettingsService,
         S3Service,
@@ -98,6 +102,6 @@ import { LogisticsRoutesModule } from '../logistics-routes/logistics-routes.modu
         CustomerDocumentsController,
         DocumentTypesController,
     ],
-    exports: [CustomersService, CustomerCreditService, CustomerGroupsService, CustomerAssignmentService],
+    exports: [CustomerProductService, CustomersService, CustomerCreditService, CustomerGroupsService, CustomerAssignmentService],
 })
 export class CustomersModule { }

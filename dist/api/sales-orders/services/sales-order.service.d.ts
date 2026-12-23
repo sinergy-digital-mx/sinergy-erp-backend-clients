@@ -16,6 +16,7 @@ import { SalesOrderRules } from '../utils/sales-order-rules.util';
 import { UpdateSalesOrderLineItemDto } from '../dto/update-sales-order-line-item.dto';
 import { QuerySalesOrderDto } from '../dto/query-sales-order.dto';
 import { SalesOrderListStats } from '../utils/sales-order-list-stats.util';
+import { SalesOrderOperationStats } from '../utils/sales-order-operation-stats.util';
 import { FulfillSalesOrderDto } from '../dto/fulfill-sales-order.dto';
 import { UpdateSalesOrderNotesDto } from '../dto/update-sales-order-notes.dto';
 import { CreateSalesOrderPaymentDto } from '../dto/create-sales-order-payment.dto';
@@ -82,7 +83,7 @@ export declare class SalesOrderService {
     private resolveWalkInTicketFields;
     private deleteDocumentsByType;
     private deleteDocumentsByTypeNames;
-    private loadOrderForPdf;
+    loadOrderForPdf(id: string, tenantId: string): Promise<SalesOrder | null>;
     private resolveSelfInvoiceForPdf;
     private generateAndUploadPdf;
     private generateAndUploadDeliveryPdf;
@@ -238,6 +239,7 @@ export declare class SalesOrderService {
             created_at: Date;
             updated_by: string;
             updated_at: Date;
+            created_with_ai: boolean;
             line_items: SalesOrderDetail[];
         } | {
             invoice: import("../utils/sales-order-downloads.util").OrderInvoiceShortcut | null;
@@ -338,6 +340,7 @@ export declare class SalesOrderService {
             created_at: Date;
             updated_by: string;
             updated_at: Date;
+            created_with_ai: boolean;
             line_items: SalesOrderDetail[];
         })[];
         total: number;
@@ -356,6 +359,7 @@ export declare class SalesOrderService {
         months: import("../../customers/utils/customer-purchase-trend.util").PurchaseTrendMonthPoint[];
         currency: string;
     }>;
+    getOperationStats(tenantId: string, filters: QuerySalesOrderDto): Promise<SalesOrderOperationStats>;
     private getListStats;
     private applyListFilters;
     private loadOrderInvoiceShortcuts;
@@ -764,6 +768,7 @@ export declare class SalesOrderService {
             created_at: Date;
             updated_by: string;
             updated_at: Date;
+            created_with_ai: boolean;
             line_items: SalesOrderDetail[];
         };
         sales_order: {
@@ -879,6 +884,7 @@ export declare class SalesOrderService {
             created_at: Date;
             updated_by: string;
             updated_at: Date;
+            created_with_ai: boolean;
         };
         pos_collection: {
             id: string;

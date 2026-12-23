@@ -1,3 +1,4 @@
+import { loadGroupedInvoiceLinks, spreadGroupedInvoices } from '../../electronic-invoicing/utils/grouped-invoice.util';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
@@ -446,12 +447,12 @@ export class SalesOrderExportService {
     if (orderIds.length === 0) {
       return new Map();
     }
+    const links = await loadGroupedInvoiceLinks(this.invoiceRepo.manager, tenantId, orderIds);
     const invoices = await this.invoiceRepo.find({
-      where: {
-        tenant_id: tenantId,
-        source_module: 'sales_orders',
-        source_id: In(orderIds),
-      },
+      where: [
+        { tenant_id: tenantId, source_module: 'sales_orders', source_id: In(orderIds) },
+        ...(links.length ? [{ tenant_id: tenantId, id: In(links.map((link) => link.electronic_invoice_id)) }] : []),
+      ],
       select: [
         'id',
         'source_id',
@@ -479,7 +480,7 @@ export class SalesOrderExportService {
         'created_at',
       ],
     });
-    return groupInvoicesByOrderId(invoices);
+    return groupInvoicesByOrderId(spreadGroupedInvoices(invoices, links, orderIds));
   }
 
   private formatCustomerName(so: SalesOrder): string {

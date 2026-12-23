@@ -414,6 +414,7 @@ export class ProductService {
       limit?: number;
       billing_branch_id?: string;
       fiscal_configuration_id?: string;
+      product_ids?: string[];
     },
   ) {
     return this.findCatalogSummary(tenantId, query, ProductItemKind.Service);
@@ -432,6 +433,7 @@ export class ProductService {
       billing_branch_id?: string;
       fiscal_configuration_id?: string;
       exclude_product_ids?: string[];
+      product_ids?: string[];
     },
     itemKind: ProductItemKind,
   ) {
@@ -447,6 +449,9 @@ export class ProductService {
       .where('product.tenant_id = :tenantId', { tenantId })
       .andWhere('product.is_active = :isActive', { isActive: true })
       .andWhere('product.item_kind = :itemKind', { itemKind });
+    if (query.product_ids) {
+      qb.andWhere('product.id IN (:...onlyIds)', { onlyIds: query.product_ids });
+    }
     if (query.exclude_product_ids?.length) {
       qb.andWhere('product.id NOT IN (:...excludeIds)', { excludeIds: query.exclude_product_ids });
     }

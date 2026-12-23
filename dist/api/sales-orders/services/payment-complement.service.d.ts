@@ -50,6 +50,7 @@ export declare class PaymentComplementService {
     private readonly finkokConfig;
     constructor(invoiceRepo: Repository<ElectronicInvoice>, orderRepo: Repository<SalesOrder>, invoices: ElectronicInvoiceService, finkokConfig: FinkokProviderConfigurationService);
     findForOrder(tenantId: string, salesOrderId: string): Promise<ElectronicInvoice[]>;
+    private findForInvoice;
     documentsOf(invoice: ElectronicInvoice): ComplementDocument[];
     stamp(tenantId: string, userId: string, folio: string, payments: ComplementPayment[], metadata?: Record<string, unknown>): Promise<ComplementResult>;
     private stampReceiver;

@@ -3,40 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.405:0.0.405-1797314376588",
-        "version": "0.0.405",
-        "buildId": "0.0.405-1797314376588",
-        "channel": "frontend",
-        "title": "Versión 0.0.405",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Cada empleado ve sus últimas checadas en su ficha y en su portal (fecha, entrada, salida y horas). Las horas de checadas ahora se muestran en formato de 12 horas (a. m. / p. m.).",
-                "module": "employees",
-                "moduleLabel": "Empleados"
-            }
-        ],
-        "releasedAt": "2026-12-15T05:59:36.588Z"
-    },
-    {
-        "releaseKey": "backend:0.0.371:0.0.371-backend-1797314409457",
-        "version": "0.0.371",
-        "buildId": "0.0.371-backend-1797314409457",
-        "channel": "backend",
-        "title": "Versión 0.0.371",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en attendance"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en empleados"
-            }
-        ],
-        "releasedAt": "2026-12-15T06:00:09.457Z"
-    },
-    {
         "releaseKey": "frontend:0.0.406:0.0.406-1797317627844",
         "version": "0.0.406",
         "buildId": "0.0.406-1797317627844",
@@ -3770,6 +3736,118 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-23T22:06:03.842Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.507:0.0.507-1798065204258",
+        "version": "0.0.507",
+        "buildId": "0.0.507-1798065204258",
+        "channel": "frontend",
+        "title": "Versión 0.0.507",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Tarjetas de operación en Órdenes de venta (para hoy, atrasadas, faltantes, por surtir, en mesa, listas). Se activan por rol con un permiso nuevo.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            },
+            {
+                "scope": "frontend",
+                "message": "Colores de la lista y del detalle de órdenes: cada usuario elige los suyos, por valor o por columna. Se activa en Configuración › Órdenes de venta.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            },
+            {
+                "scope": "frontend",
+                "message": "Las órdenes capturadas con IA llevan una marca y se pueden filtrar. Se activa en Configuración › Órdenes de venta.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            },
+            {
+                "scope": "frontend",
+                "message": "Enviar la confirmación al cliente al crear la orden o desde el detalle: foto con el folio y su documento, por WhatsApp, correo o ambos. Se activa en Configuración › Órdenes de venta.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            },
+            {
+                "scope": "frontend",
+                "message": "Productos ligados a cada cliente: salen primero al capturar su orden y se puede dejar solo esos. Se activa en Configuración › Órdenes de venta.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            },
+            {
+                "scope": "frontend",
+                "message": "El filtro «Sin factura» ya muestra las órdenes sin factura; antes mostraba las que sí tenían.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            },
+            {
+                "scope": "frontend",
+                "message": "Remisiones: junta varias de un cliente en una sola factura y regístrales un solo pago, completo o en abonos. Se activa en Configuración › Órdenes de venta.",
+                "module": "accounting",
+                "moduleLabel": "Cobranza y pagos"
+            },
+            {
+                "scope": "frontend",
+                "message": "Nueva nota desde CRM, con cliente o sin cliente, y se edita desde la misma lista.",
+                "module": "crm",
+                "moduleLabel": "CRM"
+            }
+        ],
+        "releasedAt": "2026-12-23T22:33:24.258Z"
+    },
+    {
+        "releaseKey": "backend:0.0.471:0.0.471-backend-1798065250515",
+        "version": "0.0.471",
+        "buildId": "0.0.471-backend-1798065250515",
+        "channel": "backend",
+        "title": "Versión 0.0.471",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en cobranza y pagos"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en CRM"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en clientes"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en facturación electrónica"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en contabilidad"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en inventario"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en planner"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en ventas"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en productos"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en WhatsApp"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en usuarios"
+            }
+        ],
+        "releasedAt": "2026-12-23T22:34:10.515Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

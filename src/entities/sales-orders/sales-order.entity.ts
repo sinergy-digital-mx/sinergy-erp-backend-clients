@@ -296,6 +296,10 @@ export class SalesOrder {
   @UpdateDateColumn({ type: 'timestamp' })
   updated_at: Date;
 
+  /** Se capturó con el asistente de IA. */
+  @Column({ type: 'boolean', default: false })
+  created_with_ai: boolean;
+
   @OneToMany(() => SalesOrderDetail, (detail) => detail.sales_order)
   line_items: SalesOrderDetail[];
 }

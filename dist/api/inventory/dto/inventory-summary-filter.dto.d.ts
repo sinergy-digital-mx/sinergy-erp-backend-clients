@@ -1,4 +1,5 @@
 export declare class InventorySummaryFilterDto {
+    product_ids?: string[];
     search?: string;
     fiscal_configuration_id?: string;
     billing_branch_id?: string;

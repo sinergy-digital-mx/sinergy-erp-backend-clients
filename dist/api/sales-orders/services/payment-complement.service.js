@@ -22,6 +22,7 @@ const electronic_invoice_service_1 = require("../../electronic-invoicing/service
 const finkok_provider_configuration_service_1 = require("../../electronic-invoicing/services/finkok-provider-configuration.service");
 const cfdi_xml_parser_1 = require("../../electronic-invoicing/utils/cfdi-xml.parser");
 const payment_cfdi_util_1 = require("../../electronic-invoicing/utils/payment-cfdi.util");
+const grouped_invoice_util_1 = require("../../electronic-invoicing/utils/grouped-invoice.util");
 const payment_complement_amounts_util_1 = require("../utils/payment-complement-amounts.util");
 const credit_note_util_1 = require("../utils/credit-note.util");
 const sales_order_currency_util_1 = require("../utils/sales-order-currency.util");
@@ -45,6 +46,14 @@ let PaymentComplementService = class PaymentComplementService {
             .orderBy('invoice.created_at', 'DESC')
             .getMany();
     }
+    findForInvoice(tenantId, invoiceId, uuid) {
+        return this.invoiceRepo
+            .createQueryBuilder('invoice')
+            .where('invoice.tenant_id = :tenantId', { tenantId })
+            .andWhere(`(invoice.related_invoice_id = :invoiceId OR (invoice.tipo_comprobante = 'P'
+          AND JSON_CONTAINS(JSON_EXTRACT(invoice.metadata, '$.documents'), JSON_OBJECT('uuid', :uuid))))`, { invoiceId, uuid })
+            .getMany();
+    }
     documentsOf(invoice) {
         const documents = invoice.metadata?.documents;
         return Array.isArray(documents) ? documents : [];
@@ -55,6 +64,7 @@ let PaymentComplementService = class PaymentComplementService {
         const orders = await this.orderRepo.find({ where: { id: (0, typeorm_2.In)(orderIds), tenant_id: tenantId } });
         const payable = new Map();
         let environment = null;
+        const shared = new Map();
         for (const order of orders) {
             const candidate = await this.payableInvoice(order);
             if ('invoice' in candidate) {
@@ -67,7 +77,9 @@ let PaymentComplementService = class PaymentComplementService {
                     });
                     continue;
                 }
-                payable.set(order.id, candidate);
+                const row = shared.get(candidate.invoice.id) ?? candidate;
+                shared.set(candidate.invoice.id, row);
+                payable.set(order.id, row);
             }
             else {
                 result[candidate.needed ? 'failed' : 'notNeeded'].push({
@@ -106,21 +118,40 @@ let PaymentComplementService = class PaymentComplementService {
                 throw new common_1.BadRequestException('Cada pago debe ser efectivo, cheque, transferencia o tarjeta.');
             }
             const paidDocuments = [];
+            const byInvoice = new Map();
             for (const line of payment.lines) {
                 const row = payable.get(line.salesOrderId);
-                if (!row || row.balance <= 0)
+                if (row)
+                    byInvoice.set(row, [...(byInvoice.get(row) ?? []), line]);
+            }
+            for (const [row, lines] of byInvoice) {
+                const previous = row.balance;
+                const covered = [];
+                for (const line of lines) {
+                    if (row.balance <= 0)
+                        break;
+                    const paid = (0, payment_complement_amounts_util_1.resolvePaidInInvoice)({
+                        amount: line.amount,
+                        amountMxn: line.amountMxn,
+                        paymentCurrency: payment.currency,
+                        invoiceCurrency: row.currency,
+                        invoiceExchangeRate: row.exchangeRate,
+                        invoiceBalance: row.balance,
+                        settles: line.settles,
+                    });
+                    if (paid <= 0)
+                        continue;
+                    covered.push({ line, paid });
+                    row.balance = Math.round((row.balance - paid) * 100) / 100;
+                }
+                if (!covered.length)
                     continue;
-                const paid = (0, payment_complement_amounts_util_1.resolvePaidInInvoice)({
-                    amount: line.amount,
-                    amountMxn: line.amountMxn,
-                    paymentCurrency: payment.currency,
-                    invoiceCurrency: row.currency,
-                    invoiceExchangeRate: row.exchangeRate,
-                    invoiceBalance: row.balance,
-                    settles: line.settles,
-                });
-                if (paid <= 0)
-                    continue;
+                if (covered.length > 1 && row.balance > 0 && row.balance <= 0.05 * covered.length && lines.every((line) => line.settles)) {
+                    const last = covered[covered.length - 1];
+                    last.paid = Math.round((last.paid + row.balance) * 100) / 100;
+                    row.balance = 0;
+                }
+                const paid = Math.round((previous - row.balance) * 100) / 100;
                 const taxes = (0, payment_cfdi_util_1.taxesFromIncomeCfdi)(row.cfdi);
                 row.installments += 1;
                 paidDocuments.push({
@@ -131,25 +162,28 @@ let PaymentComplementService = class PaymentComplementService {
                     total: row.total,
                     fecha: row.cfdi.fecha,
                     parcialidad: row.installments,
-                    saldoAnterior: row.balance,
+                    saldoAnterior: previous,
                     pagado: paid,
-                    pagadoEnMonedaPago: line.amount,
+                    pagadoEnMonedaPago: Math.round(covered.reduce((sum, item) => sum + item.line.amount, 0) * 100) / 100,
                     taxes: taxes.taxes,
                     objetoImp: taxes.objetoImp,
                 });
-                const balance = Math.round((row.balance - paid) * 100) / 100;
-                documents.push({
-                    sales_order_id: line.salesOrderId,
-                    payment_id: line.paymentId,
-                    invoice_id: row.invoice.id,
-                    uuid: row.uuid,
-                    installment: row.installments,
-                    previous_balance: row.balance,
-                    paid,
-                    balance,
-                    currency: row.currency,
-                });
-                row.balance = balance;
+                let before = previous;
+                for (const item of covered) {
+                    const balance = Math.round((before - item.paid) * 100) / 100;
+                    documents.push({
+                        sales_order_id: item.line.salesOrderId,
+                        payment_id: item.line.paymentId,
+                        invoice_id: row.invoice.id,
+                        uuid: row.uuid,
+                        installment: row.installments,
+                        previous_balance: before,
+                        paid: item.paid,
+                        balance,
+                        currency: row.currency,
+                    });
+                    before = balance;
+                }
             }
             if (paidDocuments.length) {
                 cfdiPayments.push({
@@ -231,16 +265,17 @@ let PaymentComplementService = class PaymentComplementService {
             return { needed: true, reason: `la factura está en ${cfdi.moneda}.` };
         }
         const shared = await this.findForOrder(order.tenant_id, order.id);
-        const complements = [...new Map([...own, ...shared].map((invoice) => [invoice.id, invoice])).values()].filter((invoice) => invoice.tipo_comprobante === 'P' && this.invoices.isCfdiVigente(invoice));
+        const grouped = (0, grouped_invoice_util_1.groupedOrderIds)(ppd).length > 0;
+        const group = grouped ? await this.findForInvoice(order.tenant_id, ppd.id, uuid) : [];
+        const complements = [...new Map([...own, ...shared, ...group].map((invoice) => [invoice.id, invoice])).values()].filter((invoice) => invoice.tipo_comprobante === 'P' && this.invoices.isCfdiVigente(invoice));
         let paid = 0;
         let installments = 0;
         for (const complement of complements) {
             const documents = this.documentsOf(complement);
             if (documents.length) {
-                for (const document of documents.filter((item) => item.uuid === uuid)) {
-                    paid += Number(document.paid) || 0;
-                    installments += 1;
-                }
+                const matching = documents.filter((item) => item.uuid === uuid);
+                paid += matching.reduce((sum, document) => sum + (Number(document.paid) || 0), 0);
+                installments += new Set(matching.map((document) => document.installment)).size;
             }
             else if (String(complement.metadata?.related_uuid ?? '').toUpperCase() === uuid) {
                 paid += Number(complement.metadata?.monto_total_pagos) || 0;
@@ -248,7 +283,7 @@ let PaymentComplementService = class PaymentComplementService {
             }
         }
         const total = Number(cfdi.total) || Number(ppd.total) || 0;
-        const credited = (0, credit_note_util_1.sumVigenteCommercialCreditNotes)(own, ppd.id);
+        const credited = (0, credit_note_util_1.sumVigenteCommercialCreditNotes)([...new Map([...own, ...group].map((invoice) => [invoice.id, invoice])).values()], ppd.id);
         const balance = Math.max(Math.round((total - credited - paid) * 100) / 100, 0);
         if (balance <= 0)
             return { needed: false, reason: 'la factura ya tiene su complemento completo.' };

@@ -14,6 +14,7 @@ const class_validator_1 = require("class-validator");
 const class_transformer_1 = require("class-transformer");
 const swagger_1 = require("@nestjs/swagger");
 class InventorySummaryFilterDto {
+    product_ids;
     search;
     fiscal_configuration_id;
     billing_branch_id;

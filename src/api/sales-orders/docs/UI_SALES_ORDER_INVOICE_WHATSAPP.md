@@ -4,6 +4,10 @@
 
 Solo si la factura está timbrada (`stamped`, `cancel_pending` o `cancelled`) y tiene UUID o XML. La empresa debe tener WhatsApp conectado en Configuración.
 
+## 2026-12-23 — Confirmación de la orden
+
+- `GET/POST :id/confirmation` y `GET confirmation-groups`. Cada canal se intenta por separado: si uno falla, el otro sale. El `POST` exige la regla `confirm_to_customer`.
+
 ## Diálogo
 
 - **Teléfono**: se precarga el del cliente. Al pegar se quitan espacios y guiones. 10 dígitos se toman como México.

@@ -1,5 +1,10 @@
 # UI — Portal CRM (inbox de actividades)
 
+## 2026-12-23 — Notas desde CRM
+
+- `POST/PATCH tenant/crm/activities`, cliente opcional. Solo se edita lo que el usuario puede ver.
+- Corregido: el alcance por sucursal del gerente fallaba por la sintaxis de la consulta.
+
 ## Cambios
 
 - 2026-12-01: Las cuatro tarjetas del inbox usan el mismo panel que el resumen de clientes: ícono, número, barra y porcentaje. Siguen filtrando la lista.

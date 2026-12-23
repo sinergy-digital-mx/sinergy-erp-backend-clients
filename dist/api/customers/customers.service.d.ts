@@ -111,6 +111,7 @@ export declare class CustomersService {
         fiscal_postal_code?: string;
         warehouse_id?: string;
         auto_generate_invoice?: boolean;
+        uses_remissions?: boolean;
     } & Customer>;
     setDefaultRoute(id: number, tenantId: string, routeId: string | null): Promise<{
         id: number;
