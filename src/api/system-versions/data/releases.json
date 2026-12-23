@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.404:0.0.404-1797314153625",
-    "version": "0.0.404",
-    "buildId": "0.0.404-1797314153625",
-    "channel": "frontend",
-    "title": "Versión 0.0.404",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Checadas: se corrigió la lista de relojes que no aparecía después de registrar uno, y la ayuda ahora indica configurar el reloj con IP 3.13.89.156 y puerto 80.",
-        "module": "employees",
-        "moduleLabel": "Empleados"
-      }
-    ],
-    "releasedAt": "2026-12-15T05:55:53.625Z"
-  },
-  {
-    "releaseKey": "backend:0.0.370:0.0.370-backend-1797314192370",
-    "version": "0.0.370",
-    "buildId": "0.0.370-backend-1797314192370",
-    "channel": "backend",
-    "title": "Versión 0.0.370",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en attendance"
-      }
-    ],
-    "releasedAt": "2026-12-15T05:56:32.370Z"
-  },
-  {
     "releaseKey": "frontend:0.0.405:0.0.405-1797314376588",
     "version": "0.0.405",
     "buildId": "0.0.405-1797314376588",
@@ -3764,5 +3734,38 @@
       }
     ],
     "releasedAt": "2026-12-23T22:02:33.840Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.506:0.0.506-1798063531976",
+    "version": "0.0.506",
+    "buildId": "0.0.506-1798063531976",
+    "channel": "frontend",
+    "title": "Versión 0.0.506",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Iniciar la contabilidad ahora es más claro: preguntas en lenguaje sencillo, con lo recomendado para tu régimen ya elegido. La «i» explica cada opción con un ejemplo y qué cambia en las deducciones.",
+        "module": "general-ledger",
+        "moduleLabel": "Contabilidad",
+        "requires": [
+          "general_ledger"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-23T22:05:31.976Z"
+  },
+  {
+    "releaseKey": "backend:0.0.470:0.0.470-backend-1798063563842",
+    "version": "0.0.470",
+    "buildId": "0.0.470-backend-1798063563842",
+    "channel": "backend",
+    "title": "Versión 0.0.470",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Contabilidad: pantalla inicial en lenguaje claro"
+      }
+    ],
+    "releasedAt": "2026-12-23T22:06:03.842Z"
   }
 ]

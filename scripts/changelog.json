@@ -8497,6 +8497,19 @@
       "version": "0.0.469",
       "shippedAt": "2026-12-23T14:02:54-08:00",
       "module": "platform"
+    },
+    {
+      "id": "20261223-140508",
+      "at": "2026-12-23T14:05:08-08:00",
+      "scope": "frontend",
+      "message": "Iniciar la contabilidad ahora es más claro: preguntas en lenguaje sencillo, con lo recomendado para tu régimen ya elegido. La «i» explica cada opción con un ejemplo y qué cambia en las deducciones.",
+      "status": "shipped",
+      "version": "0.0.470",
+      "shippedAt": "2026-12-23T14:06:25-08:00",
+      "module": "general-ledger",
+      "requires": [
+        "general_ledger"
+      ]
     }
   ]
 }

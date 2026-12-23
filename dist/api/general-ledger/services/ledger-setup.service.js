@@ -34,7 +34,7 @@ let LedgerSetupService = class LedgerSetupService {
     listFiscals(tenantId) {
         return this.dataSource.getRepository(fiscal_configuration_entity_1.FiscalConfiguration).find({
             where: { tenant_id: tenantId, status: 'active' },
-            select: ['id', 'razon_social', 'rfc'],
+            select: ['id', 'razon_social', 'rfc', 'fiscal_regime', 'persona_type'],
             order: { razon_social: 'ASC' },
         });
     }
