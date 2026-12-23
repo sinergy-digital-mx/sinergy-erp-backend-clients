@@ -569,10 +569,9 @@ let InventoryService = InventoryService_1 = class InventoryService {
         if (options?.unstockedProducts) {
             const stocked = new Set(groups.map((row) => row.product_id));
             const missing = pageProductIds.filter((id) => !stocked.has(id));
-            if (missing.length > 0) {
-                const position = new Map(pageProductIds.map((id, index) => [id, index]));
-                groups = [...groups, ...(await this.loadUnstockedGroups(tenantId, missing))].sort((a, b) => (position.get(a.product_id) ?? 0) - (position.get(b.product_id) ?? 0));
-            }
+            const added = missing.length > 0 ? await this.loadUnstockedGroups(tenantId, missing) : [];
+            const position = new Map(pageProductIds.map((id, index) => [id, index]));
+            groups = [...groups, ...added].sort((a, b) => (position.get(a.product_id) ?? 0) - (position.get(b.product_id) ?? 0));
         }
         if (groups.length === 0) {
             return emptyResponse;
@@ -687,6 +686,20 @@ let InventoryService = InventoryService_1 = class InventoryService {
         const ranked = (0, product_search_rank_util_1.applyProductSearchOrder)(qb, filters.search, false);
         if (!ranked) {
             qb.orderBy('product.name', 'ASC');
+        }
+        else if (unstockedProducts === 'all') {
+            qb.addSelect(`EXISTS (
+          SELECT 1 FROM inv_s_batches available
+          WHERE available.product_id = product.id
+            AND available.tenant_id = :tenantId
+            AND available.warehouse_id IN (:...warehouseIds)
+            AND available.available_quantity > 0
+        )`, 'has_stock')
+                .setParameter('warehouseIds', warehouseIds)
+                .orderBy('CASE WHEN search_rank <= 1 THEN 0 ELSE 1 END', 'ASC')
+                .addOrderBy('has_stock', 'DESC')
+                .addOrderBy('search_rank', 'ASC')
+                .addOrderBy('product.name', 'ASC');
         }
         const rows = await qb.offset(skip).limit(fetchLimit).getRawMany();
         return rows.map((row) => row.id);

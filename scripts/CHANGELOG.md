@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.462 · 23 dic
+
+- POS Ventas · Punto de venta: al buscar salen siempre todos los productos, aunque no tengan inventario; el filtro ahora se llama «Agregar sin inventario» y solo permite agregarlos para cotizar
+
 #### Versión 0.0.461 · 23 dic
 
 - POS Ventas · Punto de venta: el filtro «Sin inventario» ahora también muestra los productos que nunca han tenido inventario en la sucursal, para poder cotizarlos

@@ -1,39 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.396:0.0.396-1797277433610",
-    "version": "0.0.396",
-    "buildId": "0.0.396-1797277433610",
-    "channel": "frontend",
-    "title": "Versión 0.0.396",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Carta porte: corrige el error CP109 al generar; los conceptos del traslado ahora son las mercancías del viaje.",
-        "module": "logistics",
-        "moduleLabel": "Logística",
-        "requires": [
-          "shippings",
-          "trucks"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-14T19:43:53.610Z"
-  },
-  {
-    "releaseKey": "backend:0.0.362:0.0.362-backend-1797277475426",
-    "version": "0.0.362",
-    "buildId": "0.0.362-backend-1797277475426",
-    "channel": "backend",
-    "title": "Versión 0.0.362",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-14T19:44:35.426Z"
-  },
-  {
     "releaseKey": "frontend:0.0.397:0.0.397-1797279880152",
     "version": "0.0.397",
     "buildId": "0.0.397-1797279880152",
@@ -3634,5 +3600,38 @@
       }
     ],
     "releasedAt": "2026-12-23T19:01:26.604Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.498:0.0.498-1798053202572",
+    "version": "0.0.498",
+    "buildId": "0.0.498-1798053202572",
+    "channel": "frontend",
+    "title": "Versión 0.0.498",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Punto de venta: al buscar salen siempre todos los productos, aunque no tengan inventario; el filtro ahora se llama «Agregar sin inventario» y solo permite agregarlos para cotizar",
+        "module": "pos",
+        "moduleLabel": "POS Ventas",
+        "requires": [
+          "codes"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-23T19:13:22.572Z"
+  },
+  {
+    "releaseKey": "backend:0.0.462:0.0.462-backend-1798053253031",
+    "version": "0.0.462",
+    "buildId": "0.0.462-backend-1798053253031",
+    "channel": "backend",
+    "title": "Versión 0.0.462",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      }
+    ],
+    "releasedAt": "2026-12-23T19:14:13.031Z"
   }
 ]

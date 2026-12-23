@@ -8261,6 +8261,19 @@
       "requires": [
         "codes"
       ]
+    },
+    {
+      "id": "20261223-111308",
+      "at": "2026-12-23T11:13:08-08:00",
+      "scope": "both",
+      "message": "Punto de venta: al buscar salen siempre todos los productos, aunque no tengan inventario; el filtro ahora se llama «Agregar sin inventario» y solo permite agregarlos para cotizar",
+      "status": "shipped",
+      "version": "0.0.462",
+      "shippedAt": "2026-12-23T11:14:40-08:00",
+      "module": "pos",
+      "requires": [
+        "codes"
+      ]
     }
   ]
 }

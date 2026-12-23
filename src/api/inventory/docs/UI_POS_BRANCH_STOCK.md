@@ -1,5 +1,9 @@
 # UI — Existencias por sucursal en POS
 
+## 2026-12-23 — `include_unstocked` al buscar
+
+El POS lo manda siempre que hay texto en el buscador; ya no depende del filtro. Con texto, el orden es: código exacto, con existencia y después en 0. Así los que están en 0 no sacan de la página a los que sí hay.
+
 ## 2026-12-23 — `include_unstocked` en `pos/summary`
 
 Con `include_unstocked=true`, `GET pos/summary` devuelve también los productos activos que nunca han tenido lotes en la sucursal, con existencia 0. Lo usa el filtro «Sin inventario» del POS. Sin el parámetro no cambia nada; con `only_available` no aplica. No cambia qué se puede vender.
