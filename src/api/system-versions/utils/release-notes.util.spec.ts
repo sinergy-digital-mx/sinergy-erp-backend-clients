@@ -94,7 +94,7 @@ describe('release notes', () => {
     expect(messages).toEqual([
       'Cambios en contratos',
       'Cambios en WhatsApp',
-      'Cambios en contabilidad',
+      'Cambios en cobranza y pagos',
     ]);
     expect(notesJs.summarizeChangedPaths([
       'src/api/contracts/contracts.service.ts',

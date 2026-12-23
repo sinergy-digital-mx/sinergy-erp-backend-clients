@@ -201,6 +201,17 @@ export class AverageCostReportService {
     };
   }
 
+  /** Costo en MXN de cada orden, con las mismas reglas del reporte. */
+  async loadSaleCosts(tenantId: string, orderIds: string[]): Promise<Map<string, number>> {
+    const [ledger, allocations] = await Promise.all([
+      this.loadCosts(tenantId, orderIds),
+      this.loadAllocationCosts(orderIds),
+    ]);
+    return new Map(
+      orderIds.map((id) => [id, toNum(ledger.get(id)?.sale_cost) || (allocations.get(id) ?? 0)]),
+    );
+  }
+
   private excelRow(row: SalesCostReportRow): Record<string, unknown> {
     return {
       customer_name: row.customer_name,

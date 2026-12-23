@@ -1,8 +1,12 @@
-# UI — Caja y cuentas
+# UI — Cobranza y pagos
 
-Guía para Pollux: módulo **Caja y cuentas** (menú Contabilidad). Los filtros superiores replican el patrón del **Reporte de Ventas Zona Norte** (`zona_norte_custom_report`).
+Guía para Pollux: módulo **Cobranza y pagos** (menú Finanzas). Los filtros superiores replican el patrón del **Reporte de Ventas Zona Norte** (`zona_norte_custom_report`).
 
 > **Estado backend:** API disponible en `/api/tenant/accounting/*`. Permiso: `Accounting:Read` + `ViewMenu`.
+
+## 2026-12-23 — Se llama Cobranza y pagos
+
+- Antes «Caja y cuentas» / «Contabilidad». Solo cambia el nombre; rutas y permisos siguen igual. La contabilidad (pólizas y estado de resultados) es otro módulo: `src/api/general-ledger/docs/API_GENERAL_LEDGER.md`.
 
 ## 2026-12-11 — Punto de venta: manuales según razón social
 

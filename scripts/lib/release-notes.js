@@ -18,7 +18,8 @@ const RELEASE_MODULES = {
   inventory: { label: 'Inventario', codes: ['inventory', 'madereria_inventory_import'] },
   pos: { label: 'POS Ventas', codes: ['pos', 'pos-shifts', 'pos-configuration'] },
   'pos-cash': { label: 'POS Caja', codes: ['pos', 'pos-shifts', 'pos-configuration'] },
-  accounting: { label: 'Contabilidad', codes: ['accounting'] },
+  accounting: { label: 'Cobranza y pagos', codes: ['accounting'] },
+  'general-ledger': { label: 'Contabilidad', codes: ['general_ledger'] },
   billing: { label: 'Facturación', codes: ['billing', 'electronic_invoicing'] },
   employees: { label: 'Empleados', codes: ['employees', 'employee_portal'] },
   contracts: { label: 'Contratos', codes: ['contracts', 'contract_documents'] },
@@ -35,6 +36,7 @@ const PREFIX_RULES = [
   [/^órdenes de compra\b|^ordenes de compra\b/i, 'purchase-orders'],
   [/^cotizaciones\b/i, 'quotations'],
   [/^cobranza\b/i, 'accounting'],
+  [/^contabilidad\b/i, 'general-ledger'],
   [/^expediente de empleado\b|^empleados?\b/i, 'employees'],
   [/^clientes\b/i, 'customers'],
   [/^facturaci[oó]n\b/i, 'billing'],
@@ -64,7 +66,8 @@ const KEYWORD_RULES = [
   [/proveedor/i, 'vendors'],
   [/\bcrm\b|\bleads?\b/i, 'crm'],
   [/factur|cfdi|timbrar/i, 'billing'],
-  [/contabil|cobranza/i, 'accounting'],
+  [/contabil|p[oó]liza/i, 'general-ledger'],
+  [/cobranza/i, 'accounting'],
 ];
 // Acepta un emoji al inicio (p. ej. "🚀 Deploying version …") para seguir detectando el último deploy.
 const SKIP_SUBJECT = /^(?:\p{Extended_Pictographic}️?\s*)?(deploying version\b|deploy backend build\b|deploy frontend\b|merge\b|merged\b)/iu;
@@ -72,7 +75,8 @@ const AREA_RULES = [
   [/system-versions|app-update-dialog|app-update\.service|generate-app-version|build-with-version|push-deploy|deploy-both|record-system-version|release-notes/, 'Cambios en versiones'],
   [/whatsapp/, 'Cambios en WhatsApp'],
   [/electronic-invoic|advance-cfdi|finkok/, 'Cambios en facturación electrónica'],
-  [/accounting|customer-debt|average-cost/, 'Cambios en contabilidad'],
+  [/general-ledger/, 'Cambios en contabilidad'],
+  [/accounting|customer-debt|average-cost/, 'Cambios en cobranza y pagos'],
   [/contract/, 'Cambios en contratos'],
   [/quotation/, 'Cambios en cotizaciones'],
   [/sales-order|pos-shift|pos\/|global-discount/, 'Cambios en ventas'],

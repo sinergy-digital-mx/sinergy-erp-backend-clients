@@ -58,6 +58,6 @@ import { CustomerDebtLedgerModule } from './customer-debt-ledger.module';
     GlobalInvoiceService,
     GlobalInvoiceAutoService,
   ],
-  exports: [AccountingService],
+  exports: [AccountingService, AverageCostReportService],
 })
 export class AccountingModule {}
