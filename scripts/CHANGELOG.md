@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.468 · 23 dic
+
+- Contabilidad · Cada pregunta de la pantalla inicial tiene una «i» que explica las opciones.
+
 #### Versión 0.0.467 · 23 dic
 
 - Contabilidad · Módulo Contabilidad: catálogo de cuentas, pólizas y estado de resultados por razón social.

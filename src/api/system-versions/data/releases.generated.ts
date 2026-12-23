@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.402:0.0.402-1797312080000",
-    "version": "0.0.402",
-    "buildId": "0.0.402-1797312080000",
-    "channel": "frontend",
-    "title": "Versión 0.0.402",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Número de empleado: ahora solo acepta números sin 0 al inicio (ej. 101), igual que el ID del reloj checador. El horario laboral en Editar usuario se ve más compacto.",
-        "module": "employees",
-        "moduleLabel": "Empleados"
-      }
-    ],
-    "releasedAt": "2026-12-15T05:21:20.000Z"
-  },
-  {
-    "releaseKey": "backend:0.0.368:0.0.368-backend-1797312121900",
-    "version": "0.0.368",
-    "buildId": "0.0.368-backend-1797312121900",
-    "channel": "backend",
-    "title": "Versión 0.0.368",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en attendance"
-      }
-    ],
-    "releasedAt": "2026-12-15T05:22:01.900Z"
-  },
-  {
     "releaseKey": "frontend:0.0.403:0.0.403-1797312601757",
     "version": "0.0.403",
     "buildId": "0.0.403-1797312601757",
@@ -3713,5 +3683,38 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-23T21:46:34.836Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.504:0.0.504-1798062809103",
+    "version": "0.0.504",
+    "buildId": "0.0.504-1798062809103",
+    "channel": "frontend",
+    "title": "Versión 0.0.504",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Cada pregunta de la pantalla inicial tiene una «i» que explica las opciones.",
+        "module": "general-ledger",
+        "moduleLabel": "Contabilidad",
+        "requires": [
+          "general_ledger"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-23T21:53:29.103Z"
+  },
+  {
+    "releaseKey": "backend:0.0.468:0.0.468-backend-1798062890892",
+    "version": "0.0.468",
+    "buildId": "0.0.468-backend-1798062890892",
+    "channel": "backend",
+    "title": "Versión 0.0.468",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-23T21:54:50.892Z"
   }
 ];
