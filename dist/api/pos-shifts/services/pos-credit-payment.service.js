@@ -77,6 +77,7 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
     async listCustomers(tenantId, userId, branchId, search) {
         const { branch } = await this.context(tenantId, userId, branchId);
         const fiscalId = branch.fiscal_configuration_id;
+        const adjustments = await this.usdDebtAdjustments(tenantId, fiscalId);
         const term = search?.trim().slice(0, 80);
         const params = [tenantId, tenantId, fiscalId];
         let filter = '';
@@ -92,14 +93,15 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
               SUM(so.total - COALESCE(p.paid, 0)) AS pending_mxn, MIN(so.created_at) AS oldest_at
          ${OPEN_CREDIT_SQL}${filter}
         GROUP BY c.id, customer_name, c.fiscal_rfc ORDER BY pending_mxn DESC LIMIT 60`, params);
-        return rows.map((row) => ({
+        const customers = rows.map((row) => ({
             customer_id: Number(row.customer_id),
             customer_name: String(row.customer_name),
             rfc: row.rfc || null,
             orders_count: Number(row.orders_count),
-            pending_mxn: (0, cash_drawer_1.roundPosMoney)(Number(row.pending_mxn)),
+            pending_mxn: (0, cash_drawer_1.roundPosMoney)(Number(row.pending_mxn) + (adjustments.get(Number(row.customer_id)) ?? 0)),
             oldest_at: row.oldest_at,
         }));
+        return customers.sort((a, b) => b.pending_mxn - a.pending_mxn);
     }
     async listOrders(tenantId, userId, customerId, branchId) {
         const { branch } = await this.context(tenantId, userId, branchId);
@@ -121,8 +123,10 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
             .map((row) => {
             const own = invoices.get(String(row.id)) ?? [];
             const total = (0, cash_drawer_1.roundPosMoney)(Number(row.total));
-            const pending = this.salesOrders.buildPaymentSummary({ total, currency: row.currency }, [{ amount: Number(row.paid) }], (0, credit_note_util_1.sumVigenteCommercialCreditNotes)(own)).amount_pending;
-            const rate = (0, credit_payment_util_1.orderPaymentRate)(row, dailyRate);
+            const balance = this.salesOrders.buildPaymentSummary({ total, currency: row.currency }, [{ amount: Number(row.paid) }], (0, credit_note_util_1.sumVigenteCommercialCreditNotes)(own)).amount_pending;
+            const usdDebt = usdDebtRates(own, row.exchange_rate, dailyRate);
+            const pending = usdDebt && balance > 0.009 ? (0, credit_payment_util_1.pendingToday)(balance, usdDebt) : balance;
+            const rate = usdDebt?.today ?? (0, credit_payment_util_1.orderPaymentRate)(row, dailyRate);
             const dueDate = row.due_date ?? (0, credit_payment_util_1.creditDueDate)(row.created_at, creditDays);
             const income = own.find((invoice) => invoice.tipo_comprobante === 'I' && invoice.invoice_role !== 'advance' && (0, credit_note_util_1.isInvoiceVigente)(invoice));
             return {
@@ -134,10 +138,11 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
                 due_date: dueDate,
                 overdue: !!dueDate && dueDate < today,
                 total_mxn: total,
-                paid_mxn: (0, cash_drawer_1.roundPosMoney)(total - pending),
+                paid_mxn: (0, cash_drawer_1.roundPosMoney)(total - balance),
                 pending_mxn: pending,
                 exchange_rate: rate,
-                pending_usd: rate ? (0, credit_payment_util_1.pendingInUsd)(pending, rate) : null,
+                pending_usd: usdDebt ? (0, credit_payment_util_1.pendingInUsd)(balance, usdDebt.invoice) : rate ? (0, credit_payment_util_1.pendingInUsd)(pending, rate) : null,
+                usd_invoice: !!usdDebt,
                 invoice: income
                     ? { folio: [income.series, income.folio].filter(Boolean).join(' '), needs_complement: Number(income.is_ppd) === 1 }
                     : null,
@@ -209,9 +214,12 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
             throw new common_1.BadRequestException('Hay una orden repetida en el pago.');
         }
         const usd = dto.currency === 'USD';
-        const dailyRate = usd ? await this.dailyRate(tenantId) : null;
+        const dailyRate = await this.dailyRate(tenantId);
         if (usd && !dailyRate) {
             throw new common_1.BadRequestException('No hay tipo de cambio del día para recibir dólares.');
+        }
+        if (dto.exchange_rate && dailyRate && Math.abs(dto.exchange_rate - dailyRate) > 0.00001) {
+            throw new common_1.BadRequestException('El tipo de cambio del día cambió. Vuelve a abrir el cliente.');
         }
         let payments = [];
         let credit;
@@ -268,6 +276,7 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
         const previous = await manager.getRepository(sales_order_payment_entity_1.SalesOrderPayment).find({
             where: { sales_order_id: (0, typeorm_2.In)(ids), tenant_id: tenantId },
         });
+        const invoices = await this.invoicesByOrder(tenantId, ids);
         const applied = [];
         for (const item of dto.allocations) {
             const order = byId.get(item.sales_order_id);
@@ -285,11 +294,20 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
             const paid = previous.filter((payment) => payment.sales_order_id === order.id);
             const notes = await this.salesOrders.vigenteCreditNotesTotal(order);
             const pending = this.salesOrders.buildPaymentSummary(order, paid, notes).amount_pending;
-            const amountMxn = (0, credit_payment_util_1.appliedMxn)(item.amount, dto.currency, pending, (0, credit_payment_util_1.orderPaymentRate)(order, input.dailyRate));
-            if (amountMxn == null || amountMxn <= 0) {
-                throw new common_1.BadRequestException(`El abono de ${order.folio} no coincide con su saldo actual ($${pending.toFixed(2)}). Vuelve a abrir el cliente.`);
+            const own = invoices.get(order.id) ?? [];
+            const usdDebt = usdDebtRates(own, order.exchange_rate, input.dailyRate);
+            if (!usdDebt && usdInvoiceRate(own, order.exchange_rate)) {
+                throw new common_1.BadRequestException('No hay tipo de cambio del día para cobrar una factura en dólares.');
             }
-            applied.push({ order, item, paid, notes, amountMxn });
+            const inPesos = dto.currency === 'MXN' && usdDebt;
+            const amountMxn = inPesos
+                ? (0, credit_payment_util_1.appliedAtTodayRate)(item.amount, pending, inPesos)
+                : (0, credit_payment_util_1.appliedMxn)(item.amount, dto.currency, pending, usdDebt?.invoice ?? (0, credit_payment_util_1.orderPaymentRate)(order, input.dailyRate));
+            if (amountMxn == null || amountMxn <= 0) {
+                throw new common_1.BadRequestException(`El abono de ${order.folio} no coincide con su saldo actual ($${(usdDebt ? (0, credit_payment_util_1.pendingToday)(pending, usdDebt) : pending).toFixed(2)}). Vuelve a abrir el cliente.`);
+            }
+            const receivedMxn = dto.currency === 'MXN' ? (0, cash_drawer_1.roundPosMoney)(item.amount) : amountMxn;
+            applied.push({ order, item, paid, notes, amountMxn, receivedMxn, usdDebt });
         }
         const [last] = await manager.query('SELECT COALESCE(MAX(number), 0) AS number FROM pos_credit_payments WHERE tenant_id = ? FOR UPDATE', [tenantId]);
         const number = Number(last?.number ?? 0) + 1;
@@ -306,15 +324,15 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
             payment_method: dto.payment_method,
             currency: dto.currency,
             amount: total((row) => row.item.amount),
-            exchange_rate: input.dailyRate,
-            amount_mxn: total((row) => row.amountMxn),
+            exchange_rate: dto.currency === 'USD' || applied.some((row) => row.usdDebt) ? input.dailyRate : null,
+            amount_mxn: total((row) => row.receivedMxn),
             reference_number: input.reference,
             complement_status: 'pending',
             created_by: input.collectorId,
         }));
         const payments = [];
         for (const row of applied) {
-            const { order, item, amountMxn } = row;
+            const { order, item, amountMxn, receivedMxn, usdDebt } = row;
             const payment = manager.getRepository(sales_order_payment_entity_1.SalesOrderPayment).create({
                 id: (0, uuid_1.v4)(),
                 tenant_id: tenantId,
@@ -324,7 +342,12 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
                 currency: 'MXN',
                 payment_method: dto.payment_method,
                 reference_number: input.reference,
-                notes: `Cobro de créditos ${(0, credit_payment_util_1.creditPaymentFolio)(number)}`,
+                notes: [
+                    `Cobro de créditos ${(0, credit_payment_util_1.creditPaymentFolio)(number)}`,
+                    ...(usdDebt && dto.currency === 'MXN'
+                        ? [`Recibido $${receivedMxn.toFixed(2)} al tipo de cambio del día ${usdDebt.today} (factura a ${usdDebt.invoice})`]
+                        : []),
+                ].join('. '),
                 source: 'pos_cobranza',
                 created_by: input.collectorId,
             });
@@ -332,7 +355,7 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
             payments.push(payment);
             const summary = this.salesOrders.buildPaymentSummary(order, [...row.paid, payment], row.notes);
             await manager.getRepository(sales_order_entity_1.SalesOrder).update({ id: order.id, tenant_id: tenantId }, { payment_status: summary.payment_status, updated_by: input.collectorId });
-            const only = (method) => (dto.payment_method === method ? amountMxn : 0);
+            const only = (method) => (dto.payment_method === method ? receivedMxn : 0);
             await manager.getRepository(pos_shift_abono_entity_1.PosShiftAbono).save(manager.getRepository(pos_shift_abono_entity_1.PosShiftAbono).create({
                 id: (0, uuid_1.v4)(),
                 tenant_id: tenantId,
@@ -340,7 +363,7 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
                 pos_daily_shift_id: input.shiftId,
                 sales_order_payment_id: payment.id,
                 payment_method: dto.payment_method,
-                amount_mxn: amountMxn,
+                amount_mxn: receivedMxn,
                 amount_cash_mxn: only(pos_sale_payment_method_enum_1.PosSalePaymentMethod.CASH),
                 amount_transfer_mxn: only(pos_sale_payment_method_enum_1.PosSalePaymentMethod.TRANSFER),
                 amount_card_mxn: only(pos_sale_payment_method_enum_1.PosSalePaymentMethod.CARD),
@@ -374,6 +397,10 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
                 }
             }
             const missing = abonos.filter((abono) => !abono.complement_invoice_id);
+            const payments = await this.dataSource.getRepository(sales_order_payment_entity_1.SalesOrderPayment).find({
+                where: { id: (0, typeorm_2.In)(missing.map((abono) => abono.sales_order_payment_id)), tenant_id: credit.tenant_id },
+            });
+            const appliedOf = new Map(payments.map((payment) => [payment.id, Number(payment.amount)]));
             const result = missing.length
                 ? await this.complements.stamp(credit.tenant_id, userId, (0, credit_payment_util_1.creditPaymentFolio)(credit.number), [
                     {
@@ -386,7 +413,7 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
                             salesOrderId: abono.sales_order_id,
                             paymentId: abono.sales_order_payment_id,
                             amount: Number(abono.received_amount),
-                            amountMxn: Number(abono.amount_mxn),
+                            amountMxn: appliedOf.get(abono.sales_order_payment_id) ?? Number(abono.amount_mxn),
                             settles: Number(abono.balance_after_mxn) <= 0.009,
                         })),
                     },
@@ -415,7 +442,7 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
         const [orders, customer, branch, cashier, invoices, balance] = await Promise.all([
             manager.getRepository(sales_order_entity_1.SalesOrder).find({
                 where: { id: (0, typeorm_2.In)(abonos.map((abono) => abono.sales_order_id)) },
-                select: { id: true, folio: true, created_at: true },
+                select: { id: true, folio: true, created_at: true, exchange_rate: true },
                 loadEagerRelations: false,
             }),
             manager.getRepository(customer_entity_1.Customer).findOne({ where: { id: credit.customer_id, tenant_id: credit.tenant_id } }),
@@ -441,6 +468,8 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
             const income = invoices
                 .get(abono.sales_order_id)
                 ?.find((invoice) => invoice.tipo_comprobante === 'I' && invoice.invoice_role !== 'advance' && (0, credit_note_util_1.isInvoiceVigente)(invoice));
+            const invoiceRate = usdInvoiceRate(invoices.get(abono.sales_order_id) ?? [], order?.exchange_rate);
+            const balanceMxn = Number(abono.balance_after_mxn ?? 0);
             return {
                 sales_order_id: abono.sales_order_id,
                 folio: order?.folio ?? '—',
@@ -448,7 +477,8 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
                 invoice: income ? [income.series, income.folio].filter(Boolean).join(' ') : null,
                 amount: Number(abono.received_amount),
                 amount_mxn: Number(abono.amount_mxn),
-                balance_mxn: Number(abono.balance_after_mxn ?? 0),
+                balance_mxn: balanceMxn,
+                balance_usd: invoiceRate ? (0, credit_payment_util_1.pendingInUsd)(balanceMxn, invoiceRate) : null,
                 complement_invoice_id: abono.complement_invoice_id,
             };
         })
@@ -485,7 +515,30 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
     }
     async customerBalance(credit) {
         const [row] = await this.dataSource.query(`SELECT COALESCE(SUM(so.total - COALESCE(p.paid, 0)), 0) AS pending ${OPEN_CREDIT_SQL} AND so.customer_id = ?`, [credit.tenant_id, credit.tenant_id, credit.fiscal_configuration_id, credit.customer_id]);
-        return (0, cash_drawer_1.roundPosMoney)(Number(row?.pending ?? 0));
+        const adjustments = await this.usdDebtAdjustments(credit.tenant_id, credit.fiscal_configuration_id, credit.customer_id);
+        return (0, cash_drawer_1.roundPosMoney)(Number(row?.pending ?? 0) + (adjustments.get(credit.customer_id) ?? 0));
+    }
+    async usdDebtAdjustments(tenantId, fiscalId, customerId) {
+        const result = new Map();
+        const rows = await this.dataSource.query(`SELECT so.id, so.customer_id, so.exchange_rate, so.total - COALESCE(p.paid, 0) AS pending ${OPEN_CREDIT_SQL}
+          AND EXISTS (SELECT 1 FROM electronic_invoices e WHERE e.tenant_id = so.tenant_id
+            AND e.source_module = 'sales_orders' AND e.source_id = so.id AND e.currency = 'USD')
+          ${customerId == null ? '' : 'AND so.customer_id = ?'}`, [tenantId, tenantId, fiscalId, ...(customerId == null ? [] : [customerId])]);
+        if (!rows.length)
+            return result;
+        const [dailyRate, invoices] = await Promise.all([
+            this.dailyRate(tenantId),
+            this.invoicesByOrder(tenantId, rows.map((row) => String(row.id))),
+        ]);
+        for (const row of rows) {
+            const rates = usdDebtRates(invoices.get(String(row.id)) ?? [], row.exchange_rate, dailyRate);
+            if (!rates)
+                continue;
+            const pending = (0, cash_drawer_1.roundPosMoney)(Number(row.pending));
+            const id = Number(row.customer_id);
+            result.set(id, (result.get(id) ?? 0) + (0, credit_payment_util_1.pendingToday)(pending, rates) - pending);
+        }
+        return result;
     }
     async load(tenantId, id) {
         const credit = await this.creditPaymentRepo.findOne({ where: { id, tenant_id: tenantId } });
@@ -517,7 +570,8 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
         if (!ids.length)
             return map;
         const rows = await this.dataSource.query(`SELECT id, source_id, uuid, series, folio, total, COALESCE(tipo_comprobante, 'I') AS tipo_comprobante, invoice_role,
-              related_invoice_id, stamp_status, sat_status, LOCATE('MetodoPago="PPD"', xml_stamped) > 0 AS is_ppd
+              related_invoice_id, stamp_status, sat_status, LOCATE('MetodoPago="PPD"', xml_stamped) > 0 AS is_ppd, currency,
+              REGEXP_SUBSTR(xml_stamped, 'TipoCambio="[0-9.]+"') AS rate_attribute
          FROM electronic_invoices
         WHERE tenant_id = ? AND source_module = 'sales_orders' AND source_id IN (${ids.map(() => '?').join(', ')})
         ORDER BY is_ppd DESC, total DESC`, [tenantId, ...ids]);
@@ -543,4 +597,15 @@ exports.PosCreditPaymentService = PosCreditPaymentService = PosCreditPaymentServ
         payment_complement_service_1.PaymentComplementService,
         exchange_rate_service_1.ExchangeRateService])
 ], PosCreditPaymentService);
+function usdInvoiceRate(invoices, orderRate) {
+    const income = invoices.find((invoice) => invoice.tipo_comprobante === 'I' && invoice.invoice_role !== 'advance' && (0, credit_note_util_1.isInvoiceVigente)(invoice));
+    if (income?.currency !== 'USD')
+        return null;
+    const own = Number(/[0-9.]+/.exec(income.rate_attribute ?? '')?.[0]);
+    return (own > 1 ? own : Number(orderRate)) || null;
+}
+function usdDebtRates(invoices, orderRate, dailyRate) {
+    const invoice = usdInvoiceRate(invoices, orderRate);
+    return invoice && dailyRate ? { invoice, today: dailyRate } : null;
+}
 //# sourceMappingURL=pos-credit-payment.service.js.map

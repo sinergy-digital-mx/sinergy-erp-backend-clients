@@ -1,6 +1,7 @@
 import { resolvePaidInInvoice } from '../../sales-orders/utils/payment-complement-amounts.util';
 import {
   CreditPaymentTicket,
+  appliedAtTodayRate,
   appliedMxn,
   buildCreditPaymentTicketLines,
   creditDueDate,
@@ -8,6 +9,7 @@ import {
   creditSummary,
   orderPaymentRate,
   pendingInUsd,
+  pendingToday,
 } from './credit-payment.util';
 
 describe('importes del cobro de créditos', () => {
@@ -28,6 +30,27 @@ describe('importes del cobro de créditos', () => {
   it('la orden en dólares usa su tipo de cambio; la de pesos, el del día', () => {
     expect(orderPaymentRate({ currency: 'USD', exchange_rate: '17.900000' }, 19.1)).toBe(17.9);
     expect(orderPaymentRate({ currency: 'MXN', exchange_rate: 17.9 }, 19.1)).toBe(19.1);
+  });
+});
+
+describe('factura en dólares pagada en pesos', () => {
+  const rates = { invoice: 17.9, today: 19.1 };
+  it('se debe al tipo de cambio del día', () => {
+    expect(pendingToday(6048, rates)).toBe(6453.45);
+    // Con el mismo tipo de cambio no cambia ni un centavo.
+    expect(pendingToday(957.12, { invoice: 19.1, today: 19.1 })).toBe(957.12);
+  });
+  it('lo recibido baja los dólares que compra ese día', () => {
+    // 1,910 pesos a 19.10 = 100 dólares; en la orden son 100 × 17.90.
+    expect(appliedAtTodayRate(1910, 6048, rates)).toBe(1790);
+    expect(appliedAtTodayRate(6453.45, 6048, rates)).toBe(6048);
+    expect(appliedAtTodayRate(6453.46, 6048, rates)).toBeNull();
+    expect(
+      resolvePaidInInvoice({
+        amount: 1910, amountMxn: 1790, paymentCurrency: 'MXN', invoiceCurrency: 'USD',
+        invoiceExchangeRate: 17.9, invoiceBalance: 337.88, settles: false,
+      }),
+    ).toBe(100);
   });
 });
 
@@ -75,6 +98,13 @@ describe('recibo del cobro', () => {
     const text = buildCreditPaymentTicketLines({ ...ticket, currency: 'USD', amount: 80, exchange_rate: 19.1 }).join('\n');
     expect(text).toContain('USD 80.00');
     expect(text).toContain('Aplicado en pesos:');
+  });
+  it('en pesos a una factura en dólares dice el tipo de cambio y lo que queda en dólares', () => {
+    const lines = [{ folio: 'OSV-3', invoice: 'MZN OSV-3', amount_mxn: 1910, balance_mxn: 4258, balance_usd: 237.88 }];
+    const text = buildCreditPaymentTicketLines({ ...ticket, amount: 1910, amount_mxn: 1910, exchange_rate: 19.1, lines }).join('\n');
+    expect(text).toMatch(/Tipo de cambio del dia: +19\.1/);
+    expect(text).toMatch(/Queda: +USD 237\.88/);
+    expect(text).toMatch(/TOTAL PAGADO: +\$1,910\.00/);
   });
 });
 

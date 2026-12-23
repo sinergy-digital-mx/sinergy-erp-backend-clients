@@ -8150,6 +8150,19 @@
       "version": "0.0.454",
       "shippedAt": "2026-12-22T20:29:20-08:00",
       "module": "platform"
+    },
+    {
+      "id": "20261222-210303",
+      "at": "2026-12-22T21:03:03-08:00",
+      "scope": "both",
+      "message": "Cobrar créditos: si pagan en pesos una factura en dólares, se usa el tipo de cambio del día del pago",
+      "status": "shipped",
+      "version": "0.0.455",
+      "shippedAt": "2026-12-22T21:04:20-08:00",
+      "module": "pos-cash",
+      "requires": [
+        "pos_credit_payments"
+      ]
     }
   ]
 }

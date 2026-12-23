@@ -1684,6 +1684,7 @@ export declare class PosShiftsController {
             pending_mxn: number;
             exchange_rate: number | null;
             pending_usd: number | null;
+            usd_invoice: boolean;
             invoice: {
                 folio: string;
                 needs_complement: boolean;
@@ -1755,6 +1756,7 @@ export declare class PosShiftsController {
             amount: number;
             amount_mxn: number;
             balance_mxn: number;
+            balance_usd: number | null;
             complement_invoice_id: string | null;
         }[];
         customer_balance_mxn: number;
@@ -1792,6 +1794,7 @@ export declare class PosShiftsController {
             amount: number;
             amount_mxn: number;
             balance_mxn: number;
+            balance_usd: number | null;
             complement_invoice_id: string | null;
         }[];
         customer_balance_mxn: number;
@@ -1829,6 +1832,7 @@ export declare class PosShiftsController {
             amount: number;
             amount_mxn: number;
             balance_mxn: number;
+            balance_usd: number | null;
             complement_invoice_id: string | null;
         }[];
         customer_balance_mxn: number;

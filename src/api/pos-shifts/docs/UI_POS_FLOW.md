@@ -1,5 +1,12 @@
 # Flujo POS — Guía para UI
 
+## 2026-12-22 — Créditos: facturas en dólares al tipo de cambio del día
+- Solo si la orden tiene factura vigente en dólares. En esas, `pending_mxn` = dólares que se deben × tipo de cambio del día, `exchange_rate` es el del día y `usd_invoice` va en true. También ajusta el saldo por cliente y el crédito usado. Sin factura, o facturada en pesos, no cambia.
+- `POST credit-payments` acepta `exchange_rate`: si no es el del día, responde 400.
+- `inv_s_sales_order_payments.amount` guarda lo que baja del saldo de la orden (al tipo de cambio de la factura); `pos_shift_abonos` y `pos_credit_payments` guardan lo recibido, que es lo que ve el corte. Ejemplo: factura a 17.90, hoy 19.10; 1,910 pesos pagan 100 dólares y bajan 1,790 de la orden. La nota del pago lleva los dos tipos de cambio.
+- La diferencia cambiaria no se registra en Contabilidad.
+- `lines[].balance_usd`: lo que queda en dólares; el recibo lo muestra así.
+
 ## 2026-12-22 — Créditos: crédito del cliente y detalle de la orden
 - `credit-payments/customers` agrega `rfc`.
 - `credit-payments/customers/:customerId/orders` agrega `credit` (`limit`, `currency`, `limit_mxn`, `days`, `used_mxn`, `available_mxn`, `overdue_mxn`) y por orden `due_date`, `overdue`, `paid_mxn`. Un límite en dólares se pasa a pesos con el tipo de cambio del día.

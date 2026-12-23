@@ -3,6 +3,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.creditPaymentFolio = creditPaymentFolio;
 exports.orderPaymentRate = orderPaymentRate;
 exports.pendingInUsd = pendingInUsd;
+exports.pendingToday = pendingToday;
+exports.appliedAtTodayRate = appliedAtTodayRate;
 exports.appliedMxn = appliedMxn;
 exports.buildCreditPaymentTicketLines = buildCreditPaymentTicketLines;
 exports.creditDueDate = creditDueDate;
@@ -22,6 +24,17 @@ function orderPaymentRate(order, dailyRate) {
 function pendingInUsd(pendingMxn, rate) {
     return Math.ceil(round(pendingMxn) / rate * 100 - 1e-6) / 100;
 }
+function pendingToday(pendingMxn, rates) {
+    return round((pendingMxn / rates.invoice) * rates.today);
+}
+function appliedAtTodayRate(amount, pendingMxn, rates) {
+    const due = pendingToday(pendingMxn, rates);
+    if (amount > due + 0.001)
+        return null;
+    return amount > due - 0.001
+        ? round(pendingMxn)
+        : Math.min(round((amount / rates.today) * rates.invoice), round(pendingMxn));
+}
 function appliedMxn(amount, currency, pendingMxn, rate) {
     if (currency === 'MXN')
         return amount > pendingMxn + 0.001 ? null : round(amount);
@@ -35,6 +48,11 @@ function appliedMxn(amount, currency, pendingMxn, rate) {
 const money = (value) => `$${(Number(value) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const row = (label, value) => (0, escpos_util_1.compactMoneyLine)(label, value).split('\n').map((line) => `!N!${line}`).join('\n');
 const text = (value, style = 'N') => (0, escpos_util_1.wrapLines)(value).map((line) => `!${style}!${line}`);
+const balanceText = (line) => {
+    if (line.balance_mxn <= 0.004)
+        return 'Liquidada';
+    return line.balance_usd != null ? `USD ${line.balance_usd.toFixed(2)}` : money(line.balance_mxn);
+};
 function buildCreditPaymentTicketLines(ticket) {
     const usd = ticket.currency === 'USD';
     const lines = [
@@ -50,14 +68,13 @@ function buildCreditPaymentTicketLines(ticket) {
         '',
     ];
     for (const line of ticket.lines) {
-        lines.push(...text(line.invoice ? `${line.folio}  Factura ${line.invoice}` : line.folio), row('  Abono:', money(line.amount_mxn)), row('  Queda:', line.balance_mxn > 0.004 ? money(line.balance_mxn) : 'Liquidada'));
+        lines.push(...text(line.invoice ? `${line.folio}  Factura ${line.invoice}` : line.folio), row('  Abono:', money(line.amount_mxn)), row('  Queda:', balanceText(line)));
     }
     lines.push('');
-    if (usd) {
+    if (usd)
         lines.push(row('RECIBIDO:', `USD ${ticket.amount.toFixed(2)}`));
-        if (ticket.exchange_rate)
-            lines.push(row('Tipo de cambio del dia:', String(Number(ticket.exchange_rate))));
-    }
+    if (ticket.exchange_rate)
+        lines.push(row('Tipo de cambio del dia:', String(Number(ticket.exchange_rate))));
     lines.push(row(usd ? 'Aplicado en pesos:' : 'TOTAL PAGADO:', money(ticket.amount_mxn)));
     if (ticket.customer_balance_mxn != null) {
         lines.push(row('Saldo del cliente hoy:', money(ticket.customer_balance_mxn)));

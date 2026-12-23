@@ -4,6 +4,12 @@ export declare function orderPaymentRate(order: {
     exchange_rate?: number | string | null;
 }, dailyRate: number | null): number | null;
 export declare function pendingInUsd(pendingMxn: number, rate: number): number;
+export interface UsdDebtRates {
+    invoice: number;
+    today: number;
+}
+export declare function pendingToday(pendingMxn: number, rates: UsdDebtRates): number;
+export declare function appliedAtTodayRate(amount: number, pendingMxn: number, rates: UsdDebtRates): number | null;
 export declare function appliedMxn(amount: number, currency: 'MXN' | 'USD', pendingMxn: number, rate: number | null): number | null;
 export interface CreditPaymentTicket {
     folio: string;
@@ -22,6 +28,7 @@ export interface CreditPaymentTicket {
         invoice: string | null;
         amount_mxn: number;
         balance_mxn: number;
+        balance_usd?: number | null;
     }>;
     customer_balance_mxn: number | null;
     complements: Array<{

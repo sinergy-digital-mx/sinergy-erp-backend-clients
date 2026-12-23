@@ -43,6 +43,7 @@ class RegisterCreditPaymentDto {
     currency;
     reference_number;
     allocations;
+    exchange_rate;
     billing_branch_id;
     collected_by_user_id;
 }
@@ -84,6 +85,12 @@ __decorate([
     (0, class_transformer_1.Type)(() => CreditPaymentAllocationDto),
     __metadata("design:type", Array)
 ], RegisterCreditPaymentDto.prototype, "allocations", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Tipo de cambio del día con el que se calculó el pago; si ya cambió, se rechaza' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Number)
+], RegisterCreditPaymentDto.prototype, "exchange_rate", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)(),
     (0, class_validator_1.IsOptional)(),

@@ -66,6 +66,11 @@ export class RegisterCreditPaymentDto {
   @Type(() => CreditPaymentAllocationDto)
   allocations: CreditPaymentAllocationDto[];
 
+  @ApiPropertyOptional({ description: 'Tipo de cambio del día con el que se calculó el pago; si ya cambió, se rechaza' })
+  @IsOptional()
+  @IsNumber()
+  exchange_rate?: number;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()

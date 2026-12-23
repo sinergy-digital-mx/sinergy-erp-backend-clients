@@ -11,6 +11,7 @@ export declare class RegisterCreditPaymentDto {
     currency: 'MXN' | 'USD';
     reference_number?: string;
     allocations: CreditPaymentAllocationDto[];
+    exchange_rate?: number;
     billing_branch_id?: string;
     collected_by_user_id?: string;
 }

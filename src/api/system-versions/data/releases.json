@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.389:0.0.389-1797204363007",
-    "version": "0.0.389",
-    "buildId": "0.0.389-1797204363007",
-    "channel": "frontend",
-    "title": "Versión 0.0.389",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Impresoras Star TSP100 (TSP143IIIBI/U/LAN): se detectan solas y el ticket sale como imagen; las demás siguen en ESC/POS",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-13T23:26:03.007Z"
-  },
-  {
-    "releaseKey": "backend:0.0.355:0.0.355-backend-1797204403413",
-    "version": "0.0.355",
-    "buildId": "0.0.355-backend-1797204403413",
-    "channel": "backend",
-    "title": "Versión 0.0.355",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-13T23:26:43.413Z"
-  },
-  {
     "releaseKey": "frontend:0.0.390:0.0.390-1797204763499",
     "version": "0.0.390",
     "buildId": "0.0.390-1797204763499",
@@ -3597,5 +3567,38 @@
       }
     ],
     "releasedAt": "2026-12-23T04:28:51.311Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.491:0.0.491-1798002201779",
+    "version": "0.0.491",
+    "buildId": "0.0.491-1798002201779",
+    "channel": "frontend",
+    "title": "Versión 0.0.491",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Cobrar créditos: si pagan en pesos una factura en dólares, se usa el tipo de cambio del día del pago",
+        "module": "pos-cash",
+        "moduleLabel": "POS Caja",
+        "requires": [
+          "pos_credit_payments"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-23T05:03:21.779Z"
+  },
+  {
+    "releaseKey": "backend:0.0.455:0.0.455-backend-1798002237430",
+    "version": "0.0.455",
+    "buildId": "0.0.455-backend-1798002237430",
+    "channel": "backend",
+    "title": "Versión 0.0.455",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-23T05:03:57.430Z"
   }
 ]

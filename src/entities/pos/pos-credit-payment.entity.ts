@@ -48,11 +48,11 @@ export class PosCreditPayment {
   @Column({ type: 'decimal', precision: 12, scale: 2 })
   amount: number;
 
-  /** Tipo de cambio del día, solo si se recibió en dólares. */
+  /** Tipo de cambio del día, si se recibió en dólares o si pagó en pesos una factura en dólares. */
   @Column({ type: 'decimal', precision: 12, scale: 6, nullable: true })
   exchange_rate: number | null;
 
-  /** Suma aplicada a los saldos (siempre en pesos). */
+  /** Lo recibido, en pesos. */
   @Column({ type: 'decimal', precision: 12, scale: 2 })
   amount_mxn: number;
 

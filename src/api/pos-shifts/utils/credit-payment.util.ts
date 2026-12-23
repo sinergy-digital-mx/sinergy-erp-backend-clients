@@ -23,6 +23,28 @@ export function pendingInUsd(pendingMxn: number, rate: number): number {
   return Math.ceil(round(pendingMxn) / rate * 100 - 1e-6) / 100;
 }
 
+/** Orden facturada en dólares: el saldo se debe en dólares y en pesos se paga al tipo de cambio del día. */
+export interface UsdDebtRates {
+  /** Tipo de cambio de la factura: el saldo de la orden está en pesos a este. */
+  invoice: number;
+  /** Del día del pago. */
+  today: number;
+}
+
+/** Pesos que hay que pagar hoy para liquidar un saldo facturado en dólares. */
+export function pendingToday(pendingMxn: number, rates: UsdDebtRates): number {
+  return round((pendingMxn / rates.invoice) * rates.today);
+}
+
+/** Pesos recibidos hoy → pesos que bajan del saldo de la orden. `null` si pasan de lo que se debe. */
+export function appliedAtTodayRate(amount: number, pendingMxn: number, rates: UsdDebtRates): number | null {
+  const due = pendingToday(pendingMxn, rates);
+  if (amount > due + 0.001) return null;
+  return amount > due - 0.001
+    ? round(pendingMxn)
+    : Math.min(round((amount / rates.today) * rates.invoice), round(pendingMxn));
+}
+
 /** Pesos que se aplican al saldo. `null` si el importe pasa del saldo. */
 export function appliedMxn(amount: number, currency: 'MXN' | 'USD', pendingMxn: number, rate: number | null): number | null {
   if (currency === 'MXN') return amount > pendingMxn + 0.001 ? null : round(amount);
@@ -44,7 +66,8 @@ export interface CreditPaymentTicket {
   amount: number;
   exchange_rate: number | null;
   amount_mxn: number;
-  lines: Array<{ folio: string; invoice: string | null; amount_mxn: number; balance_mxn: number }>;
+  /** `balance_usd` si la factura es en dólares. */
+  lines: Array<{ folio: string; invoice: string | null; amount_mxn: number; balance_mxn: number; balance_usd?: number | null }>;
   /** Lo que el cliente sigue debiendo en total. */
   customer_balance_mxn: number | null;
   complements: Array<{ folio: string; uuid: string }>;
@@ -58,6 +81,11 @@ const row = (label: string, value: string) =>
   compactMoneyLine(label, value).split('\n').map((line) => `!N!${line}`).join('\n');
 
 const text = (value: string, style = 'N') => wrapLines(value).map((line) => `!${style}!${line}`);
+
+const balanceText = (line: CreditPaymentTicket['lines'][number]) => {
+  if (line.balance_mxn <= 0.004) return 'Liquidada';
+  return line.balance_usd != null ? `USD ${line.balance_usd.toFixed(2)}` : money(line.balance_mxn);
+};
 
 /** Recibo único del pago: cada folio con lo aplicado y lo que queda debiendo. */
 export function buildCreditPaymentTicketLines(ticket: CreditPaymentTicket): string[] {
@@ -78,14 +106,12 @@ export function buildCreditPaymentTicketLines(ticket: CreditPaymentTicket): stri
     lines.push(
       ...text(line.invoice ? `${line.folio}  Factura ${line.invoice}` : line.folio),
       row('  Abono:', money(line.amount_mxn)),
-      row('  Queda:', line.balance_mxn > 0.004 ? money(line.balance_mxn) : 'Liquidada'),
+      row('  Queda:', balanceText(line)),
     );
   }
   lines.push('');
-  if (usd) {
-    lines.push(row('RECIBIDO:', `USD ${ticket.amount.toFixed(2)}`));
-    if (ticket.exchange_rate) lines.push(row('Tipo de cambio del dia:', String(Number(ticket.exchange_rate))));
-  }
+  if (usd) lines.push(row('RECIBIDO:', `USD ${ticket.amount.toFixed(2)}`));
+  if (ticket.exchange_rate) lines.push(row('Tipo de cambio del dia:', String(Number(ticket.exchange_rate))));
   lines.push(row(usd ? 'Aplicado en pesos:' : 'TOTAL PAGADO:', money(ticket.amount_mxn)));
   if (ticket.customer_balance_mxn != null) {
     lines.push(row('Saldo del cliente hoy:', money(ticket.customer_balance_mxn)));

@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.455 · 22 dic
+
+- POS Caja · Cobrar créditos: si pagan en pesos una factura en dólares, se usa el tipo de cambio del día del pago
+
 #### Versión 0.0.454 · 22 dic
 
 - POS Caja · «Cobrar créditos» es nueva por completo: muestra el crédito usado y disponible del cliente, y cada orden tiene su detalle y su ticket

@@ -40,6 +40,7 @@ export declare class PosCreditPaymentService {
             pending_mxn: number;
             exchange_rate: number | null;
             pending_usd: number | null;
+            usd_invoice: boolean;
             invoice: {
                 folio: string;
                 needs_complement: boolean;
@@ -102,6 +103,7 @@ export declare class PosCreditPaymentService {
             amount: number;
             amount_mxn: number;
             balance_mxn: number;
+            balance_usd: number | null;
             complement_invoice_id: string | null;
         }[];
         customer_balance_mxn: number;
@@ -146,6 +148,7 @@ export declare class PosCreditPaymentService {
             amount: number;
             amount_mxn: number;
             balance_mxn: number;
+            balance_usd: number | null;
             complement_invoice_id: string | null;
         }[];
         customer_balance_mxn: number;
@@ -183,6 +186,7 @@ export declare class PosCreditPaymentService {
             amount: number;
             amount_mxn: number;
             balance_mxn: number;
+            balance_usd: number | null;
             complement_invoice_id: string | null;
         }[];
         customer_balance_mxn: number;
@@ -198,6 +202,7 @@ export declare class PosCreditPaymentService {
     private stampPending;
     private view;
     private customerBalance;
+    private usdDebtAdjustments;
     private load;
     private context;
     private dailyRate;
