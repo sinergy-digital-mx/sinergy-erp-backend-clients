@@ -4,7 +4,6 @@ import { DataSource } from 'typeorm';
 import { roundUnitAmount } from '../../../common/utils/unit-amount.util';
 import { QueryPurchaseCostsDto, SavePurchaseCostDto } from '../dto/purchase-cost.dto';
 import { SourceOperation } from '../utils/price-rule.util';
-import { PriceListVersionsService } from './price-list-versions.service';
 import { PriceRuleService } from './price-rule.service';
 import { PriceUpdateDataService } from './price-update-data.service';
 
@@ -60,8 +59,8 @@ const FILTER_SQL = {
 } as const;
 
 /**
- * Costos de Compras: el último costo de cada producto. No depende de ninguna versión;
- * cada captura pasa al borrador abierto y es el punto de partida de los siguientes.
+ * Costos de Compras: una sola lista viva con el último costo de cada producto activo.
+ * Guardar aquí no mueve precios ni versiones; cada borrador copia el costo cuando se le pide.
  */
 @Injectable()
 export class PurchaseCostService {
@@ -69,7 +68,6 @@ export class PurchaseCostService {
     private readonly dataSource: DataSource,
     private readonly data: PriceUpdateDataService,
     private readonly rules: PriceRuleService,
-    private readonly versions: PriceListVersionsService,
   ) {}
 
   async list(tenantId: string, query: QueryPurchaseCostsDto) {
@@ -83,7 +81,7 @@ export class PurchaseCostService {
       where += ` AND (p.name LIKE ? ESCAPE '\\\\' OR p.sku LIKE ? ESCAPE '\\\\' OR IFNULL(p.external_sku, '') LIKE ? ESCAPE '\\\\')`;
       params.push(term, term, term);
     }
-    const [rows, totals, statRows, drafts] = await Promise.all([
+    const [rows, totals, statRows] = await Promise.all([
       this.dataSource.query(`${ROW_SQL} ${where} ORDER BY p.name, p.id LIMIT ? OFFSET ?`, [
         ...params,
         limit,
@@ -100,10 +98,6 @@ export class PurchaseCostService {
                 SUM(c.cost IS NULL) AS missing ${FROM_SQL}`,
         [tenantId],
       ) as Promise<Array<Record<string, string | null>>>,
-      this.dataSource.query(
-        `SELECT name FROM price_list_versions WHERE tenant_id = ? AND status = 'draft' LIMIT 1`,
-        [tenantId],
-      ) as Promise<Array<{ name: string }>>,
     ]);
     const stats = statRows[0] ?? {};
     return {
@@ -116,8 +110,6 @@ export class PurchaseCostService {
         down: Number(stats.down ?? 0),
         missing: Number(stats.missing ?? 0),
       },
-      /** Borrador que recibe los costos; `null` = los toma el siguiente que se cree. */
-      draft_name: drafts[0]?.name ?? null,
     };
   }
 
@@ -154,8 +146,8 @@ export class PurchaseCostService {
         throw new BadRequestException(`El costo de este producto sale de ${rule.source.name} (${rule.source.code}).`);
       }
 
-      const [saved]: Array<{ cost: string; note: string | null }> = await manager.query(
-        `SELECT cost, note FROM price_update_purchase_costs WHERE tenant_id = ? AND product_id = ?`,
+      const [saved]: Array<{ note: string | null }> = await manager.query(
+        `SELECT note FROM price_update_purchase_costs WHERE tenant_id = ? AND product_id = ?`,
         [tenantId, productId],
       );
       const note = dto.note === undefined ? (saved?.note ?? null) : dto.note?.trim() || null;
@@ -176,12 +168,6 @@ export class PurchaseCostService {
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
         [randomUUID(), tenantId, productId, cost, note, userId, now],
       );
-      const noteChanged = note !== (saved?.note ?? null);
-      await this.versions.applyPurchaseCost(manager, tenantId, productId, {
-        cost,
-        at: now,
-        note: noteChanged ? note : undefined,
-      });
     });
 
     const rows: DbRow[] = await this.dataSource.query(`${ROW_SQL} AND p.id = ?`, [tenantId, productId]);

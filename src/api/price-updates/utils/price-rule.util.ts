@@ -48,6 +48,20 @@ export interface LiveCost {
   at: Date;
 }
 
+/** Producto donde Compras captura el costo: el mismo o, si sale de otro (kilo ← caja), su origen. */
+export function costOwnerOf(
+  productId: string,
+  sourceOf: (id: string) => { product_id: string } | null | undefined,
+): string {
+  let owner = productId;
+  for (let depth = 0; depth < 5; depth += 1) {
+    const source = sourceOf(owner);
+    if (!source) break;
+    owner = source.product_id;
+  }
+  return owner;
+}
+
 /**
  * Costo de Compras que le toca a un producto: el suyo o, si sale de otro (kilo ← caja), el de su origen ya convertido.
  * Un recargo fijo (+6) es de precio, no de costo.

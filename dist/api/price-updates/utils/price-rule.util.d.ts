@@ -12,6 +12,9 @@ export interface LiveCost {
     cost: number;
     at: Date;
 }
+export declare function costOwnerOf(productId: string, sourceOf: (id: string) => {
+    product_id: string;
+} | null | undefined): string;
 export declare function purchaseCostOf(productId: string, live: ReadonlyMap<string, LiveCost>, sourceOf: (id: string) => {
     product_id: string;
     operation: SourceOperation;

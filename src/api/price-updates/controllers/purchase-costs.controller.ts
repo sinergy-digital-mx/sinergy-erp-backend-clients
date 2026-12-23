@@ -34,7 +34,7 @@ export class PurchaseCostsController {
   @RequirePermission(ENTITY, 'Costs')
   @ApiOperation({
     summary: 'Guardar el costo de un producto',
-    description: 'Pasa al borrador abierto y recalcula sus precios si el costo cambió. Las versiones publicadas no se tocan.',
+    description: 'Actualiza la lista de costos y su historial. No cambia precios ni versiones: el borrador lo trae cuando se pide.',
   })
   save(
     @Param('productId', ParseUUIDPipe) productId: string,

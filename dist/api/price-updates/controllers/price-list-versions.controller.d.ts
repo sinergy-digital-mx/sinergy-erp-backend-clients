@@ -34,6 +34,7 @@ export declare class PriceListVersionsController {
         };
     }>;
     updateRow(id: string, productId: string, dto: UpdateVersionRowDto, req: AuthRequest): Promise<import("../services/price-list-versions.service").VersionRowView>;
+    pullCost(id: string, productId: string, req: AuthRequest): Promise<import("../services/price-list-versions.service").VersionRowView>;
     addList(id: string, dto: AddVersionListDto, req: AuthRequest): Promise<import("../services/price-list-versions.service").VersionDetail>;
     updateList(id: string, listId: string, dto: UpdateVersionListDto, req: AuthRequest): Promise<import("../services/price-list-versions.service").VersionDetail>;
     applyMargins(id: string, dto: ApplyMarginsDto, req: AuthRequest): Promise<{

@@ -25,6 +25,7 @@ export const VERSION_SHEET_FILTERS = [
   'price_changed',
   'no_purchase',
   'no_price',
+  'cost_pending',
 ] as const;
 export type VersionSheetFilter = (typeof VERSION_SHEET_FILTERS)[number];
 

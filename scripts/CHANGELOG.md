@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.446 · 22 dic
+
+- Productos · En Editar producto las pestañas ya no se cortan: siempre se ven todas, incluida Fotos
+- POS Caja · Corte de caja: una sola diferencia en pesos sin contar el fondo, y botones para imprimir el corte parcial y el del día
+- Productos · Actualización de precio: Costos de compra es una sola lista viva y ya no mueve el borrador; la hoja avisa qué costos cambiaron para traer uno o todos, y cada lista publicada conserva los costos con los que se hizo
+
 #### Versión 0.0.445 · 22 dic
 
 - Productos · Listas de flete: precio por pieza según cuántas piezas se piden; se activan por producto y en el punto de venta el vendedor decide si las cobra

@@ -124,6 +124,20 @@ export class PriceListVersionsController {
     return this.versions.updateRow(req.user.tenant_id, id, productId, dto);
   }
 
+  @Post(':id/products/:productId/pull-cost')
+  @RequirePermission(ENTITY, 'Update')
+  @ApiOperation({
+    summary: 'Traer al borrador el último costo de compra de un producto',
+    description: 'Recalcula sus precios y los de los productos que salen de él. Solo en borrador.',
+  })
+  pullCost(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('productId', ParseUUIDPipe) productId: string,
+    @Req() req: AuthRequest,
+  ) {
+    return this.versions.pullCost(req.user.tenant_id, id, productId);
+  }
+
   @Post(':id/lists')
   @RequirePermission(ENTITY, 'Update')
   @ApiOperation({
@@ -163,7 +177,7 @@ export class PriceListVersionsController {
 
   @Post(':id/refresh')
   @RequirePermission(ENTITY, 'Update')
-  @ApiOperation({ summary: 'Actualizar costos de compras y agregar productos nuevos' })
+  @ApiOperation({ summary: 'Traer al borrador todos los costos de compra y agregar productos nuevos' })
   refresh(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthRequest) {
     return this.versions.refresh(req.user.tenant_id, id);
   }

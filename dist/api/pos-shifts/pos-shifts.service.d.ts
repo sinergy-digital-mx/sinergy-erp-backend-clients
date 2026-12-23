@@ -271,6 +271,7 @@ export declare class PosShiftsService {
                 delivered_mxn: number;
                 delivered_usd: number;
                 delivered_in_mxn: number;
+                difference_in_mxn: number;
             } | null;
             segments: {
                 cash_in_total_mxn: number;
@@ -449,6 +450,7 @@ export declare class PosShiftsService {
                 delivered_mxn: number;
                 delivered_usd: number;
                 delivered_in_mxn: number;
+                difference_in_mxn: number;
             } | null;
             segments: {
                 cash_in_total_mxn: number;
@@ -613,6 +615,7 @@ export declare class PosShiftsService {
             delivered_mxn: number;
             delivered_usd: number;
             delivered_in_mxn: number;
+            difference_in_mxn: number;
         } | null;
         segments: {
             cash_in_total_mxn: number;
@@ -641,6 +644,10 @@ export declare class PosShiftsService {
             amount_pending: number;
             payer_summary: string | null;
         }[];
+    }>;
+    getDailyShiftTicket(id: string, tenantId: string, partialNumber?: number): Promise<{
+        escpos_base64: string;
+        print_mode: "raw_escpos_base64";
     }>;
     findDailyShifts(tenantId: string, query: QueryDailyShiftDto): Promise<{
         id: string;
@@ -775,6 +782,7 @@ export declare class PosShiftsService {
             delivered_mxn: number;
             delivered_usd: number;
             delivered_in_mxn: number;
+            difference_in_mxn: number;
         } | null;
         segments: {
             cash_in_total_mxn: number;
@@ -965,6 +973,7 @@ export declare class PosShiftsService {
             delivered_mxn: number;
             delivered_usd: number;
             delivered_in_mxn: number;
+            difference_in_mxn: number;
         } | null;
         segments: {
             cash_in_total_mxn: number;

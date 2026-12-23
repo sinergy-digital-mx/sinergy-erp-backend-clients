@@ -1,7 +1,6 @@
 import { DataSource } from 'typeorm';
 import { QueryPurchaseCostsDto, SavePurchaseCostDto } from '../dto/purchase-cost.dto';
 import { SourceOperation } from '../utils/price-rule.util';
-import { PriceListVersionsService } from './price-list-versions.service';
 import { PriceRuleService } from './price-rule.service';
 import { PriceUpdateDataService } from './price-update-data.service';
 export interface PurchaseCostRow {
@@ -29,8 +28,7 @@ export declare class PurchaseCostService {
     private readonly dataSource;
     private readonly data;
     private readonly rules;
-    private readonly versions;
-    constructor(dataSource: DataSource, data: PriceUpdateDataService, rules: PriceRuleService, versions: PriceListVersionsService);
+    constructor(dataSource: DataSource, data: PriceUpdateDataService, rules: PriceRuleService);
     list(tenantId: string, query: QueryPurchaseCostsDto): Promise<{
         data: PurchaseCostRow[];
         meta: {
@@ -45,7 +43,6 @@ export declare class PurchaseCostService {
             down: number;
             missing: number;
         };
-        draft_name: string;
     }>;
     history(tenantId: string, productId: string): Promise<{
         cost: number;

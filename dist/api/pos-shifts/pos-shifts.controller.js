@@ -73,6 +73,11 @@ let PosShiftsController = class PosShiftsController {
             daily_shift: await this.posShiftsService.findDailyShiftById(id, req.user.tenant_id),
         };
     }
+    async getDailyShiftTicket(id, partial, req) {
+        return {
+            ticket: await this.posShiftsService.getDailyShiftTicket(id, req.user.tenant_id, partial ? Number(partial) : undefined),
+        };
+    }
     async createPartialShift(id, dto, req) {
         const partial = await this.posShiftsService.createPartialShift(req.user.tenant_id, req.user.id, id, dto);
         return {
@@ -277,6 +282,17 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], PosShiftsController.prototype, "findDailyShiftById", null);
+__decorate([
+    (0, common_1.Get)('daily-shift/:id/ticket'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'PosShift', action: 'Read' }, { entityType: 'pos', action: 'Update' }, { entityType: 'Accounting', action: 'Read' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Ticket del corte global, o de un parcial con ?partial=N' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Query)('partial')),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "getDailyShiftTicket", null);
 __decorate([
     (0, common_1.Post)('daily-shift/:id/partial-shifts'),
     (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'PosShift', action: 'Update' }, { entityType: 'pos', action: 'Update' }),

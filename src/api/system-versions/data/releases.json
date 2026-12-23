@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.380:0.0.380-1797122720415",
-    "version": "0.0.380",
-    "buildId": "0.0.380-1797122720415",
-    "channel": "frontend",
-    "title": "Versión 0.0.380",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cortes: la vista del corte es más clara (cuenta entró − salidas − parciales = debe haber, saldo por movimiento, abonos al final) y los abonos a crédito ya no suman al corte",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-13T00:45:20.415Z"
-  },
-  {
-    "releaseKey": "backend:0.0.346:0.0.346-backend-1797122756311",
-    "version": "0.0.346",
-    "buildId": "0.0.346-backend-1797122756311",
-    "channel": "backend",
-    "title": "Versión 0.0.346",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      }
-    ],
-    "releasedAt": "2026-12-13T00:45:56.311Z"
-  },
-  {
     "releaseKey": "frontend:0.0.381:0.0.381-1797123099364",
     "version": "0.0.381",
     "buildId": "0.0.381-1797123099364",
@@ -3531,5 +3501,54 @@
       }
     ],
     "releasedAt": "2026-12-23T00:54:17.204Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.482:0.0.482-1797988880172",
+    "version": "0.0.482",
+    "buildId": "0.0.482-1797988880172",
+    "channel": "frontend",
+    "title": "Versión 0.0.482",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "En Editar producto las pestañas ya no se cortan: siempre se ven todas, incluida Fotos",
+        "module": "products",
+        "moduleLabel": "Productos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Corte de caja: una sola diferencia en pesos sin contar el fondo, y botones para imprimir el corte parcial y el del día",
+        "module": "pos-cash",
+        "moduleLabel": "POS Caja"
+      },
+      {
+        "scope": "frontend",
+        "message": "Actualización de precio: Costos de compra es una sola lista viva y ya no mueve el borrador; la hoja avisa qué costos cambiaron para traer uno o todos, y cada lista publicada conserva los costos con los que se hizo",
+        "module": "products",
+        "moduleLabel": "Productos",
+        "requires": [
+          "price_updates"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-23T01:21:20.172Z"
+  },
+  {
+    "releaseKey": "backend:0.0.446:0.0.446-backend-1797988925381",
+    "version": "0.0.446",
+    "buildId": "0.0.446-backend-1797988925381",
+    "channel": "backend",
+    "title": "Versión 0.0.446",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en price updates"
+      }
+    ],
+    "releasedAt": "2026-12-23T01:22:05.381Z"
   }
 ]

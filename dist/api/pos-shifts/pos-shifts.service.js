@@ -37,6 +37,7 @@ const customer_entity_1 = require("../../entities/customers/customer.entity");
 const warehouse_entity_1 = require("../../entities/warehouse/warehouse.entity");
 const pos_price_discount_util_1 = require("./utils/pos-price-discount.util");
 const direct_sale_corte_ticket_util_1 = require("./utils/direct-sale-corte-ticket.util");
+const shift_ticket_util_1 = require("./utils/shift-ticket.util");
 const pos_caja_recall_hub_1 = require("./pos-caja-recall.hub");
 const sales_order_currency_util_1 = require("../sales-orders/utils/sales-order-currency.util");
 const credit_currency_util_1 = require("../customers/utils/credit-currency.util");
@@ -288,6 +289,18 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
             throw new common_1.NotFoundException('Corte global no encontrado');
         }
         return this.mapDailyShiftDetail(shift);
+    }
+    async getDailyShiftTicket(id, tenantId, partialNumber) {
+        const detail = await this.findDailyShiftById(id, tenantId);
+        const body = partialNumber == null
+            ? (0, shift_ticket_util_1.buildDailyShiftTicketLines)(detail)
+            : (0, shift_ticket_util_1.buildPartialShiftTicketLines)(detail, partialNumber);
+        if (!body) {
+            throw new common_1.NotFoundException('Corte parcial no encontrado');
+        }
+        const fiscal = detail.billing_branch?.fiscal_configuration;
+        const escposBase64 = await this.posReceiptService.buildCorteTicketBase64(tenantId, fiscal?.id ?? null, detail.billing_branch_id, body, fiscal?.razon_social ?? '');
+        return { escpos_base64: escposBase64, print_mode: 'raw_escpos_base64' };
     }
     async findDailyShifts(tenantId, query) {
         const qb = this.dailyShiftRepo
@@ -2943,6 +2956,7 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
                     delivered_mxn: (0, cash_drawer_1.roundPosMoney)(closingMxn - Number(shift.opening_cash_mxn)),
                     delivered_usd: (0, cash_drawer_1.roundPosMoney)((closingUsd ?? 0) - Number(shift.opening_cash_usd)),
                     delivered_in_mxn: toMxn(closingMxn - Number(shift.opening_cash_mxn), (closingUsd ?? 0) - Number(shift.opening_cash_usd)),
+                    difference_in_mxn: toMxn(Number(shift.cash_difference_mxn ?? 0), Number(shift.cash_difference_usd ?? 0)),
                 },
             segments: ledger.segments.map((segment) => {
                 const partial = partialShifts.find((item) => item.partial_number === segment.partial_number) ?? null;

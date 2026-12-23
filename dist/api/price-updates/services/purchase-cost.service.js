@@ -14,7 +14,6 @@ const common_1 = require("@nestjs/common");
 const crypto_1 = require("crypto");
 const typeorm_1 = require("typeorm");
 const unit_amount_util_1 = require("../../../common/utils/unit-amount.util");
-const price_list_versions_service_1 = require("./price-list-versions.service");
 const price_rule_service_1 = require("./price-rule.service");
 const price_update_data_service_1 = require("./price-update-data.service");
 const HISTORY_SIZE = 30;
@@ -40,12 +39,10 @@ let PurchaseCostService = class PurchaseCostService {
     dataSource;
     data;
     rules;
-    versions;
-    constructor(dataSource, data, rules, versions) {
+    constructor(dataSource, data, rules) {
         this.dataSource = dataSource;
         this.data = data;
         this.rules = rules;
-        this.versions = versions;
     }
     async list(tenantId, query) {
         const page = query.page ?? 1;
@@ -58,7 +55,7 @@ let PurchaseCostService = class PurchaseCostService {
             where += ` AND (p.name LIKE ? ESCAPE '\\\\' OR p.sku LIKE ? ESCAPE '\\\\' OR IFNULL(p.external_sku, '') LIKE ? ESCAPE '\\\\')`;
             params.push(term, term, term);
         }
-        const [rows, totals, statRows, drafts] = await Promise.all([
+        const [rows, totals, statRows] = await Promise.all([
             this.dataSource.query(`${ROW_SQL} ${where} ORDER BY p.name, p.id LIMIT ? OFFSET ?`, [
                 ...params,
                 limit,
@@ -70,7 +67,6 @@ let PurchaseCostService = class PurchaseCostService {
                 SUM(c.cost > c.previous_cost) AS up,
                 SUM(c.cost < c.previous_cost) AS down,
                 SUM(c.cost IS NULL) AS missing ${FROM_SQL}`, [tenantId]),
-            this.dataSource.query(`SELECT name FROM price_list_versions WHERE tenant_id = ? AND status = 'draft' LIMIT 1`, [tenantId]),
         ]);
         const stats = statRows[0] ?? {};
         return {
@@ -83,7 +79,6 @@ let PurchaseCostService = class PurchaseCostService {
                 down: Number(stats.down ?? 0),
                 missing: Number(stats.missing ?? 0),
             },
-            draft_name: drafts[0]?.name ?? null,
         };
     }
     async history(tenantId, productId) {
@@ -106,7 +101,7 @@ let PurchaseCostService = class PurchaseCostService {
             if (rule?.source) {
                 throw new common_1.BadRequestException(`El costo de este producto sale de ${rule.source.name} (${rule.source.code}).`);
             }
-            const [saved] = await manager.query(`SELECT cost, note FROM price_update_purchase_costs WHERE tenant_id = ? AND product_id = ?`, [tenantId, productId]);
+            const [saved] = await manager.query(`SELECT note FROM price_update_purchase_costs WHERE tenant_id = ? AND product_id = ?`, [tenantId, productId]);
             const note = dto.note === undefined ? (saved?.note ?? null) : dto.note?.trim() || null;
             const now = new Date();
             await manager.query(`INSERT INTO price_update_purchase_costs
@@ -118,12 +113,6 @@ let PurchaseCostService = class PurchaseCostService {
            updated_by = VALUES(updated_by), updated_at = VALUES(updated_at)`, [(0, crypto_1.randomUUID)(), tenantId, productId, cost, note, userId, now]);
             await manager.query(`INSERT INTO price_update_purchase_cost_logs (id, tenant_id, product_id, cost, note, created_by, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)`, [(0, crypto_1.randomUUID)(), tenantId, productId, cost, note, userId, now]);
-            const noteChanged = note !== (saved?.note ?? null);
-            await this.versions.applyPurchaseCost(manager, tenantId, productId, {
-                cost,
-                at: now,
-                note: noteChanged ? note : undefined,
-            });
         });
         const rows = await this.dataSource.query(`${ROW_SQL} AND p.id = ?`, [tenantId, productId]);
         const [row] = await this.hydrate(tenantId, rows);
@@ -169,7 +158,6 @@ exports.PurchaseCostService = PurchaseCostService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [typeorm_1.DataSource,
         price_update_data_service_1.PriceUpdateDataService,
-        price_rule_service_1.PriceRuleService,
-        price_list_versions_service_1.PriceListVersionsService])
+        price_rule_service_1.PriceRuleService])
 ], PurchaseCostService);
 //# sourceMappingURL=purchase-cost.service.js.map

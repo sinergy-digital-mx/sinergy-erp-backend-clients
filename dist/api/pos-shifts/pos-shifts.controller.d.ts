@@ -225,6 +225,7 @@ export declare class PosShiftsController {
                 delivered_mxn: number;
                 delivered_usd: number;
                 delivered_in_mxn: number;
+                difference_in_mxn: number;
             } | null;
             segments: {
                 cash_in_total_mxn: number;
@@ -394,6 +395,7 @@ export declare class PosShiftsController {
                 delivered_mxn: number;
                 delivered_usd: number;
                 delivered_in_mxn: number;
+                difference_in_mxn: number;
             } | null;
             segments: {
                 cash_in_total_mxn: number;
@@ -559,6 +561,7 @@ export declare class PosShiftsController {
                 delivered_mxn: number;
                 delivered_usd: number;
                 delivered_in_mxn: number;
+                difference_in_mxn: number;
             } | null;
             segments: {
                 cash_in_total_mxn: number;
@@ -723,6 +726,7 @@ export declare class PosShiftsController {
                 delivered_mxn: number;
                 delivered_usd: number;
                 delivered_in_mxn: number;
+                difference_in_mxn: number;
             } | null;
             segments: {
                 cash_in_total_mxn: number;
@@ -751,6 +755,12 @@ export declare class PosShiftsController {
                 amount_pending: number;
                 payer_summary: string | null;
             }[];
+        };
+    }>;
+    getDailyShiftTicket(id: string, partial: string | undefined, req: any): Promise<{
+        ticket: {
+            escpos_base64: string;
+            print_mode: "raw_escpos_base64";
         };
     }>;
     createPartialShift(id: string, dto: CreatePartialShiftDto, req: any): Promise<{
@@ -931,6 +941,7 @@ export declare class PosShiftsController {
                 delivered_mxn: number;
                 delivered_usd: number;
                 delivered_in_mxn: number;
+                difference_in_mxn: number;
             } | null;
             segments: {
                 cash_in_total_mxn: number;

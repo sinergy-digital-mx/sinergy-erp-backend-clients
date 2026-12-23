@@ -1,0 +1,82 @@
+import {
+  ShiftTicketDetail,
+  buildDailyShiftTicketLines,
+  buildPartialShiftTicketLines,
+  shiftDifferenceLabel,
+} from './shift-ticket.util';
+
+const detail: ShiftTicketDetail = {
+  shift_date: '2026-12-22',
+  status: 'closed',
+  created_at: '2026-12-22 16:00:00',
+  closed_at: '2026-12-23 01:00:00',
+  usd_exchange_rate: 18,
+  terminal_user: { first_name: 'Ana', last_name: 'López' },
+  billing_branch: { display_name: 'S1 — Tijuana' },
+  sales_summary: { total_mxn: 20000, sales_count: 12 },
+  opening_fund: { mxn: 1000, usd: 100 },
+  cash_balance: {
+    collected_mxn: 15000, collected_usd: 50, removed_mxn: 5000, removed_usd: 0,
+    outflow_mxn: 200, outflow_usd: 0, mxn: 9800, usd: 50, total_in_mxn: 10700,
+  },
+  closing_summary: { delivered_mxn: 9790, delivered_usd: 51, delivered_in_mxn: 10708 },
+  cash_drawer: {
+    collected_transfer_mxn: 100, collected_card_mxn: 0, collected_check_mxn: 0, collected_check_usd: 0,
+    collected_credit_mxn: 0, cash_difference_mxn: -10, cash_difference_usd: 1,
+    expected_cash_mxn: 10800, expected_cash_usd: 150,
+  },
+  partial_shifts: [{
+    partial_number: 1, created_at: '2026-12-22 20:00:00', total_mxn: 5000, total_usd: 0,
+    usd_exchange_rate: 18, total_in_mxn: 5000, notes: 'Retiro',
+    denominations: [{ currency: 'MXN', denomination: 500, bill_count: 10, amount: 5000 }],
+  }],
+  segments: [{ partial_number: 1, entries: [{ kind: 'sale', folio: 'OV-1', cash_mxn: 5200, cash_usd: 0 }] }],
+  outflows: [{ currency: 'MXN', amount: 200, reason_label: 'Gasto', comment: 'Gasolina para entregar el pedido grande de la tarde en Rosarito' }],
+  abonos_totals: { total_mxn: 0 },
+};
+
+const flat = (lines: string[]) => lines.join('\n').replace(/ +/g, ' ');
+
+describe('ticket del corte de caja', () => {
+  it('junta pesos y dólares en una sola diferencia', () => {
+    expect(shiftDifferenceLabel(-10, 1, 18)).toBe('Sobra $8.00');
+    expect(shiftDifferenceLabel(-1000, 0, 18)).toBe('Falta $1,000.00');
+    expect(shiftDifferenceLabel(-18, 1, 18)).toBe('Cuadra');
+  });
+
+  it('sin tipo de cambio no esconde los dólares', () => {
+    expect(shiftDifferenceLabel(0, -5, null)).toBe('Falta USD 5.00');
+  });
+
+  it('global: saldo sin fondo, entrega y diferencia', () => {
+    const text = flat(buildDailyShiftTicketLines(detail));
+    expect(text).toContain('= Saldo: $9,800.00 + USD 50.00');
+    expect(text).toContain('Se entrega en pesos: $10,708.00');
+    expect(text).toContain('DIFERENCIA: Sobra $8.00');
+    expect(text).toContain('#1 12:00 pm $5,000.00');
+  });
+
+  it('avisa si el saldo cambió después del cierre', () => {
+    expect(flat(buildDailyShiftTicketLines(detail))).not.toContain('Saldo al cerrar');
+    const cash_drawer = { ...detail.cash_drawer, expected_cash_mxn: 11800 };
+    expect(flat(buildDailyShiftTicketLines({ ...detail, cash_drawer }))).toContain('Saldo al cerrar: $10,800.00 + USD 50.00');
+  });
+
+  it('global abierto: sin entrega ni diferencia', () => {
+    const text = flat(buildDailyShiftTicketLines({ ...detail, closing_summary: null, closed_at: null }));
+    expect(text).toContain('ABIERTO');
+    expect(text).not.toContain('DIFERENCIA');
+  });
+
+  it('parcial: billetes y ventas que cubre', () => {
+    const text = flat(buildPartialShiftTicketLines(detail, 1)!);
+    expect(text).toContain('10 x $500.00 $5,000.00');
+    expect(text).toContain('OV-1 $5,200.00');
+    expect(buildPartialShiftTicketLines(detail, 9)).toBeNull();
+  });
+
+  it('ningún renglón pasa de 48 caracteres', () => {
+    const all = [...buildDailyShiftTicketLines(detail), ...buildPartialShiftTicketLines(detail, 1)!].join('\n').split('\n');
+    expect(all.every((line) => line.replace(/^![A-Z]+!/, '').length <= 48)).toBe(true);
+  });
+});

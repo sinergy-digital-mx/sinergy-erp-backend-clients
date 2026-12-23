@@ -1,5 +1,16 @@
 # UI — Actualización de precio
 
+## 2026-12-23 — El costo de compra se trae al borrador cuando se pide
+
+Motivo: la lista de costos es una sola y se mueve a diario; una versión debe conservar el costo con el que se hizo.
+
+- `PUT /costs/:productId` solo actualiza la lista viva y su historial. Se quitan `applyPurchaseCost` y `draft_name`.
+- `POST /versions/:id/products/:productId/pull-cost` trae el costo de un producto y recalcula sus precios y los ligados. `POST /versions/:id/refresh` trae todos y respeta los ajustados a mano.
+- `GET /versions/:id` agrega `stats.cost_pending`; `/sheet` agrega el filtro `cost_pending` y `pending_cost` `{product_id, cost, updated_at}` por renglón (el kilo apunta a su caja). En lo publicado son 0 y `null`.
+- `refresh`, `pull-cost`, `PATCH` de producto y `apply-margins` bloquean la versión y vuelven a revisar que siga en borrador: nada cambia una versión recién publicada.
+- `refresh` ahora también recalcula precios cuando el costo regresa al de la versión vigente.
+- Sin migración.
+
 ## 2026-12-22 — Costos de compra vivos
 
 Motivo: el último costo que da Compras debe conservarse por producto, no por borrador.

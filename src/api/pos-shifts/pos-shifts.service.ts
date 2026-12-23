@@ -42,6 +42,7 @@ import { ReplacePosSaleCartDto } from './dto/replace-pos-sale-cart.dto';
 import { JwtPermissionUser } from '../rbac/utils/jwt-permission.util';
 import { assertPosPriceDiscountAllowed } from './utils/pos-price-discount.util';
 import { buildDirectCorteTicketLines } from './utils/direct-sale-corte-ticket.util';
+import { buildDailyShiftTicketLines, buildPartialShiftTicketLines } from './utils/shift-ticket.util';
 import { PosCajaRecallHub, PosCajaRecallKind } from './pos-caja-recall.hub';
 import { resolvePosDocumentCurrency } from '../sales-orders/utils/sales-order-currency.util';
 import {
@@ -458,6 +459,26 @@ export class PosShiftsService {
     }
 
     return this.mapDailyShiftDetail(shift);
+  }
+
+  /** Ticket del corte de caja: el global, o el de un parcial si llega su número. */
+  async getDailyShiftTicket(id: string, tenantId: string, partialNumber?: number) {
+    const detail = await this.findDailyShiftById(id, tenantId);
+    const body = partialNumber == null
+      ? buildDailyShiftTicketLines(detail)
+      : buildPartialShiftTicketLines(detail, partialNumber);
+    if (!body) {
+      throw new NotFoundException('Corte parcial no encontrado');
+    }
+    const fiscal = detail.billing_branch?.fiscal_configuration;
+    const escposBase64 = await this.posReceiptService.buildCorteTicketBase64(
+      tenantId,
+      fiscal?.id ?? null,
+      detail.billing_branch_id,
+      body,
+      fiscal?.razon_social ?? '',
+    );
+    return { escpos_base64: escposBase64, print_mode: 'raw_escpos_base64' as const };
   }
 
   async findDailyShifts(tenantId: string, query: QueryDailyShiftDto) {
@@ -3709,6 +3730,11 @@ export class PosShiftsService {
               delivered_in_mxn: toMxn(
                 closingMxn - Number(shift.opening_cash_mxn),
                 (closingUsd ?? 0) - Number(shift.opening_cash_usd),
+              ),
+              /** Una sola diferencia, en pesos (USD × tipo de cambio). */
+              difference_in_mxn: toMxn(
+                Number(shift.cash_difference_mxn ?? 0),
+                Number(shift.cash_difference_usd ?? 0),
               ),
             },
       /** Parciales con lo que recogió cada uno (por hora) y el tramo actual (`partial_number` null). */

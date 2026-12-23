@@ -1,4 +1,4 @@
-export declare const VERSION_SHEET_FILTERS: readonly ["all", "cost_changed", "cost_up", "cost_down", "price_changed", "no_purchase", "no_price"];
+export declare const VERSION_SHEET_FILTERS: readonly ["all", "cost_changed", "cost_up", "cost_down", "price_changed", "no_purchase", "no_price", "cost_pending"];
 export type VersionSheetFilter = (typeof VERSION_SHEET_FILTERS)[number];
 export declare class QueryPriceListVersionsDto {
     status?: 'draft' | 'published' | 'superseded';

@@ -62,7 +62,7 @@ __decorate([
     (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Costs'),
     (0, swagger_1.ApiOperation)({
         summary: 'Guardar el costo de un producto',
-        description: 'Pasa al borrador abierto y recalcula sus precios si el costo cambió. Las versiones publicadas no se tocan.',
+        description: 'Actualiza la lista de costos y su historial. No cambia precios ni versiones: el borrador lo trae cuando se pide.',
     }),
     __param(0, (0, common_1.Param)('productId', common_1.ParseUUIDPipe)),
     __param(1, (0, common_1.Body)()),

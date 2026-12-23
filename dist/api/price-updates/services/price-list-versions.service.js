@@ -26,6 +26,11 @@ const price_rule_service_1 = require("./price-rule.service");
 const price_update_data_service_1 = require("./price-update-data.service");
 const COST_EPSILON = 0.0001;
 const CHUNK = 400;
+const COST_PENDING_SQL = `EXISTS (
+  SELECT 1 FROM price_update_purchase_costs live
+  LEFT JOIN price_update_product_rules lr ON lr.product_id = live.product_id AND lr.tenant_id = live.tenant_id
+  WHERE live.product_id = c.product_id AND lr.source_product_id IS NULL
+    AND (c.purchase_cost IS NULL OR ABS(live.cost - c.purchase_cost) > ${COST_EPSILON}))`;
 const COST_TREND_SQL = `(CASE
   WHEN c.previous_average_cost IS NOT NULL AND c.average_cost IS NOT NULL
     AND ABS(c.average_cost - c.previous_average_cost) > ${COST_EPSILON}
@@ -76,7 +81,7 @@ let PriceListVersionsService = class PriceListVersionsService {
        WHERE version_id = ?
        GROUP BY price_list_id`, [versionId]));
         const byList = new Map(perList.map((row) => [row.price_list_id, row]));
-        const stats = await this.sheetStats(versionId);
+        const stats = await this.sheetStats(versionId, record.status === 'draft');
         const productMargins = new Map();
         for (const rule of (await this.rules.load(tenantId)).values()) {
             if (rule.source)
@@ -244,6 +249,7 @@ let PriceListVersionsService = class PriceListVersionsService {
         const record = await this.findVersion(tenantId, versionId);
         this.assertDraft(record);
         const counts = await this.dataSource.transaction(async (manager) => {
+            await this.lockDraft(manager, versionId);
             const addedProducts = await this.seedProducts(manager, tenantId, versionId, record.base_version_id);
             const listIds = jsonIds(record.price_list_ids);
             const addedPrices = await this.seedItems(manager, tenantId, versionId, listIds);
@@ -257,10 +263,11 @@ let PriceListVersionsService = class PriceListVersionsService {
         };
     }
     async sheet(tenantId, versionId, query) {
-        await this.findVersion(tenantId, versionId);
+        const record = await this.findVersion(tenantId, versionId);
+        const isDraft = record.status === 'draft';
         const page = query.page ?? 1;
         const limit = query.limit ?? 40;
-        const { whereSql, params } = this.sheetWhere(versionId, query);
+        const { whereSql, params } = this.sheetWhere(versionId, query, isDraft);
         const countRows = await this.dataSource.query(`SELECT COUNT(*) AS total
        FROM price_list_version_costs c
        INNER JOIN products p ON p.id = c.product_id
@@ -275,7 +282,7 @@ let PriceListVersionsService = class PriceListVersionsService {
        WHERE ${whereSql}
        ORDER BY p.name ASC
        LIMIT ? OFFSET ?`, [...params, limit, (page - 1) * limit]));
-        const data = await this.hydrateRows(tenantId, versionId, rows);
+        const data = await this.hydrateRows(tenantId, versionId, rows, isDraft);
         return { data, meta: { page, limit, total } };
     }
     async updateRow(tenantId, versionId, productId, dto) {
@@ -289,17 +296,23 @@ let PriceListVersionsService = class PriceListVersionsService {
         if (dto.margins?.some((margin) => !versionLists.has(margin.price_list_id))) {
             throw new common_1.BadRequestException('Esa lista no está en este borrador.');
         }
-        await this.dataSource.transaction((manager) => this.writeRow(manager, tenantId, record, productId, dto));
+        await this.dataSource.transaction(async (manager) => {
+            await this.lockDraft(manager, versionId);
+            await this.writeRow(manager, tenantId, record, productId, dto);
+        });
         return this.loadRow(tenantId, versionId, productId);
     }
-    async applyPurchaseCost(manager, tenantId, productId, purchase) {
-        const drafts = await manager.query(`SELECT v.* FROM price_list_versions v
-       WHERE v.tenant_id = ? AND v.status = 'draft'
-         AND EXISTS (SELECT 1 FROM price_list_version_costs c WHERE c.version_id = v.id AND c.product_id = ?)
-       LIMIT 1 FOR UPDATE`, [tenantId, productId]);
-        if (!drafts.length)
-            return;
-        await this.writeRow(manager, tenantId, drafts[0], productId, { average_cost: purchase.cost, ...(purchase.note === undefined ? {} : { note: purchase.note }) }, purchase);
+    async pullCost(tenantId, versionId, productId) {
+        const record = await this.findVersion(tenantId, versionId);
+        this.assertDraft(record);
+        await this.dataSource.transaction(async (manager) => {
+            await this.lockDraft(manager, versionId);
+            const live = (await this.data.loadPurchaseCosts(tenantId, manager)).get(productId);
+            if (!live)
+                throw new common_1.BadRequestException('Compras no ha capturado el costo de este producto.');
+            await this.writeRow(manager, tenantId, record, productId, { average_cost: live.cost, ...(live.note ? { note: live.note } : {}) }, { cost: live.cost, at: live.at });
+        });
+        return this.loadRow(tenantId, versionId, productId);
     }
     async writeRow(manager, tenantId, record, productId, dto, purchase = null) {
         const versionId = record.id;
@@ -410,6 +423,7 @@ let PriceListVersionsService = class PriceListVersionsService {
         }
         let updated = 0;
         await this.dataSource.transaction(async (manager) => {
+            await this.lockDraft(manager, versionId);
             for (const list of lists.filter((item) => item.margin_percent != null)) {
                 const result = await manager.query(`INSERT INTO price_list_version_items (
              id, version_id, product_id, price_list_id, product_uom_id, price, previous_price, updated_at
@@ -526,6 +540,12 @@ let PriceListVersionsService = class PriceListVersionsService {
             return [];
         return jsonIds(record.editable_list_ids);
     }
+    async lockDraft(manager, versionId) {
+        const rows = await manager.query(`SELECT status FROM price_list_versions WHERE id = ? FOR UPDATE`, [versionId]);
+        if (rows[0]?.status !== 'draft') {
+            throw new common_1.BadRequestException('Esta versión ya no es un borrador.');
+        }
+    }
     assertDraft(record) {
         if (record.status !== 'draft') {
             throw new common_1.BadRequestException('Solo se puede modificar una versión en borrador.');
@@ -593,7 +613,7 @@ let PriceListVersionsService = class PriceListVersionsService {
             };
         });
     }
-    sheetWhere(versionId, query) {
+    sheetWhere(versionId, query, isDraft) {
         const where = ['c.version_id = ?'];
         const params = [versionId];
         const search = query.search?.trim();
@@ -621,6 +641,9 @@ let PriceListVersionsService = class PriceListVersionsService {
             case 'no_purchase':
                 where.push('c.purchase_cost IS NULL AND c.cost_1 IS NULL AND c.cost_2 IS NULL');
                 break;
+            case 'cost_pending':
+                where.push(isDraft ? COST_PENDING_SQL : '1 = 0');
+                break;
             case 'no_price':
                 where.push(`NOT EXISTS (SELECT 1 FROM price_list_version_items i
                        WHERE i.version_id = c.version_id AND i.product_id = c.product_id AND i.price > 0)`);
@@ -630,7 +653,7 @@ let PriceListVersionsService = class PriceListVersionsService {
         }
         return { whereSql: where.join(' AND '), params };
     }
-    async sheetStats(versionId) {
+    async sheetStats(versionId, isDraft) {
         const rows = await this.dataSource.query(`SELECT
          COUNT(*) AS products,
          SUM(CASE WHEN c.previous_average_cost IS NOT NULL AND c.average_cost IS NOT NULL
@@ -646,7 +669,8 @@ let PriceListVersionsService = class PriceListVersionsService {
          SUM(CASE WHEN NOT EXISTS (
                SELECT 1 FROM price_list_version_items i
                WHERE i.version_id = c.version_id AND i.product_id = c.product_id AND i.price > 0
-             ) THEN 1 ELSE 0 END) AS no_price
+             ) THEN 1 ELSE 0 END) AS no_price,
+         ${isDraft ? `SUM(CASE WHEN ${COST_PENDING_SQL} THEN 1 ELSE 0 END)` : '0'} AS cost_pending
        FROM price_list_version_costs c
        WHERE c.version_id = ?`, [versionId]);
         const row = rows[0] ?? {};
@@ -658,6 +682,7 @@ let PriceListVersionsService = class PriceListVersionsService {
             price_changed: Number(row.price_changed ?? 0),
             no_purchase: Number(row.no_purchase ?? 0),
             no_price: Number(row.no_price ?? 0),
+            cost_pending: Number(row.cost_pending ?? 0),
         };
     }
     async loadRow(tenantId, versionId, productId) {
@@ -668,12 +693,12 @@ let PriceListVersionsService = class PriceListVersionsService {
        FROM price_list_version_costs c
        INNER JOIN products p ON p.id = c.product_id
        WHERE c.version_id = ? AND c.product_id = ?`, [versionId, productId]));
-        const [row] = await this.hydrateRows(tenantId, versionId, rows);
+        const [row] = await this.hydrateRows(tenantId, versionId, rows, true);
         if (!row)
             throw new common_1.NotFoundException('El producto no está en esta versión.');
         return row;
     }
-    async hydrateRows(tenantId, versionId, rows) {
+    async hydrateRows(tenantId, versionId, rows, isDraft) {
         if (!rows.length)
             return [];
         const ids = rows.map((row) => row.id);
@@ -712,6 +737,7 @@ let PriceListVersionsService = class PriceListVersionsService {
             : [];
         const nameById = new Map(dependentNames.map((item) => [item.id, item]));
         const sourceCosts = await this.sourceCosts(tenantId, versionId, [...rules.values()]);
+        const pendingCosts = isDraft ? await this.pendingCosts(tenantId, versionId, ids) : new Map();
         return rows.map((row) => {
             const rule = rules.get(row.id);
             const selected = (uoms.get(row.id) ?? []).slice(0, price_update_data_service_1.UOMS_PER_PRODUCT);
@@ -732,6 +758,7 @@ let PriceListVersionsService = class PriceListVersionsService {
                 previous_average_cost: previous,
                 note: row.note,
                 purchase_cost: row.purchase_cost == null ? null : { cost: Number(row.purchase_cost), updated_at: row.purchase_cost_at },
+                pending_cost: pendingCosts.get(row.id) ?? null,
                 source_cost: rule?.source ? (sourceCosts.get(rule.source.product_id) ?? null) : null,
                 rule: rule
                     ? {
@@ -760,6 +787,20 @@ let PriceListVersionsService = class PriceListVersionsService {
                 prices: (byProduct.get(row.id) ?? []).filter((price) => selectedIds.has(price.product_uom_id)),
             };
         });
+    }
+    async pendingCosts(tenantId, versionId, productIds) {
+        const [live, rules] = await Promise.all([this.data.loadPurchaseCosts(tenantId), this.rules.load(tenantId)]);
+        const owners = new Map(productIds.map((id) => [id, (0, price_rule_util_1.costOwnerOf)(id, (key) => rules.get(key)?.source)]));
+        const copied = await this.dataSource.query(`SELECT product_id, purchase_cost FROM price_list_version_costs WHERE version_id = ? AND product_id IN (?)`, [versionId, [...new Set(owners.values())]]);
+        const copiedById = new Map(copied.map((row) => [row.product_id, toNumber(row.purchase_cost)]));
+        const pending = new Map();
+        for (const [id, owner] of owners) {
+            const current = live.get(owner);
+            if (!current || !copiedById.has(owner) || !differs(current.cost, copiedById.get(owner) ?? null))
+                continue;
+            pending.set(id, { product_id: owner, cost: current.cost, updated_at: current.at });
+        }
+        return pending;
     }
     async sourceCosts(tenantId, versionId, rules) {
         const ids = [...new Set(rules.flatMap((rule) => (rule.source ? [rule.source.product_id] : [])))];
@@ -814,7 +855,7 @@ let PriceListVersionsService = class PriceListVersionsService {
     async snapshotCosts(manager, tenantId, versionId, productIds) {
         const purchases = await this.data.loadPurchases(tenantId, productIds, manager);
         const live = await this.data.loadPurchaseCosts(tenantId, manager);
-        const current = await manager.query(`SELECT product_id, average_is_manual, average_cost, previous_average_cost, note
+        const current = await manager.query(`SELECT product_id, average_is_manual, average_cost, previous_average_cost, note, purchase_cost
          FROM price_list_version_costs WHERE version_id = ?`, [versionId]);
         const rules = await this.rules.load(tenantId, {}, manager);
         const recalculated = new Map();
@@ -830,10 +871,12 @@ let PriceListVersionsService = class PriceListVersionsService {
                 ? before
                 : purchase?.cost ?? (0, price_update_util_1.automaticBaseCost)(toNumber(row.previous_average_cost), perPresentation(first?.base_cost ?? null, rules.get(row.product_id)?.cost_divisor ?? 1), perPresentation(second?.base_cost ?? null, rules.get(row.product_id)?.cost_divisor ?? 1));
             if (purchase && !manual && !rules.get(row.product_id)?.source &&
-                differs(average, before) && differs(average, toNumber(row.previous_average_cost))) {
+                differs(average, before) && (before != null || differs(average, toNumber(row.previous_average_cost)))) {
                 recalculated.set(row.product_id, purchase.cost);
             }
-            const note = row.note ?? (before == null ? (live.get(row.product_id)?.note ?? null) : null);
+            const own = live.get(row.product_id);
+            const isNewCost = before == null || (own != null && differs(own.cost, toNumber(row.purchase_cost)));
+            const note = (isNewCost ? own?.note : null) ?? row.note;
             updates.push({ productId: row.product_id, first, second, average, purchase, note });
         }
         for (let index = 0; index < updates.length; index += CHUNK) {

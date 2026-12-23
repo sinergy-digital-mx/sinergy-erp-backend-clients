@@ -1,5 +1,11 @@
 # Flujo POS — Guía para UI
 
+## 2026-12-22 — Ticket del corte y una sola diferencia
+
+- `GET tenant/pos/daily-shift/:id/ticket` regresa `{ ticket }` del corte global; con `?partial=N`, el del parcial N. Permisos: PosShift Read, pos Update o Accounting Read. Solo lee cortes de la organización.
+- `closing_summary.difference_in_mxn`: diferencia del cierre en pesos (MXN + USD × tipo de cambio). El fondo no afecta: se resta de lo contado y de lo esperado.
+- El ticket agrega «Saldo al cerrar» cuando lo guardado al cierre no coincide con lo que se calcula hoy. Hay cortes de diciembre 2026 así; la causa está pendiente.
+
 ## 2026-12-21 — Venta directa por sucursal
 
 - Nueva columna `billing_branches.pos_direct_sale` (1 por defecto). Solo cuenta si el submódulo `pos_direct_sale` está prendido para la organización; las demás organizaciones no cambian.

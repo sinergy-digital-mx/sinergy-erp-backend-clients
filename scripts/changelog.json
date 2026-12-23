@@ -7976,6 +7976,39 @@
       "requires": [
         "product_freight"
       ]
+    },
+    {
+      "id": "20261222-170423",
+      "at": "2026-12-22T17:04:23-08:00",
+      "scope": "frontend",
+      "message": "En Editar producto las pestañas ya no se cortan: siempre se ven todas, incluida Fotos",
+      "status": "shipped",
+      "version": "0.0.446",
+      "shippedAt": "2026-12-22T17:22:34-08:00",
+      "module": "products"
+    },
+    {
+      "id": "20261222-171412",
+      "at": "2026-12-22T17:14:12-08:00",
+      "scope": "both",
+      "message": "Corte de caja: una sola diferencia en pesos sin contar el fondo, y botones para imprimir el corte parcial y el del día",
+      "status": "shipped",
+      "version": "0.0.446",
+      "shippedAt": "2026-12-22T17:22:34-08:00",
+      "module": "pos-cash"
+    },
+    {
+      "id": "20261222-171613",
+      "at": "2026-12-22T17:16:13-08:00",
+      "scope": "both",
+      "message": "Actualización de precio: Costos de compra es una sola lista viva y ya no mueve el borrador; la hoja avisa qué costos cambiaron para traer uno o todos, y cada lista publicada conserva los costos con los que se hizo",
+      "status": "shipped",
+      "version": "0.0.446",
+      "shippedAt": "2026-12-22T17:22:34-08:00",
+      "module": "products",
+      "requires": [
+        "price_updates"
+      ]
     }
   ]
 }

@@ -57,6 +57,9 @@ let PriceListVersionsController = class PriceListVersionsController {
     updateRow(id, productId, dto, req) {
         return this.versions.updateRow(req.user.tenant_id, id, productId, dto);
     }
+    pullCost(id, productId, req) {
+        return this.versions.pullCost(req.user.tenant_id, id, productId);
+    }
     addList(id, dto, req) {
         return this.versions.addList(req.user.tenant_id, id, dto);
     }
@@ -176,6 +179,20 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], PriceListVersionsController.prototype, "updateRow", null);
 __decorate([
+    (0, common_1.Post)(':id/products/:productId/pull-cost'),
+    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Traer al borrador el último costo de compra de un producto',
+        description: 'Recalcula sus precios y los de los productos que salen de él. Solo en borrador.',
+    }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Param)('productId', common_1.ParseUUIDPipe)),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "pullCost", null);
+__decorate([
     (0, common_1.Post)(':id/lists'),
     (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
     (0, swagger_1.ApiOperation)({
@@ -215,7 +232,7 @@ __decorate([
 __decorate([
     (0, common_1.Post)(':id/refresh'),
     (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
-    (0, swagger_1.ApiOperation)({ summary: 'Actualizar costos de compras y agregar productos nuevos' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Traer al borrador todos los costos de compra y agregar productos nuevos' }),
     __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),

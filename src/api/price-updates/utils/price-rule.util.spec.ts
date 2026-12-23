@@ -1,4 +1,4 @@
-import { PLAIN_COST_RULE, commercialRound, fromSource, priceFromCost, purchaseCostOf } from './price-rule.util';
+import { PLAIN_COST_RULE, commercialRound, costOwnerOf, fromSource, priceFromCost, purchaseCostOf } from './price-rule.util';
 import { priceFromMargin } from './price-update.util';
 
 describe('price rules', () => {
@@ -34,6 +34,15 @@ describe('price rules', () => {
     for (const [cost, margin, factor] of [[20, 15, 1], [10.125, 0, 1], [33.33, 27.5, 12]]) {
       expect(priceFromCost(cost, margin, PLAIN_COST_RULE, factor, 1)).toBe(priceFromMargin(cost, margin, factor, 1));
     }
+  });
+});
+
+describe('costOwnerOf', () => {
+  const sources: Record<string, { product_id: string }> = { pelada: { product_id: 'kilo' }, kilo: { product_id: 'caja' } };
+
+  it('sigue la liga hasta el producto donde se captura', () => {
+    expect(costOwnerOf('pelada', (id) => sources[id])).toBe('caja');
+    expect(costOwnerOf('caja', (id) => sources[id])).toBe('caja');
   });
 });
 

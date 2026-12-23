@@ -20,6 +20,7 @@ exports.VERSION_SHEET_FILTERS = [
     'price_changed',
     'no_purchase',
     'no_price',
+    'cost_pending',
 ];
 class QueryPriceListVersionsDto {
     status;

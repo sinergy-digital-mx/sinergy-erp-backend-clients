@@ -173,6 +173,27 @@ export class PosShiftsController {
     };
   }
 
+  @Get('daily-shift/:id/ticket')
+  @RequireAnyPermissions(
+    { entityType: 'PosShift', action: 'Read' },
+    { entityType: 'pos', action: 'Update' },
+    { entityType: 'Accounting', action: 'Read' },
+  )
+  @ApiOperation({ summary: 'Ticket del corte global, o de un parcial con ?partial=N' })
+  async getDailyShiftTicket(
+    @Param('id') id: string,
+    @Query('partial') partial: string | undefined,
+    @Req() req: any,
+  ) {
+    return {
+      ticket: await this.posShiftsService.getDailyShiftTicket(
+        id,
+        req.user.tenant_id,
+        partial ? Number(partial) : undefined,
+      ),
+    };
+  }
+
   @Post('daily-shift/:id/partial-shifts')
   @RequireAnyPermissions(
     { entityType: 'PosShift', action: 'Update' },

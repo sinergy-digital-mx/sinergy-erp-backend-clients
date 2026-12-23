@@ -1,4 +1,4 @@
-import { DataSource, EntityManager } from 'typeorm';
+import { DataSource } from 'typeorm';
 import { PriceListService } from '../../products/price-list.service';
 import { AddVersionListDto, ApplyMarginsDto, CreatePriceListVersionDto, PublishPriceListVersionDto, QueryPriceListVersionsDto, QueryVersionSheetDto, UpdatePriceListVersionDto, UpdateVersionListDto, UpdateVersionRowDto } from '../dto/price-list-version.dto';
 import { PriceRuleService, ProductPriceRule } from './price-rule.service';
@@ -51,6 +51,7 @@ export interface VersionDetail {
         price_changed: number;
         no_purchase: number;
         no_price: number;
+        cost_pending: number;
     };
 }
 export interface VersionPriceView {
@@ -89,6 +90,11 @@ export interface VersionRowView {
         cost: number;
         updated_at: Date | null;
     } | null;
+    pending_cost: {
+        product_id: string;
+        cost: number;
+        updated_at: Date;
+    } | null;
     source_cost: {
         cost: number | null;
         purchase_cost: number | null;
@@ -117,11 +123,6 @@ type VersionRecord = {
     editable_list_ids: unknown;
     base_version_id: string | null;
 };
-export interface PurchaseCostChange {
-    cost: number;
-    at: Date;
-    note?: string | null;
-}
 export declare class PriceListVersionsService {
     private readonly dataSource;
     private readonly data;
@@ -156,7 +157,7 @@ export declare class PriceListVersionsService {
         };
     }>;
     updateRow(tenantId: string, versionId: string, productId: string, dto: UpdateVersionRowDto): Promise<VersionRowView>;
-    applyPurchaseCost(manager: EntityManager, tenantId: string, productId: string, purchase: PurchaseCostChange): Promise<void>;
+    pullCost(tenantId: string, versionId: string, productId: string): Promise<VersionRowView>;
     private writeRow;
     applyMargins(tenantId: string, versionId: string, dto: ApplyMarginsDto): Promise<{
         detail: VersionDetail;
@@ -165,12 +166,14 @@ export declare class PriceListVersionsService {
     publish(tenantId: string, versionId: string, userId: string | null, dto: PublishPriceListVersionDto): Promise<VersionDetail>;
     findVersion(tenantId: string, versionId: string): Promise<VersionRecord>;
     editableIds(record: VersionRecord): string[];
+    private lockDraft;
     private assertDraft;
     private summaryQuery;
     private sheetWhere;
     private sheetStats;
     private loadRow;
     private hydrateRows;
+    private pendingCosts;
     private sourceCosts;
     private seedProducts;
     private seedItems;

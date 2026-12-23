@@ -361,6 +361,7 @@ export declare class AccountingController {
                 delivered_mxn: number;
                 delivered_usd: number;
                 delivered_in_mxn: number;
+                difference_in_mxn: number;
             } | null;
             segments: {
                 cash_in_total_mxn: number;

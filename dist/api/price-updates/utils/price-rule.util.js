@@ -4,6 +4,7 @@ exports.PLAIN_COST_RULE = void 0;
 exports.commercialRound = commercialRound;
 exports.priceFromCost = priceFromCost;
 exports.fromSource = fromSource;
+exports.costOwnerOf = costOwnerOf;
 exports.purchaseCostOf = purchaseCostOf;
 const unit_amount_util_1 = require("../../../common/utils/unit-amount.util");
 exports.PLAIN_COST_RULE = { cost_divisor: 1, rounding: 'none' };
@@ -27,6 +28,16 @@ function fromSource(value, operation, amount) {
     if (operation === 'multiply')
         return (0, unit_amount_util_1.roundUnitAmount)(value * amount);
     return (0, unit_amount_util_1.roundUnitAmount)(value + amount);
+}
+function costOwnerOf(productId, sourceOf) {
+    let owner = productId;
+    for (let depth = 0; depth < 5; depth += 1) {
+        const source = sourceOf(owner);
+        if (!source)
+            break;
+        owner = source.product_id;
+    }
+    return owner;
 }
 function purchaseCostOf(productId, live, sourceOf, depth = 0) {
     const source = sourceOf(productId);

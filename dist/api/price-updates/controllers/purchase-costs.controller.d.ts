@@ -23,7 +23,6 @@ export declare class PurchaseCostsController {
             down: number;
             missing: number;
         };
-        draft_name: string;
     }>;
     history(productId: string, req: AuthRequest): Promise<{
         cost: number;
