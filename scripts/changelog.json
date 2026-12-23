@@ -8222,6 +8222,19 @@
       "version": "0.0.458",
       "shippedAt": "2026-12-23T01:13:12-08:00",
       "module": "platform"
+    },
+    {
+      "id": "20261223-092216",
+      "at": "2026-12-23T09:22:16-08:00",
+      "scope": "both",
+      "message": "Punto de venta: los productos con flete, como los Kober, ya salen al buscarlos aunque la sucursal no tenga existencia. Para agregarlos usa Filtros › Sin inventario; se pueden cotizar.",
+      "status": "shipped",
+      "version": "0.0.459",
+      "shippedAt": "2026-12-23T09:24:09-08:00",
+      "module": "pos",
+      "requires": [
+        "codes"
+      ]
     }
   ]
 }

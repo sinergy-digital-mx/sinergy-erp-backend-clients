@@ -22,6 +22,7 @@ import { FiscalConfiguration } from '../../entities/billing/fiscal-configuration
 import { BillingBranch } from '../../entities/billing/billing-branch.entity';
 import { UoMCatalog } from '../../entities/uom-catalog/uom-catalog.entity';
 import { S3Service } from '../../common/services/s3.service';
+import { PRODUCT_FREIGHT_SUBMODULE, isSubmoduleEnabled } from '../rbac/utils/tenant-submodule.util';
 import { isFiscalFlagOn } from '../billing/utils/fiscal-tax-policy.util';
 import { parseStoredVendorInvoiceNumbers } from '../purchase-orders/utils/purchase-order-vendor-invoice.util';
 import { formatPedimentoForDisplay } from '../purchase-orders/utils/pedimento-number.util';
@@ -128,6 +129,24 @@ function parseMeasureOptions(raw: unknown): number[] {
 }
 /** Órdenes que retienen inventario: ya apartado pero todavía no sale del almacén. */
 const HELD_ORDER_STATUSES = ['Creada', 'Reservada', 'En Selección', 'Lista para envío', 'Lista para entrega', 'En cola'];
+
+/** Producto y unidad con su existencia en la sucursal. */
+interface BranchSummaryGroupRow {
+  product_id: string;
+  uom_id: string;
+  product_name: string;
+  product_sku: string;
+  product_external_sku: string | null;
+  product_photo: string | null;
+  sells_by_measure: string | number | null;
+  sells_by_weight: string | number | null;
+  is_special_order: string | number | null;
+  measure_options: string | null;
+  uom_name: string;
+  total_available: string | number;
+  total_initial: string | number;
+  total_batches: string | number;
+}
 
 @Injectable()
 export class InventoryService {
@@ -465,8 +484,17 @@ export class InventoryService {
       tenantId,
       filters.billing_branch_id,
     );
+    // Flete (submódulo): esos productos se piden aunque la sucursal nunca los haya tenido.
+    const includeFreightProducts =
+      !filters.only_available &&
+      (await isSubmoduleEnabled(
+        (sql, params) => this.productRepo.query(sql, params),
+        tenantId,
+        PRODUCT_FREIGHT_SUBMODULE,
+      ));
 
     return this.getBranchInventorySummary(tenantId, branchId, filters, {
+      includeFreightProducts,
       emptyWarehousesMessage: 'No se encontraron almacenes para la sucursal de la terminal',
       warehouseMismatchMessage:
         'El almacén seleccionado no pertenece a la sucursal de esta terminal POS. Omita warehouse_id o use un almacén de la lista.',
@@ -630,6 +658,8 @@ export class InventoryService {
       emptyWarehousesMessage?: string;
       warehouseMismatchMessage?: string;
       pageMax?: number;
+      /** Incluye productos con lista de flete sin ningún lote en la sucursal (existencia 0). */
+      includeFreightProducts?: boolean;
     },
   ): Promise<PosSessionInventorySummaryResponseDto> {
     const branch = await this.billingBranchRepo.findOne({
@@ -697,6 +727,7 @@ export class InventoryService {
       filters,
       skip,
       limit + 1,
+      options?.includeFreightProducts,
     );
     const hasMore = matchingProductIds.length > limit;
     const pageProductIds = matchingProductIds.slice(0, limit);
@@ -754,22 +785,19 @@ export class InventoryService {
       groupsQb.orderBy(sortExpression, sortOrder);
     }
 
-    const groups = await groupsQb.getRawMany<{
-      product_id: string;
-      uom_id: string;
-      product_name: string;
-      product_sku: string;
-      product_external_sku: string | null;
-      product_photo: string | null;
-      sells_by_measure: string | number | null;
-      sells_by_weight: string | number | null;
-      is_special_order: string | number | null;
-      measure_options: string | null;
-      uom_name: string;
-      total_available: string | number;
-      total_initial: string | number;
-      total_batches: string | number;
-    }>();
+    let groups = await groupsQb.getRawMany<BranchSummaryGroupRow>();
+
+    if (options?.includeFreightProducts) {
+      const stocked = new Set(groups.map((row) => row.product_id));
+      const missing = pageProductIds.filter((id) => !stocked.has(id));
+      if (missing.length > 0) {
+        // Se intercalan en el orden de la búsqueda (el SKU exacto sigue primero).
+        const position = new Map(pageProductIds.map((id, index) => [id, index]));
+        groups = [...groups, ...(await this.loadUnstockedGroups(tenantId, missing))].sort(
+          (a, b) => (position.get(a.product_id) ?? 0) - (position.get(b.product_id) ?? 0),
+        );
+      }
+    }
 
     if (groups.length === 0) {
       return emptyResponse;
@@ -849,12 +877,41 @@ export class InventoryService {
     };
   }
 
+  /** Renglones en cero, con su unidad base, para productos sin lotes en la sucursal. */
+  private async loadUnstockedGroups(
+    tenantId: string,
+    productIds: string[],
+  ): Promise<BranchSummaryGroupRow[]> {
+    return this.productRepo
+      .createQueryBuilder('product')
+      .innerJoin(ProductUoM, 'pu', 'pu.product_id = product.id AND pu.is_base = 1')
+      .innerJoin(UoMCatalog, 'uom', 'uom.id = pu.uom_catalog_id')
+      .where('product.tenant_id = :tenantId', { tenantId })
+      .andWhere('product.id IN (:...productIds)', { productIds })
+      .select('product.id', 'product_id')
+      .addSelect('uom.id', 'uom_id')
+      .addSelect('product.name', 'product_name')
+      .addSelect('product.sku', 'product_sku')
+      .addSelect('product.external_sku', 'product_external_sku')
+      .addSelect('product.photo', 'product_photo')
+      .addSelect('product.sells_by_measure', 'sells_by_measure')
+      .addSelect('product.sells_by_weight', 'sells_by_weight')
+      .addSelect('product.is_special_order', 'is_special_order')
+      .addSelect('CAST(product.measure_options AS CHAR)', 'measure_options')
+      .addSelect('uom.name', 'uom_name')
+      .addSelect('0', 'total_available')
+      .addSelect('0', 'total_initial')
+      .addSelect('0', 'total_batches')
+      .getRawMany<BranchSummaryGroupRow>();
+  }
+
   private async findBranchSummaryProductIds(
     tenantId: string,
     warehouseIds: string[],
     filters: InventorySummaryFilterDto,
     skip: number,
     fetchLimit: number,
+    includeFreightProducts = false,
   ): Promise<string[]> {
     if (warehouseIds.length === 0 || fetchLimit <= 0) return [];
 
@@ -865,13 +922,20 @@ export class InventoryService {
       .andWhere('product.item_kind = :goodsKind', { goodsKind: ProductItemKind.Goods })
       .andWhere('product.is_active = :productActive', { productActive: true })
       .andWhere(
-        `EXISTS (
+        `(EXISTS (
           SELECT 1 FROM inv_s_batches stock
           WHERE stock.product_id = product.id
             AND stock.tenant_id = :tenantId
             AND stock.warehouse_id IN (:...warehouseIds)
             ${filters.only_available ? 'AND stock.available_quantity > 0' : ''}
-        )`,
+        )${
+          includeFreightProducts
+            ? ` OR EXISTS (
+          SELECT 1 FROM product_freight_lists freight
+          WHERE freight.id = product.freight_list_id AND freight.is_active = 1
+        )`
+            : ''
+        })`,
         { warehouseIds },
       );
 

@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.459 · 23 dic
+
+- POS Ventas · Punto de venta: los productos con flete, como los Kober, ya salen al buscarlos aunque la sucursal no tenga existencia. Para agregarlos usa Filtros › Sin inventario; se pueden cotizar.
+
 #### Versión 0.0.458 · 23 dic
 
 - Plataforma · IPhone: la barra de arriba toma el color de tu marca y ya no muestra el velo claro sobre la hora (iOS 26 y 27).

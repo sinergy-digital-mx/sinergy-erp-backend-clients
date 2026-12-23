@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.393:0.0.393-1797205999778",
-    "version": "0.0.393",
-    "buildId": "0.0.393-1797205999778",
-    "channel": "frontend",
-    "title": "Versión 0.0.393",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Star TSP100 en Mac: se detecta también con el nombre de CUPS (Star_TSP143IIIBI) para imprimir como imagen",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-13T23:53:19.778Z"
-  },
-  {
-    "releaseKey": "backend:0.0.359:0.0.359-backend-1797206039850",
-    "version": "0.0.359",
-    "buildId": "0.0.359-backend-1797206039850",
-    "channel": "backend",
-    "title": "Versión 0.0.359",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-13T23:53:59.850Z"
-  },
-  {
     "releaseKey": "frontend:0.0.394:0.0.394-1797210109714",
     "version": "0.0.394",
     "buildId": "0.0.394-1797210109714",
@@ -3621,5 +3591,38 @@
       }
     ],
     "releasedAt": "2026-12-23T09:12:47.532Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.495:0.0.495-1798046568778",
+    "version": "0.0.495",
+    "buildId": "0.0.495-1798046568778",
+    "channel": "frontend",
+    "title": "Versión 0.0.495",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Punto de venta: los productos con flete, como los Kober, ya salen al buscarlos aunque la sucursal no tenga existencia. Para agregarlos usa Filtros › Sin inventario; se pueden cotizar.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas",
+        "requires": [
+          "codes"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-23T17:22:48.778Z"
+  },
+  {
+    "releaseKey": "backend:0.0.459:0.0.459-backend-1798046617289",
+    "version": "0.0.459",
+    "buildId": "0.0.459-backend-1798046617289",
+    "channel": "backend",
+    "title": "Versión 0.0.459",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      }
+    ],
+    "releasedAt": "2026-12-23T17:23:37.289Z"
   }
 ]

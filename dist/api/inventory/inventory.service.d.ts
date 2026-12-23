@@ -75,7 +75,9 @@ export declare class InventoryService {
         emptyWarehousesMessage?: string;
         warehouseMismatchMessage?: string;
         pageMax?: number;
+        includeFreightProducts?: boolean;
     }): Promise<PosSessionInventorySummaryResponseDto>;
+    private loadUnstockedGroups;
     private findBranchSummaryProductIds;
     private buildBranchSummaryBaseQuery;
     private loadBranchSummaryBatches;

@@ -1,5 +1,9 @@
 # UI — Existencias por sucursal en POS
 
+## 2026-12-23 — Productos con flete sin lotes
+
+`GET pos/summary` también devuelve, con existencia 0, los productos con una lista de flete activa aunque la sucursal no tenga lotes. Solo con el submódulo `product_freight`; con `only_available` no salen. Antes no se podían ni buscar para cotizarlos.
+
 ## 2026-11-24 — Código exacto con !
 
 En el buscador del POS, `1x12` también encuentra códigos que lo traen adentro, como `L21X120`. Si el texto termina en `!`, el número de pieza o el código externo tiene que coincidir completo: `1x12!` solo deja `1X12`.

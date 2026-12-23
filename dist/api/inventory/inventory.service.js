@@ -35,6 +35,7 @@ const fiscal_configuration_entity_1 = require("../../entities/billing/fiscal-con
 const billing_branch_entity_1 = require("../../entities/billing/billing-branch.entity");
 const uom_catalog_entity_1 = require("../../entities/uom-catalog/uom-catalog.entity");
 const s3_service_1 = require("../../common/services/s3.service");
+const tenant_submodule_util_1 = require("../rbac/utils/tenant-submodule.util");
 const fiscal_tax_policy_util_1 = require("../billing/utils/fiscal-tax-policy.util");
 const purchase_order_vendor_invoice_util_1 = require("../purchase-orders/utils/purchase-order-vendor-invoice.util");
 const pedimento_number_util_1 = require("../purchase-orders/utils/pedimento-number.util");
@@ -343,7 +344,10 @@ let InventoryService = InventoryService_1 = class InventoryService {
             throw new common_1.BadRequestException('El usuario POS no tiene una sucursal asignada');
         }
         const branchId = await this.resolvePosInventoryBranchId(terminalUser, tenantId, filters.billing_branch_id);
+        const includeFreightProducts = !filters.only_available &&
+            (await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.productRepo.query(sql, params), tenantId, tenant_submodule_util_1.PRODUCT_FREIGHT_SUBMODULE));
         return this.getBranchInventorySummary(tenantId, branchId, filters, {
+            includeFreightProducts,
             emptyWarehousesMessage: 'No se encontraron almacenes para la sucursal de la terminal',
             warehouseMismatchMessage: 'El almacén seleccionado no pertenece a la sucursal de esta terminal POS. Omita warehouse_id o use un almacén de la lista.',
             pageMax: 40,
@@ -504,7 +508,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
         const limit = Math.min(limitRaw, options?.pageMax ?? BRANCH_SUMMARY_PAGE_MAX);
         const skip = (page - 1) * limit;
         const searchTerm = filters.search?.trim();
-        const matchingProductIds = await this.findBranchSummaryProductIds(tenantId, targetWarehouseIds, filters, skip, limit + 1);
+        const matchingProductIds = await this.findBranchSummaryProductIds(tenantId, targetWarehouseIds, filters, skip, limit + 1, options?.includeFreightProducts);
         const hasMore = matchingProductIds.length > limit;
         const pageProductIds = matchingProductIds.slice(0, limit);
         const emptyResponse = {
@@ -554,7 +558,15 @@ let InventoryService = InventoryService_1 = class InventoryService {
                     : 'MAX(product.name)';
             groupsQb.orderBy(sortExpression, sortOrder);
         }
-        const groups = await groupsQb.getRawMany();
+        let groups = await groupsQb.getRawMany();
+        if (options?.includeFreightProducts) {
+            const stocked = new Set(groups.map((row) => row.product_id));
+            const missing = pageProductIds.filter((id) => !stocked.has(id));
+            if (missing.length > 0) {
+                const position = new Map(pageProductIds.map((id, index) => [id, index]));
+                groups = [...groups, ...(await this.loadUnstockedGroups(tenantId, missing))].sort((a, b) => (position.get(a.product_id) ?? 0) - (position.get(b.product_id) ?? 0));
+            }
+        }
         if (groups.length === 0) {
             return emptyResponse;
         }
@@ -612,7 +624,30 @@ let InventoryService = InventoryService_1 = class InventoryService {
             data,
         };
     }
-    async findBranchSummaryProductIds(tenantId, warehouseIds, filters, skip, fetchLimit) {
+    async loadUnstockedGroups(tenantId, productIds) {
+        return this.productRepo
+            .createQueryBuilder('product')
+            .innerJoin(product_uom_entity_1.ProductUoM, 'pu', 'pu.product_id = product.id AND pu.is_base = 1')
+            .innerJoin(uom_catalog_entity_1.UoMCatalog, 'uom', 'uom.id = pu.uom_catalog_id')
+            .where('product.tenant_id = :tenantId', { tenantId })
+            .andWhere('product.id IN (:...productIds)', { productIds })
+            .select('product.id', 'product_id')
+            .addSelect('uom.id', 'uom_id')
+            .addSelect('product.name', 'product_name')
+            .addSelect('product.sku', 'product_sku')
+            .addSelect('product.external_sku', 'product_external_sku')
+            .addSelect('product.photo', 'product_photo')
+            .addSelect('product.sells_by_measure', 'sells_by_measure')
+            .addSelect('product.sells_by_weight', 'sells_by_weight')
+            .addSelect('product.is_special_order', 'is_special_order')
+            .addSelect('CAST(product.measure_options AS CHAR)', 'measure_options')
+            .addSelect('uom.name', 'uom_name')
+            .addSelect('0', 'total_available')
+            .addSelect('0', 'total_initial')
+            .addSelect('0', 'total_batches')
+            .getRawMany();
+    }
+    async findBranchSummaryProductIds(tenantId, warehouseIds, filters, skip, fetchLimit, includeFreightProducts = false) {
         if (warehouseIds.length === 0 || fetchLimit <= 0)
             return [];
         const qb = this.productRepo
@@ -621,13 +656,18 @@ let InventoryService = InventoryService_1 = class InventoryService {
             .where('product.tenant_id = :tenantId', { tenantId })
             .andWhere('product.item_kind = :goodsKind', { goodsKind: product_item_kind_enum_1.ProductItemKind.Goods })
             .andWhere('product.is_active = :productActive', { productActive: true })
-            .andWhere(`EXISTS (
+            .andWhere(`(EXISTS (
           SELECT 1 FROM inv_s_batches stock
           WHERE stock.product_id = product.id
             AND stock.tenant_id = :tenantId
             AND stock.warehouse_id IN (:...warehouseIds)
             ${filters.only_available ? 'AND stock.available_quantity > 0' : ''}
-        )`, { warehouseIds });
+        )${includeFreightProducts
+            ? ` OR EXISTS (
+          SELECT 1 FROM product_freight_lists freight
+          WHERE freight.id = product.freight_list_id AND freight.is_active = 1
+        )`
+            : ''})`, { warehouseIds });
         (0, product_search_rank_util_1.applyProductSearchFilter)(qb, filters.search);
         if (filters.product_id) {
             qb.andWhere('product.id = :product_id', { product_id: filters.product_id });
