@@ -37,6 +37,9 @@ import { ProductVendorImportService } from './services/product-vendor-import.ser
 import { ProductVendorImportController } from './product-vendor-import.controller';
 import { RBACModule } from '../rbac/rbac.module';
 import { UoMCatalogModule } from '../uom-catalog/uom-catalog.module';
+import { FreightList } from '../../entities/products/freight-list.entity';
+import { FreightListController } from './freight-list.controller';
+import { FreightListService } from './freight-list.service';
 import { S3Service } from '../../common/services/s3.service';
 
 @Module({
@@ -45,6 +48,7 @@ import { S3Service } from '../../common/services/s3.service';
       Product,
       ProductUoM,
       PriceList,
+      FreightList,
       ProductPrice,
       ProductDiscount,
       ProductVendorCost,
@@ -66,6 +70,7 @@ import { S3Service } from '../../common/services/s3.service';
     ProductController,
     ProductUoMController,
     PriceListController,
+    FreightListController,
     ProductPriceController,
     ProductDiscountController,
     ProductVendorCostController,
@@ -74,6 +79,7 @@ import { S3Service } from '../../common/services/s3.service';
     ProductService,
     ProductUoMService,
     PriceListService,
+    FreightListService,
     ProductPriceService,
     ProductDiscountService,
     ProductVendorCostService,

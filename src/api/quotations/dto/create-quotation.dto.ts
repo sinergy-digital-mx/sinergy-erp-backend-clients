@@ -37,6 +37,14 @@ export class CreateQuotationLineItemDto {
   measure?: number;
 
   @ApiProperty({
+    required: false,
+    description: 'Lista de flete. En el producto: se le cobra flete. En el servicio FLETE: lista de la que salió el precio.',
+  })
+  @IsOptional()
+  @IsUUID()
+  freight_list_id?: string;
+
+  @ApiProperty({
     description:
       'Precio unitario capturado en POS o en el alta manual. Hasta 4 decimales (p. ej. 2.150). Se persiste tal cual y se reusa al convertir a OV.',
   })

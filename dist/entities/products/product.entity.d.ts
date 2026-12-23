@@ -23,6 +23,7 @@ export declare class Product {
     sells_by_measure: boolean;
     sells_by_weight: boolean;
     measure_options: number[] | null;
+    freight_list_id: string | null;
     target_margin_percent: number | null;
     created_at: Date;
     updated_at: Date;

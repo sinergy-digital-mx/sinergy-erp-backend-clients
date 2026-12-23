@@ -197,6 +197,7 @@ export declare class QuotationController {
             product_uom: import("../../../entities/products").ProductUoM;
             product_uom_id: string;
             measure: number | null;
+            freight_list_id: string | null;
             notes: string | null;
             quantity: number;
             quantity_base_uom: number;
@@ -1449,6 +1450,7 @@ export declare class QuotationController {
                 product_uom: import("../../../entities/products").ProductUoM;
                 product_uom_id: string;
                 measure: number | null;
+                freight_list_id: string | null;
                 notes: string | null;
                 quantity: number;
                 quantity_base_uom: number;

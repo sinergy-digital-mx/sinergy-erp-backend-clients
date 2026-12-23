@@ -36,6 +36,7 @@ let Product = class Product {
     sells_by_measure;
     sells_by_weight;
     measure_options;
+    freight_list_id;
     target_margin_percent;
     created_at;
     updated_at;
@@ -124,6 +125,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'json', nullable: true }),
     __metadata("design:type", Object)
 ], Product.prototype, "measure_options", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], Product.prototype, "freight_list_id", void 0);
 __decorate([
     (0, typeorm_1.Column)({
         type: 'decimal',

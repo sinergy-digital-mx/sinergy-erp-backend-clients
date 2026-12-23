@@ -6,6 +6,7 @@
 const RULES = [
   [/sobre pedido/i, ['special_orders']],
   [/\btama[ñn]os\b/i, ['product_sizes']],
+  [/\bfletes?\b/i, ['product_freight']],
   [/anticipo/i, ['advance_payments']],
   [/venta directa/i, ['pos_direct_sale']],
   [/vender sin inventario/i, ['pos_no_inventory']],

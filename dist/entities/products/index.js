@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.PriceList = exports.ProductDiscountType = exports.ProductDiscount = exports.ProductPrice = exports.ProductVendorCost = exports.ProductUoM = exports.ProductAttributeAssignment = exports.ProductAttributeValue = exports.ProductAttribute = exports.Product = void 0;
+exports.FreightList = exports.PriceList = exports.ProductDiscountType = exports.ProductDiscount = exports.ProductPrice = exports.ProductVendorCost = exports.ProductUoM = exports.ProductAttributeAssignment = exports.ProductAttributeValue = exports.ProductAttribute = exports.Product = void 0;
 var product_entity_1 = require("./product.entity");
 Object.defineProperty(exports, "Product", { enumerable: true, get: function () { return product_entity_1.Product; } });
 var product_attribute_entity_1 = require("./product-attribute.entity");
@@ -20,4 +20,6 @@ Object.defineProperty(exports, "ProductDiscount", { enumerable: true, get: funct
 Object.defineProperty(exports, "ProductDiscountType", { enumerable: true, get: function () { return product_discount_entity_1.ProductDiscountType; } });
 var price_list_entity_1 = require("./price-list.entity");
 Object.defineProperty(exports, "PriceList", { enumerable: true, get: function () { return price_list_entity_1.PriceList; } });
+var freight_list_entity_1 = require("./freight-list.entity");
+Object.defineProperty(exports, "FreightList", { enumerable: true, get: function () { return freight_list_entity_1.FreightList; } });
 //# sourceMappingURL=index.js.map

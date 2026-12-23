@@ -34,6 +34,8 @@ export async function isSubmoduleEnabled(query: QueryFn, tenantId: string, code:
 
 export const SPECIAL_ORDERS_SUBMODULE = 'special_orders';
 export const PRODUCT_SIZES_SUBMODULE = 'product_sizes';
+/** Flete (hijo de Productos): listas de flete por piezas que se activan por producto. */
+export const PRODUCT_FREIGHT_SUBMODULE = 'product_freight';
 /** Vender sin inventario (hijo de Punto de venta): las ventas no revisan ni descuentan existencias. */
 export const POS_NO_INVENTORY_SUBMODULE = 'pos_no_inventory';
 /** Venta directa (hijo de Punto de venta): Registrar venta la marca pagada en efectivo e imprime, sin caja. */

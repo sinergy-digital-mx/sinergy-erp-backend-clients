@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ADVANCE_PAYMENTS_SUBMODULE = exports.POS_DIRECT_SALE_SUBMODULE = exports.POS_NO_INVENTORY_SUBMODULE = exports.PRODUCT_SIZES_SUBMODULE = exports.SPECIAL_ORDERS_SUBMODULE = void 0;
+exports.ADVANCE_PAYMENTS_SUBMODULE = exports.POS_DIRECT_SALE_SUBMODULE = exports.POS_NO_INVENTORY_SUBMODULE = exports.PRODUCT_FREIGHT_SUBMODULE = exports.PRODUCT_SIZES_SUBMODULE = exports.SPECIAL_ORDERS_SUBMODULE = void 0;
 exports.loadEnabledSubmodules = loadEnabledSubmodules;
 exports.isSubmoduleEnabled = isSubmoduleEnabled;
 exports.isAdvanceInvoicingEnabled = isAdvanceInvoicingEnabled;
@@ -23,6 +23,7 @@ async function isSubmoduleEnabled(query, tenantId, code) {
 }
 exports.SPECIAL_ORDERS_SUBMODULE = 'special_orders';
 exports.PRODUCT_SIZES_SUBMODULE = 'product_sizes';
+exports.PRODUCT_FREIGHT_SUBMODULE = 'product_freight';
 exports.POS_NO_INVENTORY_SUBMODULE = 'pos_no_inventory';
 exports.POS_DIRECT_SALE_SUBMODULE = 'pos_direct_sale';
 exports.ADVANCE_PAYMENTS_SUBMODULE = 'advance_payments';

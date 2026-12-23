@@ -46,6 +46,9 @@ const product_vendor_import_service_1 = require("./services/product-vendor-impor
 const product_vendor_import_controller_1 = require("./product-vendor-import.controller");
 const rbac_module_1 = require("../rbac/rbac.module");
 const uom_catalog_module_1 = require("../uom-catalog/uom-catalog.module");
+const freight_list_entity_1 = require("../../entities/products/freight-list.entity");
+const freight_list_controller_1 = require("./freight-list.controller");
+const freight_list_service_1 = require("./freight-list.service");
 const s3_service_1 = require("../../common/services/s3.service");
 let ProductsModule = class ProductsModule {
 };
@@ -57,6 +60,7 @@ exports.ProductsModule = ProductsModule = __decorate([
                 product_entity_1.Product,
                 product_uom_entity_1.ProductUoM,
                 price_list_entity_1.PriceList,
+                freight_list_entity_1.FreightList,
                 product_price_entity_1.ProductPrice,
                 product_discount_entity_1.ProductDiscount,
                 product_vendor_cost_entity_1.ProductVendorCost,
@@ -76,6 +80,7 @@ exports.ProductsModule = ProductsModule = __decorate([
             product_controller_1.ProductController,
             product_uom_controller_1.ProductUoMController,
             price_list_controller_1.PriceListController,
+            freight_list_controller_1.FreightListController,
             product_price_controller_1.ProductPriceController,
             product_discount_controller_1.ProductDiscountController,
             product_vendor_cost_controller_1.ProductVendorCostController,
@@ -84,6 +89,7 @@ exports.ProductsModule = ProductsModule = __decorate([
             product_service_1.ProductService,
             product_uom_service_1.ProductUoMService,
             price_list_service_1.PriceListService,
+            freight_list_service_1.FreightListService,
             product_price_service_1.ProductPriceService,
             product_discount_service_1.ProductDiscountService,
             product_vendor_cost_service_1.ProductVendorCostService,

@@ -7963,6 +7963,19 @@
       "requires": [
         "price_updates"
       ]
+    },
+    {
+      "id": "20261222-164954",
+      "at": "2026-12-22T16:49:54-08:00",
+      "scope": "both",
+      "message": "Listas de flete: precio por pieza según cuántas piezas se piden; se activan por producto y en el punto de venta el vendedor decide si las cobra",
+      "status": "shipped",
+      "version": "0.0.445",
+      "shippedAt": "2026-12-22T16:54:46-08:00",
+      "module": "products",
+      "requires": [
+        "product_freight"
+      ]
     }
   ]
 }

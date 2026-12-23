@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.379:0.0.379-1797115668291",
-    "version": "0.0.379",
-    "buildId": "0.0.379-1797115668291",
-    "channel": "frontend",
-    "title": "Versión 0.0.379",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Auditorías: el inventario se refresca al cerrar una auditoría aplicada; el folio sale en la pestaña del lote; se quita el id interno del almacén en el listado",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-12-12T22:47:48.291Z"
-  },
-  {
-    "releaseKey": "backend:0.0.345:0.0.345-backend-1797115706446",
-    "version": "0.0.345",
-    "buildId": "0.0.345-backend-1797115706446",
-    "channel": "backend",
-    "title": "Versión 0.0.345",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-12T22:48:26.446Z"
-  },
-  {
     "releaseKey": "frontend:0.0.380:0.0.380-1797122720415",
     "version": "0.0.380",
     "buildId": "0.0.380-1797122720415",
@@ -3516,5 +3486,50 @@
       }
     ],
     "releasedAt": "2026-12-23T00:20:06.747Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.481:0.0.481-1797987208250",
+    "version": "0.0.481",
+    "buildId": "0.0.481-1797987208250",
+    "channel": "frontend",
+    "title": "Versión 0.0.481",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Listas de flete: precio por pieza según cuántas piezas se piden; se activan por producto y en el punto de venta el vendedor decide si las cobra",
+        "module": "products",
+        "moduleLabel": "Productos",
+        "requires": [
+          "product_freight"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-23T00:53:28.250Z"
+  },
+  {
+    "releaseKey": "backend:0.0.445:0.0.445-backend-1797987257204",
+    "version": "0.0.445",
+    "buildId": "0.0.445-backend-1797987257204",
+    "channel": "backend",
+    "title": "Versión 0.0.445",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en productos"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en cotizaciones"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en accesos y permisos"
+      }
+    ],
+    "releasedAt": "2026-12-23T00:54:17.204Z"
   }
 ]

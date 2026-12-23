@@ -13,6 +13,7 @@ export declare class SalesOrderDetail {
     product_uom: ProductUoM;
     product_uom_id: string;
     measure: number | null;
+    freight_list_id: string | null;
     custom_description: string | null;
     notes: string | null;
     quantity: number;

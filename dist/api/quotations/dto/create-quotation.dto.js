@@ -18,6 +18,7 @@ class CreateQuotationLineItemDto {
     product_uom_id;
     quantity;
     measure;
+    freight_list_id;
     unit_price;
     discount_percentage = 0;
     product_discount_id;
@@ -49,6 +50,15 @@ __decorate([
     (0, class_validator_1.IsPositive)(),
     __metadata("design:type", Number)
 ], CreateQuotationLineItemDto.prototype, "measure", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        required: false,
+        description: 'Lista de flete. En el producto: se le cobra flete. En el servicio FLETE: lista de la que salió el precio.',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], CreateQuotationLineItemDto.prototype, "freight_list_id", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
         description: 'Precio unitario capturado en POS o en el alta manual. Hasta 4 decimales (p. ej. 2.150). Se persiste tal cual y se reusa al convertir a OV.',

@@ -1,13 +1,17 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.hasFreightLines = hasFreightLines;
 exports.resolveSaleScope = resolveSaleScope;
 exports.assertItemKindMatchesSaleScope = assertItemKindMatchesSaleScope;
 const common_1 = require("@nestjs/common");
 const product_item_kind_enum_1 = require("../../../entities/products/product-item-kind.enum");
 const sales_order_sale_scope_enum_1 = require("../../../entities/sales-orders/sales-order-sale-scope.enum");
-function resolveSaleScope(saleScope, isPosSale) {
+function hasFreightLines(lines) {
+    return !!lines?.some((line) => !!line.freight_list_id);
+}
+function resolveSaleScope(saleScope, isPosSale, withFreight = false) {
     if (isPosSale) {
-        return sales_order_sale_scope_enum_1.SalesOrderSaleScope.Inventory;
+        return withFreight ? sales_order_sale_scope_enum_1.SalesOrderSaleScope.Combined : sales_order_sale_scope_enum_1.SalesOrderSaleScope.Inventory;
     }
     if (saleScope === sales_order_sale_scope_enum_1.SalesOrderSaleScope.Services) {
         return sales_order_sale_scope_enum_1.SalesOrderSaleScope.Services;

@@ -90,6 +90,14 @@ export class CreateSalesOrderLineItemDto {
 
   @ApiProperty({
     required: false,
+    description: 'Lista de flete. En el producto: se le cobra flete. En el servicio FLETE: lista de la que salió el precio.',
+  })
+  @IsOptional()
+  @IsUUID()
+  freight_list_id?: string;
+
+  @ApiProperty({
+    required: false,
     description: 'Nota de la línea. Sale debajo del producto y en el PDF.',
   })
   @Transform(({ value }) =>

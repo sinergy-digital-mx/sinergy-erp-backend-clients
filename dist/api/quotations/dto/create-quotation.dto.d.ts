@@ -3,6 +3,7 @@ export declare class CreateQuotationLineItemDto {
     product_uom_id: string;
     quantity: number;
     measure?: number;
+    freight_list_id?: string;
     unit_price: number;
     discount_percentage?: number;
     product_discount_id?: string;

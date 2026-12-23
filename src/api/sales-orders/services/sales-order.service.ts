@@ -144,6 +144,7 @@ import { WarehouseControlService } from '../../warehouse-control/warehouse-contr
 import { buildSalesOrderPaymentDisplay } from '../utils/sales-order-payment-display.util';
 import {
   assertItemKindMatchesSaleScope,
+  hasFreightLines,
   resolveSaleScope,
 } from '../utils/sale-scope.util';
 import {
@@ -693,7 +694,7 @@ export class SalesOrderService {
       const folio = await this.folioService.generateFolio(tenantId);
 
       const salesOrderType = dto.sales_order_type || 'MANUAL';
-      const saleScope = resolveSaleScope(dto.sale_scope, isPosSale);
+      const saleScope = resolveSaleScope(dto.sale_scope, isPosSale, hasFreightLines(dto.line_items));
       const lineKinds = await this.loadProductKinds(
         qr,
         dto.line_items.map((item) => item.product_id),
@@ -809,6 +810,7 @@ export class SalesOrderService {
           custom_description: item.custom_description?.trim() || null,
           notes: item.notes?.trim() || null,
           measure: item.measure ? Number(item.measure) : null,
+          freight_list_id: item.freight_list_id ?? null,
           quantity: item.quantity,
           quantity_base_uom: qty_base,
           base_uom_id: baseUomRow.uom_catalog_id,
@@ -1036,7 +1038,8 @@ export class SalesOrderService {
         qr,
         dto.line_items.map((item) => item.product_id),
       );
-      this.assertLineItemsMatchSaleScope(dto.line_items, so.sale_scope, lineKinds);
+      const saleScope = resolveSaleScope(so.sale_scope, true, hasFreightLines(dto.line_items));
+      this.assertLineItemsMatchSaleScope(dto.line_items, saleScope, lineKinds);
 
       const savedDetails = await this.insertSalesOrderLineItems(
         qr,
@@ -1060,6 +1063,7 @@ export class SalesOrderService {
         { id: so.id },
         {
           customer_id: customerId,
+          sale_scope: saleScope,
           global_discount_id: so.global_discount_id,
           updated_by: userId,
           ...walkInTicket,
@@ -2727,6 +2731,7 @@ export class SalesOrderService {
       const saleScope = resolveSaleScope(
         dto.sale_scope ?? so.sale_scope,
         so.sales_order_type === 'POS',
+        hasFreightLines(dto.line_items),
       );
       so.sale_scope = saleScope;
       const lineKinds = await this.loadProductKinds(
@@ -3451,6 +3456,7 @@ export class SalesOrderService {
         custom_description: item.custom_description?.trim() || null,
         notes: item.notes?.trim() || null,
           measure: item.measure ? Number(item.measure) : null,
+          freight_list_id: item.freight_list_id ?? null,
         quantity: item.quantity,
         quantity_base_uom: qty_base,
         base_uom_id: baseUomRow.uom_catalog_id,

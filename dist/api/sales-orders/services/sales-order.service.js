@@ -435,7 +435,7 @@ let SalesOrderService = class SalesOrderService {
         try {
             const folio = await this.folioService.generateFolio(tenantId);
             const salesOrderType = dto.sales_order_type || 'MANUAL';
-            const saleScope = (0, sale_scope_util_1.resolveSaleScope)(dto.sale_scope, isPosSale);
+            const saleScope = (0, sale_scope_util_1.resolveSaleScope)(dto.sale_scope, isPosSale, (0, sale_scope_util_1.hasFreightLines)(dto.line_items));
             const lineKinds = await this.loadProductKinds(qr, dto.line_items.map((item) => item.product_id));
             this.assertLineItemsMatchSaleScope(dto.line_items, saleScope, lineKinds);
             const hasGoodsLines = [...lineKinds.values()].some((kind) => kind === product_item_kind_enum_1.ProductItemKind.Goods);
@@ -512,6 +512,7 @@ let SalesOrderService = class SalesOrderService {
                     custom_description: item.custom_description?.trim() || null,
                     notes: item.notes?.trim() || null,
                     measure: item.measure ? Number(item.measure) : null,
+                    freight_list_id: item.freight_list_id ?? null,
                     quantity: item.quantity,
                     quantity_base_uom: qty_base,
                     base_uom_id: baseUomRow.uom_catalog_id,
@@ -667,7 +668,8 @@ let SalesOrderService = class SalesOrderService {
             }
             so.customer_id = customerId;
             const lineKinds = await this.loadProductKinds(qr, dto.line_items.map((item) => item.product_id));
-            this.assertLineItemsMatchSaleScope(dto.line_items, so.sale_scope, lineKinds);
+            const saleScope = (0, sale_scope_util_1.resolveSaleScope)(so.sale_scope, true, (0, sale_scope_util_1.hasFreightLines)(dto.line_items));
+            this.assertLineItemsMatchSaleScope(dto.line_items, saleScope, lineKinds);
             const savedDetails = await this.insertSalesOrderLineItems(qr, so.id, dto.line_items, userId, tenantId, so.fiscal_configuration_id);
             so.global_discount_id = dto.global_discount_id ?? null;
             so.updated_by = userId;
@@ -679,6 +681,7 @@ let SalesOrderService = class SalesOrderService {
                 : { walk_in_name: null, walk_in_rfc: null };
             await qr.manager.update(sales_order_entity_1.SalesOrder, { id: so.id }, {
                 customer_id: customerId,
+                sale_scope: saleScope,
                 global_discount_id: so.global_discount_id,
                 updated_by: userId,
                 ...walkInTicket,
@@ -1853,7 +1856,7 @@ let SalesOrderService = class SalesOrderService {
             if (dto.notes !== undefined) {
                 so.notes = dto.notes;
             }
-            const saleScope = (0, sale_scope_util_1.resolveSaleScope)(dto.sale_scope ?? so.sale_scope, so.sales_order_type === 'POS');
+            const saleScope = (0, sale_scope_util_1.resolveSaleScope)(dto.sale_scope ?? so.sale_scope, so.sales_order_type === 'POS', (0, sale_scope_util_1.hasFreightLines)(dto.line_items));
             so.sale_scope = saleScope;
             const lineKinds = await this.loadProductKinds(qr, dto.line_items.map((item) => item.product_id));
             this.assertLineItemsMatchSaleScope(dto.line_items, saleScope, lineKinds);
@@ -2347,6 +2350,7 @@ let SalesOrderService = class SalesOrderService {
                 custom_description: item.custom_description?.trim() || null,
                 notes: item.notes?.trim() || null,
                 measure: item.measure ? Number(item.measure) : null,
+                freight_list_id: item.freight_list_id ?? null,
                 quantity: item.quantity,
                 quantity_base_uom: qty_base,
                 base_uom_id: baseUomRow.uom_catalog_id,

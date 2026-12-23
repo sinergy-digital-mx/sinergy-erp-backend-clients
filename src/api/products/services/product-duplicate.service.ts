@@ -64,6 +64,7 @@ export class ProductDuplicateService {
           sells_by_measure: source.sells_by_measure,
           sells_by_weight: source.sells_by_weight,
           measure_options: source.measure_options,
+          freight_list_id: source.freight_list_id,
           target_margin_percent: source.target_margin_percent,
         }),
       );

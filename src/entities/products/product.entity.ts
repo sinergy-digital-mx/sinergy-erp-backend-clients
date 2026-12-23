@@ -93,6 +93,10 @@ export class Product {
   @Column({ type: 'json', nullable: true })
   measure_options: number[] | null;
 
+  /** Lista de flete activada en el producto (submódulo Flete). NULL = no se le puede cobrar flete. */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  freight_list_id: string | null;
+
   /** Margen objetivo (%) sobre el costo promedio; pestaña "Análisis" del catálogo. NULL = sin definir. */
   @Column({
     type: 'decimal',

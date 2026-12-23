@@ -23,6 +23,7 @@ class CreateSalesOrderLineItemDto {
     product_discount_id;
     custom_description;
     measure;
+    freight_list_id;
     notes;
     iva_percentage = 0;
     ieps_percentage = 0;
@@ -102,6 +103,15 @@ __decorate([
     (0, class_validator_1.IsPositive)(),
     __metadata("design:type", Number)
 ], CreateSalesOrderLineItemDto.prototype, "measure", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        required: false,
+        description: 'Lista de flete. En el producto: se le cobra flete. En el servicio FLETE: lista de la que salió el precio.',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], CreateSalesOrderLineItemDto.prototype, "freight_list_id", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
         required: false,

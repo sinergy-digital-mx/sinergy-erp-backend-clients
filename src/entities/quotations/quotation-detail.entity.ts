@@ -50,6 +50,10 @@ export class QuotationDetail {
   @Column({ type: 'decimal', precision: 12, scale: 3, nullable: true })
   measure: number | null;
 
+  /** Lista de flete: en el producto indica que se cobró flete; en el servicio FLETE, de qué lista es. */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  freight_list_id: string | null;
+
   /** Observación de la línea (VEN-03): se imprime en el PDF y pasa a la OV al convertir. */
   @Column({ type: 'varchar', length: 500, nullable: true })
   notes: string | null;

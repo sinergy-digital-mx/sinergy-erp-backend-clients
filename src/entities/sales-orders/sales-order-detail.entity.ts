@@ -52,6 +52,10 @@ export class SalesOrderDetail {
   @Column({ type: 'decimal', precision: 12, scale: 3, nullable: true })
   measure: number | null;
 
+  /** Lista de flete: en el producto indica que se cobró flete; en el servicio FLETE, de qué lista es. */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  freight_list_id: string | null;
+
   @Column({ type: 'varchar', length: 255, nullable: true })
   custom_description: string | null;
 

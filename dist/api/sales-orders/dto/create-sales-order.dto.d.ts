@@ -8,6 +8,7 @@ export declare class CreateSalesOrderLineItemDto {
     product_discount_id?: string;
     custom_description?: string;
     measure?: number;
+    freight_list_id?: string;
     notes?: string;
     iva_percentage?: number;
     ieps_percentage?: number;
