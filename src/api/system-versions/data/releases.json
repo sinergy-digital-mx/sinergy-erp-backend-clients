@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.386:0.0.386-1797126630109",
-    "version": "0.0.386",
-    "buildId": "0.0.386-1797126630109",
-    "channel": "frontend",
-    "title": "Versión 0.0.386",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Detalle del corte: los pesos llevan MXN igual que los dólares llevan USD",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-13T01:50:30.109Z"
-  },
-  {
-    "releaseKey": "backend:0.0.352:0.0.352-backend-1797126669513",
-    "version": "0.0.352",
-    "buildId": "0.0.352-backend-1797126669513",
-    "channel": "backend",
-    "title": "Versión 0.0.352",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-13T01:51:09.513Z"
-  },
-  {
     "releaseKey": "frontend:0.0.387:0.0.387-1797127255935",
     "version": "0.0.387",
     "buildId": "0.0.387-1797127255935",
@@ -3570,5 +3540,35 @@
       }
     ],
     "releasedAt": "2026-12-23T03:17:54.906Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.488:0.0.488-1797996271016",
+    "version": "0.0.488",
+    "buildId": "0.0.488-1797996271016",
+    "channel": "frontend",
+    "title": "Versión 0.0.488",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Cierre del corte: el resultado es más claro y ya no vuelve a mostrar el fondo en la cuenta; la diferencia sale en grande.",
+        "module": "pos-cash",
+        "moduleLabel": "POS Caja"
+      }
+    ],
+    "releasedAt": "2026-12-23T03:24:31.016Z"
+  },
+  {
+    "releaseKey": "backend:0.0.452:0.0.452-backend-1797996317456",
+    "version": "0.0.452",
+    "buildId": "0.0.452-backend-1797996317456",
+    "channel": "backend",
+    "title": "Versión 0.0.452",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-23T03:25:17.456Z"
   }
 ]

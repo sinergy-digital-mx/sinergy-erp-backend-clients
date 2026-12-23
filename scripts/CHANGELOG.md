@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.452 · 22 dic
+
+- POS Caja · Cierre del corte: el resultado es más claro y ya no vuelve a mostrar el fondo en la cuenta; la diferencia sale en grande.
+
 #### Versión 0.0.451 · 22 dic
 
 - POS Caja · Corte parcial y final: «Ver ventas» abre una ventana aparte con buscador, para cortes con cientos de ventas.
