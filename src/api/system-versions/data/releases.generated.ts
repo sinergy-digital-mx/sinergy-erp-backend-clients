@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.382:0.0.382-1797123266204",
-    "version": "0.0.382",
-    "buildId": "0.0.382-1797123266204",
-    "channel": "frontend",
-    "title": "Versión 0.0.382",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cuentas por cobrar y por pagar: columnas de montos alineadas y sin subrayado de ayuda",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      }
-    ],
-    "releasedAt": "2026-12-13T00:54:26.204Z"
-  },
-  {
-    "releaseKey": "backend:0.0.348:0.0.348-backend-1797123306772",
-    "version": "0.0.348",
-    "buildId": "0.0.348-backend-1797123306772",
-    "channel": "backend",
-    "title": "Versión 0.0.348",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-13T00:55:06.772Z"
-  },
-  {
     "releaseKey": "frontend:0.0.383:0.0.383-1797123505302",
     "version": "0.0.383",
     "buildId": "0.0.383-1797123505302",
@@ -3580,5 +3550,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-23T02:13:17.709Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.484:0.0.484-1797993425735",
+    "version": "0.0.484",
+    "buildId": "0.0.484-1797993425735",
+    "channel": "frontend",
+    "title": "Versión 0.0.484",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Corte parcial y corte del día: ventanas nuevas en horizontal. Cuentas pesos y dólares a la izquierda y ves el resultado a la derecha; Enter pasa al siguiente billete.",
+        "module": "pos-cash",
+        "moduleLabel": "POS Caja"
+      }
+    ],
+    "releasedAt": "2026-12-23T02:37:05.735Z"
+  },
+  {
+    "releaseKey": "backend:0.0.448:0.0.448-backend-1797993468873",
+    "version": "0.0.448",
+    "buildId": "0.0.448-backend-1797993468873",
+    "channel": "backend",
+    "title": "Versión 0.0.448",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-23T02:37:48.873Z"
   }
 ];

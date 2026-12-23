@@ -8048,6 +8048,16 @@
       "requires": [
         "price_updates"
       ]
+    },
+    {
+      "id": "20261222-183616",
+      "at": "2026-12-22T18:36:16-08:00",
+      "scope": "frontend",
+      "message": "Corte parcial y corte del día: ventanas nuevas en horizontal. Cuentas pesos y dólares a la izquierda y ves el resultado a la derecha; Enter pasa al siguiente billete.",
+      "status": "shipped",
+      "version": "0.0.448",
+      "shippedAt": "2026-12-22T18:38:17-08:00",
+      "module": "pos-cash"
     }
   ]
 }
