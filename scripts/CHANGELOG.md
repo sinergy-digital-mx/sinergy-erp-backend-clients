@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.449 · 22 dic
+
+- POS Caja · Corte de caja: regresan los botones de más y menos, con flechas y Tab. Al registrar un parcial o cerrar el día, el ticket se imprime solo con todas las ventas. Un anticipo cuya venta ya se cobró deja de salir como pendiente.
+
 #### Versión 0.0.448 · 22 dic
 
 - POS Caja · Corte parcial y corte del día: ventanas nuevas en horizontal. Cuentas pesos y dólares a la izquierda y ves el resultado a la derecha; Enter pasa al siguiente billete.

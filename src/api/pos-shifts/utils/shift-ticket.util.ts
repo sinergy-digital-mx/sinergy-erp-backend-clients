@@ -3,6 +3,24 @@ import { formatCorteDate, formatCorteTime } from './direct-sale-corte-ticket.uti
 
 type Numeric = number | string | null | undefined;
 
+/** Venta, anticipo o abono que entró al corte. */
+export interface ShiftTicketEntry {
+  kind: string;
+  at: Date | string;
+  folio: string | null;
+  total_mxn: number;
+  cash_mxn: number;
+  cash_usd: number;
+  method_label: string | null;
+}
+
+interface ShiftTicketOutflow {
+  currency: string;
+  amount: number;
+  reason_label: string;
+  comment: string | null;
+}
+
 interface TicketUser {
   first_name?: string | null;
   last_name?: string | null;
@@ -29,7 +47,6 @@ export interface ShiftTicketDetail {
   usd_exchange_rate: number | null;
   terminal_user?: TicketUser | null;
   billing_branch?: { display_name?: string | null } | null;
-  sales_summary: { total_mxn: number; sales_count: number };
   opening_fund: { mxn: number; usd: number };
   cash_balance: {
     collected_mxn: number; collected_usd: number;
@@ -49,9 +66,11 @@ export interface ShiftTicketDetail {
   partial_shifts: ShiftTicketPartial[];
   segments: Array<{
     partial_number: number | null;
-    entries: Array<{ kind: string; folio: string | null; cash_mxn: number; cash_usd: number }>;
+    entries: ShiftTicketEntry[];
+    outflows: ShiftTicketOutflow[];
   }>;
-  outflows: Array<{ currency: string; amount: number; reason_label: string; comment: string | null }>;
+  outflows: ShiftTicketOutflow[];
+  abonos: ShiftTicketEntry[];
   abonos_totals: { total_mxn: number };
 }
 
@@ -99,19 +118,67 @@ function heading(title: string, detail: ShiftTicketDetail): string[] {
   ];
 }
 
+const sum = (rows: ShiftTicketEntry[], key: 'total_mxn' | 'cash_mxn' | 'cash_usd') =>
+  Math.round(rows.reduce((total, item) => total + (Number(item[key]) || 0), 0) * 100) / 100;
+
+/** Un renglón por cobro: folio, hora, forma de pago y total. Si no fue todo en pesos en efectivo, abajo va cuánto lo fue. */
+function entryLines(entries: ShiftTicketEntry[]): string[] {
+  return entries.flatMap((entry) => {
+    const label = [entry.folio || '-', formatCorteTime(entry.at), entry.kind === 'advance' ? 'Anticipo' : '', entry.method_label ?? '']
+      .filter(Boolean)
+      .join(' ');
+    const hasCash = Math.abs(entry.cash_mxn) > 0.004 || Math.abs(entry.cash_usd) > 0.004;
+    const partial = hasCash && Math.abs(entry.cash_mxn - entry.total_mxn) > 0.004;
+    return [row(label, money(entry.total_mxn)), ...(partial ? [`!N!   en efectivo ${entry.cash_mxn ? mixed(entry.cash_mxn, entry.cash_usd) : usd(entry.cash_usd)}`] : [])];
+  });
+}
+
+function entryTotals(label: string, entries: ShiftTicketEntry[]): string[] {
+  return [
+    row(`${label} (${entries.length}):`, money(sum(entries, 'total_mxn'))),
+    row('En efectivo:', mixed(sum(entries, 'cash_mxn'), sum(entries, 'cash_usd'))),
+  ];
+}
+
+function outflowLines(outflows: ShiftTicketOutflow[]): string[] {
+  return outflows.map((outflow) =>
+    row(
+      `${outflow.reason_label}: ${outflow.comment ?? ''}`.trim(),
+      outflow.currency === 'USD' ? usd(outflow.amount) : money(outflow.amount),
+    ),
+  );
+}
+
+/** Todas las ventas del corte, separadas por el parcial que las recogió. */
+function dailySalesLines(detail: ShiftTicketDetail): string[] {
+  const segments = detail.segments.filter((segment) => segment.entries.length);
+  const all = segments.flatMap((segment) => segment.entries);
+  if (!all.length) return ['', '!N!VENTAS DEL CORTE', '!N!Sin ventas cobradas'];
+  const lines = ['', row('VENTAS DEL CORTE', 'TOTAL')];
+  for (const segment of segments) {
+    if (detail.partial_shifts.length) {
+      lines.push(segment.partial_number == null ? '!N!-- Despues del ultimo parcial' : `!N!-- Parcial ${segment.partial_number}`);
+    }
+    lines.push(...entryLines(segment.entries));
+  }
+  return [...lines, '', ...entryTotals('TOTAL', all)];
+}
+
 const SIGNATURES = ['', '', '!C!______________________', '!C!Entrega', '', '', '!C!______________________', '!C!Recibe'];
 
 /** Corte global: la cuenta de la caja sin el fondo, lo cobrado por método, parciales y salidas. */
 export function buildDailyShiftTicketLines(detail: ShiftTicketDetail): string[] {
   const { cash_balance: cash, cash_drawer: drawer, closing_summary: closing, usd_exchange_rate: rate } = detail;
   const cashier = userName(detail.terminal_user);
+  // Se cuentan las mismas ventas que se listan abajo: así el total siempre cuadra con la lista.
+  const sales = detail.segments.flatMap((segment) => segment.entries).filter((entry) => entry.kind === 'sale');
   const lines = [
     ...heading(closing ? 'CORTE DEL DIA' : 'CORTE DEL DIA (ABIERTO)', detail),
     `!C!${formatCorteTime(detail.created_at)} a ${detail.closed_at ? formatCorteTime(detail.closed_at) : 'abierto'}`,
     ...(cashier ? wrapLines(`Caja: ${cashier}`).map((line) => `!C!${line}`) : []),
     '',
-    row('Ventas cobradas:', String(detail.sales_summary.sales_count)),
-    row('Total vendido:', money(detail.sales_summary.total_mxn)),
+    row('Ventas cobradas:', String(sales.length)),
+    row('Total vendido:', money(sum(sales, 'total_mxn'))),
     '',
     '!N!EFECTIVO (SIN FONDO)',
     row('Entro:', mixed(cash.collected_mxn, cash.collected_usd)),
@@ -152,15 +219,11 @@ export function buildDailyShiftTicketLines(detail: ShiftTicketDetail): string[] 
     }
   }
   if (detail.outflows.length) {
-    lines.push('', '!N!SALIDAS DE DINERO');
-    for (const outflow of detail.outflows) {
-      lines.push(
-        row(
-          `${outflow.reason_label}: ${outflow.comment ?? ''}`.trim(),
-          outflow.currency === 'USD' ? usd(outflow.amount) : money(outflow.amount),
-        ),
-      );
-    }
+    lines.push('', '!N!SALIDAS DE DINERO', ...outflowLines(detail.outflows));
+  }
+  lines.push(...dailySalesLines(detail));
+  if (detail.abonos.length) {
+    lines.push('', '!N!ABONOS A CREDITO (APARTE)', ...entryLines(detail.abonos));
   }
   return [...lines, ...SIGNATURES];
 }
@@ -170,7 +233,8 @@ export function buildPartialShiftTicketLines(detail: ShiftTicketDetail, partialN
   const partial = detail.partial_shifts.find((item) => item.partial_number === partialNumber);
   if (!partial) return null;
   const cashier = userName(partial.performed_by_user) || userName(detail.terminal_user);
-  const entries = detail.segments.find((segment) => segment.partial_number === partialNumber)?.entries ?? [];
+  const segment = detail.segments.find((item) => item.partial_number === partialNumber);
+  const entries = segment?.entries ?? [];
   const lines = [
     ...heading(`CORTE PARCIAL ${partial.partial_number}`, detail),
     `!C!${formatCorteTime(partial.created_at)}`,
@@ -192,10 +256,10 @@ export function buildPartialShiftTicketLines(detail: ShiftTicketDetail, partialN
     lines.push(row(`En pesos (TC ${partial.usd_exchange_rate}):`, money(partial.total_in_mxn)));
   }
   if (entries.length) {
-    lines.push('', row('VENTAS QUE CUBRE', 'EFECTIVO'));
-    for (const entry of entries) {
-      lines.push(row(entry.folio || '-', mixed(entry.cash_mxn, entry.cash_usd)));
-    }
+    lines.push('', row('VENTAS QUE CUBRE', 'TOTAL'), ...entryLines(entries), '', ...entryTotals('TOTAL', entries));
+  }
+  if (segment?.outflows.length) {
+    lines.push('', '!N!SALIDAS DE DINERO', ...outflowLines(segment.outflows));
   }
   if (partial.notes?.trim()) {
     lines.push('', ...wrapLines(`Nota: ${partial.notes.trim()}`).map((line) => `!N!${line}`));

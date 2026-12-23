@@ -3,42 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.383:0.0.383-1797123505302",
-        "version": "0.0.383",
-        "buildId": "0.0.383-1797123505302",
-        "channel": "frontend",
-        "title": "Versión 0.0.383",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Factura público en general: checks, ticket y PDF por orden y paginación; ojo de ticket en tablas con órdenes; paginador compacto en español",
-                "module": "accounting",
-                "moduleLabel": "Contabilidad"
-            },
-            {
-                "scope": "frontend",
-                "message": "Ojo de ticket junto al folio en el listado y botón Editar notas arreglado",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            }
-        ],
-        "releasedAt": "2026-12-13T00:58:25.302Z"
-    },
-    {
-        "releaseKey": "backend:0.0.349:0.0.349-backend-1797123545289",
-        "version": "0.0.349",
-        "buildId": "0.0.349-backend-1797123545289",
-        "channel": "backend",
-        "title": "Versión 0.0.349",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-13T00:59:05.289Z"
-    },
-    {
         "releaseKey": "frontend:0.0.384:0.0.384-1797125386800",
         "version": "0.0.384",
         "buildId": "0.0.384-1797125386800",
@@ -3574,6 +3538,39 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-23T02:37:48.873Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.485:0.0.485-1797994431478",
+        "version": "0.0.485",
+        "buildId": "0.0.485-1797994431478",
+        "channel": "frontend",
+        "title": "Versión 0.0.485",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Corte de caja: regresan los botones de más y menos, con flechas y Tab. Al registrar un parcial o cerrar el día, el ticket se imprime solo con todas las ventas. Un anticipo cuya venta ya se cobró deja de salir como pendiente.",
+                "module": "pos-cash",
+                "moduleLabel": "POS Caja",
+                "requires": [
+                    "advance_payments"
+                ]
+            }
+        ],
+        "releasedAt": "2026-12-23T02:53:51.478Z"
+    },
+    {
+        "releaseKey": "backend:0.0.449:0.0.449-backend-1797994477780",
+        "version": "0.0.449",
+        "buildId": "0.0.449-backend-1797994477780",
+        "channel": "backend",
+        "title": "Versión 0.0.449",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en ventas"
+            }
+        ],
+        "releasedAt": "2026-12-23T02:54:37.780Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

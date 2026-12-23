@@ -949,6 +949,11 @@ export class PosShiftsService {
         .andWhere('(q.pos_stage IS NULL OR q.pos_stage = :posStage)', {
         posStage: SalesOrderPosStage.Caja,
       })
+        // Si la venta de la cotización ya se cobró completa, su anticipo ya no está pendiente.
+        .andWhere(`NOT EXISTS (
+          SELECT 1 FROM pos_sale_collections col
+          WHERE col.sales_order_id = q.converted_to_sales_order_id
+        )`)
         .andWhere(`NOT EXISTS (
           SELECT 1 FROM electronic_invoices inv
           WHERE inv.tenant_id = q.tenant_id

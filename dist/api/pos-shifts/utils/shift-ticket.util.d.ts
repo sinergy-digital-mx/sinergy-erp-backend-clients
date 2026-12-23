@@ -1,4 +1,19 @@
 type Numeric = number | string | null | undefined;
+export interface ShiftTicketEntry {
+    kind: string;
+    at: Date | string;
+    folio: string | null;
+    total_mxn: number;
+    cash_mxn: number;
+    cash_usd: number;
+    method_label: string | null;
+}
+interface ShiftTicketOutflow {
+    currency: string;
+    amount: number;
+    reason_label: string;
+    comment: string | null;
+}
 interface TicketUser {
     first_name?: string | null;
     last_name?: string | null;
@@ -29,10 +44,6 @@ export interface ShiftTicketDetail {
     billing_branch?: {
         display_name?: string | null;
     } | null;
-    sales_summary: {
-        total_mxn: number;
-        sales_count: number;
-    };
     opening_fund: {
         mxn: number;
         usd: number;
@@ -67,19 +78,11 @@ export interface ShiftTicketDetail {
     partial_shifts: ShiftTicketPartial[];
     segments: Array<{
         partial_number: number | null;
-        entries: Array<{
-            kind: string;
-            folio: string | null;
-            cash_mxn: number;
-            cash_usd: number;
-        }>;
+        entries: ShiftTicketEntry[];
+        outflows: ShiftTicketOutflow[];
     }>;
-    outflows: Array<{
-        currency: string;
-        amount: number;
-        reason_label: string;
-        comment: string | null;
-    }>;
+    outflows: ShiftTicketOutflow[];
+    abonos: ShiftTicketEntry[];
     abonos_totals: {
         total_mxn: number;
     };

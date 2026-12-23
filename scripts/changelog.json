@@ -8058,6 +8058,19 @@
       "version": "0.0.448",
       "shippedAt": "2026-12-22T18:38:17-08:00",
       "module": "pos-cash"
+    },
+    {
+      "id": "20261222-185248",
+      "at": "2026-12-22T18:52:48-08:00",
+      "scope": "both",
+      "message": "Corte de caja: regresan los botones de más y menos, con flechas y Tab. Al registrar un parcial o cerrar el día, el ticket se imprime solo con todas las ventas. Un anticipo cuya venta ya se cobró deja de salir como pendiente.",
+      "status": "shipped",
+      "version": "0.0.449",
+      "shippedAt": "2026-12-22T18:55:06-08:00",
+      "module": "pos-cash",
+      "requires": [
+        "advance_payments"
+      ]
     }
   ]
 }

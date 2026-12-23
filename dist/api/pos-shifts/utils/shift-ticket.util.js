@@ -36,17 +36,52 @@ function heading(title, detail) {
         ...(branch ? (0, escpos_util_1.wrapLines)(branch).map((line) => `!C!${line}`) : []),
     ];
 }
+const sum = (rows, key) => Math.round(rows.reduce((total, item) => total + (Number(item[key]) || 0), 0) * 100) / 100;
+function entryLines(entries) {
+    return entries.flatMap((entry) => {
+        const label = [entry.folio || '-', (0, direct_sale_corte_ticket_util_1.formatCorteTime)(entry.at), entry.kind === 'advance' ? 'Anticipo' : '', entry.method_label ?? '']
+            .filter(Boolean)
+            .join(' ');
+        const hasCash = Math.abs(entry.cash_mxn) > 0.004 || Math.abs(entry.cash_usd) > 0.004;
+        const partial = hasCash && Math.abs(entry.cash_mxn - entry.total_mxn) > 0.004;
+        return [row(label, money(entry.total_mxn)), ...(partial ? [`!N!   en efectivo ${entry.cash_mxn ? mixed(entry.cash_mxn, entry.cash_usd) : usd(entry.cash_usd)}`] : [])];
+    });
+}
+function entryTotals(label, entries) {
+    return [
+        row(`${label} (${entries.length}):`, money(sum(entries, 'total_mxn'))),
+        row('En efectivo:', mixed(sum(entries, 'cash_mxn'), sum(entries, 'cash_usd'))),
+    ];
+}
+function outflowLines(outflows) {
+    return outflows.map((outflow) => row(`${outflow.reason_label}: ${outflow.comment ?? ''}`.trim(), outflow.currency === 'USD' ? usd(outflow.amount) : money(outflow.amount)));
+}
+function dailySalesLines(detail) {
+    const segments = detail.segments.filter((segment) => segment.entries.length);
+    const all = segments.flatMap((segment) => segment.entries);
+    if (!all.length)
+        return ['', '!N!VENTAS DEL CORTE', '!N!Sin ventas cobradas'];
+    const lines = ['', row('VENTAS DEL CORTE', 'TOTAL')];
+    for (const segment of segments) {
+        if (detail.partial_shifts.length) {
+            lines.push(segment.partial_number == null ? '!N!-- Despues del ultimo parcial' : `!N!-- Parcial ${segment.partial_number}`);
+        }
+        lines.push(...entryLines(segment.entries));
+    }
+    return [...lines, '', ...entryTotals('TOTAL', all)];
+}
 const SIGNATURES = ['', '', '!C!______________________', '!C!Entrega', '', '', '!C!______________________', '!C!Recibe'];
 function buildDailyShiftTicketLines(detail) {
     const { cash_balance: cash, cash_drawer: drawer, closing_summary: closing, usd_exchange_rate: rate } = detail;
     const cashier = userName(detail.terminal_user);
+    const sales = detail.segments.flatMap((segment) => segment.entries).filter((entry) => entry.kind === 'sale');
     const lines = [
         ...heading(closing ? 'CORTE DEL DIA' : 'CORTE DEL DIA (ABIERTO)', detail),
         `!C!${(0, direct_sale_corte_ticket_util_1.formatCorteTime)(detail.created_at)} a ${detail.closed_at ? (0, direct_sale_corte_ticket_util_1.formatCorteTime)(detail.closed_at) : 'abierto'}`,
         ...(cashier ? (0, escpos_util_1.wrapLines)(`Caja: ${cashier}`).map((line) => `!C!${line}`) : []),
         '',
-        row('Ventas cobradas:', String(detail.sales_summary.sales_count)),
-        row('Total vendido:', money(detail.sales_summary.total_mxn)),
+        row('Ventas cobradas:', String(sales.length)),
+        row('Total vendido:', money(sum(sales, 'total_mxn'))),
         '',
         '!N!EFECTIVO (SIN FONDO)',
         row('Entro:', mixed(cash.collected_mxn, cash.collected_usd)),
@@ -79,10 +114,11 @@ function buildDailyShiftTicketLines(detail) {
         }
     }
     if (detail.outflows.length) {
-        lines.push('', '!N!SALIDAS DE DINERO');
-        for (const outflow of detail.outflows) {
-            lines.push(row(`${outflow.reason_label}: ${outflow.comment ?? ''}`.trim(), outflow.currency === 'USD' ? usd(outflow.amount) : money(outflow.amount)));
-        }
+        lines.push('', '!N!SALIDAS DE DINERO', ...outflowLines(detail.outflows));
+    }
+    lines.push(...dailySalesLines(detail));
+    if (detail.abonos.length) {
+        lines.push('', '!N!ABONOS A CREDITO (APARTE)', ...entryLines(detail.abonos));
     }
     return [...lines, ...SIGNATURES];
 }
@@ -91,7 +127,8 @@ function buildPartialShiftTicketLines(detail, partialNumber) {
     if (!partial)
         return null;
     const cashier = userName(partial.performed_by_user) || userName(detail.terminal_user);
-    const entries = detail.segments.find((segment) => segment.partial_number === partialNumber)?.entries ?? [];
+    const segment = detail.segments.find((item) => item.partial_number === partialNumber);
+    const entries = segment?.entries ?? [];
     const lines = [
         ...heading(`CORTE PARCIAL ${partial.partial_number}`, detail),
         `!C!${(0, direct_sale_corte_ticket_util_1.formatCorteTime)(partial.created_at)}`,
@@ -108,10 +145,10 @@ function buildPartialShiftTicketLines(detail, partialNumber) {
         lines.push(row(`En pesos (TC ${partial.usd_exchange_rate}):`, money(partial.total_in_mxn)));
     }
     if (entries.length) {
-        lines.push('', row('VENTAS QUE CUBRE', 'EFECTIVO'));
-        for (const entry of entries) {
-            lines.push(row(entry.folio || '-', mixed(entry.cash_mxn, entry.cash_usd)));
-        }
+        lines.push('', row('VENTAS QUE CUBRE', 'TOTAL'), ...entryLines(entries), '', ...entryTotals('TOTAL', entries));
+    }
+    if (segment?.outflows.length) {
+        lines.push('', '!N!SALIDAS DE DINERO', ...outflowLines(segment.outflows));
     }
     if (partial.notes?.trim()) {
         lines.push('', ...(0, escpos_util_1.wrapLines)(`Nota: ${partial.notes.trim()}`).map((line) => `!N!${line}`));

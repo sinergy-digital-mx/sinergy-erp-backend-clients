@@ -656,6 +656,10 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
                 posStage: sales_order_pos_stage_enum_1.SalesOrderPosStage.Caja,
             })
                 .andWhere(`NOT EXISTS (
+          SELECT 1 FROM pos_sale_collections col
+          WHERE col.sales_order_id = q.converted_to_sales_order_id
+        )`)
+                .andWhere(`NOT EXISTS (
           SELECT 1 FROM electronic_invoices inv
           WHERE inv.tenant_id = q.tenant_id
             AND inv.source_module = 'quotations'

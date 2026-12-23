@@ -13,7 +13,6 @@ const detail: ShiftTicketDetail = {
   usd_exchange_rate: 18,
   terminal_user: { first_name: 'Ana', last_name: 'López' },
   billing_branch: { display_name: 'S1 — Tijuana' },
-  sales_summary: { total_mxn: 20000, sales_count: 12 },
   opening_fund: { mxn: 1000, usd: 100 },
   cash_balance: {
     collected_mxn: 15000, collected_usd: 50, removed_mxn: 5000, removed_usd: 0,
@@ -30,7 +29,22 @@ const detail: ShiftTicketDetail = {
     usd_exchange_rate: 18, total_in_mxn: 5000, notes: 'Retiro',
     denominations: [{ currency: 'MXN', denomination: 500, bill_count: 10, amount: 5000 }],
   }],
-  segments: [{ partial_number: 1, entries: [{ kind: 'sale', folio: 'OV-1', cash_mxn: 5200, cash_usd: 0 }] }],
+  segments: [
+    {
+      partial_number: 1,
+      entries: [
+        { kind: 'sale', at: '2026-12-22 17:00:00', folio: 'OV-1', total_mxn: 5200, cash_mxn: 5200, cash_usd: 0, method_label: 'Efectivo' },
+        { kind: 'sale', at: '2026-12-22 18:00:00', folio: 'OV-2', total_mxn: 1500, cash_mxn: 500, cash_usd: 0, method_label: 'Efectivo + Tarjeta' },
+      ],
+      outflows: [{ currency: 'MXN', amount: 200, reason_label: 'Gasto', comment: 'Gasolina' }],
+    },
+    {
+      partial_number: null,
+      entries: [{ kind: 'sale', at: '2026-12-22 23:00:00', folio: 'OV-3', total_mxn: 900, cash_mxn: 0, cash_usd: 0, method_label: 'Transferencia' }],
+      outflows: [],
+    },
+  ],
+  abonos: [],
   outflows: [{ currency: 'MXN', amount: 200, reason_label: 'Gasto', comment: 'Gasolina para entregar el pedido grande de la tarde en Rosarito' }],
   abonos_totals: { total_mxn: 0 },
 };
@@ -71,8 +85,23 @@ describe('ticket del corte de caja', () => {
   it('parcial: billetes y ventas que cubre', () => {
     const text = flat(buildPartialShiftTicketLines(detail, 1)!);
     expect(text).toContain('10 x $500.00 $5,000.00');
-    expect(text).toContain('OV-1 $5,200.00');
+    expect(text).toContain('OV-1 9:00 am Efectivo $5,200.00');
+    expect(text).toContain('OV-2 10:00 am Efectivo + Tarjeta $1,500.00');
+    expect(text).toContain('en efectivo $500.00');
+    expect(text).toContain('TOTAL (2): $6,700.00');
+    expect(text).toContain('Gasto: Gasolina $200.00');
+    expect(text).not.toContain('OV-3');
     expect(buildPartialShiftTicketLines(detail, 9)).toBeNull();
+  });
+
+  it('global: lista todas las ventas por parcial y su total cuadra', () => {
+    const text = flat(buildDailyShiftTicketLines(detail));
+    expect(text).toContain('Ventas cobradas: 3');
+    expect(text).toContain('-- Parcial 1');
+    expect(text).toContain('-- Despues del ultimo parcial');
+    expect(text).toContain('OV-3 3:00 pm Transferencia $900.00');
+    expect(text).toContain('TOTAL (3): $7,600.00');
+    expect(text).toContain('En efectivo: $5,700.00');
   });
 
   it('ningún renglón pasa de 48 caracteres', () => {

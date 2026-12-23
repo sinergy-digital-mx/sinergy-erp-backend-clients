@@ -1,5 +1,9 @@
 # Flujo POS — Guía para UI
 
+## 2026-12-22 — Ticket del corte con todas las ventas; anticipos ya cobrados
+- `GET daily-shift/:id/ticket`: el corte del día y el parcial listan cada cobro con folio, hora, forma de pago y total, más el total y el efectivo. «Ventas cobradas» y «Total vendido» salen de esa misma lista (antes contaban también ventas sin cobrar). El parcial incluye sus salidas de dinero.
+- `pending-sales`: una cotización cuya venta ya se cobró completa deja de salir como anticipo pendiente.
+
 ## 2026-12-22 — Ticket del corte y una sola diferencia
 
 - `GET tenant/pos/daily-shift/:id/ticket` regresa `{ ticket }` del corte global; con `?partial=N`, el del parcial N. Permisos: PosShift Read, pos Update o Accounting Read. Solo lee cortes de la organización.
