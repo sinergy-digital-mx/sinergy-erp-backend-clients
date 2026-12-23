@@ -29,6 +29,7 @@ import { InventoryStatsResponseDto } from './dto/inventory-stats-response.dto';
 import { PosBranchStockResponseDto } from './dto/pos-branch-stock-response.dto';
 import { InventoryBatchMovementsService } from './services/inventory-batch-movements.service';
 import { ProductMarginResponseDto } from './dto/inventory-margin.dto';
+type UnstockedProducts = 'freight' | 'all';
 export declare class InventoryService {
     private inventoryBatchRepo;
     private readonly productRepo;
@@ -75,7 +76,7 @@ export declare class InventoryService {
         emptyWarehousesMessage?: string;
         warehouseMismatchMessage?: string;
         pageMax?: number;
-        includeFreightProducts?: boolean;
+        unstockedProducts?: UnstockedProducts;
     }): Promise<PosSessionInventorySummaryResponseDto>;
     private loadUnstockedGroups;
     private findBranchSummaryProductIds;
@@ -133,3 +134,4 @@ export declare class InventoryService {
     private marginPurchaseFromRaw;
     private loadMarginConfigLines;
 }
+export {};

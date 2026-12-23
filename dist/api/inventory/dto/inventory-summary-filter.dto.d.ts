@@ -6,6 +6,7 @@ export declare class InventorySummaryFilterDto {
     product_id?: string;
     category_id?: string;
     only_available?: boolean;
+    include_unstocked?: boolean;
     page?: number;
     limit?: number;
     sort_by?: string;

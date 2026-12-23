@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.395:0.0.395-1797222473299",
-        "version": "0.0.395",
-        "buildId": "0.0.395-1797222473299",
-        "channel": "frontend",
-        "title": "Versión 0.0.395",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Se quitó el contador «N productos» junto a Filtros",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-14T04:27:53.299Z"
-    },
-    {
-        "releaseKey": "backend:0.0.361:0.0.361-backend-1797222516248",
-        "version": "0.0.361",
-        "buildId": "0.0.361-backend-1797222516248",
-        "channel": "backend",
-        "title": "Versión 0.0.361",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-14T04:28:36.248Z"
-    },
-    {
         "releaseKey": "frontend:0.0.396:0.0.396-1797277433610",
         "version": "0.0.396",
         "buildId": "0.0.396-1797277433610",
@@ -3634,6 +3604,39 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-23T17:37:16.656Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.497:0.0.497-1798052437482",
+        "version": "0.0.497",
+        "buildId": "0.0.497-1798052437482",
+        "channel": "frontend",
+        "title": "Versión 0.0.497",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Punto de venta: el filtro «Sin inventario» ahora también muestra los productos que nunca han tenido inventario en la sucursal, para poder cotizarlos",
+                "module": "pos",
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "codes"
+                ]
+            }
+        ],
+        "releasedAt": "2026-12-23T19:00:37.482Z"
+    },
+    {
+        "releaseKey": "backend:0.0.461:0.0.461-backend-1798052486604",
+        "version": "0.0.461",
+        "buildId": "0.0.461-backend-1798052486604",
+        "channel": "backend",
+        "title": "Versión 0.0.461",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en inventario"
+            }
+        ],
+        "releasedAt": "2026-12-23T19:01:26.604Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

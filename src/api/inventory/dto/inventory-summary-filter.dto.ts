@@ -1,5 +1,5 @@
 import { IsOptional, IsString, IsUUID, IsNumber, Min, IsEnum } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class InventorySummaryFilterDto {
@@ -50,6 +50,15 @@ export class InventorySummaryFilterDto {
   @IsOptional()
   @Type(() => Boolean)
   only_available?: boolean = false;
+
+  @ApiProperty({
+    description:
+      'Solo pos/summary. Con true incluye, en existencia 0, productos que nunca han tenido lotes en la sucursal. No aplica con only_available.',
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ obj }) => obj?.include_unstocked === true || obj?.include_unstocked === 'true')
+  include_unstocked?: boolean;
 
   @ApiProperty({ description: 'Page number', required: false, default: 1 })
   @IsOptional()

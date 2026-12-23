@@ -148,6 +148,9 @@ interface BranchSummaryGroupRow {
   total_batches: string | number;
 }
 
+/** Qué productos sin lotes se suman al catálogo: solo los de flete o todos. */
+type UnstockedProducts = 'freight' | 'all';
+
 @Injectable()
 export class InventoryService {
   private readonly logger = new Logger(InventoryService.name);
@@ -484,17 +487,25 @@ export class InventoryService {
       tenantId,
       filters.billing_branch_id,
     );
-    // Flete (submódulo): esos productos se piden aunque la sucursal nunca los haya tenido.
-    const includeFreightProducts =
-      !filters.only_available &&
-      (await isSubmoduleEnabled(
-        (sql, params) => this.productRepo.query(sql, params),
-        tenantId,
-        PRODUCT_FREIGHT_SUBMODULE,
-      ));
+    // «Sin inventario» en el POS pide todos los productos; sin él, solo se agregan los de flete
+    // (submódulo), que se venden aunque la sucursal nunca los haya tenido.
+    let unstockedProducts: UnstockedProducts | undefined;
+    if (!filters.only_available) {
+      if (filters.include_unstocked) {
+        unstockedProducts = 'all';
+      } else if (
+        await isSubmoduleEnabled(
+          (sql, params) => this.productRepo.query(sql, params),
+          tenantId,
+          PRODUCT_FREIGHT_SUBMODULE,
+        )
+      ) {
+        unstockedProducts = 'freight';
+      }
+    }
 
     return this.getBranchInventorySummary(tenantId, branchId, filters, {
-      includeFreightProducts,
+      unstockedProducts,
       emptyWarehousesMessage: 'No se encontraron almacenes para la sucursal de la terminal',
       warehouseMismatchMessage:
         'El almacén seleccionado no pertenece a la sucursal de esta terminal POS. Omita warehouse_id o use un almacén de la lista.',
@@ -658,8 +669,8 @@ export class InventoryService {
       emptyWarehousesMessage?: string;
       warehouseMismatchMessage?: string;
       pageMax?: number;
-      /** Incluye productos con lista de flete sin ningún lote en la sucursal (existencia 0). */
-      includeFreightProducts?: boolean;
+      /** Productos sin ningún lote en la sucursal que también se incluyen (existencia 0). */
+      unstockedProducts?: UnstockedProducts;
     },
   ): Promise<PosSessionInventorySummaryResponseDto> {
     const branch = await this.billingBranchRepo.findOne({
@@ -727,7 +738,7 @@ export class InventoryService {
       filters,
       skip,
       limit + 1,
-      options?.includeFreightProducts,
+      options?.unstockedProducts,
     );
     const hasMore = matchingProductIds.length > limit;
     const pageProductIds = matchingProductIds.slice(0, limit);
@@ -787,7 +798,7 @@ export class InventoryService {
 
     let groups = await groupsQb.getRawMany<BranchSummaryGroupRow>();
 
-    if (options?.includeFreightProducts) {
+    if (options?.unstockedProducts) {
       const stocked = new Set(groups.map((row) => row.product_id));
       const missing = pageProductIds.filter((id) => !stocked.has(id));
       if (missing.length > 0) {
@@ -911,7 +922,7 @@ export class InventoryService {
     filters: InventorySummaryFilterDto,
     skip: number,
     fetchLimit: number,
-    includeFreightProducts = false,
+    unstockedProducts?: UnstockedProducts,
   ): Promise<string[]> {
     if (warehouseIds.length === 0 || fetchLimit <= 0) return [];
 
@@ -920,8 +931,10 @@ export class InventoryService {
       .select('product.id', 'id')
       .where('product.tenant_id = :tenantId', { tenantId })
       .andWhere('product.item_kind = :goodsKind', { goodsKind: ProductItemKind.Goods })
-      .andWhere('product.is_active = :productActive', { productActive: true })
-      .andWhere(
+      .andWhere('product.is_active = :productActive', { productActive: true });
+
+    if (unstockedProducts !== 'all') {
+      qb.andWhere(
         `(EXISTS (
           SELECT 1 FROM inv_s_batches stock
           WHERE stock.product_id = product.id
@@ -929,7 +942,7 @@ export class InventoryService {
             AND stock.warehouse_id IN (:...warehouseIds)
             ${filters.only_available ? 'AND stock.available_quantity > 0' : ''}
         )${
-          includeFreightProducts
+          unstockedProducts === 'freight'
             ? ` OR EXISTS (
           SELECT 1 FROM product_freight_lists freight
           WHERE freight.id = product.freight_list_id AND freight.is_active = 1
@@ -938,6 +951,7 @@ export class InventoryService {
         })`,
         { warehouseIds },
       );
+    }
 
     applyProductSearchFilter(qb, filters.search);
 

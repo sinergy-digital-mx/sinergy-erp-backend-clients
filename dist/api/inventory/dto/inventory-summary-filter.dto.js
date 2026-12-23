@@ -21,6 +21,7 @@ class InventorySummaryFilterDto {
     product_id;
     category_id;
     only_available = false;
+    include_unstocked;
     page = 1;
     limit = 20;
     sort_by = 'product_name';
@@ -81,6 +82,15 @@ __decorate([
     (0, class_transformer_1.Type)(() => Boolean),
     __metadata("design:type", Boolean)
 ], InventorySummaryFilterDto.prototype, "only_available", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Solo pos/summary. Con true incluye, en existencia 0, productos que nunca han tenido lotes en la sucursal. No aplica con only_available.',
+        required: false,
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(({ obj }) => obj?.include_unstocked === true || obj?.include_unstocked === 'true'),
+    __metadata("design:type", Boolean)
+], InventorySummaryFilterDto.prototype, "include_unstocked", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ description: 'Page number', required: false, default: 1 }),
     (0, class_validator_1.IsOptional)(),

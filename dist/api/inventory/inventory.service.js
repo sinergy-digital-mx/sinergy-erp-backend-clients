@@ -344,10 +344,17 @@ let InventoryService = InventoryService_1 = class InventoryService {
             throw new common_1.BadRequestException('El usuario POS no tiene una sucursal asignada');
         }
         const branchId = await this.resolvePosInventoryBranchId(terminalUser, tenantId, filters.billing_branch_id);
-        const includeFreightProducts = !filters.only_available &&
-            (await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.productRepo.query(sql, params), tenantId, tenant_submodule_util_1.PRODUCT_FREIGHT_SUBMODULE));
+        let unstockedProducts;
+        if (!filters.only_available) {
+            if (filters.include_unstocked) {
+                unstockedProducts = 'all';
+            }
+            else if (await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.productRepo.query(sql, params), tenantId, tenant_submodule_util_1.PRODUCT_FREIGHT_SUBMODULE)) {
+                unstockedProducts = 'freight';
+            }
+        }
         return this.getBranchInventorySummary(tenantId, branchId, filters, {
-            includeFreightProducts,
+            unstockedProducts,
             emptyWarehousesMessage: 'No se encontraron almacenes para la sucursal de la terminal',
             warehouseMismatchMessage: 'El almacén seleccionado no pertenece a la sucursal de esta terminal POS. Omita warehouse_id o use un almacén de la lista.',
             pageMax: 40,
@@ -508,7 +515,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
         const limit = Math.min(limitRaw, options?.pageMax ?? BRANCH_SUMMARY_PAGE_MAX);
         const skip = (page - 1) * limit;
         const searchTerm = filters.search?.trim();
-        const matchingProductIds = await this.findBranchSummaryProductIds(tenantId, targetWarehouseIds, filters, skip, limit + 1, options?.includeFreightProducts);
+        const matchingProductIds = await this.findBranchSummaryProductIds(tenantId, targetWarehouseIds, filters, skip, limit + 1, options?.unstockedProducts);
         const hasMore = matchingProductIds.length > limit;
         const pageProductIds = matchingProductIds.slice(0, limit);
         const emptyResponse = {
@@ -559,7 +566,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
             groupsQb.orderBy(sortExpression, sortOrder);
         }
         let groups = await groupsQb.getRawMany();
-        if (options?.includeFreightProducts) {
+        if (options?.unstockedProducts) {
             const stocked = new Set(groups.map((row) => row.product_id));
             const missing = pageProductIds.filter((id) => !stocked.has(id));
             if (missing.length > 0) {
@@ -647,7 +654,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
             .addSelect('0', 'total_batches')
             .getRawMany();
     }
-    async findBranchSummaryProductIds(tenantId, warehouseIds, filters, skip, fetchLimit, includeFreightProducts = false) {
+    async findBranchSummaryProductIds(tenantId, warehouseIds, filters, skip, fetchLimit, unstockedProducts) {
         if (warehouseIds.length === 0 || fetchLimit <= 0)
             return [];
         const qb = this.productRepo
@@ -655,19 +662,21 @@ let InventoryService = InventoryService_1 = class InventoryService {
             .select('product.id', 'id')
             .where('product.tenant_id = :tenantId', { tenantId })
             .andWhere('product.item_kind = :goodsKind', { goodsKind: product_item_kind_enum_1.ProductItemKind.Goods })
-            .andWhere('product.is_active = :productActive', { productActive: true })
-            .andWhere(`(EXISTS (
+            .andWhere('product.is_active = :productActive', { productActive: true });
+        if (unstockedProducts !== 'all') {
+            qb.andWhere(`(EXISTS (
           SELECT 1 FROM inv_s_batches stock
           WHERE stock.product_id = product.id
             AND stock.tenant_id = :tenantId
             AND stock.warehouse_id IN (:...warehouseIds)
             ${filters.only_available ? 'AND stock.available_quantity > 0' : ''}
-        )${includeFreightProducts
-            ? ` OR EXISTS (
+        )${unstockedProducts === 'freight'
+                ? ` OR EXISTS (
           SELECT 1 FROM product_freight_lists freight
           WHERE freight.id = product.freight_list_id AND freight.is_active = 1
         )`
-            : ''})`, { warehouseIds });
+                : ''})`, { warehouseIds });
+        }
         (0, product_search_rank_util_1.applyProductSearchFilter)(qb, filters.search);
         if (filters.product_id) {
             qb.andWhere('product.id = :product_id', { product_id: filters.product_id });

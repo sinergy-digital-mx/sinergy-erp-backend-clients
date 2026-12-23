@@ -8248,6 +8248,19 @@
       "requires": [
         "codes"
       ]
+    },
+    {
+      "id": "20261223-105616",
+      "at": "2026-12-23T10:56:16-08:00",
+      "scope": "both",
+      "message": "Punto de venta: el filtro «Sin inventario» ahora también muestra los productos que nunca han tenido inventario en la sucursal, para poder cotizarlos",
+      "status": "shipped",
+      "version": "0.0.461",
+      "shippedAt": "2026-12-23T11:01:54-08:00",
+      "module": "pos",
+      "requires": [
+        "codes"
+      ]
     }
   ]
 }

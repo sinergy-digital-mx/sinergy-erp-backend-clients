@@ -1,5 +1,9 @@
 # UI — Existencias por sucursal en POS
 
+## 2026-12-23 — `include_unstocked` en `pos/summary`
+
+Con `include_unstocked=true`, `GET pos/summary` devuelve también los productos activos que nunca han tenido lotes en la sucursal, con existencia 0. Lo usa el filtro «Sin inventario» del POS. Sin el parámetro no cambia nada; con `only_available` no aplica. No cambia qué se puede vender.
+
 ## 2026-12-23 — Productos con flete sin lotes
 
 `GET pos/summary` también devuelve, con existencia 0, los productos con una lista de flete activa aunque la sucursal no tenga lotes. Solo con el submódulo `product_freight`; con `only_available` no salen. Antes no se podían ni buscar para cotizarlos.
