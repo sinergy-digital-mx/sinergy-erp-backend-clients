@@ -20,6 +20,10 @@ export class UpdateControlDeskSettingsDto {
   @IsOptional()
   @IsBoolean()
   backorder_on_shortage?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  redelivery_on_return?: boolean;
 }
 
 export class UpdateWarehouseStorageKindDto {

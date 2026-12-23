@@ -7,7 +7,11 @@ import {
   StopDeliveryReason,
   StopDeliveryStatus,
 } from '../../../entities/logistics/shipping-stop.entity';
-import { ShippingStopLine } from '../../../entities/logistics/shipping-stop-line.entity';
+import {
+  ShippingStopLine,
+  ShippingStopLinePendingAction,
+} from '../../../entities/logistics/shipping-stop-line.entity';
+import { applyRedelivery, deliveryFolio, redeliveriesById } from '../../sales-orders/utils/current-delivery.util';
 import { SalesOrderDetail } from '../../../entities/sales-orders/sales-order-detail.entity';
 import { ProductItemKind } from '../../../entities/products/product-item-kind.enum';
 import { S3Service } from '../../../common/services/s3.service';
@@ -45,6 +49,10 @@ export interface DeliveryLineView {
   returned_damaged_quantity: number | null;
   restocked_quantity: number;
   waste_status: string | null;
+  /** redeliver = se repone · drop = ya no lo quiere. */
+  pending_action: ShippingStopLinePendingAction | null;
+  approved_reason: string | null;
+  approved_notes: string | null;
 }
 
 export interface DeliveryStopView {
@@ -52,6 +60,8 @@ export interface DeliveryStopView {
   stop_sequence: number;
   sales_order_id: string;
   folio: string | null;
+  /** 1 = primera reposición (el folio ya trae -R1). */
+  redelivery_number: number | null;
   order_status: string | null;
   customer_name: string | null;
   customer_phone: string | null;
@@ -237,10 +247,17 @@ export class ShippingDeliveryService {
         : Promise.resolve([] as SalesOrderDetail[]),
     ]);
 
+    const redeliveries = await redeliveriesById(
+      this.stopRepo.manager,
+      stops.map((s) => s.redelivery_id),
+    );
     const stopViews: DeliveryStopView[] = [];
     for (const stop of stops) {
       const stopLines = lines.filter((l) => l.shipping_stop_id === stop.id);
-      const orderDetails = details.filter((d) => d.sales_order_id === stop.sales_order_id);
+      const orderDetails = applyRedelivery(
+        details.filter((d) => d.sales_order_id === stop.sales_order_id),
+        stop.redelivery_id ? redeliveries.get(stop.redelivery_id) ?? { lines: [] } : null,
+      );
       stopViews.push(await this.buildStopView(stop, orderDetails, stopLines));
     }
 
@@ -291,7 +308,8 @@ export class ShippingDeliveryService {
             detail.custom_description?.trim() || detail.product?.name || 'Producto',
           sku: detail.product?.sku ?? null,
           uom_name: detail.product_uom?.uom?.name ?? null,
-          ordered_quantity: toQty(detail.quantity),
+          // Aprobada: lo que llevaba ese día, aunque después haya cambiado la orden.
+          ordered_quantity: toQty(stop.approved_status && line ? line.ordered_quantity : detail.quantity),
           reported_delivered_quantity: toQtyOrNull(line?.reported_delivered_quantity),
           reported_returned_quantity: toQtyOrNull(line?.reported_returned_quantity),
           reported_reason: line?.reported_reason ?? null,
@@ -301,13 +319,17 @@ export class ShippingDeliveryService {
           returned_damaged_quantity: toQtyOrNull(line?.returned_damaged_quantity),
           restocked_quantity: toQty(line?.restocked_quantity),
           waste_status: line?.waste_status ?? null,
+          pending_action: line?.pending_action ?? null,
+          approved_reason: line?.approved_reason ?? null,
+          approved_notes: line?.approved_notes ?? null,
         };
       });
     return {
       id: stop.id,
       stop_sequence: stop.stop_sequence,
       sales_order_id: stop.sales_order_id,
-      folio: stop.sales_order?.folio ?? null,
+      folio: deliveryFolio(stop.sales_order?.folio ?? null, stop.redelivery_number),
+      redelivery_number: stop.redelivery_number ?? null,
       order_status: stop.sales_order?.general_status ?? null,
       customer_name: (company && person ? `${company} - ${person}` : company || person) || null,
       customer_phone: customer?.phone || null,

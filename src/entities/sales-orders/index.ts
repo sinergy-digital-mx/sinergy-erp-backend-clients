@@ -12,3 +12,6 @@ export { SalesOrderPayment } from './sales-order-payment.entity';
 export { SalesOrderPaymentDocument } from './sales-order-payment-document.entity';
 export { SalesOrderInvoiceEmailTemplate } from './sales-order-invoice-email-template.entity';
 export { SalesOrderInvoiceEmail } from './sales-order-invoice-email.entity';
+export { SalesOrderRedelivery } from './sales-order-redelivery.entity';
+export { SalesOrderRedeliveryLine } from './sales-order-redelivery-line.entity';
+export { SalesOrderDeliveryDrop } from './sales-order-delivery-drop.entity';

@@ -1222,6 +1222,7 @@ export declare class SalesOrderService {
     private resolveCanEditLines;
     private lineAllocationChanged;
     private assertLineItemsEditable;
+    private assertNoRedeliveries;
     private applyPersistedLineTaxes;
     recomputeTotals(qr: QueryRunner, salesOrderId: string, tenantId: string, userId: string, options?: {
         skipCreditCheck?: boolean;

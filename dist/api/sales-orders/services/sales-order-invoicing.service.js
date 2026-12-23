@@ -961,7 +961,7 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
         const advance = await this.electronicInvoiceService.findOne(advanceId, tenantId);
         const parties = this.parties(order);
         const iepsEnabled = (0, fiscal_tax_policy_util_1.isFiscalFlagOn)(order.fiscal_configuration?.ieps_enabled, true);
-        const lines = (order.line_items ?? []).map((line) => {
+        const lines = (order.line_items ?? []).filter((line) => Number(line.quantity) > 0).map((line) => {
             const unit = (0, advance_cfdi_util_1.resolveSatUnit)(line.product_uom?.uom?.name, line.product?.item_kind);
             const quantity = Number(line.quantity) || 0;
             return {

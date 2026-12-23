@@ -143,6 +143,7 @@ export function debtMovementDescription(input: {
     return extra ? `Abono a ${folio} (${extra}).` : `Abono a ${folio}.`;
   }
   if (input.movementType === CustomerDebtLedgerMovementType.CHARGE_REVERSAL) {
+    if (input.referenceNumber === 'No entregado') return `Producto no entregado de ${folio}.`;
     return `Se canceló el saldo pendiente de ${folio}.`;
   }
   if (input.movementType === CustomerDebtLedgerMovementType.CREDIT_NOTE) {

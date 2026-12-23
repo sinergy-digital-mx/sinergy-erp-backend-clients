@@ -581,7 +581,9 @@ function asIsoDate(value: string | Date | null | undefined): string | null {
 const WEEK_SQL = `
   SELECT
     so.id AS sales_order_id,
-    so.folio,
+    CONCAT(so.folio, COALESCE((
+      SELECT CONCAT('-R', rd.number) FROM sales_order_redeliveries rd
+       WHERE rd.sales_order_id = so.id AND rd.status = 'open' LIMIT 1), '')) AS folio,
     so.customer_id,
     so.general_status,
     COALESCE(

@@ -22,6 +22,7 @@ const typeorm_2 = require("typeorm");
 const shipping_entity_1 = require("../../../entities/logistics/shipping.entity");
 const shipping_stop_entity_1 = require("../../../entities/logistics/shipping-stop.entity");
 const shipping_stop_line_entity_1 = require("../../../entities/logistics/shipping-stop-line.entity");
+const current_delivery_util_1 = require("../../sales-orders/utils/current-delivery.util");
 const sales_order_detail_entity_1 = require("../../../entities/sales-orders/sales-order-detail.entity");
 const product_item_kind_enum_1 = require("../../../entities/products/product-item-kind.enum");
 const s3_service_1 = require("../../../common/services/s3.service");
@@ -147,10 +148,11 @@ let ShippingDeliveryService = class ShippingDeliveryService {
                 })
                 : Promise.resolve([]),
         ]);
+        const redeliveries = await (0, current_delivery_util_1.redeliveriesById)(this.stopRepo.manager, stops.map((s) => s.redelivery_id));
         const stopViews = [];
         for (const stop of stops) {
             const stopLines = lines.filter((l) => l.shipping_stop_id === stop.id);
-            const orderDetails = details.filter((d) => d.sales_order_id === stop.sales_order_id);
+            const orderDetails = (0, current_delivery_util_1.applyRedelivery)(details.filter((d) => d.sales_order_id === stop.sales_order_id), stop.redelivery_id ? redeliveries.get(stop.redelivery_id) ?? { lines: [] } : null);
             stopViews.push(await this.buildStopView(stop, orderDetails, stopLines));
         }
         const driver = shipping.driver;
@@ -194,7 +196,7 @@ let ShippingDeliveryService = class ShippingDeliveryService {
                 product_name: detail.custom_description?.trim() || detail.product?.name || 'Producto',
                 sku: detail.product?.sku ?? null,
                 uom_name: detail.product_uom?.uom?.name ?? null,
-                ordered_quantity: toQty(detail.quantity),
+                ordered_quantity: toQty(stop.approved_status && line ? line.ordered_quantity : detail.quantity),
                 reported_delivered_quantity: toQtyOrNull(line?.reported_delivered_quantity),
                 reported_returned_quantity: toQtyOrNull(line?.reported_returned_quantity),
                 reported_reason: line?.reported_reason ?? null,
@@ -204,13 +206,17 @@ let ShippingDeliveryService = class ShippingDeliveryService {
                 returned_damaged_quantity: toQtyOrNull(line?.returned_damaged_quantity),
                 restocked_quantity: toQty(line?.restocked_quantity),
                 waste_status: line?.waste_status ?? null,
+                pending_action: line?.pending_action ?? null,
+                approved_reason: line?.approved_reason ?? null,
+                approved_notes: line?.approved_notes ?? null,
             };
         });
         return {
             id: stop.id,
             stop_sequence: stop.stop_sequence,
             sales_order_id: stop.sales_order_id,
-            folio: stop.sales_order?.folio ?? null,
+            folio: (0, current_delivery_util_1.deliveryFolio)(stop.sales_order?.folio ?? null, stop.redelivery_number),
+            redelivery_number: stop.redelivery_number ?? null,
             order_status: stop.sales_order?.general_status ?? null,
             customer_name: (company && person ? `${company} - ${person}` : company || person) || null,
             customer_phone: customer?.phone || null,

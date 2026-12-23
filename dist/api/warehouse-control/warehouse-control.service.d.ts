@@ -2007,6 +2007,7 @@ export declare class WarehouseControlService {
             quantity_base_missing: number;
         }[] | undefined;
     } | null>;
+    private trimRedelivery;
     private shortagePlan;
     private createBackorder;
     private applyShortage;
@@ -2494,6 +2495,8 @@ export declare class WarehouseControlService {
     private buildStats;
     private listPositionsInternal;
     private releaseStaleOpenPositions;
+    private attachRedeliveries;
+    private withRedelivery;
     private attachDeskDates;
     private loadDeskDays;
     private attachPlannerSeq;

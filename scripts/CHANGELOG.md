@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.466 · 23 dic
+
+- Logística · Retorno de unidad rediseñado: primero cómo se entregó la orden y, si faltó algo, qué recibió de cada producto, por qué y si se le lleva después o ya no lo quiere.
+- Órdenes de venta · La orden muestra cada entrega: qué llevó, qué faltó, por qué y quién recibió. Lo que faltó puede ir en otra entrega de la misma orden (R1) o quitarse del total.
+
 #### Versión 0.0.465 · 23 dic
 
 - POS Caja · Pago mixto: al recibir dólares y pesos el cambio sale bien, sin importar cuál se capture primero. El total se ve siempre arriba mientras cobras.

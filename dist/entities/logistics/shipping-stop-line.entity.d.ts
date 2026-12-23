@@ -1,5 +1,7 @@
 import { ShippingStop } from './shipping-stop.entity';
 import type { StopDeliveryReason } from './shipping-stop.entity';
+export declare const STOP_LINE_PENDING_ACTIONS: readonly ["redeliver", "drop"];
+export type ShippingStopLinePendingAction = (typeof STOP_LINE_PENDING_ACTIONS)[number];
 export type ShippingStopLineWasteStatus = 'pending' | 'registered';
 export declare class ShippingStopLine {
     id: string;
@@ -16,6 +18,9 @@ export declare class ShippingStopLine {
     delivered_quantity: number | null;
     returned_good_quantity: number | null;
     returned_damaged_quantity: number | null;
+    approved_reason: StopDeliveryReason | null;
+    approved_notes: string | null;
+    pending_action: ShippingStopLinePendingAction | null;
     restocked_quantity: number;
     waste_status: ShippingStopLineWasteStatus | null;
     waste_reference_id: string | null;

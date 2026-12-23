@@ -24,6 +24,7 @@ const finkok_soap_client_1 = require("../../electronic-invoicing/services/finkok
 const finkok_error_message_util_1 = require("../../electronic-invoicing/utils/finkok-error-message.util");
 const carta_porte_xml_util_1 = require("../utils/carta-porte-xml.util");
 const carta_porte_util_1 = require("../utils/carta-porte.util");
+const current_delivery_util_1 = require("../../sales-orders/utils/current-delivery.util");
 let CartaPorteService = class CartaPorteService {
     shippingRepo;
     detailRepo;
@@ -233,12 +234,14 @@ let CartaPorteService = class CartaPorteService {
     }
     async goodsOf(shipping, pesoBrutoKg, missing) {
         const orderIds = (shipping.stops ?? []).map((stop) => stop.sales_order_id);
-        const details = orderIds.length
+        const stored = orderIds.length
             ? await this.detailRepo.find({
                 where: { sales_order_id: (0, typeorm_2.In)(orderIds) },
                 relations: ['product'],
             })
             : [];
+        const redeliveries = await (0, current_delivery_util_1.redeliveriesById)(this.detailRepo.manager, (shipping.stops ?? []).map((stop) => stop.redelivery_id));
+        const details = (shipping.stops ?? []).flatMap((stop) => (0, current_delivery_util_1.applyRedelivery)(stored.filter((line) => line.sales_order_id === stop.sales_order_id), stop.redelivery_id ? redeliveries.get(stop.redelivery_id) ?? { lines: [] } : null));
         const transferLines = (shipping.transfer_links ?? []).flatMap((link) => link.inventory_transfer?.lines ?? []);
         if (!details.length && !transferLines.length) {
             missing.push('El viaje no tiene productos');

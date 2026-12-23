@@ -51,6 +51,7 @@ import {
   UpdateSalesOrderCreationSettingsDto,
 } from '../dto';
 import { SalesOrderCreationSettingsService } from '../services/sales-order-creation-settings.service';
+import { SalesOrderRedeliveryService } from '../services/sales-order-redelivery.service';
 import { SalesOrderStockWaitService } from '../services/sales-order-stock-wait.service';
 import { UpdateSalesOrderStockPolicyDto } from '../dto/update-sales-order-stock-policy.dto';
 import { UpdateManualCajaSettingsDto } from '../dto/update-manual-caja-settings.dto';
@@ -72,6 +73,7 @@ export class SalesOrderController {
     private readonly shippingsService: ShippingsService,
     private readonly creationSettings: SalesOrderCreationSettingsService,
     private readonly stockWait: SalesOrderStockWaitService,
+    private readonly redeliveries: SalesOrderRedeliveryService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -1014,6 +1016,7 @@ export class SalesOrderController {
         applied_line_discounts: detail.applied_line_discounts,
         applied_global_discount: detail.applied_global_discount,
         shipping,
+        redeliveries: await this.redeliveries.forOrder(id, req.user.tenant_id),
         backorder_links: await this.salesOrderService.backorderLinks(id, req.user.tenant_id),
       },
     };
@@ -1026,6 +1029,26 @@ export class SalesOrderController {
   })
   async setDeliveryDate(@Param('id') id: string, @Body() body: { expected_delivery_date?: string }, @Req() req: any) {
     return this.salesOrderService.setDeliveryDate(id, String(body?.expected_delivery_date || ''), req.user.tenant_id, req.user.id);
+  }
+
+  @Post(':id/redelivery/cancel')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Cancelar la entrega pendiente',
+    description: 'El cliente ya no la quiere: libera lo apartado y la orden cierra con lo entregado.',
+  })
+  async cancelRedelivery(@Param('id') id: string, @Req() req: any) {
+    return this.redeliveries.cancelOpen(id, req.user.tenant_id, req.user.id);
+  }
+
+  @Post(':id/delivery-drops/apply')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Bajar del total lo que el cliente ya no quiso',
+    description: 'Solo cuando la factura que lo impedía ya no está vigente.',
+  })
+  async applyDeliveryDrops(@Param('id') id: string, @Req() req: any) {
+    return this.redeliveries.applyPendingDrops(id, req.user.tenant_id, req.user.id);
   }
 
   @Post(':id/hold-stock')

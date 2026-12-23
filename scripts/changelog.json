@@ -8359,6 +8359,29 @@
       "version": "0.0.465",
       "shippedAt": "2026-12-23T11:38:35-08:00",
       "module": "pos-cash"
+    },
+    {
+      "id": "20261223-123051",
+      "at": "2026-12-23T12:30:51-08:00",
+      "scope": "both",
+      "message": "Retorno de unidad rediseñado: primero cómo se entregó la orden y, si faltó algo, qué recibió de cada producto, por qué y si se le lleva después o ya no lo quiere.",
+      "status": "shipped",
+      "version": "0.0.466",
+      "shippedAt": "2026-12-23T12:31:53-08:00",
+      "module": "logistics",
+      "requires": [
+        "shippings"
+      ]
+    },
+    {
+      "id": "20261223-123051-2",
+      "at": "2026-12-23T12:30:51-08:00",
+      "scope": "both",
+      "message": "La orden muestra cada entrega: qué llevó, qué faltó, por qué y quién recibió. Lo que faltó puede ir en otra entrega de la misma orden (R1) o quitarse del total.",
+      "status": "shipped",
+      "version": "0.0.466",
+      "shippedAt": "2026-12-23T12:31:53-08:00",
+      "module": "sales-orders"
     }
   ]
 }

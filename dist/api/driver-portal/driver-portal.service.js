@@ -30,6 +30,7 @@ const shippings_service_1 = require("../shippings/shippings.service");
 const sales_order_desk_status_1 = require("../sales-orders/sales-order-desk-status");
 const sales_order_entity_1 = require("../../entities/sales-orders/sales-order.entity");
 const report_delivery_dto_1 = require("./dto/report-delivery.dto");
+const current_delivery_util_1 = require("../sales-orders/utils/current-delivery.util");
 const return_reasons_util_1 = require("./return-reasons.util");
 const MAX_EVIDENCE_BYTES = 8 * 1024 * 1024;
 const QTY_EPSILON = 0.0005;
@@ -160,10 +161,13 @@ let DriverPortalService = class DriverPortalService {
         if (!files.photo && !files.signature && !stop.delivery_photo && !stop.delivery_signature) {
             throw new common_1.BadRequestException('Agrega una foto o la firma del cliente como evidencia');
         }
-        const details = (await this.dataSource.getRepository(sales_order_detail_entity_1.SalesOrderDetail).find({
+        const redelivery = stop.redelivery_id
+            ? (await (0, current_delivery_util_1.redeliveriesById)(this.dataSource.manager, [stop.redelivery_id])).get(stop.redelivery_id) ?? { lines: [] }
+            : null;
+        const details = (0, current_delivery_util_1.applyRedelivery)(await this.dataSource.getRepository(sales_order_detail_entity_1.SalesOrderDetail).find({
             where: { sales_order_id: stop.sales_order_id },
             relations: ['product'],
-        })).filter((d) => d.product?.item_kind !== product_item_kind_enum_1.ProductItemKind.Service);
+        }), redelivery).filter((d) => d.product?.item_kind !== product_item_kind_enum_1.ProductItemKind.Service);
         const deliveredByDetail = this.resolveDeliveredQuantities(dto, details);
         const returned = (0, return_reasons_util_1.resolveReturnReasons)(dto, details, deliveredByDetail);
         const reasons = [...new Set([...returned.values()].map((r) => r.reason))];

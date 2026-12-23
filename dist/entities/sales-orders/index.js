@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SalesOrderInvoiceEmail = exports.SalesOrderInvoiceEmailTemplate = exports.SalesOrderPaymentDocument = exports.SalesOrderPayment = exports.SalesOrderDocumentType = exports.SalesOrderDocument = exports.SalesOrderBatchAllocation = exports.SalesOrderDetail = exports.isPosStageInCaja = exports.SalesOrderPosStage = exports.SalesOrderSaleScope = exports.SalesOrder = void 0;
+exports.SalesOrderDeliveryDrop = exports.SalesOrderRedeliveryLine = exports.SalesOrderRedelivery = exports.SalesOrderInvoiceEmail = exports.SalesOrderInvoiceEmailTemplate = exports.SalesOrderPaymentDocument = exports.SalesOrderPayment = exports.SalesOrderDocumentType = exports.SalesOrderDocument = exports.SalesOrderBatchAllocation = exports.SalesOrderDetail = exports.isPosStageInCaja = exports.SalesOrderPosStage = exports.SalesOrderSaleScope = exports.SalesOrder = void 0;
 var sales_order_entity_1 = require("./sales-order.entity");
 Object.defineProperty(exports, "SalesOrder", { enumerable: true, get: function () { return sales_order_entity_1.SalesOrder; } });
 var sales_order_sale_scope_enum_1 = require("./sales-order-sale-scope.enum");
@@ -24,4 +24,10 @@ var sales_order_invoice_email_template_entity_1 = require("./sales-order-invoice
 Object.defineProperty(exports, "SalesOrderInvoiceEmailTemplate", { enumerable: true, get: function () { return sales_order_invoice_email_template_entity_1.SalesOrderInvoiceEmailTemplate; } });
 var sales_order_invoice_email_entity_1 = require("./sales-order-invoice-email.entity");
 Object.defineProperty(exports, "SalesOrderInvoiceEmail", { enumerable: true, get: function () { return sales_order_invoice_email_entity_1.SalesOrderInvoiceEmail; } });
+var sales_order_redelivery_entity_1 = require("./sales-order-redelivery.entity");
+Object.defineProperty(exports, "SalesOrderRedelivery", { enumerable: true, get: function () { return sales_order_redelivery_entity_1.SalesOrderRedelivery; } });
+var sales_order_redelivery_line_entity_1 = require("./sales-order-redelivery-line.entity");
+Object.defineProperty(exports, "SalesOrderRedeliveryLine", { enumerable: true, get: function () { return sales_order_redelivery_line_entity_1.SalesOrderRedeliveryLine; } });
+var sales_order_delivery_drop_entity_1 = require("./sales-order-delivery-drop.entity");
+Object.defineProperty(exports, "SalesOrderDeliveryDrop", { enumerable: true, get: function () { return sales_order_delivery_drop_entity_1.SalesOrderDeliveryDrop; } });
 //# sourceMappingURL=index.js.map

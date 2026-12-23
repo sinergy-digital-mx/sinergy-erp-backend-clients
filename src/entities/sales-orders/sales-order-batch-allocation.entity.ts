@@ -46,6 +46,10 @@ export class SalesOrderBatchAllocation {
   @Column({ type: 'decimal', precision: 12, scale: 3 })
   quantity_allocated: number;
 
+  /** Ya lo tiene el cliente (entrega anterior a una reposición): no cuenta como apartado. */
+  @Column({ type: 'timestamp', nullable: true })
+  delivered_at: Date | null;
+
   @Column()
   created_by: string;
 

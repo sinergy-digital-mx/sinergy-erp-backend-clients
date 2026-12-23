@@ -14,6 +14,7 @@ const swagger_1 = require("@nestjs/swagger");
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 const shipping_stop_entity_1 = require("../../../entities/logistics/shipping-stop.entity");
+const shipping_stop_line_entity_1 = require("../../../entities/logistics/shipping-stop-line.entity");
 exports.UNIT_RETURN_LIST_STATUSES = ['pending', 'closed', 'all'];
 class QueryUnitReturnsDto {
     status;
@@ -79,6 +80,9 @@ class ApproveStopLineDto {
     delivered_quantity;
     returned_good_quantity;
     returned_damaged_quantity;
+    pending_action;
+    reason;
+    reason_notes;
 }
 exports.ApproveStopLineDto = ApproveStopLineDto;
 __decorate([
@@ -104,6 +108,22 @@ __decorate([
     (0, class_validator_1.Min)(0),
     __metadata("design:type", Number)
 ], ApproveStopLineDto.prototype, "returned_damaged_quantity", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)([...shipping_stop_line_entity_1.STOP_LINE_PENDING_ACTIONS]),
+    __metadata("design:type", Object)
+], ApproveStopLineDto.prototype, "pending_action", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)([...shipping_stop_entity_1.STOP_DELIVERY_REASONS]),
+    __metadata("design:type", Object)
+], ApproveStopLineDto.prototype, "reason", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(300),
+    __metadata("design:type", Object)
+], ApproveStopLineDto.prototype, "reason_notes", void 0);
 class ApproveStopDto {
     status;
     notes;

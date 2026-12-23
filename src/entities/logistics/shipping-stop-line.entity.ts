@@ -12,6 +12,8 @@ import { ShippingStop } from './shipping-stop.entity';
 import type { StopDeliveryReason } from './shipping-stop.entity';
 
 /** Estado del registro de merma de lo devuelto en mal estado. */
+export const STOP_LINE_PENDING_ACTIONS = ['redeliver', 'drop'] as const;
+export type ShippingStopLinePendingAction = (typeof STOP_LINE_PENDING_ACTIONS)[number];
 export type ShippingStopLineWasteStatus = 'pending' | 'registered';
 
 /**
@@ -65,6 +67,17 @@ export class ShippingStopLine {
 
   @Column({ type: 'decimal', precision: 12, scale: 3, nullable: true })
   returned_damaged_quantity: number | null;
+
+  /** Por qué no se entregó completo, según quien revisó el retorno (el del chofer no se toca). */
+  @Column({ type: 'varchar', length: 30, nullable: true })
+  approved_reason: StopDeliveryReason | null;
+
+  @Column({ type: 'varchar', length: 300, nullable: true })
+  approved_notes: string | null;
+
+  /** Qué pasa con lo que no se entregó: se repone en otra entrega o ya no lo quiere. */
+  @Column({ type: 'varchar', length: 12, nullable: true })
+  pending_action: ShippingStopLinePendingAction | null;
 
   /** Cantidad (unidad de venta) que ya regresó al inventario al cerrar. */
   @Column({ type: 'decimal', precision: 12, scale: 3, default: 0 })

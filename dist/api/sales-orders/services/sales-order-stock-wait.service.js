@@ -20,6 +20,11 @@ const control_desk_settings_service_1 = require("../../realtime/control-desk-set
 const sales_order_creation_settings_service_1 = require("./sales-order-creation-settings.service");
 const sales_order_service_1 = require("./sales-order.service");
 exports.STOCK_WAITING_ORDERS_PROCESS = 'stock_waiting_orders';
+const REDELIVERY_JOIN_SQL = `LEFT JOIN sales_order_redeliveries rd ON rd.sales_order_id = d.sales_order_id AND rd.status = 'open'
+        LEFT JOIN sales_order_redelivery_lines rl ON rl.redelivery_id = rd.id AND rl.sales_order_detail_id = d.id`;
+const NEEDED_BASE_SQL = `IF(rd.id IS NULL, d.quantity_base_uom, COALESCE(rl.quantity_base, 0))`;
+const FOLLOW_UP_ORDER_SQL = `(so.backorder_of_id IS NOT NULL OR EXISTS (
+        SELECT 1 FROM sales_order_redeliveries ro WHERE ro.sales_order_id = so.id AND ro.status = 'open'))`;
 let SalesOrderStockWaitService = SalesOrderStockWaitService_1 = class SalesOrderStockWaitService {
     dataSource;
     moduleRef;
@@ -39,7 +44,8 @@ let SalesOrderStockWaitService = SalesOrderStockWaitService_1 = class SalesOrder
         let backorders = false;
         try {
             const settings = this.moduleRef.get(control_desk_settings_service_1.ControlDeskSettingsService, { strict: false });
-            backorders = !!(await settings.get(tenantId)).backorder_on_shortage;
+            const values = await settings.get(tenantId);
+            backorders = !!values.backorder_on_shortage || !!values.redelivery_on_return;
         }
         catch {
             backorders = false;
@@ -55,7 +61,7 @@ let SalesOrderStockWaitService = SalesOrderStockWaitService_1 = class SalesOrder
             return 0;
         const rows = await this.dataSource.query(`SELECT COUNT(*) AS total FROM inv_s_sales_orders so
         WHERE so.tenant_id = ? AND so.general_status = 'Creada' AND so.requires_selection_assembly = 1
-          ${policy.allowOutOfStock ? '' : 'AND so.backorder_of_id IS NOT NULL'}
+          ${policy.allowOutOfStock ? '' : `AND ${FOLLOW_UP_ORDER_SQL}`}
           AND ${this.shortageSql(false)}`, [tenantId]);
         return Number(rows[0]?.total ?? 0);
     }
@@ -78,7 +84,8 @@ let SalesOrderStockWaitService = SalesOrderStockWaitService_1 = class SalesOrder
     async sweep() {
         let tenants = [];
         try {
-            tenants = await this.dataSource.query(`SELECT tenant_id FROM sales_order_creation_settings WHERE allow_out_of_stock = 1`);
+            tenants = await this.dataSource.query(`SELECT tenant_id FROM sales_order_creation_settings WHERE allow_out_of_stock = 1
+         UNION SELECT tenant_id FROM sales_order_redeliveries WHERE status = 'open'`);
         }
         catch {
             return;
@@ -91,13 +98,14 @@ let SalesOrderStockWaitService = SalesOrderStockWaitService_1 = class SalesOrder
         const policy = await this.policy(tenantId);
         if (!policy.allowOutOfStock && !policy.backorders)
             return;
-        const rows = await this.dataSource.query(`SELECT d.product_id, p.name, d.quantity_base_uom AS needed,
+        const rows = await this.dataSource.query(`SELECT d.product_id, p.name, ${NEEDED_BASE_SQL} AS needed,
                 COALESCE((SELECT SUM(a.quantity_allocated) FROM inv_s_sales_order_batch_allocations a
-                           WHERE a.sales_order_detail_id = d.id), 0) AS held,
+                           WHERE a.sales_order_detail_id = d.id AND a.delivered_at IS NULL), 0) AS held,
                 u.name AS uom
            FROM inv_s_sales_order_details d
            JOIN products p ON p.id = d.product_id AND p.item_kind = 'goods'
            LEFT JOIN uom_catalog u ON u.id = d.base_uom_id
+           ${REDELIVERY_JOIN_SQL}
           WHERE d.sales_order_id = ?`, [order.id]);
         for (const row of rows) {
             const missing = parseFloat((Number(row.needed) - Number(row.held)).toFixed(3));
@@ -164,7 +172,7 @@ let SalesOrderStockWaitService = SalesOrderStockWaitService_1 = class SalesOrder
         }
         const waiting = await this.dataSource.query(`SELECT so.id, so.folio, so.created_by FROM inv_s_sales_orders so
         WHERE so.tenant_id = ? AND so.general_status = 'Creada' AND so.requires_selection_assembly = 1
-          ${allowOutOfStock ? '' : 'AND so.backorder_of_id IS NOT NULL'}
+          ${allowOutOfStock ? '' : `AND ${FOLLOW_UP_ORDER_SQL}`}
           AND ${this.shortageSql(true, productFilter)}
         ORDER BY so.expected_delivery_date IS NULL, so.expected_delivery_date ASC, so.created_at ASC
         LIMIT 200`, params);
@@ -261,10 +269,11 @@ let SalesOrderStockWaitService = SalesOrderStockWaitService_1 = class SalesOrder
         return `EXISTS (
       SELECT 1 FROM inv_s_sales_order_details d
         JOIN products p ON p.id = d.product_id AND p.item_kind = 'goods'
+        ${REDELIVERY_JOIN_SQL}
        WHERE d.sales_order_id = so.id ${productFilter}
-         AND d.quantity_base_uom > COALESCE((
+         AND ${NEEDED_BASE_SQL} > COALESCE((
            SELECT SUM(a.quantity_allocated) FROM inv_s_sales_order_batch_allocations a
-            WHERE a.sales_order_detail_id = d.id), 0) + 0.0005
+            WHERE a.sales_order_detail_id = d.id AND a.delivered_at IS NULL), 0) + 0.0005
          ${stock})`;
     }
     async productNames(ids) {

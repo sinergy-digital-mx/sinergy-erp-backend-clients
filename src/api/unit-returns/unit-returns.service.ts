@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Brackets, DataSource, EntityManager, Repository } from 'typeorm';
+import { Brackets, DataSource, EntityManager, IsNull, Repository } from 'typeorm';
 import {
   ACTIVE_SHIPPING_STATUSES,
   Shipping,
@@ -14,7 +14,15 @@ import {
   ShippingStop,
   StopDeliveryStatus,
 } from '../../entities/logistics/shipping-stop.entity';
-import { ShippingStopLine } from '../../entities/logistics/shipping-stop-line.entity';
+import {
+  ShippingStopLine,
+  ShippingStopLinePendingAction,
+} from '../../entities/logistics/shipping-stop-line.entity';
+import {
+  DeliveryFollowUp,
+  SalesOrderRedeliveryService,
+} from '../sales-orders/services/sales-order-redelivery.service';
+import { applyRedelivery, deliveryFolio, redeliveriesById } from '../sales-orders/utils/current-delivery.util';
 import { SalesOrder } from '../../entities/sales-orders/sales-order.entity';
 import { SalesOrderDetail } from '../../entities/sales-orders/sales-order-detail.entity';
 import { SalesOrderBatchAllocation } from '../../entities/sales-orders/sales-order-batch-allocation.entity';
@@ -84,6 +92,7 @@ export class UnitReturnsService {
     private readonly stockLedgerValuation: InventoryStockLedgerValuationService,
     private readonly transfers: InventoryTransferService,
     private readonly waste: WasteService,
+    private readonly redeliveries: SalesOrderRedeliveryService,
   ) {}
 
   // ---------------------------------------------------------------- Lectura
@@ -223,7 +232,16 @@ export class UnitReturnsService {
   }
 
   findOne(id: string, tenantId: string) {
-    return this.delivery.getShipmentView(id, tenantId);
+    return this.view(id, tenantId);
+  }
+
+  /** La vista dice si hay que decidir qué se repone (configuración de la organización). */
+  private async view(id: string, tenantId: string) {
+    const [view, managed] = await Promise.all([
+      this.delivery.getShipmentView(id, tenantId),
+      this.redeliveries.isEnabled(tenantId),
+    ]);
+    return { ...view, redelivery_enabled: managed };
   }
 
   // ---------------------------------------------------------------- Aprobación
@@ -238,7 +256,7 @@ export class UnitReturnsService {
       await this.markStarted(shipping, userId);
       await this.delivery.emitChange(tenantId, id, { return_started: true, source: 'operator' });
     }
-    return this.delivery.getShipmentView(id, tenantId);
+    return this.view(id, tenantId);
   }
 
   private async markStarted(shipping: Shipping, userId: string): Promise<void> {
@@ -262,12 +280,15 @@ export class UnitReturnsService {
     });
     if (!stop) throw new NotFoundException('Parada no encontrada');
 
-    const details = await this.goodsDetails(this.dataSource.manager, stop.sales_order_id);
+    const details = await this.goodsDetails(this.dataSource.manager, stop);
     const lineRepo = this.dataSource.getRepository(ShippingStopLine);
     const existing = await lineRepo.find({
       where: { tenant_id: tenantId, shipping_stop_id: stop.id },
     });
     const decisions = this.decide(dto, stop, details, existing);
+    const managed = !!stop.redelivery_id || (await this.redeliveries.isEnabled(tenantId));
+    const actions = this.pendingActions(dto, decisions, managed);
+    const reasons = new Map((dto.lines ?? []).map((l) => [l.sales_order_detail_id, l]));
     if (!shipping.return_started_at) await this.markStarted(shipping, userId);
 
     await this.dataSource.transaction(async (manager) => {
@@ -285,6 +306,10 @@ export class UnitReturnsService {
         row.delivered_quantity = d.delivered;
         row.returned_good_quantity = d.good;
         row.returned_damaged_quantity = d.damaged;
+        row.pending_action = actions.get(d.detail.id) ?? null;
+        const given = d.good + d.damaged > QTY_EPSILON ? reasons.get(d.detail.id) : undefined;
+        row.approved_reason = given?.reason ?? null;
+        row.approved_notes = given?.reason_notes?.trim() || null;
         await repo.save(row);
       }
       await manager.update(
@@ -305,7 +330,7 @@ export class UnitReturnsService {
       approved_status: dto.status,
       source: 'operator',
     });
-    return this.delivery.getShipmentView(shipping.id, tenantId);
+    return this.view(shipping.id, tenantId);
   }
 
   /** Quita la aprobación de una orden (mientras el envío siga abierto). */
@@ -317,7 +342,27 @@ export class UnitReturnsService {
     );
     if (!result.affected) throw new NotFoundException('Parada no encontrada');
     await this.delivery.emitChange(tenantId, shipping.id, { stop_id: stopId, source: 'operator' });
-    return this.delivery.getShipmentView(shipping.id, tenantId);
+    return this.view(shipping.id, tenantId);
+  }
+
+  /** Qué pasa con cada producto que no se entregó completo: se repone o ya no lo quiere. */
+  private pendingActions(
+    dto: ApproveStopDto,
+    decisions: LineDecision[],
+    managed: boolean,
+  ): Map<string, ShippingStopLinePendingAction> {
+    const result = new Map<string, ShippingStopLinePendingAction>();
+    if (!managed) return result;
+    const input = new Map((dto.lines ?? []).map((l) => [l.sales_order_detail_id, l.pending_action]));
+    for (const { detail, good, damaged } of decisions) {
+      if (good + damaged <= QTY_EPSILON) continue;
+      const action = input.get(detail.id);
+      if (!action) {
+        throw new BadRequestException(`${this.label(detail)}: indica si se le lleva después o ya no lo quiere`);
+      }
+      result.set(detail.id, action);
+    }
+    return result;
   }
 
   private decide(
@@ -403,6 +448,8 @@ export class UnitReturnsService {
     }
 
     const warnings: string[] = [];
+    const managed = await this.redeliveries.isEnabled(tenantId);
+    const followUps: DeliveryFollowUp[] = [];
     await this.dataSource.transaction(async (manager) => {
       const locked = await manager.findOne(Shipping, {
         where: { id: shipping.id, tenant_id: tenantId },
@@ -414,7 +461,7 @@ export class UnitReturnsService {
       await this.transfers.assertReceivedBeforeClose(manager, tenantId, shipping.id);
 
       for (const stop of stops) {
-        const folio = stop.sales_order?.folio ?? null;
+        const folio = deliveryFolio(stop.sales_order?.folio ?? null, stop.redelivery_number);
         const lines = await manager.find(ShippingStopLine, {
           where: { tenant_id: tenantId, shipping_stop_id: stop.id },
         });
@@ -478,6 +525,17 @@ export class UnitReturnsService {
           await manager.save(ShippingStopLine, line);
         }
 
+        const followUp = await this.redeliveries.resolveStop(manager, {
+          tenantId,
+          userId,
+          stop,
+          lines,
+          enabled: managed,
+        });
+        if (followUp) {
+          followUps.push(followUp);
+          continue;
+        }
         await manager.update(
           SalesOrder,
           { id: stop.sales_order_id, tenant_id: tenantId },
@@ -498,11 +556,14 @@ export class UnitReturnsService {
       );
     });
 
+    for (const followUp of followUps) {
+      warnings.push(...(await this.redeliveries.afterCommit(followUp)));
+    }
     if (warnings.length) {
       this.logger.warn(`Retorno ${shipping.id}: ${warnings.join(' | ')}`);
     }
     await this.delivery.emitChange(tenantId, shipping.id, { closed: true, source: 'operator' });
-    const view = await this.delivery.getShipmentView(shipping.id, tenantId);
+    const view = await this.view(shipping.id, tenantId);
     return { ...view, warnings };
   }
 
@@ -523,7 +584,7 @@ export class UnitReturnsService {
     let remaining = parseFloat(quantityBase.toFixed(3));
     const portions: BatchPortion[] = [];
     const allocations = await manager.find(SalesOrderBatchAllocation, {
-      where: { sales_order_detail_id: detail.id },
+      where: { sales_order_detail_id: detail.id, delivered_at: IsNull() },
       order: { created_at: 'DESC' },
     });
     const unitPrice = parseFloat(String(detail.unit_price ?? 0));
@@ -597,11 +658,17 @@ export class UnitReturnsService {
     return shipping;
   }
 
-  private async goodsDetails(manager: EntityManager, salesOrderId: string) {
-    const details = await manager.find(SalesOrderDetail, {
-      where: { sales_order_id: salesOrderId },
-      relations: ['product'],
-    });
+  private async goodsDetails(manager: EntityManager, stop: ShippingStop) {
+    const redelivery = stop.redelivery_id
+      ? (await redeliveriesById(manager, [stop.redelivery_id])).get(stop.redelivery_id) ?? { lines: [] }
+      : null;
+    const details = applyRedelivery(
+      await manager.find(SalesOrderDetail, {
+        where: { sales_order_id: stop.sales_order_id },
+        relations: ['product'],
+      }),
+      redelivery,
+    );
     return details.filter((d) => d.product?.item_kind !== ProductItemKind.Service);
   }
 

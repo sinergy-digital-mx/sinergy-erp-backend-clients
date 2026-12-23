@@ -2,6 +2,10 @@
 
 Picking por almacén y armado de OV en **En Selección**. Mensajes al cliente hablan de **organización**, nunca de tenant.
 
+## 2026-12-23 — Reposiciones
+- Con reposición abierta, el pedido se arma con sus cantidades y el folio sale con `-R{n}` (`redelivery_number`). El peso real cambia la reposición, no la línea de la orden ni el total. El faltante queda en `missing_quantity` y pasa a la siguiente.
+- Nuevo ajuste `redelivery_on_return` (falso por defecto).
+
 ## 2026-12-11 — Cuánto falta o sobra · Subir a unidad solo Logística
 
 - `control_desk_pick_lines.verify_qty` (migración 1799100000000): cuánto falta/sobra según el verificador. `POST :jobId/tasks/:taskId/return` acepta `lines[].qty`; se limpia al volver a surtir. La línea expone `verify_qty`.

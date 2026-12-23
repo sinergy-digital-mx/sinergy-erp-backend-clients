@@ -26,6 +26,7 @@ import { ShippingsService } from '../shippings/shippings.service';
 import { isOnTruckStatus } from '../sales-orders/sales-order-desk-status';
 import { SalesOrder } from '../../entities/sales-orders/sales-order.entity';
 import { ReportDeliveryDto } from './dto/report-delivery.dto';
+import { applyRedelivery, redeliveriesById } from '../sales-orders/utils/current-delivery.util';
 import { resolveReturnReasons } from './return-reasons.util';
 
 const MAX_EVIDENCE_BYTES = 8 * 1024 * 1024;
@@ -201,11 +202,15 @@ export class DriverPortalService {
       throw new BadRequestException('Agrega una foto o la firma del cliente como evidencia');
     }
 
-    const details = (
+    const redelivery = stop.redelivery_id
+      ? (await redeliveriesById(this.dataSource.manager, [stop.redelivery_id])).get(stop.redelivery_id) ?? { lines: [] }
+      : null;
+    const details = applyRedelivery(
       await this.dataSource.getRepository(SalesOrderDetail).find({
         where: { sales_order_id: stop.sales_order_id },
         relations: ['product'],
-      })
+      }),
+      redelivery,
     ).filter((d) => d.product?.item_kind !== ProductItemKind.Service);
 
     const deliveredByDetail = this.resolveDeliveredQuantities(dto, details);

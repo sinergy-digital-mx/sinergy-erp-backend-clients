@@ -158,6 +158,35 @@ let CustomerDebtLedgerService = class CustomerDebtLedgerService {
             });
         });
     }
+    async captureDeliveryDrop(input) {
+        const amount = (0, customer_debt_ledger_util_1.roundDebtMoney)(input.amount);
+        if (amount <= 0)
+            return;
+        const snapshot = await this.loadOrder(input.tenantId, input.salesOrderId);
+        if (!snapshot || (0, customer_debt_ledger_util_1.isWalkInDebtCustomer)(snapshot))
+            return;
+        if (!(await this.hasSourceKey(input.tenantId, (0, customer_debt_ledger_util_1.chargeSourceKey)(snapshot.id))))
+            return;
+        await this.dataSource.transaction(async (manager) => {
+            await this.lockCustomer(manager, snapshot.tenant_id, snapshot.customer_id);
+            const sourceKey = `delivery_drop:${input.dropId}`;
+            if (await this.sourceExists(manager, snapshot.tenant_id, sourceKey))
+                return;
+            const orderBalance = await this.latestOrderBalance(manager, snapshot.tenant_id, snapshot.id);
+            const reducible = (0, customer_debt_ledger_util_1.roundDebtMoney)(Math.min(amount, orderBalance));
+            if (reducible <= 0)
+                return;
+            await this.insertMovement(manager, snapshot, {
+                sourceKey,
+                movementType: customer_debt_ledger_movement_type_enum_1.CustomerDebtLedgerMovementType.CHARGE_REVERSAL,
+                amountDelta: -reducible,
+                occurredAt: new Date(),
+                source: 'delivery_drop',
+                referenceNumber: 'No entregado',
+                userId: input.userId,
+            });
+        });
+    }
     async reverseCreditNote(input) {
         const originalKey = (0, customer_debt_ledger_util_1.creditNoteSourceKey)(input.invoiceId);
         const hasOriginal = await this.hasSourceKey(input.tenantId, originalKey);

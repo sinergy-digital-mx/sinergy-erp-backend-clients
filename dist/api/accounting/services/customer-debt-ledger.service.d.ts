@@ -33,6 +33,13 @@ export declare class CustomerDebtLedgerService {
         amount: number;
         userId: string | null;
     }): Promise<void>;
+    captureDeliveryDrop(input: {
+        tenantId: string;
+        salesOrderId: string;
+        dropId: string;
+        amount: number;
+        userId: string | null;
+    }): Promise<void>;
     reverseCreditNote(input: {
         tenantId: string;
         salesOrderId: string;

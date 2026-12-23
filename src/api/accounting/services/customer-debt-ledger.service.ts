@@ -229,6 +229,39 @@ export class CustomerDebtLedgerService {
     });
   }
 
+  /** Producto que el cliente ya no quiso al recibir: baja el cargo solo por esa parte. */
+  async captureDeliveryDrop(input: {
+    tenantId: string;
+    salesOrderId: string;
+    dropId: string;
+    amount: number;
+    userId: string | null;
+  }): Promise<void> {
+    const amount = roundDebtMoney(input.amount);
+    if (amount <= 0) return;
+    const snapshot = await this.loadOrder(input.tenantId, input.salesOrderId);
+    if (!snapshot || isWalkInDebtCustomer(snapshot)) return;
+    if (!(await this.hasSourceKey(input.tenantId, chargeSourceKey(snapshot.id)))) return;
+
+    await this.dataSource.transaction(async (manager) => {
+      await this.lockCustomer(manager, snapshot.tenant_id, snapshot.customer_id);
+      const sourceKey = `delivery_drop:${input.dropId}`;
+      if (await this.sourceExists(manager, snapshot.tenant_id, sourceKey)) return;
+      const orderBalance = await this.latestOrderBalance(manager, snapshot.tenant_id, snapshot.id);
+      const reducible = roundDebtMoney(Math.min(amount, orderBalance));
+      if (reducible <= 0) return;
+      await this.insertMovement(manager, snapshot, {
+        sourceKey,
+        movementType: CustomerDebtLedgerMovementType.CHARGE_REVERSAL,
+        amountDelta: -reducible,
+        occurredAt: new Date(),
+        source: 'delivery_drop',
+        referenceNumber: 'No entregado',
+        userId: input.userId,
+      });
+    });
+  }
+
   async reverseCreditNote(input: {
     tenantId: string;
     salesOrderId: string;
