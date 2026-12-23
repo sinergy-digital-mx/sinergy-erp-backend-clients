@@ -202,6 +202,39 @@ export class GeneralLedgerController {
     return this.entries.reopenPeriod(req.user.tenant_id, dto.fiscal_configuration_id, dto.period);
   }
 
+  @Get('trial-balance')
+  @Can('Read')
+  @ApiOperation({ summary: 'Balanza de comprobación' })
+  trialBalance(@Req() req: any, @Query() query: AccountMovementsDto) {
+    return this.reports.trialBalance(req.user.tenant_id, query);
+  }
+
+  @Get('trial-balance/export/excel')
+  @Can('Read')
+  async exportTrialBalance(@Req() req: any, @Query() query: AccountMovementsDto, @Res() res: any): Promise<void> {
+    sendExcel(res, await this.reports.exportTrialBalance(req.user.tenant_id, query));
+  }
+
+  @Get('balance-sheet')
+  @Can('Read')
+  @ApiOperation({ summary: 'Balance general al cierre de to_month' })
+  balanceSheet(@Req() req: any, @Query() query: AccountMovementsDto) {
+    return this.reports.balanceSheet(req.user.tenant_id, query);
+  }
+
+  @Get('balance-sheet/export/excel')
+  @Can('Read')
+  async exportBalanceSheet(@Req() req: any, @Query() query: AccountMovementsDto, @Res() res: any): Promise<void> {
+    sendExcel(res, await this.reports.exportBalanceSheet(req.user.tenant_id, query));
+  }
+
+  @Get('vat')
+  @Can('Read')
+  @ApiOperation({ summary: 'IVA cobrado menos IVA pagado por mes' })
+  vat(@Req() req: any, @Query() query: StatementQueryDto) {
+    return this.reports.vat(req.user.tenant_id, query);
+  }
+
   @Get('income-statement')
   @Can('Read')
   incomeStatement(@Req() req: any, @Query() query: StatementQueryDto) {

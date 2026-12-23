@@ -8510,6 +8510,32 @@
       "requires": [
         "general_ledger"
       ]
+    },
+    {
+      "id": "20261223-143339",
+      "at": "2026-12-23T14:33:39-08:00",
+      "scope": "frontend",
+      "message": "Contabilidad estrena Balance general, Balanza e IVA del mes, con descarga a Excel en los dos primeros. Un clic en una cuenta abre su auxiliar con saldo inicial, saldo final y el saldo de cada movimiento.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "general-ledger",
+      "requires": [
+        "general_ledger"
+      ]
+    },
+    {
+      "id": "20261223-143339-2",
+      "at": "2026-12-23T14:33:39-08:00",
+      "scope": "backend",
+      "message": "El catálogo inicial de cuentas incluye activo fijo, depreciación, sueldos, IMSS e impuestos por pagar y retenidos.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "general-ledger",
+      "requires": [
+        "general_ledger"
+      ]
     }
   ]
 }

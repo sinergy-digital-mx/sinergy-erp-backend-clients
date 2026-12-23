@@ -2,6 +2,22 @@
 
 Catálogo de cuentas, pólizas y estado de resultados por razón social. Base: `/api/tenant/general-ledger`. Módulo `general_ledger`; permisos `general_ledger:ViewMenu | Read | Create | Post | Configure`. Vistas: `src/app/features/general-ledger/docs/UI_GENERAL_LEDGER.md` del frontend.
 
+## 2026-12-23 — Ejemplos para demostraciones
+
+- `scripts/ledger-examples.js <razón social>` inicia la contabilidad (compras directo al costo) y captura noviembre y diciembre con nombres ficticios y el prefijo «EJEMPLO ·».
+- `--reset` los borra y vuelve a salir el asistente. No borra nada si hay pólizas que no son ejemplos.
+- Cargado en Central de Verduras Tijuana. La Verdulería de Tijuana sigue sin iniciar.
+
+## 2026-12-23 — Balanza, auxiliar, balance general e IVA
+
+- `GET /trial-balance` y `GET /balance-sheet` (`year`, `from_month`, `to_month`, `drafts`), ambos con `/export/excel`. `GET /vat` (`year`, `drafts`). Permiso `Read`.
+- `GET /accounts/:id/movements` incluye saldo inicial, saldo final y saldo de cada movimiento, y suma las subcuentas de cualquier nivel.
+- Los saldos salen de `gl_entry_lines`; no se guardan aparte. Las cuentas de resultados empiezan en cero cada año. Lo que un año anterior no traspasó a capital sale como «Resultado de ejercicios anteriores por traspasar».
+- Corto y largo plazo se separan por el código agrupador del SAT: activo desde 150, pasivo desde 250.
+- IVA en flujo de efectivo: cobrado menos pagado. La póliza que salda el IVA del mes no cuenta como IVA nuevo. No considera saldos a favor de otros meses ni retenciones.
+- El catálogo inicial suma activo fijo, depreciación, sueldos, IMSS, impuestos por pagar y retenidos.
+- Sigue pendiente: XML de contabilidad electrónica del SAT y DIOT.
+
 ## 2026-12-23 — Régimen en `/fiscals`
 
 - `GET /fiscals` incluye `fiscal_regime` y `persona_type`: la pantalla inicial recomienda cómo registrar el costo según el régimen.
@@ -46,4 +62,4 @@ La migración `1799390000000-general-ledger` lo activa solo en Verdulería. Las 
 `gl_accounts`, `gl_settings`, `gl_entries`, `gl_entry_lines`, `gl_entry_documents`, `gl_periods`. Migración `1799390000000-general-ledger`: también da de alta el módulo y sus permisos, y renombra el módulo `accounting` a «Cobranza y pagos».
 
 ### No incluido
-DIOT, balance general, importar el catálogo de CONTPAQi, una cuenta por cada banco.
+DIOT, importar el catálogo de CONTPAQi, una cuenta por cada banco.

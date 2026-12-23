@@ -213,6 +213,7 @@ export class StatementQueryDto extends FiscalQueryDto {
   drafts?: string;
 }
 
+/** Meses del reporte. Los saldos iniciales son los del día anterior al primer mes. */
 export class AccountMovementsDto extends StatementQueryDto {
   /** Meses 1 a 12, inclusive. */
   @Type(() => Number)
