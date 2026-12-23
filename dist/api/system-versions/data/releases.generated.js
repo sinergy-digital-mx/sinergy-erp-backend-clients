@@ -3,34 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.385:0.0.385-1797125470449",
-        "version": "0.0.385",
-        "buildId": "0.0.385-1797125470449",
-        "channel": "frontend",
-        "title": "Versión 0.0.385",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-13T01:31:10.449Z"
-    },
-    {
-        "releaseKey": "backend:0.0.351:0.0.351-backend-1797125508213",
-        "version": "0.0.351",
-        "buildId": "0.0.351-backend-1797125508213",
-        "channel": "backend",
-        "title": "Versión 0.0.351",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-13T01:31:48.213Z"
-    },
-    {
         "releaseKey": "frontend:0.0.386:0.0.386-1797126630109",
         "version": "0.0.386",
         "buildId": "0.0.386-1797126630109",
@@ -3571,6 +3543,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-23T03:08:44.535Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.487:0.0.487-1797995829868",
+        "version": "0.0.487",
+        "buildId": "0.0.487-1797995829868",
+        "channel": "frontend",
+        "title": "Versión 0.0.487",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Corte parcial y final: «Ver ventas» abre una ventana aparte con buscador, para cortes con cientos de ventas.",
+                "module": "pos-cash",
+                "moduleLabel": "POS Caja"
+            }
+        ],
+        "releasedAt": "2026-12-23T03:17:09.868Z"
+    },
+    {
+        "releaseKey": "backend:0.0.451:0.0.451-backend-1797995874906",
+        "version": "0.0.451",
+        "buildId": "0.0.451-backend-1797995874906",
+        "channel": "backend",
+        "title": "Versión 0.0.451",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-23T03:17:54.906Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

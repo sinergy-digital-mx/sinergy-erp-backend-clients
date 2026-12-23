@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.451 · 22 dic
+
+- POS Caja · Corte parcial y final: «Ver ventas» abre una ventana aparte con buscador, para cortes con cientos de ventas.
+
 #### Versión 0.0.450 · 22 dic
 
 - POS Caja · Corte parcial y final: botón «Ver ventas» con las ventas, salidas y retiros que suman lo que hay en caja.
