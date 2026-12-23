@@ -1,5 +1,9 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-23 — Hora de entrega en órdenes
+
+`turn` devuelve `delivery_time` (`HH:mm` o `null`) y acepta cantidad 0 cuando el pedido no la trae.
+
 ## 2026-12-17 — WhatsApp desde el asistente
 
 - Herramienta `prepare_whatsapp` (permiso `whatsapp:Create`): busca clientes (nombre, razón social, RFC o teléfono) y regresa la tarjeta `send_whatsapp` con sus teléfonos, el texto sugerido y qué adjunto mandar.

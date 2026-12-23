@@ -2,6 +2,12 @@
 
 Picking por almacén y armado de OV en **En Selección**. Mensajes al cliente hablan de **organización**, nunca de tenant.
 
+## 2026-12-23 — Renglones sin cantidad y órdenes modificadas
+
+- Las líneas devuelven `open_quantity` (se pidió en 0) y `uom_factor` (unidades base por unidad de la orden).
+- `complete`: en líneas abiertas `quantity_base_picked` puede ser cualquier cantidad; la línea de la orden y sus totales quedan con lo surtido.
+- Al modificar la orden, `return_note` empieza con «Cambió la orden: » y la tarea terminada vuelve a abrirse solo si le toca algún cambio.
+
 ## 2026-12-23 — Reposiciones
 - Con reposición abierta, el pedido se arma con sus cantidades y el folio sale con `-R{n}` (`redelivery_number`). El peso real cambia la reposición, no la línea de la orden ni el total. El faltante queda en `missing_quantity` y pasa a la siguiente.
 - Nuevo ajuste `redelivery_on_return` (falso por defecto).

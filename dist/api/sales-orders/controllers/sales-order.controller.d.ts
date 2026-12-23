@@ -14,8 +14,10 @@ import { StampPaymentComplementDto } from '../dto/stamp-payment-complement.dto';
 import { ApplyAdvanceInvoiceDto } from '../../electronic-invoicing/dto/apply-advance-invoice.dto';
 import { InventoryService } from '../../inventory/inventory.service';
 import { SalesOrderProductsPickerService } from '../services/sales-order-products-picker.service';
-import { CreateSalesOrderDto, CreateSalesOrderLineItemDto, CloneSalesOrderDto, UpdateSalesOrderLineItemDto, QuerySalesOrderDto, QuerySalesOrderProductsSummaryDto, FulfillSalesOrderDto, RegenerateDocumentDto, UpdateSalesOrderNotesDto, UpdateSalesOrderForShippingDto, QuerySalesOrderHeaderExportDto, QuerySalesOrderDetailExportDto, CreateSalesOrderPaymentDto, UpdateSalesOrderSellerDto, UpdateSalesOrderAssignedSellerDto, SendSalesOrderInvoiceEmailDto, SendSalesOrderInvoiceWhatsappDto, UpdateInvoiceEmailTemplateDto, UpdateSalesOrderCreationSettingsDto } from '../dto';
+import { CreateSalesOrderDto, CreateSalesOrderLineItemDto, CloneSalesOrderDto, UpdateSalesOrderLineItemDto, QuerySalesOrderDto, QuerySalesOrderProductsSummaryDto, FulfillSalesOrderDto, RegenerateDocumentDto, UpdateSalesOrderNotesDto, UpdateSalesOrderForShippingDto, QuerySalesOrderHeaderExportDto, QuerySalesOrderDetailExportDto, CreateSalesOrderPaymentDto, UpdateSalesOrderSellerDto, UpdateSalesOrderAssignedSellerDto, SendSalesOrderInvoiceEmailDto, SendSalesOrderInvoiceWhatsappDto, UpdateInvoiceEmailTemplateDto, UpdateSalesOrderCreationSettingsDto, ApplySalesOrderChangesDto } from '../dto';
 import { SalesOrderCreationSettingsService } from '../services/sales-order-creation-settings.service';
+import { ProductMovementHistoryService } from '../services/product-movement-history.service';
+import { SalesOrderChangeNoticeService } from '../services/sales-order-change-notice.service';
 import { SalesOrderRedeliveryService } from '../services/sales-order-redelivery.service';
 import { SalesOrderStockWaitService } from '../services/sales-order-stock-wait.service';
 import { UpdateSalesOrderStockPolicyDto } from '../dto/update-sales-order-stock-policy.dto';
@@ -33,8 +35,10 @@ export declare class SalesOrderController {
     private readonly creationSettings;
     private readonly stockWait;
     private readonly redeliveries;
+    private readonly changeNotice;
+    private readonly productMovements;
     private readonly dataSource;
-    constructor(salesOrderService: SalesOrderService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, inventoryService: InventoryService, productsPicker: SalesOrderProductsPickerService, exportService: SalesOrderExportService, invoicingService: SalesOrderInvoicingService, invoiceEmailService: SalesOrderInvoiceEmailService, shippingsService: ShippingsService, creationSettings: SalesOrderCreationSettingsService, stockWait: SalesOrderStockWaitService, redeliveries: SalesOrderRedeliveryService, dataSource: DataSource);
+    constructor(salesOrderService: SalesOrderService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, inventoryService: InventoryService, productsPicker: SalesOrderProductsPickerService, exportService: SalesOrderExportService, invoicingService: SalesOrderInvoicingService, invoiceEmailService: SalesOrderInvoiceEmailService, shippingsService: ShippingsService, creationSettings: SalesOrderCreationSettingsService, stockWait: SalesOrderStockWaitService, redeliveries: SalesOrderRedeliveryService, changeNotice: SalesOrderChangeNoticeService, productMovements: ProductMovementHistoryService, dataSource: DataSource);
     getSalesTrend(filters: QuerySalesOrderDto, req: any): Promise<{
         from: string;
         to: string;
@@ -43,6 +47,13 @@ export declare class SalesOrderController {
         months: import("../../customers/utils/customer-purchase-trend.util").PurchaseTrendMonthPoint[];
         currency: string;
     }>;
+    getNoticeGroups(req: any): Promise<{
+        data: {
+            id: string;
+            name: string;
+        }[];
+    }>;
+    getProductMovements(productId: string, customerId: string | undefined, excludeOrderId: string | undefined, req: any): Promise<import("../services/product-movement-history.service").ProductMovementHistory>;
     getCreationSettings(req: any): Promise<{
         fields: import("../utils/sales-order-creation-settings.util").SalesOrderCreationFields;
         routes_enabled: boolean;
@@ -53,12 +64,16 @@ export declare class SalesOrderController {
         }[];
         manual_caja: import("../services/sales-order-creation-settings.service").FiscalOrderDefaults[];
         allow_out_of_stock: boolean;
+        rules: import("../utils/sales-order-rules.util").SalesOrderRules;
     }>;
     updateCreationSettings(dto: UpdateSalesOrderCreationSettingsDto, req: any): Promise<{
         fields: import("../utils/sales-order-creation-settings.util").SalesOrderCreationFields;
     }>;
     updateStockPolicy(dto: UpdateSalesOrderStockPolicyDto, req: any): Promise<{
         allow_out_of_stock: boolean;
+    }>;
+    updateRules(body: Record<string, unknown>, req: any): Promise<{
+        rules: import("../utils/sales-order-rules.util").SalesOrderRules;
     }>;
     updateManualCajaSettings(dto: UpdateManualCajaSettingsDto, req: any): Promise<import("../services/sales-order-creation-settings.service").FiscalOrderDefaults[]>;
     create(dto: CreateSalesOrderDto, req: any): Promise<import("../../../entities/sales-orders").SalesOrder & {
@@ -251,6 +266,7 @@ export declare class SalesOrderController {
                 can_apply_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
                 can_edit_lines: boolean;
+                full_edit: boolean;
                 control_desk: {
                     id: string;
                     sales_order_id: string;
@@ -340,6 +356,8 @@ export declare class SalesOrderController {
                             quantity_picked: number;
                             uom_name: string;
                             weighed: boolean;
+                            open_quantity: boolean;
+                            uom_factor: number;
                             verify_issue: string | null;
                             verify_qty: number | null;
                             quantity_base_requested: number;
@@ -388,6 +406,8 @@ export declare class SalesOrderController {
                             quantity_picked: number;
                             uom_name: string;
                             weighed: boolean;
+                            open_quantity: boolean;
+                            uom_factor: number;
                             verify_issue: string | null;
                             verify_qty: number | null;
                             quantity_base_requested: number;
@@ -680,6 +700,15 @@ export declare class SalesOrderController {
             };
         };
     }>;
+    applyChanges(id: string, dto: ApplySalesOrderChangesDto, req: any): Promise<{
+        notice: {
+            sent: boolean;
+            message?: string;
+        } | null;
+        in_control_desk: boolean;
+        moved_to_waiting: boolean;
+        summary: string[];
+    }>;
     updateLineItem(orderId: string, lineItemId: string, dto: UpdateSalesOrderLineItemDto, req: any): Promise<{
         from: string;
         to: string;
@@ -855,6 +884,7 @@ export declare class SalesOrderController {
                 can_apply_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
                 can_edit_lines: boolean;
+                full_edit: boolean;
                 control_desk: {
                     id: string;
                     sales_order_id: string;
@@ -944,6 +974,8 @@ export declare class SalesOrderController {
                             quantity_picked: number;
                             uom_name: string;
                             weighed: boolean;
+                            open_quantity: boolean;
+                            uom_factor: number;
                             verify_issue: string | null;
                             verify_qty: number | null;
                             quantity_base_requested: number;
@@ -992,6 +1024,8 @@ export declare class SalesOrderController {
                             quantity_picked: number;
                             uom_name: string;
                             weighed: boolean;
+                            open_quantity: boolean;
+                            uom_factor: number;
                             verify_issue: string | null;
                             verify_qty: number | null;
                             quantity_base_requested: number;
@@ -1459,6 +1493,7 @@ export declare class SalesOrderController {
                 can_apply_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
                 can_edit_lines: boolean;
+                full_edit: boolean;
                 control_desk: {
                     id: string;
                     sales_order_id: string;
@@ -1548,6 +1583,8 @@ export declare class SalesOrderController {
                             quantity_picked: number;
                             uom_name: string;
                             weighed: boolean;
+                            open_quantity: boolean;
+                            uom_factor: number;
                             verify_issue: string | null;
                             verify_qty: number | null;
                             quantity_base_requested: number;
@@ -1596,6 +1633,8 @@ export declare class SalesOrderController {
                             quantity_picked: number;
                             uom_name: string;
                             weighed: boolean;
+                            open_quantity: boolean;
+                            uom_factor: number;
                             verify_issue: string | null;
                             verify_qty: number | null;
                             quantity_base_requested: number;
@@ -2065,6 +2104,7 @@ export declare class SalesOrderController {
                 can_apply_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
                 can_edit_lines: boolean;
+                full_edit: boolean;
                 control_desk: {
                     id: string;
                     sales_order_id: string;
@@ -2154,6 +2194,8 @@ export declare class SalesOrderController {
                             quantity_picked: number;
                             uom_name: string;
                             weighed: boolean;
+                            open_quantity: boolean;
+                            uom_factor: number;
                             verify_issue: string | null;
                             verify_qty: number | null;
                             quantity_base_requested: number;
@@ -2202,6 +2244,8 @@ export declare class SalesOrderController {
                             quantity_picked: number;
                             uom_name: string;
                             weighed: boolean;
+                            open_quantity: boolean;
+                            uom_factor: number;
                             verify_issue: string | null;
                             verify_qty: number | null;
                             quantity_base_requested: number;
@@ -2669,6 +2713,7 @@ export declare class SalesOrderController {
                 can_apply_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
                 can_edit_lines: boolean;
+                full_edit: boolean;
                 control_desk: {
                     id: string;
                     sales_order_id: string;
@@ -2758,6 +2803,8 @@ export declare class SalesOrderController {
                             quantity_picked: number;
                             uom_name: string;
                             weighed: boolean;
+                            open_quantity: boolean;
+                            uom_factor: number;
                             verify_issue: string | null;
                             verify_qty: number | null;
                             quantity_base_requested: number;
@@ -2806,6 +2853,8 @@ export declare class SalesOrderController {
                             quantity_picked: number;
                             uom_name: string;
                             weighed: boolean;
+                            open_quantity: boolean;
+                            uom_factor: number;
                             verify_issue: string | null;
                             verify_qty: number | null;
                             quantity_base_requested: number;
@@ -3887,6 +3936,7 @@ export declare class SalesOrderController {
                 can_apply_advance: boolean;
                 advance_invoice: import("../../electronic-invoicing/services/advance-cfdi.service").AdvanceInvoiceSummary | null;
                 can_edit_lines: boolean;
+                full_edit: boolean;
                 control_desk: {
                     id: string;
                     sales_order_id: string;
@@ -3976,6 +4026,8 @@ export declare class SalesOrderController {
                             quantity_picked: number;
                             uom_name: string;
                             weighed: boolean;
+                            open_quantity: boolean;
+                            uom_factor: number;
                             verify_issue: string | null;
                             verify_qty: number | null;
                             quantity_base_requested: number;
@@ -4024,6 +4076,8 @@ export declare class SalesOrderController {
                             quantity_picked: number;
                             uom_name: string;
                             weighed: boolean;
+                            open_quantity: boolean;
+                            uom_factor: number;
                             verify_issue: string | null;
                             verify_qty: number | null;
                             quantity_base_requested: number;
@@ -4318,6 +4372,7 @@ export declare class SalesOrderController {
     }>;
     setDeliveryDate(id: string, body: {
         expected_delivery_date?: string;
+        expected_delivery_time?: string | null;
     }, req: any): Promise<{
         id: string;
         folio: string;

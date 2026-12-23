@@ -46,6 +46,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SalesOrderAssistantService = void 0;
+exports.normalizeDeliveryTime = normalizeDeliveryTime;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const crypto_1 = require("crypto");
@@ -101,6 +102,7 @@ let SalesOrderAssistantService = class SalesOrderAssistantService {
             customer: customerResult,
             lines,
             delivery_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
+            delivery_time: normalizeDeliveryTime(extracted?.delivery_time),
         };
     }
     async learn(tenantId, customerId, items) {
@@ -394,6 +396,12 @@ exports.SalesOrderAssistantService = SalesOrderAssistantService = __decorate([
     __metadata("design:paramtypes", [ai_client_service_1.AiClientService,
         typeorm_2.DataSource])
 ], SalesOrderAssistantService);
+function normalizeDeliveryTime(value) {
+    const match = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(String(value ?? '').trim());
+    if (!match || Number(match[1]) > 23 || Number(match[2]) > 59)
+        return null;
+    return `${match[1].padStart(2, '0')}:${match[2]}`;
+}
 function toCustomer(row) {
     const fullName = [row.name, row.lastname].map((part) => String(part ?? '').trim()).filter(Boolean).join(' ');
     const company = String(row.company_name ?? '').trim() || String(row.fiscal_razon_social ?? '').trim();

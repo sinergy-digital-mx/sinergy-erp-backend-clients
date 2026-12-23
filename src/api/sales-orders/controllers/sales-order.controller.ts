@@ -49,8 +49,11 @@ import {
   SendSalesOrderInvoiceWhatsappDto,
   UpdateInvoiceEmailTemplateDto,
   UpdateSalesOrderCreationSettingsDto,
+  ApplySalesOrderChangesDto,
 } from '../dto';
 import { SalesOrderCreationSettingsService } from '../services/sales-order-creation-settings.service';
+import { ProductMovementHistoryService } from '../services/product-movement-history.service';
+import { SalesOrderChangeNoticeService } from '../services/sales-order-change-notice.service';
 import { SalesOrderRedeliveryService } from '../services/sales-order-redelivery.service';
 import { SalesOrderStockWaitService } from '../services/sales-order-stock-wait.service';
 import { UpdateSalesOrderStockPolicyDto } from '../dto/update-sales-order-stock-policy.dto';
@@ -74,6 +77,8 @@ export class SalesOrderController {
     private readonly creationSettings: SalesOrderCreationSettingsService,
     private readonly stockWait: SalesOrderStockWaitService,
     private readonly redeliveries: SalesOrderRedeliveryService,
+    private readonly changeNotice: SalesOrderChangeNoticeService,
+    private readonly productMovements: ProductMovementHistoryService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -85,6 +90,31 @@ export class SalesOrderController {
   async getSalesTrend(@Query() filters: QuerySalesOrderDto, @Req() req: any) {
     this.assertCanViewSalesStats(req.user);
     return this.salesOrderService.getSalesTrend(req.user.tenant_id, filters);
+  }
+
+  @Get('notice-groups')
+  @ApiOperation({ summary: 'Grupos de WhatsApp para avisar cambios de la orden' })
+  getNoticeGroups(@Req() req: any) {
+    return this.changeNotice.groups(req.user.tenant_id);
+  }
+
+  @Get('product-movements/:productId')
+  @ApiOperation({
+    summary: 'Últimos movimientos de un producto',
+    description:
+      'Ventas al cliente, ventas en general y, con permiso purchase_orders:Read, compras. Para capturar la orden.',
+  })
+  getProductMovements(
+    @Param('productId') productId: string,
+    @Query('customer_id') customerId: string | undefined,
+    @Query('exclude_order_id') excludeOrderId: string | undefined,
+    @Req() req: any,
+  ) {
+    return this.productMovements.find(req.user.tenant_id, productId, {
+      customerId: Number(customerId) > 0 ? Number(customerId) : null,
+      excludeOrderId: excludeOrderId || null,
+      includePurchases: userHasJwtPermission(req.user, 'purchase_orders', 'Read'),
+    });
   }
 
   @Get('creation-settings')
@@ -126,6 +156,18 @@ export class SalesOrderController {
       throw new ForbiddenException('No puedes cambiar la configuración de órdenes de venta');
     }
     return this.creationSettings.updateStockPolicy(req.user.tenant_id, req.user.id, dto.allow_out_of_stock);
+  }
+
+  @Put('creation-settings/rules')
+  @ApiOperation({
+    summary: 'Reglas de órdenes de venta de la organización',
+    description: 'Solo cambia las reglas que vienen en el cuerpo. Sin reglas guardadas, todo queda como siempre.',
+  })
+  updateRules(@Body() body: Record<string, unknown>, @Req() req: any) {
+    if (!userHasJwtPermission(req.user, 'sales_orders', 'Update')) {
+      throw new ForbiddenException('No puedes cambiar la configuración de órdenes de venta');
+    }
+    return this.creationSettings.updateRules(req.user.tenant_id, req.user.id, body);
   }
 
   @Put('creation-settings/manual-caja')
@@ -209,6 +251,22 @@ export class SalesOrderController {
   ) {
     await this.salesOrderService.addLineItem(id, dto, req.user.tenant_id, req.user.id);
     return this.findOne(id, req);
+  }
+
+  @Post(':id/changes')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Modificar la orden en una sola operación',
+    description:
+      'Productos agregados, cambiados y quitados, entrega y notas. Si está en Mesa de Control, solo toca los renglones que cambiaron y avisa en vivo. Con notify_group manda el resumen al grupo de WhatsApp.',
+  })
+  async applyChanges(@Param('id') id: string, @Body() dto: ApplySalesOrderChangesDto, @Req() req: any) {
+    const { tenant_id: tenantId, id: userId } = req.user;
+    const result = await this.salesOrderService.applyChanges(id, dto, tenantId, userId);
+    const notice = dto.notify_group
+      ? await this.changeNotice.send(id, result.summary, dto.notify_group, tenantId, userId)
+      : null;
+    return { ...result, notice };
   }
 
   @Patch(':orderId/line-items/:lineItemId')
@@ -1025,10 +1083,21 @@ export class SalesOrderController {
   @Patch(':id/delivery-date')
   @ApiOperation({
     summary: 'Poner la fecha de entrega',
-    description: 'Ventas define la fecha (p. ej. orden por faltante «por definir»). Body { expected_delivery_date: AAAA-MM-DD }.',
+    description: 'Ventas define la fecha y, si quiere, la hora. Body { expected_delivery_date: AAAA-MM-DD, expected_delivery_time?: HH:mm | null }.',
   })
-  async setDeliveryDate(@Param('id') id: string, @Body() body: { expected_delivery_date?: string }, @Req() req: any) {
-    return this.salesOrderService.setDeliveryDate(id, String(body?.expected_delivery_date || ''), req.user.tenant_id, req.user.id);
+  async setDeliveryDate(
+    @Param('id') id: string,
+    @Body() body: { expected_delivery_date?: string; expected_delivery_time?: string | null },
+    @Req() req: any,
+  ) {
+    const time = body?.expected_delivery_time === undefined ? undefined : String(body.expected_delivery_time || '');
+    return this.salesOrderService.setDeliveryDate(
+      id,
+      String(body?.expected_delivery_date || ''),
+      req.user.tenant_id,
+      req.user.id,
+      time,
+    );
   }
 
   @Post(':id/redelivery/cancel')

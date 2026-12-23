@@ -50,6 +50,7 @@ export interface AssistantTurnResult {
     };
     lines: AssistantLine[];
     delivery_date: string | null;
+    delivery_time: string | null;
 }
 export declare class SalesOrderAssistantService {
     private readonly ai;
@@ -75,3 +76,4 @@ export declare class SalesOrderAssistantService {
     private sheetToText;
     private turnText;
 }
+export declare function normalizeDeliveryTime(value: unknown): string | null;

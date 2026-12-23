@@ -8418,6 +8418,85 @@
       "requires": [
         "general_ledger"
       ]
+    },
+    {
+      "id": "20261223-140126",
+      "at": "2026-12-23T14:01:26-08:00",
+      "scope": "both",
+      "message": "Las órdenes sin terminar ya no se pierden: al cerrar la ventana o cambiar de vista queda abajo «Orden sin terminar» para continuar. También en Crear orden con IA. Se activa por organización.",
+      "status": "shipped",
+      "version": "0.0.469",
+      "shippedAt": "2026-12-23T14:02:54-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261223-140126-2",
+      "at": "2026-12-23T14:01:26-08:00",
+      "scope": "both",
+      "message": "Modificar una orden usa la misma ventana que crearla, aunque ya esté en Mesa de Control, y puede avisar los cambios a un grupo de WhatsApp. Se activa por organización.",
+      "status": "shipped",
+      "version": "0.0.469",
+      "shippedAt": "2026-12-23T14:02:54-08:00",
+      "module": "sales-orders",
+      "requires": [
+        "warehouse_control"
+      ]
+    },
+    {
+      "id": "20261223-140126-3",
+      "at": "2026-12-23T14:01:26-08:00",
+      "scope": "both",
+      "message": "Productos con cantidad 0 quedan «Por pesar» y Mesa de Control captura los kilos; si el precio va en $0 pide confirmar. Se activa por organización.",
+      "status": "shipped",
+      "version": "0.0.469",
+      "shippedAt": "2026-12-23T14:02:54-08:00",
+      "module": "sales-orders",
+      "requires": [
+        "warehouse_control"
+      ]
+    },
+    {
+      "id": "20261223-140127",
+      "at": "2026-12-23T14:01:27-08:00",
+      "scope": "both",
+      "message": "Lista: filtro con o sin factura. Por organización: notas, fecha con hora de creación, aviso de monto mínimo y ocultar sucursal.",
+      "status": "shipped",
+      "version": "0.0.469",
+      "shippedAt": "2026-12-23T14:02:54-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261223-140127-2",
+      "at": "2026-12-23T14:01:27-08:00",
+      "scope": "both",
+      "message": "Historial de ventas y compras de cada producto al capturar (Ctrl+H), horario fácil de abrir con teclado y cambio de fecha y hora de entrega desde la orden.",
+      "status": "shipped",
+      "version": "0.0.469",
+      "shippedAt": "2026-12-23T14:02:54-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261223-140127-3",
+      "at": "2026-12-23T14:01:27-08:00",
+      "scope": "frontend",
+      "message": "Detalle del viaje: encabezado a la mitad de alto y tiempo estimado entre cada punto.",
+      "status": "shipped",
+      "version": "0.0.469",
+      "shippedAt": "2026-12-23T14:02:54-08:00",
+      "module": "logistics",
+      "requires": [
+        "shippings"
+      ]
+    },
+    {
+      "id": "20261223-140127-4",
+      "at": "2026-12-23T14:01:27-08:00",
+      "scope": "frontend",
+      "message": "En celular ya no salen textos en blanco sobre blanco en avisos y enlaces.",
+      "status": "shipped",
+      "version": "0.0.469",
+      "shippedAt": "2026-12-23T14:02:54-08:00",
+      "module": "platform"
     }
   ]
 }

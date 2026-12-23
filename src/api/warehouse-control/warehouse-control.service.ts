@@ -655,6 +655,7 @@ export class WarehouseControlService {
       const redelivery = await openRedelivery(qr.manager, job.sales_order_id);
       let hasShort = false;
       let weightAdjusted = false;
+      let openCaptured = false;
       for (const line of task.lines ?? []) {
         const requested = parseFloat(line.quantity_base_requested.toString());
         const picked = dto.lines?.length
@@ -663,7 +664,11 @@ export class WarehouseControlService {
             : requested
           : requested;
         const weighed = isWeightUomName(line.sales_order_detail?.product_uom?.uom?.name);
-        if (weighed) {
+        // Pedido sin cantidad («por pesar»): vale lo que capture el almacén.
+        const open = requested <= 0.0005;
+        if (open) {
+          if (picked < 0) throw new BadRequestException('La cantidad no puede ser negativa');
+        } else if (weighed) {
           // Peso real de la báscula: puede quedar arriba o abajo de lo pedido (5 kg → 4.88 kg).
           if (picked > requested * WEIGHT_MAX_OVER + 0.0005) {
             throw new BadRequestException(
@@ -704,7 +709,7 @@ export class WarehouseControlService {
         }
 
         // Con peso, menos kilos no es faltante (así pesó); faltante solo si no salió nada.
-        const short = weighed ? picked <= 0.0005 : picked + 0.0005 < requested;
+        const short = weighed || open ? picked <= 0.0005 : picked + 0.0005 < requested;
         if (short) {
           hasShort = true;
         }
@@ -732,6 +737,20 @@ export class WarehouseControlService {
               { quantity: parseFloat((picked * ratio).toFixed(3)), quantity_base: parseFloat(picked.toFixed(3)) },
             );
           }
+        } else if (open) {
+          const uom = line.sales_order_detail?.product_uom;
+          const factor = uom && !uom.is_base && Number(uom.factor) > 0 ? Number(uom.factor) : 1;
+          await qr.manager.update(
+            SalesOrderDetail,
+            { id: detail.id },
+            {
+              quantity: parseFloat((picked / factor).toFixed(3)),
+              quantity_base_uom: parseFloat(picked.toFixed(3)),
+              updated_by: actor.userId,
+            },
+          );
+          weightAdjusted = true;
+          openCaptured = true;
         } else if (weighed) {
           const detailQty = this.toQty(detail.quantity);
           const detailBase = this.toQty(detail.quantity_base_uom);
@@ -778,6 +797,11 @@ export class WarehouseControlService {
       this.logger.log(
         `Tarea ${task.id} cerrada (${hasShort ? 'short' : 'picked'}) por ${actor.userId}`,
       );
+      if (openCaptured) {
+        await this.moduleRef
+          .get(SalesOrderService, { strict: false })
+          .captureWeighedCharge(job.sales_order_id, tenantId, actor.userId);
+      }
       this.notify(tenantId, job, 'task-complete');
       return this.findOneJob(job.id, tenantId, actor);
     } catch (err) {
@@ -2121,6 +2145,10 @@ export class WarehouseControlService {
         uom_name: uom?.name ?? null,
         /** Se pesa: el almacén captura los kilos reales. */
         weighed: isWeightUomName(uom?.name),
+        /** Pedido sin cantidad: el almacén captura cuánto salió (en la unidad de la OV). */
+        open_quantity: requested <= 0.0005,
+        /** Unidades base por cada unidad de la OV. */
+        uom_factor: detail?.product_uom && !detail.product_uom.is_base ? Number(detail.product_uom.factor) || 1 : 1,
         /** Lo que marcó el verificador al regresarla (missing / excess / qty). */
         verify_issue: line.verify_issue ?? null,
         /** Cuánto falta/sobra según el verificador (unidad de la OV). */

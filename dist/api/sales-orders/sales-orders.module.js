@@ -21,6 +21,8 @@ const global_discounts_module_1 = require("../global-discounts/global-discounts.
 const s3_service_1 = require("../../common/services/s3.service");
 const sales_order_controller_1 = require("./controllers/sales-order.controller");
 const sales_order_service_1 = require("./services/sales-order.service");
+const product_movement_history_service_1 = require("./services/product-movement-history.service");
+const sales_order_change_notice_service_1 = require("./services/sales-order-change-notice.service");
 const sales_order_redelivery_service_1 = require("./services/sales-order-redelivery.service");
 const sales_order_folio_service_1 = require("./services/sales-order-folio.service");
 const sales_order_fulfillment_service_1 = require("./services/sales-order-fulfillment.service");
@@ -112,6 +114,8 @@ exports.SalesOrdersModule = SalesOrdersModule = __decorate([
             sales_order_creation_settings_service_1.SalesOrderCreationSettingsService,
             sales_order_stock_wait_service_1.SalesOrderStockWaitService,
             sales_order_redelivery_service_1.SalesOrderRedeliveryService,
+            sales_order_change_notice_service_1.SalesOrderChangeNoticeService,
+            product_movement_history_service_1.ProductMovementHistoryService,
             s3_service_1.S3Service,
         ],
         exports: [

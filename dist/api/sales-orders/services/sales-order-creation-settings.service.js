@@ -19,6 +19,7 @@ const typeorm_2 = require("typeorm");
 const sales_order_creation_settings_entity_1 = require("../../../entities/sales-orders/sales-order-creation-settings.entity");
 const logistics_routes_service_1 = require("../../logistics-routes/logistics-routes.service");
 const sales_order_creation_settings_util_1 = require("../utils/sales-order-creation-settings.util");
+const sales_order_rules_util_1 = require("../utils/sales-order-rules.util");
 const MISSING_TABLE_MESSAGE = 'Falta aplicar la actualización de base de datos de la configuración de órdenes de venta.';
 let SalesOrderCreationSettingsService = class SalesOrderCreationSettingsService {
     repo;
@@ -28,7 +29,7 @@ let SalesOrderCreationSettingsService = class SalesOrderCreationSettingsService 
         this.logisticsRoutes = logisticsRoutes;
     }
     async get(tenantId) {
-        const fields = await this.readFields(tenantId);
+        const { fields, rules } = await this.readSettings(tenantId);
         const routesEnabled = await this.logisticsRoutes.isEnabled(tenantId);
         const routes = routesEnabled
             ? (await this.logisticsRoutes.list(tenantId, true)).map((route) => ({
@@ -39,7 +40,7 @@ let SalesOrderCreationSettingsService = class SalesOrderCreationSettingsService 
             : [];
         const manualCaja = await this.getManualCaja(tenantId);
         const allowOutOfStock = await this.isOutOfStockAllowed(tenantId);
-        return { fields, routes_enabled: routesEnabled, routes, manual_caja: manualCaja, allow_out_of_stock: allowOutOfStock };
+        return { fields, routes_enabled: routesEnabled, routes, manual_caja: manualCaja, allow_out_of_stock: allowOutOfStock, rules };
     }
     async isOutOfStockAllowed(tenantId) {
         try {
@@ -111,7 +112,7 @@ let SalesOrderCreationSettingsService = class SalesOrderCreationSettingsService 
         try {
             const existing = await this.repo.findOne({ where: { tenant_id: tenantId } });
             if (existing) {
-                existing.fields = fields;
+                existing.fields = { ...fields, rules: (0, sales_order_rules_util_1.readSalesOrderRules)(existing.fields) };
                 existing.updated_by = userId;
                 await this.repo.save(existing);
             }
@@ -131,14 +132,43 @@ let SalesOrderCreationSettingsService = class SalesOrderCreationSettingsService 
             throw error;
         }
     }
-    async readFields(tenantId) {
+    async getRules(tenantId) {
+        return (await this.readSettings(tenantId)).rules;
+    }
+    async updateRules(tenantId, userId, patch) {
         try {
-            const row = await this.repo.findOne({ where: { tenant_id: tenantId } });
-            return (0, sales_order_creation_settings_util_1.normalizeSalesOrderCreationFields)(row?.fields);
+            const existing = await this.repo.findOne({ where: { tenant_id: tenantId } });
+            const incoming = patch && typeof patch === 'object' ? patch : {};
+            const rules = (0, sales_order_rules_util_1.normalizeSalesOrderRules)({ ...(0, sales_order_rules_util_1.readSalesOrderRules)(existing?.fields), ...incoming });
+            if (existing) {
+                existing.fields = { ...existing.fields, rules };
+                existing.updated_by = userId;
+                await this.repo.save(existing);
+            }
+            else {
+                await this.repo.save(this.repo.create({
+                    tenant_id: tenantId,
+                    fields: { ...(0, sales_order_creation_settings_util_1.normalizeSalesOrderCreationFields)(undefined), rules },
+                    updated_by: userId,
+                }));
+            }
+            return { rules };
         }
         catch (error) {
             if (this.isMissingTable(error))
-                return (0, sales_order_creation_settings_util_1.normalizeSalesOrderCreationFields)(undefined);
+                throw new common_1.BadRequestException(MISSING_TABLE_MESSAGE);
+            throw error;
+        }
+    }
+    async readSettings(tenantId) {
+        try {
+            const row = await this.repo.findOne({ where: { tenant_id: tenantId } });
+            return { fields: (0, sales_order_creation_settings_util_1.normalizeSalesOrderCreationFields)(row?.fields), rules: (0, sales_order_rules_util_1.readSalesOrderRules)(row?.fields) };
+        }
+        catch (error) {
+            if (this.isMissingTable(error)) {
+                return { fields: (0, sales_order_creation_settings_util_1.normalizeSalesOrderCreationFields)(undefined), rules: (0, sales_order_rules_util_1.readSalesOrderRules)(undefined) };
+            }
             throw error;
         }
     }

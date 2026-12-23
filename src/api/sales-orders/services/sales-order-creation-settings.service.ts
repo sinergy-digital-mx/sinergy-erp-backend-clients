@@ -7,6 +7,7 @@ import {
   normalizeSalesOrderCreationFields,
   SalesOrderCreationFields,
 } from '../utils/sales-order-creation-settings.util';
+import { normalizeSalesOrderRules, readSalesOrderRules, SalesOrderRules } from '../utils/sales-order-rules.util';
 
 /** Por razón social: caja de órdenes manuales y valores iniciales del alta de orden. */
 export interface FiscalOrderDefaults {
@@ -34,8 +35,9 @@ export class SalesOrderCreationSettingsService {
     routes: { id: string; name: string; code: string }[];
     manual_caja: FiscalOrderDefaults[];
     allow_out_of_stock: boolean;
+    rules: SalesOrderRules;
   }> {
-    const fields = await this.readFields(tenantId);
+    const { fields, rules } = await this.readSettings(tenantId);
     const routesEnabled = await this.logisticsRoutes.isEnabled(tenantId);
     const routes = routesEnabled
       ? (await this.logisticsRoutes.list(tenantId, true)).map((route) => ({
@@ -46,7 +48,7 @@ export class SalesOrderCreationSettingsService {
       : [];
     const manualCaja = await this.getManualCaja(tenantId);
     const allowOutOfStock = await this.isOutOfStockAllowed(tenantId);
-    return { fields, routes_enabled: routesEnabled, routes, manual_caja: manualCaja, allow_out_of_stock: allowOutOfStock };
+    return { fields, routes_enabled: routesEnabled, routes, manual_caja: manualCaja, allow_out_of_stock: allowOutOfStock, rules };
   }
 
   /** ¿La organización puede crear órdenes sin stock? (quedan «Creada» y esperan inventario). */
@@ -154,7 +156,8 @@ export class SalesOrderCreationSettingsService {
     try {
       const existing = await this.repo.findOne({ where: { tenant_id: tenantId } });
       if (existing) {
-        existing.fields = fields;
+        // Las reglas viven en el mismo JSON: guardar los campos no las borra.
+        existing.fields = { ...fields, rules: readSalesOrderRules(existing.fields) };
         existing.updated_by = userId;
         await this.repo.save(existing);
       } else {
@@ -175,12 +178,47 @@ export class SalesOrderCreationSettingsService {
     }
   }
 
-  private async readFields(tenantId: string): Promise<SalesOrderCreationFields> {
+  /** Reglas de la organización (sin configuración = todo como siempre). */
+  async getRules(tenantId: string): Promise<SalesOrderRules> {
+    return (await this.readSettings(tenantId)).rules;
+  }
+
+  /** Cambia solo las reglas indicadas; las demás se quedan igual. */
+  async updateRules(tenantId: string, userId: string, patch: unknown): Promise<{ rules: SalesOrderRules }> {
+    try {
+      const existing = await this.repo.findOne({ where: { tenant_id: tenantId } });
+      const incoming = patch && typeof patch === 'object' ? (patch as Record<string, unknown>) : {};
+      const rules = normalizeSalesOrderRules({ ...readSalesOrderRules(existing?.fields), ...incoming });
+      if (existing) {
+        existing.fields = { ...existing.fields, rules };
+        existing.updated_by = userId;
+        await this.repo.save(existing);
+      } else {
+        await this.repo.save(
+          this.repo.create({
+            tenant_id: tenantId,
+            fields: { ...normalizeSalesOrderCreationFields(undefined), rules },
+            updated_by: userId,
+          }),
+        );
+      }
+      return { rules };
+    } catch (error) {
+      if (this.isMissingTable(error)) throw new BadRequestException(MISSING_TABLE_MESSAGE);
+      throw error;
+    }
+  }
+
+  private async readSettings(
+    tenantId: string,
+  ): Promise<{ fields: SalesOrderCreationFields; rules: SalesOrderRules }> {
     try {
       const row = await this.repo.findOne({ where: { tenant_id: tenantId } });
-      return normalizeSalesOrderCreationFields(row?.fields);
+      return { fields: normalizeSalesOrderCreationFields(row?.fields), rules: readSalesOrderRules(row?.fields) };
     } catch (error) {
-      if (this.isMissingTable(error)) return normalizeSalesOrderCreationFields(undefined);
+      if (this.isMissingTable(error)) {
+        return { fields: normalizeSalesOrderCreationFields(undefined), rules: readSalesOrderRules(undefined) };
+      }
       throw error;
     }
   }

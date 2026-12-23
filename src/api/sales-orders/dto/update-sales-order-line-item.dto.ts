@@ -13,7 +13,7 @@ import {
 export class UpdateSalesOrderLineItemDto {
   @ApiPropertyOptional({ description: 'Cantidad en la UOM de la línea' })
   @IsNumber()
-  @Min(0.001)
+  @Min(0)
   @IsOptional()
   quantity?: number;
 

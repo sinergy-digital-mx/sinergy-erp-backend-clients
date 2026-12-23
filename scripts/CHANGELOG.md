@@ -12,6 +12,16 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.469 · 23 dic
+
+- Órdenes de venta · Las órdenes sin terminar ya no se pierden: al cerrar la ventana o cambiar de vista queda abajo «Orden sin terminar» para continuar. También en Crear orden con IA. Se activa por organización.
+- Órdenes de venta · Modificar una orden usa la misma ventana que crearla, aunque ya esté en Mesa de Control, y puede avisar los cambios a un grupo de WhatsApp. Se activa por organización.
+- Órdenes de venta · Productos con cantidad 0 quedan «Por pesar» y Mesa de Control captura los kilos; si el precio va en $0 pide confirmar. Se activa por organización.
+- Órdenes de venta · Lista: filtro con o sin factura. Por organización: notas, fecha con hora de creación, aviso de monto mínimo y ocultar sucursal.
+- Órdenes de venta · Historial de ventas y compras de cada producto al capturar (Ctrl+H), horario fácil de abrir con teclado y cambio de fecha y hora de entrega desde la orden.
+- Logística · Detalle del viaje: encabezado a la mitad de alto y tiempo estimado entre cada punto.
+- Plataforma · En celular ya no salen textos en blanco sobre blanco en avisos y enlaces.
+
 #### Versión 0.0.468 · 23 dic
 
 - Contabilidad · Cada pregunta de la pantalla inicial tiene una «i» que explica las opciones.

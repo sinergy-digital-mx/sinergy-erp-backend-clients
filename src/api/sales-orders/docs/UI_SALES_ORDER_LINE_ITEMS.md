@@ -12,6 +12,14 @@ No uses `PUT /api/tenant/sales-orders/:id` para cambiar **una** línea: ese endp
 
 ---
 
+## 2026-12-23 — Modificar la orden en una sola operación
+
+- `POST tenant/sales-orders/:id/changes`: `added[]`, `updated[]`, `removed[]`, `expected_delivery_date`, `expected_delivery_time`, `notes`, `notify_group`. Requiere `rules.full_edit`. Responde `{ in_control_desk, moved_to_waiting, summary[], notice }`.
+- En Mesa de Control solo toca los renglones que cambiaron, deja nota en la tarea y emite `control-desk:changed`.
+- El aviso de WhatsApp nunca deshace el cambio: si falla, `notice.sent = false`.
+- `GET tenant/sales-orders/notice-groups`: grupos disponibles; vacío si la regla está apagada.
+- `GET tenant/sales-orders/product-movements/:productId?customer_id&exclude_order_id`: últimos movimientos. Compras solo con `purchase_orders:Read`.
+
 ## Cuándo hay acciones
 
 | `general_status` | Editar línea | Eliminar línea | Agregar producto |

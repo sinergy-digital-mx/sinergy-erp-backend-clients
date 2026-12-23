@@ -11,6 +11,8 @@ import { SalesOrderPayment } from '../../../entities/sales-orders/sales-order-pa
 import { SalesOrderPaymentDocument } from '../../../entities/sales-orders/sales-order-payment-document.entity';
 import { CreateSalesOrderDto, CreateSalesOrderLineItemDto } from '../dto/create-sales-order.dto';
 import { CloneSalesOrderDto } from '../dto/clone-sales-order.dto';
+import { ApplySalesOrderChangesDto } from '../dto/apply-sales-order-changes.dto';
+import { SalesOrderRules } from '../utils/sales-order-rules.util';
 import { UpdateSalesOrderLineItemDto } from '../dto/update-sales-order-line-item.dto';
 import { QuerySalesOrderDto } from '../dto/query-sales-order.dto';
 import { SalesOrderListStats } from '../utils/sales-order-list-stats.util';
@@ -528,6 +530,7 @@ export declare class SalesOrderService {
             can_apply_advance: boolean;
             advance_invoice: AdvanceInvoiceSummary | null;
             can_edit_lines: boolean;
+            full_edit: boolean;
             control_desk: {
                 id: string;
                 sales_order_id: string;
@@ -617,6 +620,8 @@ export declare class SalesOrderService {
                         quantity_picked: number;
                         uom_name: string;
                         weighed: boolean;
+                        open_quantity: boolean;
+                        uom_factor: number;
                         verify_issue: string | null;
                         verify_qty: number | null;
                         quantity_base_requested: number;
@@ -665,6 +670,8 @@ export declare class SalesOrderService {
                         quantity_picked: number;
                         uom_name: string;
                         weighed: boolean;
+                        open_quantity: boolean;
+                        uom_factor: number;
                         verify_issue: string | null;
                         verify_qty: number | null;
                         quantity_base_requested: number;
@@ -1164,6 +1171,7 @@ export declare class SalesOrderService {
         id: string;
         sales_order_id: string;
     }>): Promise<void>;
+    captureWeighedCharge(salesOrderId: string, tenantId: string, userId: string): Promise<void>;
     private captureDebtQuietly;
     private getCancelBlockedReason;
     getPosReturnBlockedReason(order: SalesOrder, tenantId: string): Promise<string | null>;
@@ -1172,6 +1180,15 @@ export declare class SalesOrderService {
     addLineItem(orderId: string, dto: CreateSalesOrderLineItemDto, tenantId: string, userId: string): Promise<void>;
     updateLineItem(orderId: string, lineItemId: string, dto: UpdateSalesOrderLineItemDto, tenantId: string, userId: string): Promise<void>;
     removeLineItem(orderId: string, lineItemId: string, tenantId: string, userId: string): Promise<void>;
+    applyChanges(orderId: string, dto: ApplySalesOrderChangesDto, tenantId: string, userId: string): Promise<{
+        in_control_desk: boolean;
+        moved_to_waiting: boolean;
+        summary: string[];
+    }>;
+    private applyLineChange;
+    private changeLabels;
+    private syncDeskAfterChange;
+    private isFullyHeld;
     holdCreatedOrder(id: string, tenantId: string, userId: string): Promise<{
         id: string;
         folio: string;
@@ -1205,7 +1222,7 @@ export declare class SalesOrderService {
             delivery_date_pending: boolean;
         }[];
     }>;
-    setDeliveryDate(id: string, date: string, tenantId: string, userId: string): Promise<{
+    setDeliveryDate(id: string, date: string, tenantId: string, userId: string, time?: string | null): Promise<{
         id: string;
         folio: string;
         expected_delivery_date: string;
@@ -1248,6 +1265,8 @@ export declare class SalesOrderService {
     withdrawFromCollection(id: string, tenantId: string, userId: string): Promise<SalesOrder>;
     private allocationScope;
     private loadCreationFields;
+    loadRules(tenantId: string): Promise<SalesOrderRules>;
+    private assertLineQuantities;
     private applyCreationDefaults;
     private resolveImplicitBillingBranchId;
     private resolveSalesOrderLocation;

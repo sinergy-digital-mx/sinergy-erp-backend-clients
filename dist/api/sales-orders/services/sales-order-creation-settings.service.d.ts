@@ -2,6 +2,7 @@ import { Repository } from 'typeorm';
 import { SalesOrderCreationSettings } from '../../../entities/sales-orders/sales-order-creation-settings.entity';
 import { LogisticsRoutesService } from '../../logistics-routes/logistics-routes.service';
 import { SalesOrderCreationFields } from '../utils/sales-order-creation-settings.util';
+import { SalesOrderRules } from '../utils/sales-order-rules.util';
 export interface FiscalOrderDefaults {
     id: string;
     razon_social: string;
@@ -23,6 +24,7 @@ export declare class SalesOrderCreationSettingsService {
         }[];
         manual_caja: FiscalOrderDefaults[];
         allow_out_of_stock: boolean;
+        rules: SalesOrderRules;
     }>;
     isOutOfStockAllowed(tenantId: string): Promise<boolean>;
     updateStockPolicy(tenantId: string, userId: string, allow: boolean): Promise<{
@@ -38,6 +40,10 @@ export declare class SalesOrderCreationSettingsService {
     update(tenantId: string, userId: string, rawFields: unknown): Promise<{
         fields: SalesOrderCreationFields;
     }>;
-    private readFields;
+    getRules(tenantId: string): Promise<SalesOrderRules>;
+    updateRules(tenantId: string, userId: string, patch: unknown): Promise<{
+        rules: SalesOrderRules;
+    }>;
+    private readSettings;
     private isMissingTable;
 }
