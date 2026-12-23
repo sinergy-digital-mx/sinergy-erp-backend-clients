@@ -38,6 +38,13 @@ let SalesOrderFulfillmentService = SalesOrderFulfillmentService_1 = class SalesO
         this.stockLedger = stockLedger;
         this.stockLedgerValuation = stockLedgerValuation;
     }
+    async sellsUnstocked(productId, manager) {
+        const rows = await manager.query(`SELECT p.tenant_id FROM products p
+         JOIN product_freight_lists f ON f.id = p.freight_list_id AND f.is_active = 1
+        WHERE p.id = ? LIMIT 1`, [productId]);
+        return (!!rows[0]?.tenant_id &&
+            (await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => manager.query(sql, params), rows[0].tenant_id, tenant_submodule_util_1.PRODUCT_FREIGHT_SUBMODULE)));
+    }
     async allocateFifo(detail, userId, manager, scope, quantityBase, allowShortfall = false) {
         const needed = parseFloat((quantityBase ?? detail.quantity_base_uom).toString());
         const product = await manager.findOne(product_entity_1.Product, {
@@ -99,7 +106,10 @@ let SalesOrderFulfillmentService = SalesOrderFulfillmentService_1 = class SalesO
         const batches = await qb.getMany();
         const totalAvailable = batches.reduce((sum, b) => sum + parseFloat(b.available_quantity.toString()), 0);
         if (totalAvailable < needed) {
-            if (allowShortfall) {
+            const unstockedSale = !allowShortfall &&
+                salesOrder?.sales_order_type === 'POS' &&
+                (await this.sellsUnstocked(detail.product_id, manager));
+            if (allowShortfall || unstockedSale) {
                 if (totalAvailable <= 0)
                     return [];
             }

@@ -2,6 +2,12 @@
 
 Submódulo `product_freight` (Flete, hijo de Productos). Flete por pieza según cuántas piezas se piden; el vendedor decide en el punto de venta si lo cobra.
 
+## 2026-12-23 — Se venden en el POS sin existencia
+
+- Con el submódulo `product_freight` y una lista activa, la venta POS del producto ya no exige existencia (`SalesOrderFulfillmentService.sellsUnstocked`). Aplica se cobre o no el flete.
+- Si hay algo de existencia se descuenta y el resto queda sin lote; con 0 no se descuenta nada. Cuando llegue la mercancía hay que darle salida a mano.
+- Las órdenes manuales y Mesa de Control siguen exigiendo existencia.
+
 ## 2026-12-22 — Alta de la función
 
 - `product_freight_lists`: nombre, activa y `tiers` (`[{ pieces, price }]`, precio por pieza **con IVA**). Empieza en 1 pieza y no repite piezas; con más piezas que el último escalón se cobra el último.

@@ -75,3 +75,41 @@ describe('SalesOrderFulfillmentService.releaseAllocations', () => {
     expect(manager.delete).toHaveBeenCalledWith(SalesOrderBatchAllocation, ['alloc-1']);
   });
 });
+
+describe('SalesOrderFulfillmentService.allocateFifo sin existencia', () => {
+  const run = (freightProduct: boolean, freightEnabled: boolean, type: string) => {
+    const query = jest.fn(async (sql: string, params: unknown[]) => {
+      if (sql.includes('product_freight_lists')) return freightProduct ? [{ tenant_id: 't1' }] : [];
+      if (sql.includes('FROM modules')) return params[2] === 'product_freight' && freightEnabled ? [{ 1: 1 }] : [];
+      if (sql.includes('FROM warehouses')) return [{ id: 'w1' }];
+      return [{ tenant_id: 't1' }];
+    });
+    const qb: Record<string, jest.Mock> = { getMany: jest.fn().mockResolvedValue([]) };
+    for (const method of ['where', 'andWhere', 'orderBy', 'addOrderBy', 'setLock']) qb[method] = jest.fn(() => qb);
+    const manager = {
+      query,
+      createQueryBuilder: () => qb,
+      findOne: jest.fn().mockResolvedValue({ id: 'p1', item_kind: 'goods', name: 'Cubierta', sku: 'KCUSS' }),
+    };
+    const detail = {
+      product_id: 'p1',
+      quantity: 8,
+      quantity_base_uom: 8,
+      sales_order: { id: 'so-1', folio: 'OSV-1', tenant_id: 't1', sales_order_type: type },
+    } as unknown as SalesOrderDetail;
+    const service = new SalesOrderFulfillmentService({} as never, {} as never, {} as never);
+    return service.allocateFifo(detail, 'user-1', manager as never, { billingBranchId: 'b1' });
+  };
+
+  it('POS con flete: vende sin apartar lotes', async () => {
+    await expect(run(true, true, 'POS')).resolves.toEqual([]);
+  });
+
+  it.each([
+    ['sin lista de flete', false, true, 'POS'],
+    ['sin el submódulo', true, false, 'POS'],
+    ['orden manual', true, true, 'MANUAL'],
+  ])('%s: exige existencia', async (_name, product, enabled, type) => {
+    await expect(run(product, enabled, type)).rejects.toThrow('No hay stock suficiente');
+  });
+});

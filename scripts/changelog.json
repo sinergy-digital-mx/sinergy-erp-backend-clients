@@ -8235,6 +8235,19 @@
       "requires": [
         "codes"
       ]
+    },
+    {
+      "id": "20261223-093619",
+      "at": "2026-12-23T09:36:19-08:00",
+      "scope": "both",
+      "message": "Punto de venta: los productos con lista de flete, como los Kober, ya se venden aunque no haya existencia, sin encender «Sin inventario». Los demás productos siguen igual.",
+      "status": "shipped",
+      "version": "0.0.460",
+      "shippedAt": "2026-12-23T09:37:41-08:00",
+      "module": "pos",
+      "requires": [
+        "codes"
+      ]
     }
   ]
 }

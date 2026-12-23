@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.394:0.0.394-1797210109714",
-        "version": "0.0.394",
-        "buildId": "0.0.394-1797210109714",
-        "channel": "frontend",
-        "title": "Versión 0.0.394",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Impresión en Android/iPad con Star PassPRNT: el ticket se manda a la app de Star por Bluetooth, sin QZ Tray",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-14T01:01:49.714Z"
-    },
-    {
-        "releaseKey": "backend:0.0.360:0.0.360-backend-1797210152264",
-        "version": "0.0.360",
-        "buildId": "0.0.360-backend-1797210152264",
-        "channel": "backend",
-        "title": "Versión 0.0.360",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-14T01:02:32.264Z"
-    },
-    {
         "releaseKey": "frontend:0.0.395:0.0.395-1797222473299",
         "version": "0.0.395",
         "buildId": "0.0.395-1797222473299",
@@ -3627,6 +3597,43 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-23T17:23:37.289Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.496:0.0.496-1798047397824",
+        "version": "0.0.496",
+        "buildId": "0.0.496-1798047397824",
+        "channel": "frontend",
+        "title": "Versión 0.0.496",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Punto de venta: los productos con lista de flete, como los Kober, ya se venden aunque no haya existencia, sin encender «Sin inventario». Los demás productos siguen igual.",
+                "module": "pos",
+                "moduleLabel": "POS Ventas",
+                "requires": [
+                    "codes"
+                ]
+            }
+        ],
+        "releasedAt": "2026-12-23T17:36:37.824Z"
+    },
+    {
+        "releaseKey": "backend:0.0.460:0.0.460-backend-1798047436656",
+        "version": "0.0.460",
+        "buildId": "0.0.460-backend-1798047436656",
+        "channel": "backend",
+        "title": "Versión 0.0.460",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en productos"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en ventas"
+            }
+        ],
+        "releasedAt": "2026-12-23T17:37:16.656Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

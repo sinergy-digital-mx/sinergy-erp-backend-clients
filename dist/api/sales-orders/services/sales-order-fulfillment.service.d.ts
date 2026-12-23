@@ -10,6 +10,7 @@ export declare class SalesOrderFulfillmentService {
     private readonly stockLedgerValuation;
     private readonly logger;
     constructor(batchRepo: Repository<InventoryBatch>, stockLedger: InventoryStockLedgerService, stockLedgerValuation: InventoryStockLedgerValuationService);
+    sellsUnstocked(productId: string, manager: EntityManager): Promise<boolean>;
     allocateFifo(detail: SalesOrderDetail, userId: string, manager: EntityManager, scope: {
         warehouseId?: string | null;
         billingBranchId?: string | null;

@@ -14,7 +14,11 @@ import {
 } from '../../inventory/services/inventory-stock-ledger.service';
 import { InventoryStockLedgerValuationService } from '../../inventory/services/inventory-stock-ledger-valuation.service';
 import { roundStockMoney } from '../../inventory/utils/stock-ledger-valuation.util';
-import { POS_NO_INVENTORY_SUBMODULE, isSubmoduleEnabled } from '../../rbac/utils/tenant-submodule.util';
+import {
+  PRODUCT_FREIGHT_SUBMODULE,
+  POS_NO_INVENTORY_SUBMODULE,
+  isSubmoduleEnabled,
+} from '../../rbac/utils/tenant-submodule.util';
 
 @Injectable()
 export class SalesOrderFulfillmentService {
@@ -26,6 +30,27 @@ export class SalesOrderFulfillmentService {
     private readonly stockLedger: InventoryStockLedgerService,
     private readonly stockLedgerValuation: InventoryStockLedgerValuationService,
   ) {}
+
+  /**
+   * ¿Este producto se vende en el punto de venta aunque no alcance la existencia?
+   * Sí, cuando tiene una lista de flete activa y la organización tiene el submódulo Flete.
+   */
+  async sellsUnstocked(productId: string, manager: EntityManager): Promise<boolean> {
+    const rows: { tenant_id: string }[] = await manager.query(
+      `SELECT p.tenant_id FROM products p
+         JOIN product_freight_lists f ON f.id = p.freight_list_id AND f.is_active = 1
+        WHERE p.id = ? LIMIT 1`,
+      [productId],
+    );
+    return (
+      !!rows[0]?.tenant_id &&
+      (await isSubmoduleEnabled(
+        (sql, params) => manager.query(sql, params),
+        rows[0].tenant_id,
+        PRODUCT_FREIGHT_SUBMODULE,
+      ))
+    );
+  }
 
   /**
    * Asigna lotes FIFO a una línea de OV.
@@ -127,7 +152,12 @@ export class SalesOrderFulfillmentService {
     );
 
     if (totalAvailable < needed) {
-      if (allowShortfall) {
+      // POS con flete: se vende igual; se descuenta lo que haya y el resto queda sin lote.
+      const unstockedSale =
+        !allowShortfall &&
+        salesOrder?.sales_order_type === 'POS' &&
+        (await this.sellsUnstocked(detail.product_id, manager));
+      if (allowShortfall || unstockedSale) {
         if (totalAvailable <= 0) return [];
       } else {
         throw new BadRequestException(

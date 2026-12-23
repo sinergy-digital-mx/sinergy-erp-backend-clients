@@ -2334,8 +2334,12 @@ let SalesOrderService = class SalesOrderService {
             const allocations = await this.fulfillmentService.allocateFifo(detail, userId, qr.manager, this.allocationScope(so), undefined, true);
             const held = allocations.reduce((sum, row) => sum + Number(row.quantity_allocated || 0), 0);
             const needed = Number(detail.quantity_base_uom || 0);
-            if (held + 0.001 < needed)
-                fullyHeld = false;
+            if (held + 0.001 < needed) {
+                const unstockedSale = so.sales_order_type === 'POS' &&
+                    (await this.fulfillmentService.sellsUnstocked(detail.product_id, qr.manager));
+                if (!unstockedSale)
+                    fullyHeld = false;
+            }
         }
         return goods.length === 0 || fullyHeld;
     }

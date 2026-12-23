@@ -3382,7 +3382,13 @@ export class SalesOrderService {
         0,
       );
       const needed = Number(detail.quantity_base_uom || 0);
-      if (held + 0.001 < needed) fullyHeld = false;
+      if (held + 0.001 < needed) {
+        // POS con flete: se vende sin existencia, así que no deja la orden esperando.
+        const unstockedSale =
+          so.sales_order_type === 'POS' &&
+          (await this.fulfillmentService.sellsUnstocked(detail.product_id, qr.manager));
+        if (!unstockedSale) fullyHeld = false;
+      }
     }
     return goods.length === 0 || fullyHeld;
   }
