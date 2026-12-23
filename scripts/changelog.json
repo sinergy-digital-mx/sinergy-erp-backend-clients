@@ -8339,6 +8339,26 @@
       "requires": [
         "codes"
       ]
+    },
+    {
+      "id": "20261223-113721",
+      "at": "2026-12-23T11:37:21-08:00",
+      "scope": "frontend",
+      "message": "Pago mixto: al recibir dólares y pesos el cambio sale bien, sin importar cuál se capture primero. El total se ve siempre arriba mientras cobras.",
+      "status": "shipped",
+      "version": "0.0.465",
+      "shippedAt": "2026-12-23T11:38:35-08:00",
+      "module": "pos-cash"
+    },
+    {
+      "id": "20261223-113721-2",
+      "at": "2026-12-23T11:37:21-08:00",
+      "scope": "frontend",
+      "message": "Vista previa del ticket: los importes ya no se cortan al siguiente renglón.",
+      "status": "shipped",
+      "version": "0.0.465",
+      "shippedAt": "2026-12-23T11:38:35-08:00",
+      "module": "pos-cash"
     }
   ]
 }
