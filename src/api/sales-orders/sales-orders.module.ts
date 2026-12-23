@@ -23,6 +23,9 @@ import { S3Service } from '../../common/services/s3.service';
 import { SalesOrderController } from './controllers/sales-order.controller';
 import { SalesOrderService } from './services/sales-order.service';
 import { ProductMovementHistoryService } from './services/product-movement-history.service';
+import { RemissionService } from './services/remission.service';
+import { RemissionController } from './controllers/remission.controller';
+import { SalesOrderConfirmationService } from './services/sales-order-confirmation.service';
 import { SalesOrderChangeNoticeService } from './services/sales-order-change-notice.service';
 import { SalesOrderRedeliveryService } from './services/sales-order-redelivery.service';
 import { SalesOrderFolioService } from './services/sales-order-folio.service';
@@ -96,7 +99,7 @@ import { SalesOrderStockWaitService } from './services/sales-order-stock-wait.se
     LogisticsRoutesModule,
     BackgroundProcessesModule,
   ],
-  controllers: [SalesOrderController],
+  controllers: [SalesOrderController, RemissionController],
   providers: [
     SalesOrderService,
     SalesOrderFolioService,
@@ -113,6 +116,8 @@ import { SalesOrderStockWaitService } from './services/sales-order-stock-wait.se
     SalesOrderStockWaitService,
     SalesOrderRedeliveryService,
     SalesOrderChangeNoticeService,
+    SalesOrderConfirmationService,
+    RemissionService,
     ProductMovementHistoryService,
     S3Service,
   ],

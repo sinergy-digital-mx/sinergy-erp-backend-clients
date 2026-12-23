@@ -8,6 +8,14 @@ import { Warehouse } from '../warehouse/warehouse.entity';
 import { BillingBranch } from '../billing/billing-branch.entity';
 import { FiscalConfiguration } from '../billing/fiscal-configuration.entity';
 import { User } from '../users/user.entity';
+export interface CustomerOrderConfirmation {
+    whatsapp?: boolean;
+    phone?: string | null;
+    group_id?: string | null;
+    group_name?: string | null;
+    send_email?: boolean;
+    email?: string | null;
+}
 export declare class Customer {
     id: number;
     tenant: RBACTenant;
@@ -62,6 +70,8 @@ export declare class Customer {
     auto_generate_invoice: boolean;
     legacy_customer_id: number;
     default_route_id: string | null;
+    uses_remissions: boolean;
+    order_confirmation: CustomerOrderConfirmation | null;
     addresses: CustomerAddress[];
     activities: CustomerActivity[];
     contracts: Contract[];

@@ -20,6 +20,8 @@ const pos_daily_shift_entity_1 = require("../../entities/pos/pos-daily-shift.ent
 const user_manager_report_entity_1 = require("../../entities/users/user-manager-report.entity");
 const user_warehouse_assignment_entity_1 = require("../../entities/control-desk/user-warehouse-assignment.entity");
 const warehouse_entity_1 = require("../../entities/warehouse/warehouse.entity");
+const user_view_setting_entity_1 = require("../../entities/users/user-view-setting.entity");
+const user_view_settings_controller_1 = require("./user-view-settings.controller");
 const rbac_module_1 = require("../rbac/rbac.module");
 const users_roles_controller_1 = require("../rbac/controllers/users-roles.controller");
 const employees_module_1 = require("../employees/employees.module");
@@ -39,11 +41,12 @@ exports.UsersModule = UsersModule = __decorate([
                 user_manager_report_entity_1.UserManagerReport,
                 user_warehouse_assignment_entity_1.UserWarehouseAssignment,
                 warehouse_entity_1.Warehouse,
+                user_view_setting_entity_1.UserViewSetting,
             ]),
             rbac_module_1.RBACModule,
             employees_module_1.EmployeesModule,
         ],
-        controllers: [users_controller_1.UsersController, users_roles_controller_1.UsersRolesController],
+        controllers: [users_controller_1.UsersController, user_view_settings_controller_1.UserViewSettingsController, users_roles_controller_1.UsersRolesController],
         providers: [users_service_1.UsersService],
         exports: [users_service_1.UsersService],
     })

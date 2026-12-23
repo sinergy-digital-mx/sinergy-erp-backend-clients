@@ -39,4 +39,5 @@ export declare class UpdateCustomerDto {
     credit_days?: number;
     credit_amount?: number;
     auto_generate_invoice?: boolean;
+    uses_remissions?: boolean;
 }

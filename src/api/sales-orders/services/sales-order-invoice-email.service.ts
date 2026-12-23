@@ -304,7 +304,8 @@ export class SalesOrderInvoiceEmailService {
         invoice.related_advance_invoice_id === order.advance_invoice_id);
     if (
       (invoice.source_module !== 'sales_orders' || invoice.source_id !== salesOrderId) &&
-      !linkedAdvance
+      !linkedAdvance &&
+      !(await this.electronicInvoiceService.coversOrder(tenantId, invoice.id, salesOrderId))
     ) {
       throw new NotFoundException('La factura no pertenece a esta orden de venta');
     }
@@ -474,7 +475,7 @@ export class SalesOrderInvoiceEmailService {
     return { phone };
   }
 
-  private customerWhatsappPhone(customer?: Customer | null): string {
+  customerWhatsappPhone(customer?: Customer | null): string {
     if (!customer) return '';
     const candidates: Array<[unknown, unknown]> = [
       [customer.phone, customer.phone_code],
@@ -489,7 +490,7 @@ export class SalesOrderInvoiceEmailService {
     return '';
   }
 
-  private resolveCustomerEmail(customer?: Customer | null): string {
+  resolveCustomerEmail(customer?: Customer | null): string {
     return customer?.email?.trim() || customer?.additional_email?.trim() || '';
   }
 
@@ -558,14 +559,14 @@ export class SalesOrderInvoiceEmailService {
     return attachments;
   }
 
-  private async sendViaResend(
+  async sendViaResend(
     tenantId: string,
     payload: {
       toEmail: string;
       cc: string[];
       subject: string;
       html: string;
-      attachments: { filename: string; content: string }[];
+      attachments: { filename: string; content: string; content_id?: string }[];
     },
   ) {
     let config;

@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import {
@@ -6,7 +6,9 @@ import {
   CustomerActivityStatus,
   CustomerActivityType,
 } from '../../../entities/customers/customer-activity.entity';
+import { Customer } from '../../../entities/customers/customer.entity';
 import { User } from '../../../entities/users/user.entity';
+import { CreateCrmActivityDto, UpdateCrmActivityDto } from '../dto/save-crm-activity.dto';
 import {
   CRM_OUTCOME_NONE,
   CrmAttentionFilter,
@@ -50,6 +52,78 @@ export class CrmInboxService {
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
   ) {}
+
+  /** Nota desde CRM, con o sin cliente. Queda a nombre de quien la escribe. */
+  async create(tenantId: string, actorUserId: string, dto: CreateCrmActivityDto): Promise<CrmActivityItemDto> {
+    const title = dto.title?.trim();
+    if (!title) throw new BadRequestException('Escribe un título');
+    const customerId = await this.assertCustomer(tenantId, dto.customer_id);
+    const saved = await this.activityRepo.save(
+      this.activityRepo.create({
+        type: dto.type,
+        status: dto.status,
+        title,
+        description: dto.description,
+        notes: dto.notes,
+        duration_minutes: dto.duration_minutes,
+        outcome: dto.outcome,
+        customer_id: customerId,
+        user_id: actorUserId,
+        tenant_id: tenantId,
+        activity_date: new Date(),
+        follow_up_date: dto.follow_up_date ? new Date(dto.follow_up_date) : undefined,
+      }),
+    );
+    return this.loadItem(tenantId, saved.id);
+  }
+
+  /** Solo dentro de lo que el usuario puede ver: todo, su sucursal o lo suyo. */
+  async update(
+    tenantId: string,
+    actorUserId: string,
+    hasAdminRole: boolean,
+    activityId: string,
+    dto: UpdateCrmActivityDto,
+  ): Promise<CrmActivityItemDto> {
+    const scope = await this.resolveActivityScope(tenantId, actorUserId, hasAdminRole);
+    const visible = await this.countQuery(tenantId, scope.userId, scope.branchIds)
+      .andWhere('activity.id = :activityId', { activityId })
+      .getCount();
+    if (!visible) throw new NotFoundException('No se encontró la nota');
+
+    const patch: Partial<CustomerActivity> = {};
+    if (dto.title !== undefined) {
+      const title = dto.title.trim();
+      if (!title) throw new BadRequestException('Escribe un título');
+      patch.title = title;
+    }
+    if (dto.type !== undefined) patch.type = dto.type;
+    if (dto.status !== undefined) patch.status = dto.status;
+    if (dto.description !== undefined) patch.description = dto.description;
+    if (dto.notes !== undefined) patch.notes = dto.notes;
+    if (dto.duration_minutes !== undefined) patch.duration_minutes = dto.duration_minutes;
+    if (dto.outcome !== undefined) patch.outcome = dto.outcome;
+    if (dto.follow_up_date !== undefined) patch.follow_up_date = new Date(dto.follow_up_date);
+    if (dto.customer_id !== undefined) patch.customer_id = await this.assertCustomer(tenantId, dto.customer_id);
+    if (Object.keys(patch).length) {
+      await this.activityRepo.update({ id: activityId, tenant_id: tenantId }, patch);
+    }
+    return this.loadItem(tenantId, activityId);
+  }
+
+  private async assertCustomer(tenantId: string, customerId?: number | null): Promise<number | null> {
+    if (customerId == null) return null;
+    const found = await this.userRepo.manager.countBy(Customer, { id: customerId, tenant_id: tenantId });
+    if (!found) throw new BadRequestException('El cliente no existe en esta organización');
+    return customerId;
+  }
+
+  private async loadItem(tenantId: string, activityId: string): Promise<CrmActivityItemDto> {
+    const row = await this.baseQuery(tenantId, null)
+      .andWhere('activity.id = :activityId', { activityId })
+      .getOneOrFail();
+    return this.mapActivity(row, new Date());
+  }
 
   async list(
     tenantId: string,
@@ -374,7 +448,7 @@ export class CrmInboxService {
     const rows: Array<{ id: string | null }> = await this.userRepo.manager.query(
       `SELECT billing_branch_id AS id
        FROM user_billing_branches
-       WHERE tenant_id = $1 AND user_id = $2`,
+       WHERE tenant_id = ? AND user_id = ?`,
       [tenantId, actorUserId],
     );
     const branchIds = new Set<string>(
@@ -578,7 +652,7 @@ export class CrmInboxService {
     return {
       id: row.id,
       customer_id: row.customer_id,
-      customer: this.mapCustomer(row.customer, row.customer_id),
+      customer: row.customer_id == null ? null : this.mapCustomer(row.customer, row.customer_id),
       user_id: row.user_id,
       user: this.mapUser(row.user),
       seller: this.resolveSeller(row),
@@ -598,7 +672,7 @@ export class CrmInboxService {
   }
 
   private mapCustomer(
-    customer: CustomerActivity['customer'] | undefined,
+    customer: Customer | null | undefined,
     customerId: number,
   ): CrmActivityCustomerDto | null {
     if (!customer) {

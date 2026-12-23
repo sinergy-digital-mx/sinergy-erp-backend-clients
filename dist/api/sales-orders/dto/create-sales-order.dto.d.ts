@@ -34,5 +34,6 @@ export declare class CreateSalesOrderDto {
     for_shipping?: boolean;
     sale_scope?: 'inventory' | 'services' | 'combined';
     global_discount_id?: string;
+    created_with_ai?: boolean;
     line_items: CreateSalesOrderLineItemDto[];
 }

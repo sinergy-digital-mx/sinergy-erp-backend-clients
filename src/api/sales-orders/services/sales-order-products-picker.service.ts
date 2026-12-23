@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InventoryService } from '../../inventory/inventory.service';
+import { CustomerProductService } from '../../customers/services/customer-product.service';
 import { ProductService } from '../../products/product.service';
 import { ProductItemKind } from '../../../entities/products/product-item-kind.enum';
 import { SalesOrderSaleScope } from '../../../entities/sales-orders/sales-order-sale-scope.enum';
@@ -11,6 +12,7 @@ export class SalesOrderProductsPickerService {
   constructor(
     private readonly inventoryService: InventoryService,
     private readonly productService: ProductService,
+    private readonly customerProducts: CustomerProductService,
   ) {}
 
   /**
@@ -22,6 +24,11 @@ export class SalesOrderProductsPickerService {
     query: QuerySalesOrderProductsSummaryDto,
     options?: { includeOutOfStock?: boolean },
   ): Promise<PosSessionInventorySummaryResponseDto> {
+    if (query.only_customer_id) {
+      const productIds = await this.customerProducts.productIds(tenantId, query.only_customer_id);
+      if (!productIds.length) return this.emptySummary(query, query.limit ?? 40);
+      query = { ...query, product_ids: productIds };
+    }
     const summary = await this.getStockSummary(tenantId, query, options);
     if (!options?.includeOutOfStock) return summary;
     const saleScope = query.sale_scope ?? SalesOrderSaleScope.Inventory;
@@ -47,6 +54,7 @@ export class SalesOrderProductsPickerService {
         billing_branch_id: query.billing_branch_id,
         fiscal_configuration_id: query.fiscal_configuration_id,
         exclude_product_ids: seenIds,
+        product_ids: query.product_ids,
       },
       ProductItemKind.Goods,
     );
@@ -81,6 +89,7 @@ export class SalesOrderProductsPickerService {
             fiscal_configuration_id: query.fiscal_configuration_id,
             search: query.search,
             only_available: true,
+            product_ids: query.product_ids,
             page: query.page ?? 1,
             limit: query.limit ?? 40,
           },
@@ -120,6 +129,7 @@ export class SalesOrderProductsPickerService {
             fiscal_configuration_id: query.fiscal_configuration_id,
             search: query.search,
             only_available: true,
+            product_ids: query.product_ids,
             page: 1,
             limit: fetchLimit,
           },

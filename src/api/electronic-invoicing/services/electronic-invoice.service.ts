@@ -1,3 +1,4 @@
+import { loadGroupedInvoiceLinks } from '../utils/grouped-invoice.util';
 import {
   BadRequestException,
   Injectable,
@@ -5,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import {
   ElectronicInvoice,
   ElectronicInvoiceSatStatus,
@@ -456,10 +457,24 @@ export class ElectronicInvoiceService {
     sourceModule: ElectronicInvoiceSourceModule,
     sourceId: string,
   ): Promise<ElectronicInvoice[]> {
+    const own = { tenant_id: tenantId, source_module: sourceModule, source_id: sourceId };
+    // Una orden también tiene como factura la que la cubre junto con otras remisiones.
+    const links =
+      sourceModule === 'sales_orders'
+        ? await loadGroupedInvoiceLinks(this.invoiceRepo.manager, tenantId, [sourceId])
+        : [];
     return this.invoiceRepo.find({
-      where: { tenant_id: tenantId, source_module: sourceModule, source_id: sourceId },
+      where: links.length
+        ? [own, { tenant_id: tenantId, id: In(links.map((link) => link.electronic_invoice_id)) }]
+        : own,
       order: { created_at: 'DESC' },
     });
+  }
+
+  /** La factura cubre esta orden junto con otras. */
+  async coversOrder(tenantId: string, invoiceId: string, salesOrderId: string): Promise<boolean> {
+    const links = await loadGroupedInvoiceLinks(this.invoiceRepo.manager, tenantId, [salesOrderId]);
+    return links.some((link) => link.electronic_invoice_id === invoiceId);
   }
 
   async assertNoActiveProductionInvoice(

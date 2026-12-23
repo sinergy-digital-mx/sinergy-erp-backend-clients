@@ -1,5 +1,9 @@
 # UI — Configuración del alta de órdenes de venta
 
+## 2026-12-23 — Reglas nuevas
+
+Apagadas de inicio en todas las organizaciones: `list_ai`, `row_colors`, `customer_products`, `confirm_to_customer`, `remissions`.
+
 ## 2026-12-23 — Reglas por organización (`rules`)
 
 `GET creation-settings` devuelve `rules`; `PUT creation-settings/rules` guarda las que se manden. Viven en `sales_order_creation_settings.fields.rules` (sin columnas nuevas).

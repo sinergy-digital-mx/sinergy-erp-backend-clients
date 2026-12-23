@@ -26,6 +26,16 @@ export interface SalesOrderRules {
   product_history: boolean;
   /** Al modificar una orden que ya está en Mesa, ofrece avisar a un grupo de WhatsApp. */
   notify_group_on_change: boolean;
+  /** Marca «IA» en las órdenes creadas con el asistente, con su filtro. */
+  list_ai: boolean;
+  /** Cada usuario elige colores por columna o por valor (lista y detalle). */
+  row_colors: boolean;
+  /** Productos de interés del cliente: primero y con filtro al capturar. */
+  customer_products: boolean;
+  /** Al crear la orden ofrece mandar la confirmación al cliente. */
+  confirm_to_customer: boolean;
+  /** Clientes que trabajan con remisión y facturan varias órdenes juntas. */
+  remissions: boolean;
   /** Último grupo usado para el aviso (se propone, se puede cambiar). */
   notify_group: { id: string; name: string } | null;
 }
@@ -43,6 +53,11 @@ export function defaultSalesOrderRules(): SalesOrderRules {
     full_edit: false,
     product_history: false,
     notify_group_on_change: false,
+    list_ai: false,
+    row_colors: false,
+    customer_products: false,
+    confirm_to_customer: false,
+    remissions: false,
     notify_group: null,
   };
 }

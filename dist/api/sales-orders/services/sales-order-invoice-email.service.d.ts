@@ -211,13 +211,23 @@ export declare class SalesOrderInvoiceEmailService {
     private mapTemplate;
     private mapEmailRow;
     private whatsappDestination;
-    private customerWhatsappPhone;
-    private resolveCustomerEmail;
+    customerWhatsappPhone(customer?: Customer | null): string;
+    resolveCustomerEmail(customer?: Customer | null): string;
     private secondaryCustomerEmail;
     private normalizeCc;
     private describeAttachments;
     private buildAttachments;
-    private sendViaResend;
+    sendViaResend(tenantId: string, payload: {
+        toEmail: string;
+        cc: string[];
+        subject: string;
+        html: string;
+        attachments: {
+            filename: string;
+            content: string;
+            content_id?: string;
+        }[];
+    }): Promise<void>;
     private getSalesOrderOrFail;
     private formatMoney;
     private formatDate;

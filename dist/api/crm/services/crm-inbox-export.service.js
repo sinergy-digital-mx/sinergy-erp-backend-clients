@@ -92,7 +92,7 @@ let CrmInboxExportService = class CrmInboxExportService {
     }
     mapRow(row) {
         return {
-            customer_name: row.customer?.display_name || `#${row.customer_id}`,
+            customer_name: row.customer?.display_name || (row.customer_id ? `#${row.customer_id}` : 'Sin cliente'),
             seller_name: row.seller?.display_name || row.user?.display_name || '',
             type_label: TYPE_LABELS[row.type] ?? row.type,
             title: row.title ?? '',

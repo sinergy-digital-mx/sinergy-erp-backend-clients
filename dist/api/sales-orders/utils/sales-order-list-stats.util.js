@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.emptySalesOrderListStats = emptySalesOrderListStats;
 exports.buildSalesOrderListStats = buildSalesOrderListStats;
+const DELIVERED_STATUSES = ['Surtida', 'Entregada'];
 function emptyBucket() {
     return { count: 0, amount: 0 };
 }
@@ -41,7 +42,7 @@ function buildSalesOrderListStats(rows) {
         const amount = roundMoney(Number(row.amount) || 0);
         bucket.count += count;
         bucket.amount = roundMoney(bucket.amount + amount);
-        if (row.general_status === 'Surtida') {
+        if (DELIVERED_STATUSES.includes(row.general_status ?? '')) {
             bucket.delivered.count += count;
             bucket.delivered.amount = roundMoney(bucket.delivered.amount + amount);
             if (row.payment_status === 'Pendiente') {

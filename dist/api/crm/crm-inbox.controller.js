@@ -20,6 +20,7 @@ const require_permissions_decorator_1 = require("../rbac/decorators/require-perm
 const permission_guard_1 = require("../rbac/guards/permission.guard");
 const tenant_context_service_1 = require("../rbac/services/tenant-context.service");
 const request_user_util_1 = require("../../common/utils/request-user.util");
+const save_crm_activity_dto_1 = require("./dto/save-crm-activity.dto");
 const query_crm_activity_dto_1 = require("./dto/query-crm-activity.dto");
 const crm_inbox_export_service_1 = require("./services/crm-inbox-export.service");
 const crm_inbox_service_1 = require("./services/crm-inbox.service");
@@ -31,6 +32,12 @@ let CrmInboxController = class CrmInboxController {
         this.crmInboxService = crmInboxService;
         this.crmInboxExportService = crmInboxExportService;
         this.tenantContext = tenantContext;
+    }
+    createActivity(dto, req) {
+        return this.crmInboxService.create(this.requireTenantId(), (0, request_user_util_1.resolveRequestUserId)(req.user), dto);
+    }
+    updateActivity(id, dto, req) {
+        return this.crmInboxService.update(this.requireTenantId(), (0, request_user_util_1.resolveRequestUserId)(req.user), (0, request_user_util_1.resolveHasAdminRole)(req.user), id, dto);
     }
     findActivities(query, req) {
         return this.crmInboxService.list(this.requireTenantId(), (0, request_user_util_1.resolveRequestUserId)(req.user), (0, request_user_util_1.resolveHasAdminRole)(req.user), query);
@@ -56,6 +63,27 @@ let CrmInboxController = class CrmInboxController {
     }
 };
 exports.CrmInboxController = CrmInboxController;
+__decorate([
+    (0, common_1.Post)('activities'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customers', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Crear una nota desde CRM, con o sin cliente' }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [save_crm_activity_dto_1.CreateCrmActivityDto, Object]),
+    __metadata("design:returntype", void 0)
+], CrmInboxController.prototype, "createActivity", null);
+__decorate([
+    (0, common_1.Patch)('activities/:id'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customers', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Actualizar una nota (propia, de su sucursal o cualquiera si es admin CRM)' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, save_crm_activity_dto_1.UpdateCrmActivityDto, Object]),
+    __metadata("design:returntype", void 0)
+], CrmInboxController.prototype, "updateActivity", null);
 __decorate([
     (0, common_1.Get)('activities'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'customers', action: 'Read' }),

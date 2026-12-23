@@ -12,17 +12,26 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SalesOrderProductsPickerService = void 0;
 const common_1 = require("@nestjs/common");
 const inventory_service_1 = require("../../inventory/inventory.service");
+const customer_product_service_1 = require("../../customers/services/customer-product.service");
 const product_service_1 = require("../../products/product.service");
 const product_item_kind_enum_1 = require("../../../entities/products/product-item-kind.enum");
 const sales_order_sale_scope_enum_1 = require("../../../entities/sales-orders/sales-order-sale-scope.enum");
 let SalesOrderProductsPickerService = class SalesOrderProductsPickerService {
     inventoryService;
     productService;
-    constructor(inventoryService, productService) {
+    customerProducts;
+    constructor(inventoryService, productService, customerProducts) {
         this.inventoryService = inventoryService;
         this.productService = productService;
+        this.customerProducts = customerProducts;
     }
     async getSummary(tenantId, query, options) {
+        if (query.only_customer_id) {
+            const productIds = await this.customerProducts.productIds(tenantId, query.only_customer_id);
+            if (!productIds.length)
+                return this.emptySummary(query, query.limit ?? 40);
+            query = { ...query, product_ids: productIds };
+        }
         const summary = await this.getStockSummary(tenantId, query, options);
         if (!options?.includeOutOfStock)
             return summary;
@@ -44,6 +53,7 @@ let SalesOrderProductsPickerService = class SalesOrderProductsPickerService {
             billing_branch_id: query.billing_branch_id,
             fiscal_configuration_id: query.fiscal_configuration_id,
             exclude_product_ids: seenIds,
+            product_ids: query.product_ids,
         }, product_item_kind_enum_1.ProductItemKind.Goods);
         const data = [...(summary.data ?? []), ...catalog.data];
         return {
@@ -64,6 +74,7 @@ let SalesOrderProductsPickerService = class SalesOrderProductsPickerService {
                     fiscal_configuration_id: query.fiscal_configuration_id,
                     search: query.search,
                     only_available: true,
+                    product_ids: query.product_ids,
                     page: query.page ?? 1,
                     limit: query.limit ?? 40,
                 });
@@ -93,6 +104,7 @@ let SalesOrderProductsPickerService = class SalesOrderProductsPickerService {
                 fiscal_configuration_id: query.fiscal_configuration_id,
                 search: query.search,
                 only_available: true,
+                product_ids: query.product_ids,
                 page: 1,
                 limit: fetchLimit,
             })
@@ -154,6 +166,7 @@ exports.SalesOrderProductsPickerService = SalesOrderProductsPickerService;
 exports.SalesOrderProductsPickerService = SalesOrderProductsPickerService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [inventory_service_1.InventoryService,
-        product_service_1.ProductService])
+        product_service_1.ProductService,
+        customer_product_service_1.CustomerProductService])
 ], SalesOrderProductsPickerService);
 //# sourceMappingURL=sales-order-products-picker.service.js.map

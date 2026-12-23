@@ -156,6 +156,7 @@ class CreateSalesOrderDto {
     for_shipping;
     sale_scope;
     global_discount_id;
+    created_with_ai;
     line_items;
 }
 exports.CreateSalesOrderDto = CreateSalesOrderDto;
@@ -323,6 +324,12 @@ __decorate([
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], CreateSalesOrderDto.prototype, "global_discount_id", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: false, description: 'La orden se capturó con el asistente de IA.' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], CreateSalesOrderDto.prototype, "created_with_ai", void 0);
 __decorate([
     (0, class_validator_1.IsArray)(),
     (0, class_validator_1.ValidateNested)({ each: true }),

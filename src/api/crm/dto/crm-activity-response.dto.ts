@@ -24,7 +24,8 @@ export class CrmActivityCustomerDto {
 
 export class CrmActivityItemDto {
   id: string;
-  customer_id: number;
+  /** null = nota sin cliente. */
+  customer_id: number | null;
   customer: CrmActivityCustomerDto | null;
   user_id: string | null;
   user: CrmActivityUserDto | null;

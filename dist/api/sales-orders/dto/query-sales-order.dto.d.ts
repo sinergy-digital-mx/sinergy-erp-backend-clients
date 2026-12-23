@@ -1,3 +1,4 @@
+import type { SalesOrderFocus } from '../utils/sales-order-operation-stats.util';
 export declare class QuerySalesOrderDto {
     search?: string;
     general_status?: string[];
@@ -13,6 +14,9 @@ export declare class QuerySalesOrderDto {
     customer_id?: number;
     with_downloads?: boolean;
     invoiced?: boolean;
+    remission?: boolean;
+    with_ai?: boolean;
+    focus?: SalesOrderFocus;
     created_from?: string;
     created_to?: string;
     page?: number;

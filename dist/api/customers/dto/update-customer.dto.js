@@ -54,6 +54,7 @@ class UpdateCustomerDto {
     credit_days;
     credit_amount;
     auto_generate_invoice;
+    uses_remissions;
 }
 exports.UpdateCustomerDto = UpdateCustomerDto;
 __decorate([
@@ -371,4 +372,14 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Boolean)
 ], UpdateCustomerDto.prototype, "auto_generate_invoice", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Se le entrega con remisión y después se facturan varias órdenes juntas.',
+        example: false,
+        required: false,
+    }),
+    (0, class_validator_1.IsBoolean)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Boolean)
+], UpdateCustomerDto.prototype, "uses_remissions", void 0);
 //# sourceMappingURL=update-customer.dto.js.map

@@ -288,4 +288,13 @@ export class UpdateCustomerDto {
     @IsBoolean()
     @IsOptional()
     auto_generate_invoice?: boolean;
+
+    @ApiProperty({
+        description: 'Se le entrega con remisión y después se facturan varias órdenes juntas.',
+        example: false,
+        required: false,
+    })
+    @IsBoolean()
+    @IsOptional()
+    uses_remissions?: boolean;
 }

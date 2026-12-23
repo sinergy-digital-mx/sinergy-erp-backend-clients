@@ -62,13 +62,13 @@ __decorate([
     __metadata("design:type", String)
 ], CustomerActivity.prototype, "id", void 0);
 __decorate([
-    (0, typeorm_1.ManyToOne)(() => customer_entity_1.Customer, customer => customer.activities, { onDelete: 'CASCADE' }),
+    (0, typeorm_1.ManyToOne)(() => customer_entity_1.Customer, customer => customer.activities, { onDelete: 'CASCADE', nullable: true }),
     (0, typeorm_1.JoinColumn)({ name: 'customer_id' }),
-    __metadata("design:type", customer_entity_1.Customer)
+    __metadata("design:type", Object)
 ], CustomerActivity.prototype, "customer", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ type: 'int' }),
-    __metadata("design:type", Number)
+    (0, typeorm_1.Column)({ type: 'int', nullable: true }),
+    __metadata("design:type", Object)
 ], CustomerActivity.prototype, "customer_id", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => user_entity_1.User, { onDelete: 'SET NULL' }),

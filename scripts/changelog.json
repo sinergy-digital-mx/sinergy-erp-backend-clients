@@ -8510,6 +8510,86 @@
       "requires": [
         "general_ledger"
       ]
+    },
+    {
+      "id": "20261223-143243",
+      "at": "2026-12-23T14:32:43-08:00",
+      "scope": "both",
+      "message": "Tarjetas de operación en Órdenes de venta (para hoy, atrasadas, faltantes, por surtir, en mesa, listas). Se activan por rol con un permiso nuevo.",
+      "status": "shipped",
+      "version": "0.0.471",
+      "shippedAt": "2026-12-23T14:34:32-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261223-143243-2",
+      "at": "2026-12-23T14:32:43-08:00",
+      "scope": "both",
+      "message": "Colores de la lista y del detalle de órdenes: cada usuario elige los suyos, por valor o por columna. Se activa en Configuración › Órdenes de venta.",
+      "status": "shipped",
+      "version": "0.0.471",
+      "shippedAt": "2026-12-23T14:34:32-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261223-143243-3",
+      "at": "2026-12-23T14:32:43-08:00",
+      "scope": "both",
+      "message": "Las órdenes capturadas con IA llevan una marca y se pueden filtrar. Se activa en Configuración › Órdenes de venta.",
+      "status": "shipped",
+      "version": "0.0.471",
+      "shippedAt": "2026-12-23T14:34:32-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261223-143243-4",
+      "at": "2026-12-23T14:32:43-08:00",
+      "scope": "both",
+      "message": "Enviar la confirmación al cliente al crear la orden o desde el detalle: foto con el folio y su documento, por WhatsApp, correo o ambos. Se activa en Configuración › Órdenes de venta.",
+      "status": "shipped",
+      "version": "0.0.471",
+      "shippedAt": "2026-12-23T14:34:32-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261223-143243-5",
+      "at": "2026-12-23T14:32:43-08:00",
+      "scope": "both",
+      "message": "Productos ligados a cada cliente: salen primero al capturar su orden y se puede dejar solo esos. Se activa en Configuración › Órdenes de venta.",
+      "status": "shipped",
+      "version": "0.0.471",
+      "shippedAt": "2026-12-23T14:34:32-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261223-143243-6",
+      "at": "2026-12-23T14:32:43-08:00",
+      "scope": "both",
+      "message": "El filtro «Sin factura» ya muestra las órdenes sin factura; antes mostraba las que sí tenían.",
+      "status": "shipped",
+      "version": "0.0.471",
+      "shippedAt": "2026-12-23T14:34:32-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261223-143244",
+      "at": "2026-12-23T14:32:44-08:00",
+      "scope": "both",
+      "message": "Remisiones: junta varias de un cliente en una sola factura y regístrales un solo pago, completo o en abonos. Se activa en Configuración › Órdenes de venta.",
+      "status": "shipped",
+      "version": "0.0.471",
+      "shippedAt": "2026-12-23T14:34:32-08:00",
+      "module": "accounting"
+    },
+    {
+      "id": "20261223-143244-2",
+      "at": "2026-12-23T14:32:44-08:00",
+      "scope": "both",
+      "message": "Nueva nota desde CRM, con cliente o sin cliente, y se edita desde la misma lista.",
+      "status": "shipped",
+      "version": "0.0.471",
+      "shippedAt": "2026-12-23T14:34:32-08:00",
+      "module": "crm"
     }
   ]
 }

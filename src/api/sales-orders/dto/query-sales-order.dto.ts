@@ -1,8 +1,11 @@
+import { SALES_ORDER_FOCUS } from '../utils/sales-order-operation-stats.util';
+import type { SalesOrderFocus } from '../utils/sales-order-operation-stats.util';
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
   IsDateString,
   IsEnum,
+  IsIn,
   IsNumber,
   IsOptional,
   IsString,
@@ -42,6 +45,13 @@ function parseGeneralStatuses(value: unknown): string[] | undefined {
   return parts.length > 0 ? parts : undefined;
 }
 
+/** Lee el valor original: la conversión automática ya habría vuelto `true` el texto «false». */
+function parseYesNo(value: unknown): unknown {
+  if (value === true || value === 'true' || value === '1') return true;
+  if (value === false || value === 'false' || value === '0') return false;
+  return value;
+}
+
 export class QuerySalesOrderDto {
   @IsOptional()
   @IsString()
@@ -69,11 +79,7 @@ export class QuerySalesOrderDto {
   has_advance?: boolean;
 
   @IsOptional()
-  @Transform(({ value }) => {
-    if (value === true || value === 'true' || value === '1') return true;
-    if (value === false || value === 'false' || value === '0') return false;
-    return value;
-  })
+  @Transform(({ obj, key }) => parseYesNo(obj[key]))
   @IsBoolean()
   is_credit?: boolean;
 
@@ -106,23 +112,32 @@ export class QuerySalesOrderDto {
   customer_id?: number;
 
   @IsOptional()
-  @Transform(({ value }) => {
-    if (value === true || value === 'true' || value === '1') return true;
-    if (value === false || value === 'false' || value === '0') return false;
-    return value;
-  })
+  @Transform(({ obj, key }) => parseYesNo(obj[key]))
   @IsBoolean()
   with_downloads?: boolean;
 
   /** true = con factura vigente (propia o global); false = sin factura. */
   @IsOptional()
-  @Transform(({ value }) => {
-    if (value === true || value === 'true' || value === '1') return true;
-    if (value === false || value === 'false' || value === '0') return false;
-    return value;
-  })
+  @Transform(({ obj, key }) => parseYesNo(obj[key]))
   @IsBoolean()
   invoiced?: boolean;
+
+  /** Órdenes de clientes que trabajan con remisión. */
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true' || value === '1')
+  @IsBoolean()
+  remission?: boolean;
+
+  /** true = capturadas con IA; false = a mano. */
+  @IsOptional()
+  @Transform(({ obj, key }) => parseYesNo(obj[key]))
+  @IsBoolean()
+  with_ai?: boolean;
+
+  /** Órdenes por atender: para hoy, atrasadas, con faltante, por surtir, en Mesa o listas. */
+  @IsOptional()
+  @IsIn(SALES_ORDER_FOCUS)
+  focus?: SalesOrderFocus;
 
   @IsOptional()
   @IsDateString()

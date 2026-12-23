@@ -1,6 +1,11 @@
 import {
+  Body,
   Controller,
   Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
   Query,
   Req,
   Res,
@@ -22,6 +27,7 @@ import {
   resolveHasAdminRole,
   resolveRequestUserId,
 } from '../../common/utils/request-user.util';
+import { CreateCrmActivityDto, UpdateCrmActivityDto } from './dto/save-crm-activity.dto';
 import { QueryCrmActivityDto } from './dto/query-crm-activity.dto';
 import { CrmInboxExportService } from './services/crm-inbox-export.service';
 import { CrmInboxService } from './services/crm-inbox.service';
@@ -36,6 +42,26 @@ export class CrmInboxController {
     private readonly crmInboxExportService: CrmInboxExportService,
     private readonly tenantContext: TenantContextService,
   ) {}
+
+  @Post('activities')
+  @RequirePermissions({ entityType: 'customers', action: 'Update' })
+  @ApiOperation({ summary: 'Crear una nota desde CRM, con o sin cliente' })
+  createActivity(@Body() dto: CreateCrmActivityDto, @Req() req: any) {
+    return this.crmInboxService.create(this.requireTenantId(), resolveRequestUserId(req.user), dto);
+  }
+
+  @Patch('activities/:id')
+  @RequirePermissions({ entityType: 'customers', action: 'Update' })
+  @ApiOperation({ summary: 'Actualizar una nota (propia, de su sucursal o cualquiera si es admin CRM)' })
+  updateActivity(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateCrmActivityDto, @Req() req: any) {
+    return this.crmInboxService.update(
+      this.requireTenantId(),
+      resolveRequestUserId(req.user),
+      resolveHasAdminRole(req.user),
+      id,
+      dto,
+    );
+  }
 
   @Get('activities')
   @RequirePermissions({ entityType: 'customers', action: 'Read' })

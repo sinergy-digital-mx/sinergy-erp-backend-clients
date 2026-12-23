@@ -12,6 +12,8 @@ import { PosDailyShift } from '../../entities/pos/pos-daily-shift.entity';
 import { UserManagerReport } from '../../entities/users/user-manager-report.entity';
 import { UserWarehouseAssignment } from '../../entities/control-desk/user-warehouse-assignment.entity';
 import { Warehouse } from '../../entities/warehouse/warehouse.entity';
+import { UserViewSetting } from '../../entities/users/user-view-setting.entity';
+import { UserViewSettingsController } from './user-view-settings.controller';
 import { RBACModule } from '../rbac/rbac.module';
 import { UsersRolesController } from '../rbac/controllers/users-roles.controller';
 import { EmployeesModule } from '../employees/employees.module';
@@ -28,11 +30,12 @@ import { EmployeesModule } from '../employees/employees.module';
             UserManagerReport,
             UserWarehouseAssignment,
             Warehouse,
+            UserViewSetting,
         ]),
         RBACModule,
         EmployeesModule,
     ],
-    controllers: [UsersController, UsersRolesController],
+    controllers: [UsersController, UserViewSettingsController, UsersRolesController],
     providers: [UsersService],
     exports: [UsersService],
 })

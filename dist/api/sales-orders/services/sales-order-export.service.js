@@ -13,6 +13,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SalesOrderExportService = void 0;
+const grouped_invoice_util_1 = require("../../electronic-invoicing/utils/grouped-invoice.util");
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
@@ -380,12 +381,12 @@ let SalesOrderExportService = class SalesOrderExportService {
         if (orderIds.length === 0) {
             return new Map();
         }
+        const links = await (0, grouped_invoice_util_1.loadGroupedInvoiceLinks)(this.invoiceRepo.manager, tenantId, orderIds);
         const invoices = await this.invoiceRepo.find({
-            where: {
-                tenant_id: tenantId,
-                source_module: 'sales_orders',
-                source_id: (0, typeorm_2.In)(orderIds),
-            },
+            where: [
+                { tenant_id: tenantId, source_module: 'sales_orders', source_id: (0, typeorm_2.In)(orderIds) },
+                ...(links.length ? [{ tenant_id: tenantId, id: (0, typeorm_2.In)(links.map((link) => link.electronic_invoice_id)) }] : []),
+            ],
             select: [
                 'id',
                 'source_id',
@@ -413,7 +414,7 @@ let SalesOrderExportService = class SalesOrderExportService {
                 'created_at',
             ],
         });
-        return (0, sales_order_invoice_export_util_1.groupInvoicesByOrderId)(invoices);
+        return (0, sales_order_invoice_export_util_1.groupInvoicesByOrderId)((0, grouped_invoice_util_1.spreadGroupedInvoices)(invoices, links, orderIds));
     }
     formatCustomerName(so) {
         const c = so.customer;

@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 var ElectronicInvoiceService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ElectronicInvoiceService = void 0;
+const grouped_invoice_util_1 = require("../utils/grouped-invoice.util");
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
@@ -313,10 +314,20 @@ let ElectronicInvoiceService = ElectronicInvoiceService_1 = class ElectronicInvo
         await this.invoiceRepo.update({ id, tenant_id: tenantId }, { stamped_at: stampedAt });
     }
     async findBySource(tenantId, sourceModule, sourceId) {
+        const own = { tenant_id: tenantId, source_module: sourceModule, source_id: sourceId };
+        const links = sourceModule === 'sales_orders'
+            ? await (0, grouped_invoice_util_1.loadGroupedInvoiceLinks)(this.invoiceRepo.manager, tenantId, [sourceId])
+            : [];
         return this.invoiceRepo.find({
-            where: { tenant_id: tenantId, source_module: sourceModule, source_id: sourceId },
+            where: links.length
+                ? [own, { tenant_id: tenantId, id: (0, typeorm_2.In)(links.map((link) => link.electronic_invoice_id)) }]
+                : own,
             order: { created_at: 'DESC' },
         });
+    }
+    async coversOrder(tenantId, invoiceId, salesOrderId) {
+        const links = await (0, grouped_invoice_util_1.loadGroupedInvoiceLinks)(this.invoiceRepo.manager, tenantId, [salesOrderId]);
+        return links.some((link) => link.electronic_invoice_id === invoiceId);
     }
     async assertNoActiveProductionInvoice(tenantId, sourceModule, sourceId, environment) {
         void environment;

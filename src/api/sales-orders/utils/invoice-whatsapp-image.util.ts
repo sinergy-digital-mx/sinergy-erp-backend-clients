@@ -15,7 +15,7 @@ export interface InvoiceWhatsappImageInput {
 const WIDTH = 1080;
 const HEIGHT = 1350;
 
-function escapeXml(value: string): string {
+export function escapeXml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -23,7 +23,7 @@ function escapeXml(value: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function clip(value: string, max: number): string {
+export function clip(value: string, max: number): string {
   const text = value.trim();
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
@@ -96,6 +96,11 @@ export function buildInvoiceWhatsappSvg(input: InvoiceWhatsappImageInput): strin
 }
 
 export function renderInvoiceWhatsappImage(input: InvoiceWhatsappImageInput): Buffer | null {
+  return renderWhatsappCard(buildInvoiceWhatsappSvg(input));
+}
+
+/** SVG → PNG con las fuentes del proyecto. null si el servidor no puede dibujar imágenes. */
+export function renderWhatsappCard(svg: string): Buffer | null {
   let Resvg: typeof import('@resvg/resvg-js').Resvg;
   try {
     Resvg = require('@resvg/resvg-js').Resvg;
@@ -103,7 +108,7 @@ export function renderInvoiceWhatsappImage(input: InvoiceWhatsappImageInput): Bu
     return null;
   }
   const fontsDir = path.join(process.cwd(), 'src/_public/fonts');
-  const resvg = new Resvg(buildInvoiceWhatsappSvg(input), {
+  const resvg = new Resvg(svg, {
     fitTo: { mode: 'width', value: WIDTH },
     font: {
       fontFiles: [path.join(fontsDir, 'Roboto-Regular.ttf'), path.join(fontsDir, 'Roboto-Bold.ttf')],

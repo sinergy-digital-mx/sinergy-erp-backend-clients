@@ -22,6 +22,9 @@ const s3_service_1 = require("../../common/services/s3.service");
 const sales_order_controller_1 = require("./controllers/sales-order.controller");
 const sales_order_service_1 = require("./services/sales-order.service");
 const product_movement_history_service_1 = require("./services/product-movement-history.service");
+const remission_service_1 = require("./services/remission.service");
+const remission_controller_1 = require("./controllers/remission.controller");
+const sales_order_confirmation_service_1 = require("./services/sales-order-confirmation.service");
 const sales_order_change_notice_service_1 = require("./services/sales-order-change-notice.service");
 const sales_order_redelivery_service_1 = require("./services/sales-order-redelivery.service");
 const sales_order_folio_service_1 = require("./services/sales-order-folio.service");
@@ -98,7 +101,7 @@ exports.SalesOrdersModule = SalesOrdersModule = __decorate([
             logistics_routes_module_1.LogisticsRoutesModule,
             background_processes_module_1.BackgroundProcessesModule,
         ],
-        controllers: [sales_order_controller_1.SalesOrderController],
+        controllers: [sales_order_controller_1.SalesOrderController, remission_controller_1.RemissionController],
         providers: [
             sales_order_service_1.SalesOrderService,
             sales_order_folio_service_1.SalesOrderFolioService,
@@ -115,6 +118,8 @@ exports.SalesOrdersModule = SalesOrdersModule = __decorate([
             sales_order_stock_wait_service_1.SalesOrderStockWaitService,
             sales_order_redelivery_service_1.SalesOrderRedeliveryService,
             sales_order_change_notice_service_1.SalesOrderChangeNoticeService,
+            sales_order_confirmation_service_1.SalesOrderConfirmationService,
+            remission_service_1.RemissionService,
             product_movement_history_service_1.ProductMovementHistoryService,
             s3_service_1.S3Service,
         ],

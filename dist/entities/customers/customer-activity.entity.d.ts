@@ -22,8 +22,8 @@ export declare enum CustomerActivityStatus {
 }
 export declare class CustomerActivity {
     id: string;
-    customer: Customer;
-    customer_id: number;
+    customer: Customer | null;
+    customer_id: number | null;
     user: User;
     user_id: string;
     tenant: RBACTenant;

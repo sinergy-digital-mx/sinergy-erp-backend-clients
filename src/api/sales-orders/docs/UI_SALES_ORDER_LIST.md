@@ -1,5 +1,10 @@
 # UI — Listado de órdenes de venta (razón social + sucursal)
 
+## 2026-12-23 — Operación, IA y remisiones
+
+- `GET operation-stats` (permiso `ViewOperationStats`) y filtro `focus` = `today|late|missing|to_supply|in_desk|ready`. El día es el de Tijuana.
+- Filtros `with_ai` y `remission`. `invoiced=false`, `with_ai=false` e `is_credit=false` leían «true» por la conversión automática; ya leen el valor original.
+
 ## 2026-12-23 — Filtro con o sin factura
 
 `invoiced=true|false` en el listado y en la exportación.

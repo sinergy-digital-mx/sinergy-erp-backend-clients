@@ -958,6 +958,10 @@ export class InventoryService {
       qb.andWhere('product.id = :product_id', { product_id: filters.product_id });
     }
 
+    if (filters.product_ids) {
+      qb.andWhere('product.id IN (:...onlyProductIds)', { onlyProductIds: filters.product_ids });
+    }
+
     if (filters.category_id) {
       qb.andWhere('product.category_id = :category_id', { category_id: filters.category_id });
     }

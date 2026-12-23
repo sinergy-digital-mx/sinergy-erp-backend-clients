@@ -33,8 +33,11 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.escapeXml = escapeXml;
+exports.clip = clip;
 exports.buildInvoiceWhatsappSvg = buildInvoiceWhatsappSvg;
 exports.renderInvoiceWhatsappImage = renderInvoiceWhatsappImage;
+exports.renderWhatsappCard = renderWhatsappCard;
 exports.buildInvoiceWhatsappCaption = buildInvoiceWhatsappCaption;
 const path = __importStar(require("path"));
 const WIDTH = 1080;
@@ -94,6 +97,9 @@ function buildInvoiceWhatsappSvg(input) {
     return parts.join('');
 }
 function renderInvoiceWhatsappImage(input) {
+    return renderWhatsappCard(buildInvoiceWhatsappSvg(input));
+}
+function renderWhatsappCard(svg) {
     let Resvg;
     try {
         Resvg = require('@resvg/resvg-js').Resvg;
@@ -102,7 +108,7 @@ function renderInvoiceWhatsappImage(input) {
         return null;
     }
     const fontsDir = path.join(process.cwd(), 'src/_public/fonts');
-    const resvg = new Resvg(buildInvoiceWhatsappSvg(input), {
+    const resvg = new Resvg(svg, {
         fitTo: { mode: 'width', value: WIDTH },
         font: {
             fontFiles: [path.join(fontsDir, 'Roboto-Regular.ttf'), path.join(fontsDir, 'Roboto-Bold.ttf')],

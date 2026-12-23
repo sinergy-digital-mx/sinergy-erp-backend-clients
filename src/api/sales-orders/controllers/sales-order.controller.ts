@@ -53,6 +53,8 @@ import {
 } from '../dto';
 import { SalesOrderCreationSettingsService } from '../services/sales-order-creation-settings.service';
 import { ProductMovementHistoryService } from '../services/product-movement-history.service';
+import { SalesOrderConfirmationService } from '../services/sales-order-confirmation.service';
+import { SendOrderConfirmationDto } from '../dto/send-order-confirmation.dto';
 import { SalesOrderChangeNoticeService } from '../services/sales-order-change-notice.service';
 import { SalesOrderRedeliveryService } from '../services/sales-order-redelivery.service';
 import { SalesOrderStockWaitService } from '../services/sales-order-stock-wait.service';
@@ -78,6 +80,7 @@ export class SalesOrderController {
     private readonly stockWait: SalesOrderStockWaitService,
     private readonly redeliveries: SalesOrderRedeliveryService,
     private readonly changeNotice: SalesOrderChangeNoticeService,
+    private readonly confirmations: SalesOrderConfirmationService,
     private readonly productMovements: ProductMovementHistoryService,
     private readonly dataSource: DataSource,
   ) {}
@@ -92,10 +95,41 @@ export class SalesOrderController {
     return this.salesOrderService.getSalesTrend(req.user.tenant_id, filters);
   }
 
+  @Get('operation-stats')
+  @ApiOperation({
+    summary: 'Órdenes por atender con los filtros del listado',
+    description: 'Permiso sales_orders:ViewOperationStats.',
+  })
+  getOperationStats(@Query() filters: QuerySalesOrderDto, @Req() req: any) {
+    if (!userHasJwtPermission(req.user, 'sales_orders', 'ViewOperationStats')) {
+      throw new ForbiddenException('No tienes permiso para ver el resumen de operación');
+    }
+    return this.salesOrderService.getOperationStats(req.user.tenant_id, filters);
+  }
+
   @Get('notice-groups')
   @ApiOperation({ summary: 'Grupos de WhatsApp para avisar cambios de la orden' })
   getNoticeGroups(@Req() req: any) {
     return this.changeNotice.groups(req.user.tenant_id);
+  }
+
+  @Get('confirmation-groups')
+  @ApiOperation({ summary: 'Grupos de WhatsApp a los que se puede mandar la confirmación' })
+  getConfirmationGroups(@Req() req: any) {
+    return this.confirmations.groups(req.user.tenant_id);
+  }
+
+  @Get(':id/confirmation')
+  @ApiOperation({ summary: 'Destino y documentos para confirmar la orden al cliente' })
+  getConfirmation(@Param('id') id: string, @Req() req: any) {
+    return this.confirmations.compose(id, req.user.tenant_id);
+  }
+
+  @Post(':id/confirmation')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Mandar la confirmación al cliente por WhatsApp, correo o ambos' })
+  sendConfirmation(@Param('id') id: string, @Body() dto: SendOrderConfirmationDto, @Req() req: any) {
+    return this.confirmations.send(id, dto, req.user.tenant_id, req.user.id);
   }
 
   @Get('product-movements/:productId')

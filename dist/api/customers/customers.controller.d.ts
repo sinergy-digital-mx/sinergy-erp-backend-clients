@@ -14,6 +14,8 @@ import { CustomerGroupsService } from './customer-groups.service';
 import { CheckCustomerDuplicatesDto } from './dto/check-customer-duplicates.dto';
 import { UpsertCustomerCreditsDto } from './dto/upsert-customer-credit.dto';
 import { UpsertCustomerPriceListsDto } from './dto/upsert-customer-price-lists.dto';
+import { SaveCustomerProductsDto } from './dto/save-customer-products.dto';
+import { CustomerProductService } from './services/customer-product.service';
 import { CustomerPriceListService } from './services/customer-price-list.service';
 import { CustomerListSettingsService } from './services/customer-list-settings.service';
 import { UpdateCustomerListSettingsDto } from './dto/update-customer-list-settings.dto';
@@ -24,9 +26,10 @@ export declare class CustomersController {
     private readonly consumptionService;
     private readonly customerGroupsService;
     private readonly customerPriceListService;
+    private readonly customerProducts;
     private readonly permissionService;
     private readonly listSettings;
-    constructor(customersService: CustomersService, exportService: CustomersExportService, productInsightsService: CustomerProductInsightsService, consumptionService: CustomerConsumptionService, customerGroupsService: CustomerGroupsService, customerPriceListService: CustomerPriceListService, permissionService: PermissionService, listSettings: CustomerListSettingsService);
+    constructor(customersService: CustomersService, exportService: CustomersExportService, productInsightsService: CustomerProductInsightsService, consumptionService: CustomerConsumptionService, customerGroupsService: CustomerGroupsService, customerPriceListService: CustomerPriceListService, customerProducts: CustomerProductService, permissionService: PermissionService, listSettings: CustomerListSettingsService);
     private stripInsightWithoutPermission;
     create(dto: CreateCustomerDto, req: any): Promise<{
         credit_enabled?: boolean;
@@ -73,6 +76,7 @@ export declare class CustomersController {
         fiscal_postal_code?: string;
         warehouse_id?: string;
         auto_generate_invoice?: boolean;
+        uses_remissions?: boolean;
     } & import("../../entities/customers/customer.entity").Customer>;
     checkDuplicates(dto: CheckCustomerDuplicatesDto, req: any): Promise<{
         found: boolean;
@@ -168,6 +172,12 @@ export declare class CustomersController {
     }>;
     upsertPriceLists(id: string, dto: UpsertCustomerPriceListsDto, req: any): Promise<{
         price_lists: import("./services/customer-price-list.service").CustomerPriceListView[];
+    }>;
+    listProducts(id: string, req: any): Promise<{
+        products: import("./services/customer-product.service").CustomerProductView[];
+    }>;
+    saveProducts(id: string, dto: SaveCustomerProductsDto, req: any): Promise<{
+        products: import("./services/customer-product.service").CustomerProductView[];
     }>;
     findOne(id: string, fiscalConfigurationId: string | undefined, req: any): Promise<{
         assignment_history: import("../../common/utils/assignment-change.util").AssignmentHistoryRow[];

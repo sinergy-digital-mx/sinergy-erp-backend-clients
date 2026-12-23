@@ -2000,7 +2000,9 @@ export class AccountingService {
       SELECT 1 FROM electronic_invoices ei
       WHERE ei.tenant_id = collection.tenant_id
         AND ei.source_module = 'sales_orders'
-        AND ei.source_id = ${salesOrderAlias}.id
+        AND (ei.source_id = ${salesOrderAlias}.id OR ei.id IN (
+          SELECT eio.electronic_invoice_id FROM electronic_invoice_orders eio WHERE eio.sales_order_id = ${salesOrderAlias}.id
+        ))
         AND ei.stamp_status IN ('stamped', 'cancel_pending', 'cancelled')
     )`;
   }

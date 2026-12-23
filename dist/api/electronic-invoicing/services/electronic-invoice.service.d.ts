@@ -55,6 +55,7 @@ export declare class ElectronicInvoiceService {
     readPdfBuffer(id: string, tenantId: string): Promise<Buffer>;
     saveStampDate(id: string, tenantId: string, stampedAt: Date): Promise<void>;
     findBySource(tenantId: string, sourceModule: ElectronicInvoiceSourceModule, sourceId: string): Promise<ElectronicInvoice[]>;
+    coversOrder(tenantId: string, invoiceId: string, salesOrderId: string): Promise<boolean>;
     assertNoActiveProductionInvoice(tenantId: string, sourceModule: ElectronicInvoiceSourceModule, sourceId: string, environment?: FinkokEnvironment): Promise<void>;
     private isActiveProductionInvoice;
     isCfdiVigente(invoice: ElectronicInvoice): boolean;

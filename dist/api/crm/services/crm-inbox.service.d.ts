@@ -1,12 +1,17 @@
 import { Repository } from 'typeorm';
 import { CustomerActivity } from '../../../entities/customers/customer-activity.entity';
 import { User } from '../../../entities/users/user.entity';
+import { CreateCrmActivityDto, UpdateCrmActivityDto } from '../dto/save-crm-activity.dto';
 import { CrmReportPeriod, QueryCrmActivityDto } from '../dto/query-crm-activity.dto';
 import { CrmActivityAuthorsResponseDto, CrmActivityItemDto, CrmActivityListResponseDto, CrmActivityStatsResponseDto } from '../dto/crm-activity-response.dto';
 export declare class CrmInboxService {
     private readonly activityRepo;
     private readonly userRepo;
     constructor(activityRepo: Repository<CustomerActivity>, userRepo: Repository<User>);
+    create(tenantId: string, actorUserId: string, dto: CreateCrmActivityDto): Promise<CrmActivityItemDto>;
+    update(tenantId: string, actorUserId: string, hasAdminRole: boolean, activityId: string, dto: UpdateCrmActivityDto): Promise<CrmActivityItemDto>;
+    private assertCustomer;
+    private loadItem;
     list(tenantId: string, actorUserId: string, hasAdminRole: boolean, query: QueryCrmActivityDto): Promise<CrmActivityListResponseDto>;
     listForExport(tenantId: string, actorUserId: string, hasAdminRole: boolean, query: QueryCrmActivityDto): Promise<{
         activities: CrmActivityItemDto[];

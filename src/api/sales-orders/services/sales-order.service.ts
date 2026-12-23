@@ -49,6 +49,14 @@ import {
   buildSalesOrderListStats,
   SalesOrderListStats,
 } from '../utils/sales-order-list-stats.util';
+import { loadGroupedInvoiceLinks, spreadGroupedInvoices } from '../../electronic-invoicing/utils/grouped-invoice.util';
+import {
+  buildOperationStats,
+  operationToday,
+  salesOrderFocusFilter,
+  SalesOrderOperationRow,
+  SalesOrderOperationStats,
+} from '../utils/sales-order-operation-stats.util';
 import { FulfillSalesOrderDto } from '../dto/fulfill-sales-order.dto';
 import { UpdateSalesOrderNotesDto } from '../dto/update-sales-order-notes.dto';
 import { CreateSalesOrderPaymentDto } from '../dto/create-sales-order-payment.dto';
@@ -291,7 +299,7 @@ export class SalesOrderService {
     }
   }
 
-  private async loadOrderForPdf(id: string, tenantId: string): Promise<SalesOrder | null> {
+  async loadOrderForPdf(id: string, tenantId: string): Promise<SalesOrder | null> {
     return this.soRepo
       .createQueryBuilder('so')
       .where('so.id = :id AND so.tenant_id = :tenantId', { id, tenantId })
@@ -754,6 +762,7 @@ export class SalesOrderService {
           dto.expected_delivery_date || resolveDeliveryDateDefault('today'),
         ),
         expected_delivery_time: dto.expected_delivery_time || null,
+        created_with_ai: dto.created_with_ai === true,
         sales_order_type: salesOrderType,
         fiscal_razon_social: dto.fiscal_razon_social,
         payment_status: paymentStatus,
@@ -1277,6 +1286,24 @@ export class SalesOrderService {
     };
   }
 
+  /** Tarjetas de operación: cuántas órdenes hay por atender con los filtros del listado. */
+  async getOperationStats(tenantId: string, filters: QuerySalesOrderDto): Promise<SalesOrderOperationStats> {
+    const query = this.soRepo.createQueryBuilder('so').where('so.tenant_id = :tenantId', { tenantId });
+    this.applyListFilters(query, { ...filters, general_status: undefined, focus: undefined });
+    const rows = await query
+      .andWhere("so.general_status <> 'Cancelada'")
+      .select('so.general_status', 'general_status')
+      .addSelect('(so.expected_delivery_date = :today)', 'is_today')
+      .addSelect('(so.expected_delivery_date < :today)', 'is_late')
+      .addSelect('COUNT(so.id)', 'cnt')
+      .setParameter('today', operationToday())
+      .groupBy('so.general_status')
+      .addGroupBy('is_today')
+      .addGroupBy('is_late')
+      .getRawMany<SalesOrderOperationRow>();
+    return buildOperationStats(rows);
+  }
+
   /** Conteo y monto de todo el filtro. Misma cifra que la columna Total (`so.total`). */
   private async getListStats(
     tenantId: string,
@@ -1327,6 +1354,9 @@ export class SalesOrderService {
       created_from,
       created_to,
       invoiced,
+      with_ai,
+      remission,
+      focus,
     } = filters;
 
     if (search) {
@@ -1346,6 +1376,11 @@ export class SalesOrderService {
             INNER JOIN global_invoices gi ON gi.id = gio.global_invoice_id
             INNER JOIN electronic_invoices gei ON gei.id = gi.electronic_invoice_id
             WHERE gio.sales_order_id = so.id AND gei.uuid LIKE :uuidLike
+          )
+          OR EXISTS (
+            SELECT 1 FROM electronic_invoice_orders eio
+            INNER JOIN electronic_invoices rei ON rei.id = eio.electronic_invoice_id
+            WHERE eio.sales_order_id = so.id AND rei.uuid LIKE :uuidLike
           )`
         : '';
       qb.leftJoin('so.customer', 'customer').andWhere(
@@ -1413,11 +1448,25 @@ export class SalesOrderService {
           WHERE inv_f.tenant_id = so.tenant_id AND inv_f.source_module = 'sales_orders' AND inv_f.source_id = so.id
             AND inv_f.tipo_comprobante = 'I' AND inv_f.${LIVE_INVOICE_SQL.replace('COALESCE(sat_status', 'COALESCE(inv_f.sat_status')}
         ) OR EXISTS (
+          SELECT 1 FROM electronic_invoice_orders eio_f
+          INNER JOIN electronic_invoices inv_f ON inv_f.id = eio_f.electronic_invoice_id
+          WHERE eio_f.tenant_id = so.tenant_id AND eio_f.sales_order_id = so.id AND inv_f.${LIVE_INVOICE_SQL.replace('COALESCE(sat_status', 'COALESCE(inv_f.sat_status')}
+        ) OR EXISTS (
           SELECT 1 FROM global_invoice_orders gio_f
           INNER JOIN global_invoices gi_f ON gi_f.id = gio_f.global_invoice_id AND gi_f.status IN ('pending', 'active')
           WHERE gio_f.sales_order_id = so.id
         ))`,
       );
+    }
+    if (remission) {
+      qb.andWhere(
+        'so.customer_id IN (SELECT rc.id FROM customers rc WHERE rc.tenant_id = so.tenant_id AND rc.uses_remissions = 1)',
+      );
+    }
+    if (typeof with_ai === 'boolean') qb.andWhere('so.created_with_ai = :with_ai', { with_ai });
+    if (focus) {
+      const condition = salesOrderFocusFilter(focus, operationToday());
+      qb.andWhere(condition.sql, condition.params);
     }
     if (customer_id) qb.andWhere('so.customer_id = :customer_id', { customer_id });
     if (created_from) qb.andWhere('so.created_at >= :created_from', { created_from: new Date(created_from) });
@@ -1429,12 +1478,12 @@ export class SalesOrderService {
     orderIds: string[],
   ): Promise<Map<string, OrderDownloads['invoice']>> {
     if (!orderIds.length) return new Map();
-    const invoices = await this.dataSource.getRepository(ElectronicInvoice).find({
-      where: {
-        tenant_id: tenantId,
-        source_module: 'sales_orders',
-        source_id: In(orderIds),
-      },
+    const links = await loadGroupedInvoiceLinks(this.dataSource.manager, tenantId, orderIds);
+    const found = await this.dataSource.getRepository(ElectronicInvoice).find({
+      where: [
+        { tenant_id: tenantId, source_module: 'sales_orders', source_id: In(orderIds) },
+        ...(links.length ? [{ tenant_id: tenantId, id: In(links.map((link) => link.electronic_invoice_id)) }] : []),
+      ],
       select: [
           'id',
           'source_id',
@@ -1455,6 +1504,7 @@ export class SalesOrderService {
           'created_at',
         ],
     });
+    const invoices = spreadGroupedInvoices(found, links, orderIds);
     const built = buildOrderDownloads(orderIds, invoices, []);
     const shortcuts = new Map<string, OrderDownloads['invoice']>();
     for (const orderId of orderIds) {
@@ -1482,12 +1532,12 @@ export class SalesOrderService {
     >
   > {
     if (!orderIds.length) return new Map();
-    const invoices = await this.dataSource.getRepository(ElectronicInvoice).find({
-      where: {
-        tenant_id: tenantId,
-        source_module: 'sales_orders',
-        source_id: In(orderIds),
-      },
+    const links = await loadGroupedInvoiceLinks(this.dataSource.manager, tenantId, orderIds);
+    const found = await this.dataSource.getRepository(ElectronicInvoice).find({
+      where: [
+        { tenant_id: tenantId, source_module: 'sales_orders', source_id: In(orderIds) },
+        ...(links.length ? [{ tenant_id: tenantId, id: In(links.map((link) => link.electronic_invoice_id)) }] : []),
+      ],
       select: [
           'id',
           'source_id',
@@ -1508,6 +1558,7 @@ export class SalesOrderService {
           'created_at',
         ],
     });
+    const invoices = spreadGroupedInvoices(found, links, orderIds);
     const documents = await this.dataSource
       .getRepository(SalesOrderDocument)
       .createQueryBuilder('doc')
@@ -3884,9 +3935,10 @@ export class SalesOrderService {
     // Con la edición completa se puede cambiar aunque el almacén ya esté surtiendo; facturada no.
     const invoices = await qr.manager.query(
       `SELECT 1 FROM electronic_invoices
-        WHERE tenant_id = ? AND source_module = 'sales_orders' AND source_id = ?
+        WHERE tenant_id = ? AND ((source_module = 'sales_orders' AND source_id = ?)
+            OR id IN (SELECT electronic_invoice_id FROM electronic_invoice_orders WHERE tenant_id = ? AND sales_order_id = ?))
           AND tipo_comprobante = 'I' AND ${LIVE_INVOICE_SQL} LIMIT 1`,
-      [so.tenant_id, so.id],
+      [so.tenant_id, so.id, so.tenant_id, so.id],
     );
     if (invoices.length) {
       throw new BadRequestException('La orden ya tiene factura: cancélala antes de cambiar los productos.');

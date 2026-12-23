@@ -40,6 +40,8 @@ const sales_order_products_picker_service_1 = require("../services/sales-order-p
 const dto_1 = require("../dto");
 const sales_order_creation_settings_service_1 = require("../services/sales-order-creation-settings.service");
 const product_movement_history_service_1 = require("../services/product-movement-history.service");
+const sales_order_confirmation_service_1 = require("../services/sales-order-confirmation.service");
+const send_order_confirmation_dto_1 = require("../dto/send-order-confirmation.dto");
 const sales_order_change_notice_service_1 = require("../services/sales-order-change-notice.service");
 const sales_order_redelivery_service_1 = require("../services/sales-order-redelivery.service");
 const sales_order_stock_wait_service_1 = require("../services/sales-order-stock-wait.service");
@@ -59,9 +61,10 @@ let SalesOrderController = class SalesOrderController {
     stockWait;
     redeliveries;
     changeNotice;
+    confirmations;
     productMovements;
     dataSource;
-    constructor(salesOrderService, documentsService, posReceiptService, inventoryService, productsPicker, exportService, invoicingService, invoiceEmailService, shippingsService, creationSettings, stockWait, redeliveries, changeNotice, productMovements, dataSource) {
+    constructor(salesOrderService, documentsService, posReceiptService, inventoryService, productsPicker, exportService, invoicingService, invoiceEmailService, shippingsService, creationSettings, stockWait, redeliveries, changeNotice, confirmations, productMovements, dataSource) {
         this.salesOrderService = salesOrderService;
         this.documentsService = documentsService;
         this.posReceiptService = posReceiptService;
@@ -75,6 +78,7 @@ let SalesOrderController = class SalesOrderController {
         this.stockWait = stockWait;
         this.redeliveries = redeliveries;
         this.changeNotice = changeNotice;
+        this.confirmations = confirmations;
         this.productMovements = productMovements;
         this.dataSource = dataSource;
     }
@@ -82,8 +86,23 @@ let SalesOrderController = class SalesOrderController {
         this.assertCanViewSalesStats(req.user);
         return this.salesOrderService.getSalesTrend(req.user.tenant_id, filters);
     }
+    getOperationStats(filters, req) {
+        if (!(0, jwt_permission_util_1.userHasJwtPermission)(req.user, 'sales_orders', 'ViewOperationStats')) {
+            throw new common_1.ForbiddenException('No tienes permiso para ver el resumen de operación');
+        }
+        return this.salesOrderService.getOperationStats(req.user.tenant_id, filters);
+    }
     getNoticeGroups(req) {
         return this.changeNotice.groups(req.user.tenant_id);
+    }
+    getConfirmationGroups(req) {
+        return this.confirmations.groups(req.user.tenant_id);
+    }
+    getConfirmation(id, req) {
+        return this.confirmations.compose(id, req.user.tenant_id);
+    }
+    sendConfirmation(id, dto, req) {
+        return this.confirmations.send(id, dto, req.user.tenant_id, req.user.id);
     }
     getProductMovements(productId, customerId, excludeOrderId, req) {
         return this.productMovements.find(req.user.tenant_id, productId, {
@@ -458,6 +477,18 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], SalesOrderController.prototype, "getSalesTrend", null);
 __decorate([
+    (0, common_1.Get)('operation-stats'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Órdenes por atender con los filtros del listado',
+        description: 'Permiso sales_orders:ViewOperationStats.',
+    }),
+    __param(0, (0, common_1.Query)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [dto_1.QuerySalesOrderDto, Object]),
+    __metadata("design:returntype", void 0)
+], SalesOrderController.prototype, "getOperationStats", null);
+__decorate([
     (0, common_1.Get)('notice-groups'),
     (0, swagger_1.ApiOperation)({ summary: 'Grupos de WhatsApp para avisar cambios de la orden' }),
     __param(0, (0, common_1.Req)()),
@@ -465,6 +496,34 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], SalesOrderController.prototype, "getNoticeGroups", null);
+__decorate([
+    (0, common_1.Get)('confirmation-groups'),
+    (0, swagger_1.ApiOperation)({ summary: 'Grupos de WhatsApp a los que se puede mandar la confirmación' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], SalesOrderController.prototype, "getConfirmationGroups", null);
+__decorate([
+    (0, common_1.Get)(':id/confirmation'),
+    (0, swagger_1.ApiOperation)({ summary: 'Destino y documentos para confirmar la orden al cliente' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], SalesOrderController.prototype, "getConfirmation", null);
+__decorate([
+    (0, common_1.Post)(':id/confirmation'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    (0, swagger_1.ApiOperation)({ summary: 'Mandar la confirmación al cliente por WhatsApp, correo o ambos' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, send_order_confirmation_dto_1.SendOrderConfirmationDto, Object]),
+    __metadata("design:returntype", void 0)
+], SalesOrderController.prototype, "sendConfirmation", null);
 __decorate([
     (0, common_1.Get)('product-movements/:productId'),
     (0, swagger_1.ApiOperation)({
@@ -1311,6 +1370,7 @@ exports.SalesOrderController = SalesOrderController = __decorate([
         sales_order_stock_wait_service_1.SalesOrderStockWaitService,
         sales_order_redelivery_service_1.SalesOrderRedeliveryService,
         sales_order_change_notice_service_1.SalesOrderChangeNoticeService,
+        sales_order_confirmation_service_1.SalesOrderConfirmationService,
         product_movement_history_service_1.ProductMovementHistoryService,
         typeorm_1.DataSource])
 ], SalesOrderController);

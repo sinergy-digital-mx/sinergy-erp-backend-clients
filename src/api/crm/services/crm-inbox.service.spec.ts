@@ -1,4 +1,3 @@
-import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { CustomerActivity, CustomerActivityStatus, CustomerActivityType } from '../../../entities/customers/customer-activity.entity';
@@ -12,7 +11,7 @@ describe('CrmInboxService', () => {
     createQueryBuilder: jest.Mock;
     findOne: jest.Mock;
   };
-  let userRepo: { findOne: jest.Mock };
+  let userRepo: { findOne: jest.Mock; manager: { query: jest.Mock } };
 
   const tenantId = 'tenant-1';
   const actorId = 'user-actor';
@@ -48,7 +47,7 @@ describe('CrmInboxService', () => {
       createQueryBuilder: jest.fn(),
       findOne: jest.fn(),
     };
-    userRepo = { findOne: jest.fn() };
+    userRepo = { findOne: jest.fn(), manager: { query: jest.fn().mockResolvedValue([]) } };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -101,12 +100,14 @@ describe('CrmInboxService', () => {
       );
     });
 
-    it('rechaza filtrar por otro usuario si no es admin CRM', async () => {
+    it('sin ser admin CRM, pedir otro usuario sigue mostrando solo lo propio', async () => {
       userRepo.findOne.mockResolvedValue({ id: actorId, is_crm_admin: false });
+      const qb = mockQb({ count: 0, many: [] });
+      activityRepo.createQueryBuilder.mockReturnValue(qb);
 
-      await expect(
-        service.list(tenantId, actorId, false, { user_id: 'other-user' }),
-      ).rejects.toBeInstanceOf(ForbiddenException);
+      await service.list(tenantId, actorId, false, { user_id: 'other-user' });
+
+      expect(qb.andWhere).toHaveBeenCalledWith('activity.user_id = :scopeUserId', { scopeUserId: actorId });
     });
 
     it('admin CRM puede listar sin recortar por autor', async () => {
@@ -335,8 +336,8 @@ describe('CrmInboxService', () => {
       const result = await service.authors(tenantId, actorId, false);
 
       expect(result.is_crm_admin).toBe(false);
-      expect(qb.andWhere).toHaveBeenCalledWith('activity.user_id = :actorUserId', {
-        actorUserId: actorId,
+      expect(qb.andWhere).toHaveBeenCalledWith('activity.user_id = :scopeUserId', {
+        scopeUserId: actorId,
       });
       expect(result.authors).toEqual([
         {

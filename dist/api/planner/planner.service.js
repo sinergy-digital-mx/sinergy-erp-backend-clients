@@ -322,7 +322,14 @@ let PlannerService = class PlannerService {
           AND source_id IN (${ids.map(() => '?').join(', ')})
           AND stamp_status IN ('stamped', 'cancel_pending', 'cancel_error')
           AND invoice_role <> 'credit_note'
-        ORDER BY stamped_at DESC, created_at DESC`, [tenantId, ...ids]);
+        UNION ALL
+       SELECT eio.sales_order_id, ei.series, ei.folio, ei.uuid, ei.total, ei.currency, ei.stamped_at, ei.receptor_nombre
+         FROM electronic_invoice_orders eio
+         JOIN electronic_invoices ei ON ei.id = eio.electronic_invoice_id AND ei.source_id <> eio.sales_order_id
+        WHERE eio.tenant_id = ?
+          AND eio.sales_order_id IN (${ids.map(() => '?').join(', ')})
+          AND ei.stamp_status IN ('stamped', 'cancel_pending', 'cancel_error')
+        ORDER BY stamped_at DESC`, [tenantId, ...ids, tenantId, ...ids]);
         const byOrder = new Map();
         for (const row of rows) {
             const current = byOrder.get(row.source_id);

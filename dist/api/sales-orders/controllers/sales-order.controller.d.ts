@@ -17,6 +17,8 @@ import { SalesOrderProductsPickerService } from '../services/sales-order-product
 import { CreateSalesOrderDto, CreateSalesOrderLineItemDto, CloneSalesOrderDto, UpdateSalesOrderLineItemDto, QuerySalesOrderDto, QuerySalesOrderProductsSummaryDto, FulfillSalesOrderDto, RegenerateDocumentDto, UpdateSalesOrderNotesDto, UpdateSalesOrderForShippingDto, QuerySalesOrderHeaderExportDto, QuerySalesOrderDetailExportDto, CreateSalesOrderPaymentDto, UpdateSalesOrderSellerDto, UpdateSalesOrderAssignedSellerDto, SendSalesOrderInvoiceEmailDto, SendSalesOrderInvoiceWhatsappDto, UpdateInvoiceEmailTemplateDto, UpdateSalesOrderCreationSettingsDto, ApplySalesOrderChangesDto } from '../dto';
 import { SalesOrderCreationSettingsService } from '../services/sales-order-creation-settings.service';
 import { ProductMovementHistoryService } from '../services/product-movement-history.service';
+import { SalesOrderConfirmationService } from '../services/sales-order-confirmation.service';
+import { SendOrderConfirmationDto } from '../dto/send-order-confirmation.dto';
 import { SalesOrderChangeNoticeService } from '../services/sales-order-change-notice.service';
 import { SalesOrderRedeliveryService } from '../services/sales-order-redelivery.service';
 import { SalesOrderStockWaitService } from '../services/sales-order-stock-wait.service';
@@ -36,9 +38,10 @@ export declare class SalesOrderController {
     private readonly stockWait;
     private readonly redeliveries;
     private readonly changeNotice;
+    private readonly confirmations;
     private readonly productMovements;
     private readonly dataSource;
-    constructor(salesOrderService: SalesOrderService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, inventoryService: InventoryService, productsPicker: SalesOrderProductsPickerService, exportService: SalesOrderExportService, invoicingService: SalesOrderInvoicingService, invoiceEmailService: SalesOrderInvoiceEmailService, shippingsService: ShippingsService, creationSettings: SalesOrderCreationSettingsService, stockWait: SalesOrderStockWaitService, redeliveries: SalesOrderRedeliveryService, changeNotice: SalesOrderChangeNoticeService, productMovements: ProductMovementHistoryService, dataSource: DataSource);
+    constructor(salesOrderService: SalesOrderService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, inventoryService: InventoryService, productsPicker: SalesOrderProductsPickerService, exportService: SalesOrderExportService, invoicingService: SalesOrderInvoicingService, invoiceEmailService: SalesOrderInvoiceEmailService, shippingsService: ShippingsService, creationSettings: SalesOrderCreationSettingsService, stockWait: SalesOrderStockWaitService, redeliveries: SalesOrderRedeliveryService, changeNotice: SalesOrderChangeNoticeService, confirmations: SalesOrderConfirmationService, productMovements: ProductMovementHistoryService, dataSource: DataSource);
     getSalesTrend(filters: QuerySalesOrderDto, req: any): Promise<{
         from: string;
         to: string;
@@ -47,11 +50,40 @@ export declare class SalesOrderController {
         months: import("../../customers/utils/customer-purchase-trend.util").PurchaseTrendMonthPoint[];
         currency: string;
     }>;
+    getOperationStats(filters: QuerySalesOrderDto, req: any): Promise<import("../utils/sales-order-operation-stats.util").SalesOrderOperationStats>;
     getNoticeGroups(req: any): Promise<{
         data: {
             id: string;
             name: string;
         }[];
+    }>;
+    getConfirmationGroups(req: any): Promise<{
+        data: {
+            id: string;
+            name: string;
+        }[];
+    }>;
+    getConfirmation(id: string, req: any): Promise<{
+        folio: string;
+        customer_name: string;
+        configured: boolean;
+        whatsapp: boolean;
+        phone: string;
+        group: {
+            id: string;
+            name: string;
+        } | null;
+        send_email: boolean;
+        email: string;
+        documents: {
+            key: import("../utils/order-confirmation.util").OrderConfirmationDocument;
+            label: string;
+        }[];
+        last_sent: any;
+    }>;
+    sendConfirmation(id: string, dto: SendOrderConfirmationDto, req: any): Promise<{
+        whatsapp?: import("../services/sales-order-confirmation.service").ChannelResult;
+        email?: import("../services/sales-order-confirmation.service").ChannelResult;
     }>;
     getProductMovements(productId: string, customerId: string | undefined, excludeOrderId: string | undefined, req: any): Promise<import("../services/product-movement-history.service").ProductMovementHistory>;
     getCreationSettings(req: any): Promise<{
@@ -500,6 +532,7 @@ export declare class SalesOrderController {
                 created_at: Date;
                 updated_by: string;
                 updated_at: Date;
+                created_with_ai: boolean;
                 line_items: import("../../../entities/sales-orders").SalesOrderDetail[];
             };
             line_items: any[];
@@ -1118,6 +1151,7 @@ export declare class SalesOrderController {
                 created_at: Date;
                 updated_by: string;
                 updated_at: Date;
+                created_with_ai: boolean;
                 line_items: import("../../../entities/sales-orders").SalesOrderDetail[];
             };
             line_items: any[];
@@ -1727,6 +1761,7 @@ export declare class SalesOrderController {
                 created_at: Date;
                 updated_by: string;
                 updated_at: Date;
+                created_with_ai: boolean;
                 line_items: import("../../../entities/sales-orders").SalesOrderDetail[];
             };
             line_items: any[];
@@ -2338,6 +2373,7 @@ export declare class SalesOrderController {
                 created_at: Date;
                 updated_by: string;
                 updated_at: Date;
+                created_with_ai: boolean;
                 line_items: import("../../../entities/sales-orders").SalesOrderDetail[];
             };
             line_items: any[];
@@ -2947,6 +2983,7 @@ export declare class SalesOrderController {
                 created_at: Date;
                 updated_by: string;
                 updated_at: Date;
+                created_with_ai: boolean;
                 line_items: import("../../../entities/sales-orders").SalesOrderDetail[];
             };
             line_items: any[];
@@ -3525,6 +3562,7 @@ export declare class SalesOrderController {
             created_at: Date;
             updated_by: string;
             updated_at: Date;
+            created_with_ai: boolean;
             line_items: import("../../../entities/sales-orders").SalesOrderDetail[];
         } | {
             invoice: import("../utils/sales-order-downloads.util").OrderInvoiceShortcut | null;
@@ -3625,6 +3663,7 @@ export declare class SalesOrderController {
             created_at: Date;
             updated_by: string;
             updated_at: Date;
+            created_with_ai: boolean;
             line_items: import("../../../entities/sales-orders").SalesOrderDetail[];
         })[];
         total: number;
@@ -4170,6 +4209,7 @@ export declare class SalesOrderController {
                 created_at: Date;
                 updated_by: string;
                 updated_at: Date;
+                created_with_ai: boolean;
                 line_items: import("../../../entities/sales-orders").SalesOrderDetail[];
             };
             line_items: any[];
