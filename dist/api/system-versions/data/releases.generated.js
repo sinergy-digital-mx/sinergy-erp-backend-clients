@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.391:0.0.391-1797205146419",
-        "version": "0.0.391",
-        "buildId": "0.0.391-1797205146419",
-        "channel": "frontend",
-        "title": "Versión 0.0.391",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Impresoras: instalador para Mac (QZ Tray + certificado de Pólux) en la ventana de impresoras",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-13T23:39:06.419Z"
-    },
-    {
-        "releaseKey": "backend:0.0.357:0.0.357-backend-1797205185256",
-        "version": "0.0.357",
-        "buildId": "0.0.357-backend-1797205185256",
-        "channel": "backend",
-        "title": "Versión 0.0.357",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-13T23:39:45.256Z"
-    },
-    {
         "releaseKey": "frontend:0.0.392:0.0.392-1797205598485",
         "version": "0.0.392",
         "buildId": "0.0.392-1797205598485",
@@ -3624,6 +3594,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-23T05:41:34.900Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.493:0.0.493-1798016160975",
+        "version": "0.0.493",
+        "buildId": "0.0.493-1798016160975",
+        "channel": "frontend",
+        "title": "Versión 0.0.493",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "IPhone: la barra de arriba ya no se ve borrosa en la app instalada (iOS 26 y 27) y el fondo del inicio de sesión ya no muestra divisiones ni franja blanca abajo.",
+                "module": "platform",
+                "moduleLabel": "Plataforma"
+            }
+        ],
+        "releasedAt": "2026-12-23T08:56:00.975Z"
+    },
+    {
+        "releaseKey": "backend:0.0.457:0.0.457-backend-1798016200999",
+        "version": "0.0.457",
+        "buildId": "0.0.457-backend-1798016200999",
+        "channel": "backend",
+        "title": "Versión 0.0.457",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-23T08:56:40.999Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

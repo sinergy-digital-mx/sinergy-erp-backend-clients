@@ -8202,6 +8202,16 @@
       "requires": [
         "advance_payments"
       ]
+    },
+    {
+      "id": "20261223-005541",
+      "at": "2026-12-23T00:55:41-08:00",
+      "scope": "frontend",
+      "message": "iPhone: la barra de arriba ya no se ve borrosa en la app instalada (iOS 26 y 27) y el fondo del inicio de sesión ya no muestra divisiones ni franja blanca abajo.",
+      "status": "shipped",
+      "version": "0.0.457",
+      "shippedAt": "2026-12-23T00:57:06-08:00",
+      "module": "platform"
     }
   ]
 }
