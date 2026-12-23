@@ -29,6 +29,7 @@ export declare class AverageCostReportService {
         buffer: Buffer;
         filename: string;
     }>;
+    loadSaleCosts(tenantId: string, orderIds: string[]): Promise<Map<string, number>>;
     private excelRow;
     private collectRows;
     private applyMissingSaleRates;

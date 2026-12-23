@@ -70,7 +70,7 @@ exports.AccountingModule = AccountingModule = __decorate([
             global_invoice_service_1.GlobalInvoiceService,
             global_invoice_auto_service_1.GlobalInvoiceAutoService,
         ],
-        exports: [accounting_service_1.AccountingService],
+        exports: [accounting_service_1.AccountingService, average_cost_report_service_1.AverageCostReportService],
     })
 ], AccountingModule);
 //# sourceMappingURL=accounting.module.js.map

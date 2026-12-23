@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.467 · 23 dic
+
+- Contabilidad · Módulo Contabilidad: catálogo de cuentas, pólizas y estado de resultados por razón social.
+- Cobranza y pagos · El módulo Cobranza / Contabilidad ahora se llama Cobranza y pagos.
+
 #### Versión 0.0.466 · 23 dic
 
 - Logística · Retorno de unidad rediseñado: primero cómo se entregó la orden y, si faltó algo, qué recibió de cada producto, por qué y si se le lleva después o ya no lo quiere.
@@ -494,11 +499,11 @@ No hay solicitudes pendientes de deploy.
 
 #### Versión 0.0.354 · 12 dic
 
-- Contabilidad · Caja del día: la tabla de órdenes muestra la hora del cobro (igual que movimientos) y la hora de la venta abajo si es distinta
+- Cobranza y pagos · Caja del día: la tabla de órdenes muestra la hora del cobro (igual que movimientos) y la hora de la venta abajo si es distinta
 
 #### Versión 0.0.353 · 12 dic
 
-- Contabilidad · Caja del día: Total, Anticipo y Pendiente centrados con su encabezado
+- Cobranza y pagos · Caja del día: Total, Anticipo y Pendiente centrados con su encabezado
 - POS Ventas · Detalle del corte: ojito para ver el ticket junto al folio
 
 #### Versión 0.0.352 · 12 dic
@@ -507,17 +512,17 @@ No hay solicitudes pendientes de deploy.
 
 #### Versión 0.0.350 · 12 dic
 
-- Contabilidad · Cuentas por pagar: opción Año en el periodo
-- Contabilidad · Caja del día: la tabla de órdenes ya no crece al bajar; se llega a Movimientos de caja
+- Cobranza y pagos · Cuentas por pagar: opción Año en el periodo
+- Cobranza y pagos · Caja del día: la tabla de órdenes ya no crece al bajar; se llega a Movimientos de caja
 
 #### Versión 0.0.349 · 12 dic
 
-- Contabilidad · Factura público en general: checks, ticket y PDF por orden y paginación; ojo de ticket en tablas con órdenes; paginador compacto en español
+- Cobranza y pagos · Factura público en general: checks, ticket y PDF por orden y paginación; ojo de ticket en tablas con órdenes; paginador compacto en español
 - Órdenes de venta · Ojo de ticket junto al folio en el listado y botón Editar notas arreglado
 
 #### Versión 0.0.348 · 12 dic
 
-- Contabilidad · Cuentas por cobrar y por pagar: columnas de montos alineadas y sin subrayado de ayuda
+- Cobranza y pagos · Cuentas por cobrar y por pagar: columnas de montos alineadas y sin subrayado de ayuda
 
 #### Versión 0.0.347 · 12 dic
 
@@ -922,8 +927,8 @@ No hay solicitudes pendientes de deploy.
 #### Versión 0.0.247 · 3 dic
 
 - POS Ventas · En el punto de venta, con un cliente ya elegido aparece Editar para corregir su RFC o datos fiscales sin buscarlo otra vez.
-- Contabilidad · Cuentas por cobrar solo muestra clientes con crédito; las ventas de contado pendientes en caja ya no salen ahí.
-- Contabilidad · Caja y cuentas con diseño nuevo: pestañas arriba, filtros compactos, números más chicos y tabla o tarjetas en todas las secciones.
+- Cobranza y pagos · Cuentas por cobrar solo muestra clientes con crédito; las ventas de contado pendientes en caja ya no salen ahí.
+- Cobranza y pagos · Caja y cuentas con diseño nuevo: pestañas arriba, filtros compactos, números más chicos y tabla o tarjetas en todas las secciones.
 
 #### Versión 0.0.243 · 3 dic
 
@@ -1120,7 +1125,7 @@ No hay solicitudes pendientes de deploy.
 - Configuración · Los modales de configuración, proveedores, usuarios y roles tienen el formato nuevo.
 - Logística · Los modales de logística (viajes, paradas, ubicaciones) tienen el formato nuevo.
 - POS Ventas · Los diálogos de corte parcial y código de vendedor del POS tienen el formato nuevo.
-- Contabilidad · Los modales de contabilidad (cobranza, cortes, cuentas por cobrar y por pagar, visor de factura) tienen el formato nuevo.
+- Cobranza y pagos · Los modales de contabilidad (cobranza, cortes, cuentas por cobrar y por pagar, visor de factura) tienen el formato nuevo.
 - Inventario · Exportar inventario y recibir transferencia tienen el formato nuevo.
 - WhatsApp · El mensaje del recibo por WhatsApp ya no lleva la firma con la razón social (va en la imagen y el PDF).
 - Contratos · Los recibos se descargan y envían con un nombre claro: contrato, pago o enganche con su número y el cliente.
@@ -1246,8 +1251,8 @@ No hay solicitudes pendientes de deploy.
 
 #### Versión 0.0.208 · 27 nov
 
-- Contabilidad · En Caja y cuentas el PDF de la factura se abre en un modal grande, sin salir de la página.
-- Contabilidad · En Ventas cobradas la columna Total se llama Cobrado, ya no está Pendiente, y bajo el folio sale el COT si la orden vino de una cotización.
+- Cobranza y pagos · En Caja y cuentas el PDF de la factura se abre en un modal grande, sin salir de la página.
+- Cobranza y pagos · En Ventas cobradas la columna Total se llama Cobrado, ya no está Pendiente, y bajo el folio sale el COT si la orden vino de una cotización.
 
 #### Versión 0.0.207 · 26 nov
 
@@ -1259,13 +1264,13 @@ No hay solicitudes pendientes de deploy.
 
 #### Versión 0.0.205 · 26 nov
 
-- Contabilidad · En Caja del día cada orden tiene el ojo del ticket de compra y el botón PDF de la factura, con tooltip de lo que abre cada uno.
+- Cobranza y pagos · En Caja del día cada orden tiene el ojo del ticket de compra y el botón PDF de la factura, con tooltip de lo que abre cada uno.
 - Plataforma · Los títulos de los listados bajan a 18 px para quedar a la altura de los botones.
 - Clientes · En Clientes el título queda a 18 px, a la altura de Descargar Excel y Crear.
 - Inventario · En inventario, transferencias y existencia el título queda a 18 px, a la altura de los botones.
 - Productos · En Productos el título queda a 18 px, a la altura de los botones.
 - CRM · En CRM el título queda a 18 px, a la altura de los botones.
-- Contabilidad · En Caja y cuentas y Flujo de deuda el título queda a 18 px.
+- Cobranza y pagos · En Caja y cuentas y Flujo de deuda el título queda a 18 px.
 - Proveedores · En Proveedores el título queda a 18 px, a la altura de los botones.
 - Logística · En logística el título queda a 18 px, a la altura de los botones.
 - Empleados · En Empleados el título queda a 18 px, a la altura de los botones.
@@ -1279,7 +1284,7 @@ No hay solicitudes pendientes de deploy.
 - Cotizaciones · En cotizaciones, Crear usa el mismo icono y alto que el resto de acciones.
 - Clientes · En clientes, Crear Cliente usa el mismo icono y alto que Descargar Excel.
 - Productos · En productos, el botón de alta usa el mismo icono y alto que Descargar catálogo.
-- Contabilidad · En Caja del día, Ventas cobradas y Cuentas por cobrar cada orden abre el ticket y el PDF de la factura con el mismo tooltip. Las cartas de Cuentas por cobrar, Cuentas por pagar y Caja del día usan el resumen de órdenes de venta.
+- Cobranza y pagos · En Caja del día, Ventas cobradas y Cuentas por cobrar cada orden abre el ticket y el PDF de la factura con el mismo tooltip. Las cartas de Cuentas por cobrar, Cuentas por pagar y Caja del día usan el resumen de órdenes de venta.
 - Órdenes de venta · Si el detalle de la orden no carga, el modal muestra el motivo, Reintentar y la X para cerrar.
 
 #### Versión 0.0.204 · 26 nov
@@ -1412,9 +1417,9 @@ No hay solicitudes pendientes de deploy.
 #### Versión 0.0.179 · 25 nov
 
 - POS Ventas · En Folios las cartas muestran empresa y persona, y ventas y cotizaciones van en filtros separados.
-- Contabilidad · En el menú y en la vista, Cobranza pasa a Caja y cuentas. La pestaña Cobros pasa a Ventas cobradas.
-- Contabilidad · En factura a público en general la columna Cliente ya no repite la sucursal del filtro.
-- Contabilidad · En factura a público en general la moneda de cada orden queda en una columna a la izquierda del total.
+- Cobranza y pagos · En el menú y en la vista, Cobranza pasa a Caja y cuentas. La pestaña Cobros pasa a Ventas cobradas.
+- Cobranza y pagos · En factura a público en general la columna Cliente ya no repite la sucursal del filtro.
+- Cobranza y pagos · En factura a público en general la moneda de cada orden queda en una columna a la izquierda del total.
 - Inventario · El precio, el costo y el margen de inventario solo se ven con el permiso Ver margen. En la maderería quedó en el rol Dirección.
 - POS Ventas · En Folios, las cotizaciones salen de la sucursal y la razón social, no solo las del usuario de la sesión.
 - Cotizaciones · La búsqueda del listado también coincide con el nombre de la empresa.
@@ -1479,7 +1484,7 @@ No hay solicitudes pendientes de deploy.
 - Órdenes de venta · En el listado, si la sucursal ya está elegida arriba, no se repite la columna. En la gráfica el mes sale Nov.
 - Clientes · En la gráfica de compras el mes sale con inicial mayúscula: Nov.
 - POS Ventas · El carrito de POS Ventas es más ancho y el ícono de descuento de cada línea queda alineado con la cantidad.
-- Contabilidad · En Cobranza, Caja del día y Cobros explican cada pestaña al pasar el cursor, y los filtros quedan alineados en todas las vistas.
+- Cobranza y pagos · En Cobranza, Caja del día y Cobros explican cada pestaña al pasar el cursor, y los filtros quedan alineados en todas las vistas.
 - Órdenes de compra · En el listado, la carta de deuda y las demás muestran el monto en pesos y en dólares, cada moneda en su renglón.
 - Órdenes de venta · En el listado móvil el encabezado, la búsqueda y los filtros quedan como en clientes, y cada orden se ve en una tarjeta con total, pago y factura.
 - Cotizaciones · En el listado móvil el encabezado, los filtros y cada cotización quedan en tarjetas como las de clientes.
@@ -1544,12 +1549,12 @@ No hay solicitudes pendientes de deploy.
 
 #### Versión 0.0.149 · 23 nov
 
-- Contabilidad · Cobranza: la pestaña, la búsqueda y los filtros quedan en la URL al recargar, y cada vista tiene un botón de actualizar junto al periodo.
+- Cobranza y pagos · Cobranza: la pestaña, la búsqueda y los filtros quedan en la URL al recargar, y cada vista tiene un botón de actualizar junto al periodo.
 
 #### Versión 0.0.148 · 23 nov
 
 - POS Ventas · Las tarjetas de Ventas en caja quedaron en filas compactas para ver varios folios a la vez.
-- Contabilidad · Cobranza POS: se quitó el ticket promedio de las tarjetas de forma de pago; quedan ventas y monto.
+- Cobranza y pagos · Cobranza POS: se quitó el ticket promedio de las tarjetas de forma de pago; quedan ventas y monto.
 - POS Caja · Si Ventas regresa un folio que caja está cobrando, se le quita al momento y sale una ventana con el folio y el vendedor que lo regresó.
 
 #### Versión 0.0.147 · 23 nov
@@ -1712,9 +1717,9 @@ No hay solicitudes pendientes de deploy.
 #### Versión 0.0.100 · 3 nov
 
 - Facturación · Factura público en general dejaba de cargar: faltaba la columna de sucursal en la factura global y ya quedó aplicada.
-- Contabilidad · Cobranza POS abre en el mes actual y, bajo el folio, indica si la venta es anticipo, crédito o contado.
-- Contabilidad · Cobranza: Flujo de deuda y Rep. Vent. Cost. Prom. leen la sucursal de billing_branch_id, la misma URL que el resto de pestañas.
-- Contabilidad · En Flujo de deuda los filtros quedan sueltos como en las otras pestañas de Cobranza, y Descargar Excel queda junto al periodo.
+- Cobranza y pagos · Cobranza POS abre en el mes actual y, bajo el folio, indica si la venta es anticipo, crédito o contado.
+- Cobranza y pagos · Cobranza: Flujo de deuda y Rep. Vent. Cost. Prom. leen la sucursal de billing_branch_id, la misma URL que el resto de pestañas.
+- Cobranza y pagos · En Flujo de deuda los filtros quedan sueltos como en las otras pestañas de Cobranza, y Descargar Excel queda junto al periodo.
 - aplicación · En el selector de periodo, al picar Mes se cierra el calendario del rango que se había quedado abierto.
 - aplicación y servidor · Se pidió que el menú y la URL dejen de llamarse Reportes; quedó Reporte de requerimiento en /reporte-requerimiento, en la pantalla y en el API.
 - aplicación · Se pidió achicar el reporte de requerimiento, ocultar los CEDIS y bajarlo a Excel; quedó más compacto, con engrane para elegir sucursales y botón Excel de lo que se ve.
@@ -1726,10 +1731,10 @@ No hay solicitudes pendientes de deploy.
 - Facturación · Facturas globales: la lista y Generar facturas quedan por sucursal y mes. Una vigente por sucursal, con el código postal de esa sucursal.
 - Facturación · En Cobranza la pestaña se llama Factura público en general, igual que los avisos y la cancelación.
 - aplicación y servidor · Al registrar venta faltaba la nota de observaciones: el modal ya la pide y se guarda en la orden para imprimirla en el ticket.
-- Contabilidad · Cobranza POS vuelve a listar todas las ventas cobradas con su forma de pago, y de crédito solo los abonos ya pagados, con las tarjetas de totales sin permiso extra.
-- Contabilidad · Cobranza POS vuelve a mostrar los totales por forma de pago: transferencias, efectivo, tarjetas, cheques y crédito, con ventas, monto y ticket.
-- Contabilidad · Cobranza POS agrega en la fila de filtros Envío, Efectivo, Tarjeta y el resto de formas, cada uno con conteo y monto.
-- Contabilidad · El anticipo ya no descuenta crédito: en Cobranza POS su total es lo que falta por cobrar, y solo la orden a crédito usa el disponible.
+- Cobranza y pagos · Cobranza POS vuelve a listar todas las ventas cobradas con su forma de pago, y de crédito solo los abonos ya pagados, con las tarjetas de totales sin permiso extra.
+- Cobranza y pagos · Cobranza POS vuelve a mostrar los totales por forma de pago: transferencias, efectivo, tarjetas, cheques y crédito, con ventas, monto y ticket.
+- Cobranza y pagos · Cobranza POS agrega en la fila de filtros Envío, Efectivo, Tarjeta y el resto de formas, cada uno con conteo y monto.
+- Cobranza y pagos · El anticipo ya no descuenta crédito: en Cobranza POS su total es lo que falta por cobrar, y solo la orden a crédito usa el disponible.
 - aplicación y servidor · Cuentas por cobrar: el periodo solo muestra Mes y rango; se quitaron Hoy y Semana.
 - servidor · El flujo de deuda solo cuenta órdenes a crédito y deja fuera el anticipo: el cargo es la parte a crédito y el abono de anticipo no entra.
 - Cotizaciones · El build del punto de venta vuelve a compilar: el anticipo se lee solo cuando la confirmación es de cotización.
@@ -1742,7 +1747,7 @@ No hay solicitudes pendientes de deploy.
 
 #### Versión 0.0.97 · 3 nov
 
-- Contabilidad · Cobranza POS lista solo órdenes a crédito de clientes con crédito habilitado, pagadas o pendientes, y quita público en general y los filtros de forma de pago.
+- Cobranza y pagos · Cobranza POS lista solo órdenes a crédito de clientes con crédito habilitado, pagadas o pendientes, y quita público en general y los filtros de forma de pago.
 - Contratos · En el estado de cuenta se pidió el total vencido y los intereses moratorios: el PDF ya los muestra, sin sumarlos al saldo. El recibo no se guarda: al descargarlo usa la razón social del contrato.
 
 #### Versión 0.0.96 · 3 nov
@@ -1777,7 +1782,7 @@ No hay solicitudes pendientes de deploy.
 
 #### Versión 0.0.88 · 2 nov
 
-- Contabilidad · En el reporte de punto de venta de cobranza, la fecha de pago del abono queda aparte de la fecha de cobro en caja, en la tabla y en el Excel.
+- Cobranza y pagos · En el reporte de punto de venta de cobranza, la fecha de pago del abono queda aparte de la fecha de cobro en caja, en la tabla y en el Excel.
 - Órdenes de venta · Se pidió marcar órdenes de venta como para envío al crearlas en el alta, el listado y el punto de venta, y poder agregarlo después en caja o en el detalle. El reporte de puntos de venta en cobranza muestra la marca y un total de envío.
 
 #### Versión 0.0.86 · 2 nov
@@ -1794,11 +1799,11 @@ No hay solicitudes pendientes de deploy.
 - aplicación y servidor · El crédito de cada razón social queda en pesos o dólares, y una venta en la otra moneda se convierte con el tipo de cambio de esa orden.
 - aplicación y servidor · En caja, efectivo y mixto se cobran en pesos, en dólares o en las dos monedas.
 - Órdenes de compra · Si IEPS está apagado en la razón social, ya no aparece en el producto, en órdenes de compra y venta, en el detalle, en PDF, Excel ni en la factura.
-- Contabilidad · Cobranza POS: en la línea del reporte, un cobro mixto de caja muestra las formas usadas (efectivo + tarjeta, tarjeta + cheque, etc.) y el Excel usa el mismo texto.
+- Cobranza y pagos · Cobranza POS: en la línea del reporte, un cobro mixto de caja muestra las formas usadas (efectivo + tarjeta, tarjeta + cheque, etc.) y el Excel usa el mismo texto.
 - aplicación y servidor · En el corte parcial, el campo de cantidad de billetes en dólares se recortaba; ahora se ve completo.
 - Clientes · En CRM, cada actividad muestra siempre el vendedor: el autor de la nota, o si no hay el vendedor del cliente, o quien lo registró.
 - Contabilidad · En Cobranza, la sucursal queda en la URL de todos los reportes de contabilidad para que al recargar siga seleccionada.
-- Contabilidad · En Cobranza POS, un cobro con importe muestra un ojo para ver el ticket, y vendedor y cajero ya no muestran el código.
+- Cobranza y pagos · En Cobranza POS, un cobro con importe muestra un ojo para ver el ticket, y vendedor y cajero ya no muestran el código.
 - Proveedores · Se quitó el campo Nombre; el identificador queda en nombre de empresa en ficha, listados, compras, cuentas por pagar y Excel.
 - aplicación y servidor · En caja, el cheque también se puede cobrar en dólares, con el tipo de cambio del corte.
 - Órdenes de venta · Permiso ViewStats en inventario, órdenes de compra y órdenes de venta para ver las tarjetas de arriba; sin ese permiso no se muestran ni se entregan esos totales. Clientes ya lo tenía.

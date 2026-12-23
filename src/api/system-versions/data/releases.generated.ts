@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.401:0.0.401-1797308409067",
-    "version": "0.0.401",
-    "buildId": "0.0.401-1797308409067",
-    "channel": "frontend",
-    "title": "Versión 0.0.401",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Nueva pestaña Checadas en Empleados: el reloj checador ZKTeco manda las checadas al sistema y se ligan al empleado por su número. Ves entrada, salida y horas por día, y das de alta los relojes.",
-        "module": "employees",
-        "moduleLabel": "Empleados"
-      }
-    ],
-    "releasedAt": "2026-12-15T04:20:09.067Z"
-  },
-  {
-    "releaseKey": "backend:0.0.367:0.0.367-backend-1797308451515",
-    "version": "0.0.367",
-    "buildId": "0.0.367-backend-1797308451515",
-    "channel": "backend",
-    "title": "Versión 0.0.367",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en attendance"
-      }
-    ],
-    "releasedAt": "2026-12-15T04:20:51.515Z"
-  },
-  {
     "releaseKey": "frontend:0.0.402:0.0.402-1797312080000",
     "version": "0.0.402",
     "buildId": "0.0.402-1797312080000",
@@ -3706,5 +3676,42 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-23T20:31:32.605Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.503:0.0.503-1798062363038",
+    "version": "0.0.503",
+    "buildId": "0.0.503-1798062363038",
+    "channel": "frontend",
+    "title": "Versión 0.0.503",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Módulo Contabilidad: catálogo de cuentas, pólizas y estado de resultados por razón social.",
+        "module": "general-ledger",
+        "moduleLabel": "Contabilidad",
+        "requires": [
+          "general_ledger"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-23T21:46:03.038Z"
+  },
+  {
+    "releaseKey": "backend:0.0.467:0.0.467-backend-1798062394836",
+    "version": "0.0.467",
+    "buildId": "0.0.467-backend-1798062394836",
+    "channel": "backend",
+    "title": "Versión 0.0.467",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Contabilidad: activar el módulo solo en Verdulería"
+      },
+      {
+        "scope": "backend",
+        "message": "Contabilidad: avisar si una venta contabilizada cambia de total"
+      }
+    ],
+    "releasedAt": "2026-12-23T21:46:34.836Z"
   }
 ];

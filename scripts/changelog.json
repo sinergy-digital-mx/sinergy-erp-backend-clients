@@ -8382,6 +8382,29 @@
       "version": "0.0.466",
       "shippedAt": "2026-12-23T12:31:53-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261223-134544",
+      "at": "2026-12-23T13:45:44-08:00",
+      "scope": "both",
+      "message": "Módulo Contabilidad: catálogo de cuentas, pólizas y estado de resultados por razón social.",
+      "status": "shipped",
+      "version": "0.0.467",
+      "shippedAt": "2026-12-23T13:46:56-08:00",
+      "module": "general-ledger",
+      "requires": [
+        "general_ledger"
+      ]
+    },
+    {
+      "id": "20261223-134609",
+      "at": "2026-12-23T13:46:09-08:00",
+      "scope": "both",
+      "message": "El módulo Cobranza / Contabilidad ahora se llama Cobranza y pagos.",
+      "status": "shipped",
+      "version": "0.0.467",
+      "shippedAt": "2026-12-23T13:46:56-08:00",
+      "module": "accounting"
     }
   ]
 }

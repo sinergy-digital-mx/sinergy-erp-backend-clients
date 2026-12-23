@@ -92,6 +92,13 @@ let AverageCostReportService = class AverageCostReportService {
             filename: `rep-ventas-costo-promedio-${range.from}${range.from === range.to ? '' : `-${range.to}`}.xlsx`,
         };
     }
+    async loadSaleCosts(tenantId, orderIds) {
+        const [ledger, allocations] = await Promise.all([
+            this.loadCosts(tenantId, orderIds),
+            this.loadAllocationCosts(orderIds),
+        ]);
+        return new Map(orderIds.map((id) => [id, toNum(ledger.get(id)?.sale_cost) || (allocations.get(id) ?? 0)]));
+    }
     excelRow(row) {
         return {
             customer_name: row.customer_name,
