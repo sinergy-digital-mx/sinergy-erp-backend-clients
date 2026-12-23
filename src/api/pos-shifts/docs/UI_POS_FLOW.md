@@ -1,5 +1,9 @@
 # Flujo POS — Guía para UI
 
+## 2026-12-22 — Órdenes en dólares sin factura al tipo de cambio del día
+- `usdDebtRate`: manda el tipo de cambio de la factura vigente; sin factura, el de la orden. El listado devuelve `usd_debt` en lugar de `usd_invoice`.
+- El pago de la orden guarda `received_currency`, `received_amount` y `exchange_rate`.
+
 ## 2026-12-22 — Créditos: facturas en dólares al tipo de cambio del día
 - Solo si la orden tiene factura vigente en dólares. En esas, `pending_mxn` = dólares que se deben × tipo de cambio del día, `exchange_rate` es el del día y `usd_invoice` va en true. También ajusta el saldo por cliente y el crédito usado. Sin factura, o facturada en pesos, no cambia.
 - `POST credit-payments` acepta `exchange_rate`: si no es el del día, responde 400.

@@ -147,6 +147,9 @@ let SalesOrderController = class SalesOrderController {
     async getPayments(id, req) {
         return this.salesOrderService.getPayments(id, req.user.tenant_id);
     }
+    async getPaymentQuote(id, date, req) {
+        return this.salesOrderService.getPaymentQuote(id, req.user.tenant_id, date || undefined);
+    }
     async createPayment(id, dto, req) {
         return this.salesOrderService.createPayment(id, dto, req.user.tenant_id, req.user.id, 'manual');
     }
@@ -617,6 +620,16 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], SalesOrderController.prototype, "getPayments", null);
+__decorate([
+    (0, common_1.Get)(':id/payments/quote'),
+    (0, swagger_1.ApiOperation)({ summary: 'Saldo al tipo de cambio del día del pago (`date`, hoy por defecto)' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Query)('date')),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", Promise)
+], SalesOrderController.prototype, "getPaymentQuote", null);
 __decorate([
     (0, common_1.Post)(':id/payments'),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),

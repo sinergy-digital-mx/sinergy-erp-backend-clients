@@ -10,6 +10,7 @@ import {
   orderPaymentRate,
   pendingInUsd,
   pendingToday,
+  usdDebtRate,
 } from './credit-payment.util';
 
 describe('importes del cobro de créditos', () => {
@@ -51,6 +52,23 @@ describe('factura en dólares pagada en pesos', () => {
         invoiceExchangeRate: 17.9, invoiceBalance: 337.88, settles: false,
       }),
     ).toBe(100);
+  });
+});
+
+describe('usdDebtRate', () => {
+  const invoice = {
+    tipo_comprobante: 'I', invoice_role: 'standard', stamp_status: 'stamped', sat_status: 'Vigente',
+    currency: 'USD', rate_attribute: 'TipoCambio="17.900000"',
+  };
+  const order = { currency: 'USD', exchange_rate: '18.500000' };
+  it('manda la factura vigente; sin factura, la orden', () => {
+    expect(usdDebtRate([invoice], order)).toBe(17.9);
+    expect(usdDebtRate([], order)).toBe(18.5);
+    expect(usdDebtRate([{ ...invoice, invoice_role: 'advance' }], order)).toBe(18.5);
+  });
+  it('en pesos no hay deuda en dólares', () => {
+    expect(usdDebtRate([], { currency: 'MXN', exchange_rate: null })).toBeNull();
+    expect(usdDebtRate([{ ...invoice, currency: 'MXN', rate_attribute: null }], order)).toBeNull();
   });
 });
 

@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.456 · 22 dic
+
+- Órdenes de venta · Registrar pago: eliges si el cliente paga en pesos o dólares y se convierte con el tipo de cambio del día del pago. El complemento sale con lo que se recibió.
+- POS Caja · Cobrar créditos: las órdenes en dólares sin factura también se cobran al tipo de cambio del día.
+- POS Ventas · Folios: ventana de Anticipos y Copiar orden más compacta, con un renglón por folio y botones más chicos.
+
 #### Versión 0.0.455 · 22 dic
 
 - POS Caja · Cobrar créditos: si pagan en pesos una factura en dólares, se usa el tipo de cambio del día del pago

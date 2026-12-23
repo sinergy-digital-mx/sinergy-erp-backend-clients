@@ -1,7 +1,10 @@
 # UI — Comprobante electrónico de pago (CEP)
 
+## 2026-12-22 — El complemento de Pagos usa lo recibido
+- Si algún pago se convirtió, el CEP de la orden sale con la moneda, el importe y el tipo de cambio recibidos. Con pagos de siempre no cambia.
+
 ## 2026-12-22 — Equivalencia al tipo de cambio del día
-- En los cobros de créditos de Caja, un pago en pesos a una factura en dólares se convierte con el tipo de cambio del día del pago (`EquivalenciaDR` = dólares pagados ÷ pesos recibidos). El complemento que se genera desde Pagos de la orden no cambia.
+- En los cobros de créditos de Caja, un pago en pesos a una factura en dólares se convierte con el tipo de cambio del día del pago (`EquivalenciaDR` = dólares pagados ÷ pesos recibidos).
 
 ## 2026-12-22 — PDF del complemento con el detalle del abono
 - Petición: que se vea como el comprobante de su sistema anterior y diga la orden original.

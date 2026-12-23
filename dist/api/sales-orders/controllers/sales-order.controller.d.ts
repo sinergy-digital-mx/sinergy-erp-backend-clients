@@ -195,6 +195,9 @@ export declare class SalesOrderController {
                     payment_date: Date;
                     amount: number;
                     currency: string;
+                    received_currency: "USD" | "MXN" | null;
+                    received_amount: number | null;
+                    exchange_rate: number | null;
                     payment_method: import("../../../entities/pos/pos-sale-payment-method.enum").PosSalePaymentMethod;
                     reference_number: string | null;
                     notes: string | null;
@@ -538,6 +541,9 @@ export declare class SalesOrderController {
                 payment_date: Date;
                 amount: number;
                 currency: string;
+                received_currency: "USD" | "MXN" | null;
+                received_amount: number | null;
+                exchange_rate: number | null;
                 payment_method: import("../../../entities/pos/pos-sale-payment-method.enum").PosSalePaymentMethod;
                 reference_number: string | null;
                 notes: string | null;
@@ -747,6 +753,9 @@ export declare class SalesOrderController {
                     payment_date: Date;
                     amount: number;
                     currency: string;
+                    received_currency: "USD" | "MXN" | null;
+                    received_amount: number | null;
+                    exchange_rate: number | null;
                     payment_method: import("../../../entities/pos/pos-sale-payment-method.enum").PosSalePaymentMethod;
                     reference_number: string | null;
                     notes: string | null;
@@ -1090,6 +1099,9 @@ export declare class SalesOrderController {
                 payment_date: Date;
                 amount: number;
                 currency: string;
+                received_currency: "USD" | "MXN" | null;
+                received_amount: number | null;
+                exchange_rate: number | null;
                 payment_method: import("../../../entities/pos/pos-sale-payment-method.enum").PosSalePaymentMethod;
                 reference_number: string | null;
                 notes: string | null;
@@ -1299,6 +1311,9 @@ export declare class SalesOrderController {
                     payment_date: Date;
                     amount: number;
                     currency: string;
+                    received_currency: "USD" | "MXN" | null;
+                    received_amount: number | null;
+                    exchange_rate: number | null;
                     payment_method: import("../../../entities/pos/pos-sale-payment-method.enum").PosSalePaymentMethod;
                     reference_number: string | null;
                     notes: string | null;
@@ -1642,6 +1657,9 @@ export declare class SalesOrderController {
                 payment_date: Date;
                 amount: number;
                 currency: string;
+                received_currency: "USD" | "MXN" | null;
+                received_amount: number | null;
+                exchange_rate: number | null;
                 payment_method: import("../../../entities/pos/pos-sale-payment-method.enum").PosSalePaymentMethod;
                 reference_number: string | null;
                 notes: string | null;
@@ -1853,6 +1871,9 @@ export declare class SalesOrderController {
                     payment_date: Date;
                     amount: number;
                     currency: string;
+                    received_currency: "USD" | "MXN" | null;
+                    received_amount: number | null;
+                    exchange_rate: number | null;
                     payment_method: import("../../../entities/pos/pos-sale-payment-method.enum").PosSalePaymentMethod;
                     reference_number: string | null;
                     notes: string | null;
@@ -2196,6 +2217,9 @@ export declare class SalesOrderController {
                 payment_date: Date;
                 amount: number;
                 currency: string;
+                received_currency: "USD" | "MXN" | null;
+                received_amount: number | null;
+                exchange_rate: number | null;
                 payment_method: import("../../../entities/pos/pos-sale-payment-method.enum").PosSalePaymentMethod;
                 reference_number: string | null;
                 notes: string | null;
@@ -2405,6 +2429,9 @@ export declare class SalesOrderController {
                     payment_date: Date;
                     amount: number;
                     currency: string;
+                    received_currency: "USD" | "MXN" | null;
+                    received_amount: number | null;
+                    exchange_rate: number | null;
                     payment_method: import("../../../entities/pos/pos-sale-payment-method.enum").PosSalePaymentMethod;
                     reference_number: string | null;
                     notes: string | null;
@@ -2748,6 +2775,9 @@ export declare class SalesOrderController {
                 payment_date: Date;
                 amount: number;
                 currency: string;
+                received_currency: "USD" | "MXN" | null;
+                received_amount: number | null;
+                exchange_rate: number | null;
                 payment_method: import("../../../entities/pos/pos-sale-payment-method.enum").PosSalePaymentMethod;
                 reference_number: string | null;
                 notes: string | null;
@@ -2843,6 +2873,9 @@ export declare class SalesOrderController {
             payment_date: Date;
             amount: number;
             currency: string;
+            received_currency: "USD" | "MXN" | null;
+            received_amount: number | null;
+            exchange_rate: number | null;
             payment_method: import("../../../entities/pos/pos-sale-payment-method.enum").PosSalePaymentMethod;
             reference_number: string | null;
             notes: string | null;
@@ -2873,6 +2906,21 @@ export declare class SalesOrderController {
             customer_credit: number;
         };
     }>;
+    getPaymentQuote(id: string, date: string | undefined, req: any): Promise<{
+        enabled: false;
+        usd_debt?: undefined;
+        debt_rate?: undefined;
+        exchange_rate?: undefined;
+        pending_mxn?: undefined;
+        pending_usd?: undefined;
+    } | {
+        enabled: true;
+        usd_debt: boolean;
+        debt_rate: number | null;
+        exchange_rate: number | null;
+        pending_mxn: number;
+        pending_usd: number | null;
+    }>;
     createPayment(id: string, dto: CreateSalesOrderPaymentDto, req: any): Promise<{
         payment: {
             id: string;
@@ -2880,6 +2928,9 @@ export declare class SalesOrderController {
             payment_date: Date;
             amount: number;
             currency: string;
+            received_currency: "USD" | "MXN" | null;
+            received_amount: number | null;
+            exchange_rate: number | null;
             payment_method: import("../../../entities/pos/pos-sale-payment-method.enum").PosSalePaymentMethod;
             reference_number: string | null;
             notes: string | null;
@@ -3550,6 +3601,9 @@ export declare class SalesOrderController {
                     payment_date: Date;
                     amount: number;
                     currency: string;
+                    received_currency: "USD" | "MXN" | null;
+                    received_amount: number | null;
+                    exchange_rate: number | null;
                     payment_method: import("../../../entities/pos/pos-sale-payment-method.enum").PosSalePaymentMethod;
                     reference_number: string | null;
                     notes: string | null;
@@ -3893,6 +3947,9 @@ export declare class SalesOrderController {
                 payment_date: Date;
                 amount: number;
                 currency: string;
+                received_currency: "USD" | "MXN" | null;
+                received_amount: number | null;
+                exchange_rate: number | null;
                 payment_method: import("../../../entities/pos/pos-sale-payment-method.enum").PosSalePaymentMethod;
                 reference_number: string | null;
                 notes: string | null;

@@ -6,11 +6,15 @@ exports.pendingInUsd = pendingInUsd;
 exports.pendingToday = pendingToday;
 exports.appliedAtTodayRate = appliedAtTodayRate;
 exports.appliedMxn = appliedMxn;
+exports.appliedToBalance = appliedToBalance;
+exports.usdDebtRate = usdDebtRate;
+exports.usdDebtRates = usdDebtRates;
 exports.buildCreditPaymentTicketLines = buildCreditPaymentTicketLines;
 exports.creditDueDate = creditDueDate;
 exports.creditSummary = creditSummary;
 const escpos_util_1 = require("../../sales-orders/utils/escpos.util");
 const direct_sale_corte_ticket_util_1 = require("./direct-sale-corte-ticket.util");
+const credit_note_util_1 = require("../../sales-orders/utils/credit-note.util");
 const unclosed_shift_alert_1 = require("./unclosed-shift-alert");
 const cash_drawer_1 = require("./cash-drawer");
 const round = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
@@ -44,6 +48,22 @@ function appliedMxn(amount, currency, pendingMxn, rate) {
     if (amount > pending + 0.001)
         return null;
     return amount > pending - 0.001 ? round(pendingMxn) : Math.min(round(amount * rate), round(pendingMxn));
+}
+function appliedToBalance(amount, currency, pendingMxn, usdDebt, rate) {
+    return currency === 'MXN' && usdDebt
+        ? appliedAtTodayRate(amount, pendingMxn, usdDebt)
+        : appliedMxn(amount, currency, pendingMxn, usdDebt?.invoice ?? rate);
+}
+function usdDebtRate(invoices, order) {
+    const income = invoices.find((invoice) => (invoice.tipo_comprobante || 'I') === 'I' && invoice.invoice_role !== 'advance' && (0, credit_note_util_1.isInvoiceVigente)(invoice));
+    if ((income ?? order).currency !== 'USD')
+        return null;
+    const own = Number(/[0-9.]+/.exec(income?.rate_attribute ?? '')?.[0]);
+    return (own > 1 ? own : Number(order.exchange_rate)) || null;
+}
+function usdDebtRates(invoices, order, dailyRate) {
+    const invoice = usdDebtRate(invoices, order);
+    return invoice && dailyRate ? { invoice, today: dailyRate } : null;
 }
 const money = (value) => `$${(Number(value) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const row = (label, value) => (0, escpos_util_1.compactMoneyLine)(label, value).split('\n').map((line) => `!N!${line}`).join('\n');

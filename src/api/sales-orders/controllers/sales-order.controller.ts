@@ -330,6 +330,12 @@ export class SalesOrderController {
     return this.salesOrderService.getPayments(id, req.user.tenant_id);
   }
 
+  @Get(':id/payments/quote')
+  @ApiOperation({ summary: 'Saldo al tipo de cambio del día del pago (`date`, hoy por defecto)' })
+  async getPaymentQuote(@Param('id') id: string, @Query('date') date: string | undefined, @Req() req: any) {
+    return this.salesOrderService.getPaymentQuote(id, req.user.tenant_id, date || undefined);
+  }
+
   @Post(':id/payments')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({

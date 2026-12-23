@@ -19,6 +19,7 @@ import { ProductItemKind } from '../../../entities/products/product-item-kind.en
 import {
   POS_NO_INVENTORY_SUBMODULE,
   SPECIAL_ORDERS_SUBMODULE,
+  POS_CREDIT_PAYMENTS_SUBMODULE,
   isSubmoduleEnabled,
 } from '../../rbac/utils/tenant-submodule.util';
 import { RealtimeGateway } from '../../realtime/realtime.gateway';
@@ -54,6 +55,14 @@ import { Customer } from '../../../entities/customers/customer.entity';
 import { CustomerDebtLedgerService } from '../../accounting/services/customer-debt-ledger.service';
 import { CustomerCreditService } from '../../customers/services/customer-credit.service';
 import { advanceCreditPending } from '../../customers/utils/advance-credit.util';
+import {
+  appliedToBalance,
+  orderPaymentRate,
+  pendingInUsd,
+  pendingToday,
+  usdDebtRate,
+  usdDebtRates,
+} from '../../pos-shifts/utils/credit-payment.util';
 import { ExchangeRateService } from '../../exchange-rate/exchange-rate.service';
 import { normalizeSalesOrderCurrency } from '../utils/sales-order-currency.util';
 import { S3Service } from '../../../common/services/s3.service';
@@ -1721,7 +1730,11 @@ export class SalesOrderService {
     const creditNotesTotal = await this.vigenteCreditNotesTotal(order);
     const currentSummary = this.buildPaymentSummary(order, existing, creditNotesTotal);
 
-    if (dto.amount > currentSummary.amount_pending + 0.001) {
+    const received =
+      source === 'manual' && (await this.usesPaymentDayRate(tenantId))
+        ? await this.convertReceived(order, dto, currentSummary.amount_pending)
+        : null;
+    if (!received && dto.amount > currentSummary.amount_pending + 0.001) {
       throw new BadRequestException(
         `El monto excede el saldo pendiente (${currentSummary.amount_pending.toFixed(2)} ${currentSummary.currency})`,
       );
@@ -1734,6 +1747,7 @@ export class SalesOrderService {
       payment_date: new Date(dto.payment_date),
       amount: dto.amount,
       currency: dto.currency ?? 'MXN',
+      ...received,
       payment_method: dto.payment_method,
       reference_number: dto.reference_number?.trim() || null,
       notes: dto.notes?.trim() || null,
@@ -1764,6 +1778,80 @@ export class SalesOrderService {
 
     const mapped = await this.mapPaymentWithDocuments(payment);
     return { payment: mapped, summary };
+  }
+
+  /** Mismo submódulo que «Cobrar créditos» en Caja: los dos lugares convierten igual. */
+  private usesPaymentDayRate(tenantId: string): Promise<boolean> {
+    return isSubmoduleEnabled((sql, params) => this.dataSource.query(sql, params), tenantId, POS_CREDIT_PAYMENTS_SUBMODULE);
+  }
+
+  /** Tipo de cambio de la deuda (factura u orden) y del día del pago. */
+  private async paymentRates(order: SalesOrder, date?: string) {
+    const [daily, invoices] = await Promise.all([
+      this.exchangeRateService.getDailyRate(order.tenant_id, date),
+      this.electronicInvoiceService.findBySource(order.tenant_id, 'sales_orders', order.id),
+    ]);
+    const today = Number(daily?.exchange_rate) || null;
+    const rated = invoices.map((invoice) => ({
+      tipo_comprobante: invoice.tipo_comprobante,
+      invoice_role: invoice.invoice_role,
+      stamp_status: invoice.stamp_status,
+      sat_status: invoice.sat_status,
+      currency: invoice.currency,
+      rate_attribute: /TipoCambio="[0-9.]+"/.exec(invoice.xml_stamped ?? '')?.[0] ?? null,
+    }));
+    return {
+      today,
+      debtRate: usdDebtRate(rated, order),
+      usdDebt: usdDebtRates(rated, order, today),
+      rate: orderPaymentRate(order, today),
+    };
+  }
+
+  /** Cuánto se debe el día del pago, en pesos y en dólares. `enabled` en false: se captura como siempre. */
+  async getPaymentQuote(id: string, tenantId: string, date?: string) {
+    const order = await this.findOne(id, tenantId);
+    if (!(await this.usesPaymentDayRate(tenantId))) return { enabled: false as const };
+    const [rates, payments, notes] = await Promise.all([
+      this.paymentRates(order, date),
+      this.paymentRepo.find({ where: { sales_order_id: id, tenant_id: tenantId } }),
+      this.vigenteCreditNotesTotal(order),
+    ]);
+    const pending = this.buildPaymentSummary(order, payments, notes).amount_pending;
+    const rate = rates.usdDebt?.invoice ?? rates.rate;
+    return {
+      enabled: true as const,
+      usd_debt: rates.debtRate != null,
+      debt_rate: rates.debtRate,
+      exchange_rate: rates.today,
+      pending_mxn: rates.usdDebt ? pendingToday(pending, rates.usdDebt) : pending,
+      pending_usd: rates.today && rate ? pendingInUsd(pending, rate) : null,
+    };
+  }
+
+  /** Pasa lo recibido a pesos del saldo de la orden, con el tipo de cambio del día del pago. */
+  private async convertReceived(order: SalesOrder, dto: CreateSalesOrderPaymentDto, pending: number) {
+    const currency = dto.currency ?? 'MXN';
+    const { today, debtRate, usdDebt, rate } = await this.paymentRates(order, dto.payment_date);
+    const converts = currency === 'USD' || debtRate != null;
+    if (converts && !today) {
+      throw new BadRequestException('No hay tipo de cambio para la fecha del pago.');
+    }
+    const amount = appliedToBalance(dto.amount, currency, pending, usdDebt, rate);
+    if (amount == null || amount <= 0) {
+      const due =
+        currency === 'USD' && rate
+          ? `USD ${pendingInUsd(pending, usdDebt?.invoice ?? rate).toFixed(2)}`
+          : `$${(usdDebt ? pendingToday(pending, usdDebt) : pending).toFixed(2)}`;
+      throw new BadRequestException(`El monto excede el saldo pendiente (${due})`);
+    }
+    return {
+      amount,
+      currency: 'MXN',
+      received_currency: currency,
+      received_amount: dto.amount,
+      exchange_rate: converts ? today : null,
+    };
   }
 
   /**
@@ -2279,6 +2367,9 @@ export class SalesOrderService {
       payment_date: payment.payment_date,
       amount: Number(payment.amount),
       currency: payment.currency,
+      received_currency: payment.received_currency ?? null,
+      received_amount: payment.received_amount == null ? null : Number(payment.received_amount),
+      exchange_rate: payment.exchange_rate == null ? null : Number(payment.exchange_rate),
       payment_method: payment.payment_method,
       reference_number: payment.reference_number,
       notes: payment.notes,

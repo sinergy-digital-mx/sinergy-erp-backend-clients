@@ -31,8 +31,7 @@ import { formatCustomerDisplayName } from '../mappers/pos-sale-collection.mapper
 import { PosShiftsService } from '../pos-shifts.service';
 import {
   UsdDebtRates,
-  appliedAtTodayRate,
-  appliedMxn,
+  appliedToBalance,
   buildCreditPaymentTicketLines,
   creditPaymentFolio,
   creditDueDate,
@@ -40,6 +39,8 @@ import {
   orderPaymentRate,
   pendingInUsd,
   pendingToday,
+  usdDebtRate,
+  usdDebtRates,
 } from '../utils/credit-payment.util';
 import { roundPosMoney } from '../utils/cash-drawer';
 import { getTodayDateString } from '../utils/unclosed-shift-alert';
@@ -155,8 +156,8 @@ export class PosCreditPaymentService {
           [{ amount: Number(row.paid) } as SalesOrderPayment],
           sumVigenteCommercialCreditNotes(own),
         ).amount_pending;
-        // Facturada en dólares: hoy debe esos dólares al tipo de cambio del día.
-        const usdDebt = usdDebtRates(own, row.exchange_rate, dailyRate);
+        // En dólares: hoy debe esos dólares al tipo de cambio del día.
+        const usdDebt = usdDebtRates(own, row, dailyRate);
         const pending = usdDebt && balance > 0.009 ? pendingToday(balance, usdDebt) : balance;
         const rate = usdDebt?.today ?? orderPaymentRate(row, dailyRate);
         const dueDate: string | null = row.due_date ?? creditDueDate(row.created_at, creditDays);
@@ -174,7 +175,7 @@ export class PosCreditPaymentService {
           pending_mxn: pending,
           exchange_rate: rate,
           pending_usd: usdDebt ? pendingInUsd(balance, usdDebt.invoice) : rate ? pendingInUsd(pending, rate) : null,
-          usd_invoice: !!usdDebt,
+          usd_debt: !!usdDebt,
           invoice: income
             ? { folio: [income.series, income.folio].filter(Boolean).join(' '), needs_complement: Number(income.is_ppd) === 1 }
             : null,
@@ -351,7 +352,7 @@ export class PosCreditPaymentService {
       notes: number;
       /** Baja del saldo de la orden. */
       amountMxn: number;
-      /** Recibido, en pesos. Distinto de `amountMxn` si pagó en pesos una factura en dólares. */
+      /** Recibido, en pesos. Distinto de `amountMxn` si pagó en pesos una orden en dólares. */
       receivedMxn: number;
       usdDebt: UsdDebtRates | null;
     }> = [];
@@ -371,14 +372,11 @@ export class PosCreditPaymentService {
       const notes = await this.salesOrders.vigenteCreditNotesTotal(order);
       const pending = this.salesOrders.buildPaymentSummary(order, paid, notes).amount_pending;
       const own = invoices.get(order.id) ?? [];
-      const usdDebt = usdDebtRates(own, order.exchange_rate, input.dailyRate);
-      if (!usdDebt && usdInvoiceRate(own, order.exchange_rate)) {
-        throw new BadRequestException('No hay tipo de cambio del día para cobrar una factura en dólares.');
+      const usdDebt = usdDebtRates(own, order, input.dailyRate);
+      if (!usdDebt && usdDebtRate(own, order)) {
+        throw new BadRequestException('No hay tipo de cambio del día para cobrar una orden en dólares.');
       }
-      const inPesos = dto.currency === 'MXN' && usdDebt;
-      const amountMxn = inPesos
-        ? appliedAtTodayRate(item.amount, pending, inPesos)
-        : appliedMxn(item.amount, dto.currency, pending, usdDebt?.invoice ?? orderPaymentRate(order, input.dailyRate));
+      const amountMxn = appliedToBalance(item.amount, dto.currency, pending, usdDebt, orderPaymentRate(order, input.dailyRate));
       if (amountMxn == null || amountMxn <= 0) {
         throw new BadRequestException(
           `El abono de ${order.folio} no coincide con su saldo actual ($${(usdDebt ? pendingToday(pending, usdDebt) : pending).toFixed(2)}). Vuelve a abrir el cliente.`,
@@ -426,12 +424,15 @@ export class PosCreditPaymentService {
         payment_date: new Date(getTodayDateString()),
         amount: amountMxn,
         currency: 'MXN',
+        received_currency: dto.currency,
+        received_amount: item.amount,
+        exchange_rate: dto.currency === 'USD' || usdDebt ? input.dailyRate : null,
         payment_method: dto.payment_method,
         reference_number: input.reference,
         notes: [
           `Cobro de créditos ${creditPaymentFolio(number)}`,
           ...(usdDebt && dto.currency === 'MXN'
-            ? [`Recibido $${receivedMxn.toFixed(2)} al tipo de cambio del día ${usdDebt.today} (factura a ${usdDebt.invoice})`]
+            ? [`Recibido $${receivedMxn.toFixed(2)} al tipo de cambio del día ${usdDebt.today} (orden a ${usdDebt.invoice})`]
             : []),
         ].join('. '),
         source: 'pos_cobranza',
@@ -554,7 +555,7 @@ export class PosCreditPaymentService {
     const [orders, customer, branch, cashier, invoices, balance] = await Promise.all([
       manager.getRepository(SalesOrder).find({
         where: { id: In(abonos.map((abono) => abono.sales_order_id)) },
-        select: { id: true, folio: true, created_at: true, exchange_rate: true },
+        select: { id: true, folio: true, created_at: true, currency: true, exchange_rate: true },
         loadEagerRelations: false,
       }),
       manager.getRepository(Customer).findOne({ where: { id: credit.customer_id, tenant_id: credit.tenant_id } }),
@@ -580,7 +581,7 @@ export class PosCreditPaymentService {
         const income = invoices
           .get(abono.sales_order_id)
           ?.find((invoice) => invoice.tipo_comprobante === 'I' && invoice.invoice_role !== 'advance' && isInvoiceVigente(invoice));
-        const invoiceRate = usdInvoiceRate(invoices.get(abono.sales_order_id) ?? [], order?.exchange_rate);
+        const invoiceRate = usdDebtRate(invoices.get(abono.sales_order_id) ?? [], order ?? {});
         const balanceMxn = Number(abono.balance_after_mxn ?? 0);
         return {
           sales_order_id: abono.sales_order_id,
@@ -642,13 +643,13 @@ export class PosCreditPaymentService {
     return roundPosMoney(Number(row?.pending ?? 0) + (adjustments.get(credit.customer_id) ?? 0));
   }
 
-  /** Por cliente, lo que cambia su saldo en pesos al pasar las facturas en dólares al tipo de cambio del día. */
+  /** Por cliente, lo que cambia su saldo en pesos al pasar las órdenes en dólares al tipo de cambio del día. */
   private async usdDebtAdjustments(tenantId: string, fiscalId: string, customerId?: number): Promise<Map<number, number>> {
     const result = new Map<number, number>();
     const rows: Array<Record<string, any>> = await this.dataSource.query(
-      `SELECT so.id, so.customer_id, so.exchange_rate, so.total - COALESCE(p.paid, 0) AS pending ${OPEN_CREDIT_SQL}
-          AND EXISTS (SELECT 1 FROM electronic_invoices e WHERE e.tenant_id = so.tenant_id
-            AND e.source_module = 'sales_orders' AND e.source_id = so.id AND e.currency = 'USD')
+      `SELECT so.id, so.customer_id, so.currency, so.exchange_rate, so.total - COALESCE(p.paid, 0) AS pending ${OPEN_CREDIT_SQL}
+          AND (so.currency = 'USD' OR EXISTS (SELECT 1 FROM electronic_invoices e WHERE e.tenant_id = so.tenant_id
+            AND e.source_module = 'sales_orders' AND e.source_id = so.id AND e.currency = 'USD'))
           ${customerId == null ? '' : 'AND so.customer_id = ?'}`,
       [tenantId, tenantId, fiscalId, ...(customerId == null ? [] : [customerId])],
     );
@@ -658,7 +659,7 @@ export class PosCreditPaymentService {
       this.invoicesByOrder(tenantId, rows.map((row) => String(row.id))),
     ]);
     for (const row of rows) {
-      const rates = usdDebtRates(invoices.get(String(row.id)) ?? [], row.exchange_rate, dailyRate);
+      const rates = usdDebtRates(invoices.get(String(row.id)) ?? [], row, dailyRate);
       if (!rates) continue;
       const pending = roundPosMoney(Number(row.pending));
       const id = Number(row.customer_id);
@@ -737,23 +738,4 @@ interface OrderInvoiceRow {
   currency: string | null;
   /** `TipoCambio="19.1"`, tal como viene en el XML. */
   rate_attribute: string | null;
-}
-
-/** Tipo de cambio de la factura vigente en dólares; `null` si la orden no está facturada en dólares. */
-function usdInvoiceRate(invoices: OrderInvoiceRow[], orderRate: number | string | null | undefined): number | null {
-  const income = invoices.find(
-    (invoice) => invoice.tipo_comprobante === 'I' && invoice.invoice_role !== 'advance' && isInvoiceVigente(invoice),
-  );
-  if (income?.currency !== 'USD') return null;
-  const own = Number(/[0-9.]+/.exec(income.rate_attribute ?? '')?.[0]);
-  return (own > 1 ? own : Number(orderRate)) || null;
-}
-
-function usdDebtRates(
-  invoices: OrderInvoiceRow[],
-  orderRate: number | string | null | undefined,
-  dailyRate: number | null,
-): UsdDebtRates | null {
-  const invoice = usdInvoiceRate(invoices, orderRate);
-  return invoice && dailyRate ? { invoice, today: dailyRate } : null;
 }

@@ -1684,7 +1684,7 @@ export declare class PosShiftsController {
             pending_mxn: number;
             exchange_rate: number | null;
             pending_usd: number | null;
-            usd_invoice: boolean;
+            usd_debt: boolean;
             invoice: {
                 folio: string;
                 needs_complement: boolean;

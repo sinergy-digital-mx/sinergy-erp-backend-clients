@@ -25,6 +25,9 @@ let SalesOrderPayment = class SalesOrderPayment {
     payment_date;
     amount;
     currency;
+    received_currency;
+    received_amount;
+    exchange_rate;
     payment_method;
     reference_number;
     notes;
@@ -73,6 +76,18 @@ __decorate([
     }),
     __metadata("design:type", String)
 ], SalesOrderPayment.prototype, "currency", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 3, nullable: true }),
+    __metadata("design:type", Object)
+], SalesOrderPayment.prototype, "received_currency", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'decimal', precision: 12, scale: 2, nullable: true }),
+    __metadata("design:type", Object)
+], SalesOrderPayment.prototype, "received_amount", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'decimal', precision: 12, scale: 6, nullable: true }),
+    __metadata("design:type", Object)
+], SalesOrderPayment.prototype, "exchange_rate", void 0);
 __decorate([
     (0, typeorm_1.Column)({
         type: 'enum',

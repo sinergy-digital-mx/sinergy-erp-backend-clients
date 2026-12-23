@@ -49,6 +49,17 @@ export class SalesOrderPayment {
   })
   currency: string;
 
+  /** Moneda e importe que entregó el cliente. `amount` es lo que baja del saldo. `null`: son lo mismo. */
+  @Column({ type: 'varchar', length: 3, nullable: true })
+  received_currency: 'MXN' | 'USD' | null;
+
+  @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
+  received_amount: number | null;
+
+  /** Tipo de cambio del día del pago con el que se convirtió. */
+  @Column({ type: 'decimal', precision: 12, scale: 6, nullable: true })
+  exchange_rate: number | null;
+
   @Column({
     type: 'enum',
     enum: PosSalePaymentMethod,

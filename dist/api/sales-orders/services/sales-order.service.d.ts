@@ -474,6 +474,9 @@ export declare class SalesOrderService {
                 payment_date: Date;
                 amount: number;
                 currency: string;
+                received_currency: "USD" | "MXN" | null;
+                received_amount: number | null;
+                exchange_rate: number | null;
                 payment_method: PosSalePaymentMethod;
                 reference_number: string | null;
                 notes: string | null;
@@ -929,6 +932,9 @@ export declare class SalesOrderService {
             payment_date: Date;
             amount: number;
             currency: string;
+            received_currency: "USD" | "MXN" | null;
+            received_amount: number | null;
+            exchange_rate: number | null;
             payment_method: PosSalePaymentMethod;
             reference_number: string | null;
             notes: string | null;
@@ -976,6 +982,9 @@ export declare class SalesOrderService {
             payment_date: Date;
             amount: number;
             currency: string;
+            received_currency: "USD" | "MXN" | null;
+            received_amount: number | null;
+            exchange_rate: number | null;
             payment_method: PosSalePaymentMethod;
             reference_number: string | null;
             notes: string | null;
@@ -1013,6 +1022,9 @@ export declare class SalesOrderService {
             payment_date: Date;
             amount: number;
             currency: string;
+            received_currency: "USD" | "MXN" | null;
+            received_amount: number | null;
+            exchange_rate: number | null;
             payment_method: PosSalePaymentMethod;
             reference_number: string | null;
             notes: string | null;
@@ -1043,6 +1055,24 @@ export declare class SalesOrderService {
             customer_credit: number;
         };
     }>;
+    private usesPaymentDayRate;
+    private paymentRates;
+    getPaymentQuote(id: string, tenantId: string, date?: string): Promise<{
+        enabled: false;
+        usd_debt?: undefined;
+        debt_rate?: undefined;
+        exchange_rate?: undefined;
+        pending_mxn?: undefined;
+        pending_usd?: undefined;
+    } | {
+        enabled: true;
+        usd_debt: boolean;
+        debt_rate: number | null;
+        exchange_rate: number | null;
+        pending_mxn: number;
+        pending_usd: number | null;
+    }>;
+    private convertReceived;
     createPosTenderPayments(salesOrderId: string, lines: Array<{
         method: PosSalePaymentMethod;
         amount: number;

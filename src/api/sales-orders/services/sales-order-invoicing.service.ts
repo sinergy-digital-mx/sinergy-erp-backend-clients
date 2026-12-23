@@ -792,6 +792,15 @@ export class SalesOrderInvoicingService {
       return { status: empty, stamp: null };
     }
 
+    // Pagos convertidos al tipo de cambio del día: la factura y el pago pueden estar en monedas distintas.
+    if (
+      income &&
+      this.readMetodoPago(income) === 'PPD' &&
+      payments.some((payment) => payment.received_currency === 'USD' || payment.exchange_rate != null)
+    ) {
+      return this.prepareRemainingComplement(order, payments, [], empty, income);
+    }
+
     if (!income) {
       return {
         status: {
@@ -961,6 +970,7 @@ export class SalesOrderInvoicingService {
     payments: SalesOrderPayment[],
     partials: ElectronicInvoice[],
     empty: PaymentComplementStatus,
+    income?: ElectronicInvoice,
   ): PreparedPaymentComplement {
     const covered = new Set(
       partials.flatMap((invoice) => this.paymentComplements.documentsOf(invoice)).map((document) => document.payment_id),
@@ -970,7 +980,7 @@ export class SalesOrderInvoicingService {
     );
     if (!empty.paid || !missing.length) {
       return {
-        status: { ...empty, payment_complement: this.mapPaymentComplement(partials[0]) },
+        status: { ...empty, payment_complement: partials.length ? this.mapPaymentComplement(partials[0]) : null },
         stamp: null,
       };
     }
@@ -978,22 +988,22 @@ export class SalesOrderInvoicingService {
       status: {
         ...empty,
         can_generate: true,
-        related_environment: this.finkokEnvironment(partials[0]) ?? null,
+        related_environment: this.finkokEnvironment(income ?? partials[0]) ?? null,
       },
       stamp: null,
       remaining: {
-        folio: `${order.folio}-${partials.length + 1}`,
+        folio: partials.length ? `${order.folio}-${partials.length + 1}` : order.folio,
         payments: missing.map((payment, index) => ({
           paymentDate: String(payment.payment_date),
           paymentMethod: payment.payment_method,
           reference: payment.reference_number,
-          currency: 'MXN',
-          exchangeRate: null,
+          currency: payment.received_currency ?? 'MXN',
+          exchangeRate: payment.exchange_rate == null ? null : Number(payment.exchange_rate),
           lines: [
             {
               salesOrderId: order.id,
               paymentId: payment.id,
-              amount: Number(payment.amount),
+              amount: Number(payment.received_amount ?? payment.amount),
               amountMxn: Number(payment.amount),
               settles: index === missing.length - 1,
             },

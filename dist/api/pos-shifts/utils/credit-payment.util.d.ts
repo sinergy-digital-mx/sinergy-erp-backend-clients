@@ -11,6 +11,21 @@ export interface UsdDebtRates {
 export declare function pendingToday(pendingMxn: number, rates: UsdDebtRates): number;
 export declare function appliedAtTodayRate(amount: number, pendingMxn: number, rates: UsdDebtRates): number | null;
 export declare function appliedMxn(amount: number, currency: 'MXN' | 'USD', pendingMxn: number, rate: number | null): number | null;
+export declare function appliedToBalance(amount: number, currency: 'MXN' | 'USD', pendingMxn: number, usdDebt: UsdDebtRates | null, rate: number | null): number | null;
+export interface RatedInvoice {
+    tipo_comprobante: string | null;
+    invoice_role: string | null;
+    stamp_status: string;
+    sat_status: string | null;
+    currency: string | null;
+    rate_attribute: string | null;
+}
+export interface RatedOrder {
+    currency?: string | null;
+    exchange_rate?: number | string | null;
+}
+export declare function usdDebtRate(invoices: RatedInvoice[], order: RatedOrder): number | null;
+export declare function usdDebtRates(invoices: RatedInvoice[], order: RatedOrder, dailyRate: number | null): UsdDebtRates | null;
 export interface CreditPaymentTicket {
     folio: string;
     created_at: Date | string;

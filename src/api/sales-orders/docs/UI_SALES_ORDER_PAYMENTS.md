@@ -2,6 +2,12 @@
 
 Registro de pagos (parciales o totales) desde el **detalle de la orden** o desde **POS Caja**. Misma idea que pagos en órdenes de compra.
 
+## 2026-12-22 — Pago en pesos o dólares al tipo de cambio del día del pago
+- `POST /sales-orders/:id/payments`: con el submódulo `pos_credit_payments`, `amount` es lo que entregó el cliente en `currency`. Se guarda en `received_currency`, `received_amount` y `exchange_rate`; `amount` del pago queda en pesos y es lo que baja del saldo. Sin el submódulo no cambia nada.
+- Ejemplo: orden en dólares a 17.90, hoy 19.10. Recibir $1,910.00 son USD 100.00 y baja $1,790.00.
+- `GET /sales-orders/:id/payments/quote?date=`: `enabled`, `usd_debt`, `debt_rate`, `exchange_rate`, `pending_mxn` y `pending_usd`.
+- Migración `1799360000000-sales-order-payment-received` (tres columnas nulas). La diferencia de tipo de cambio no se manda a Contabilidad.
+
 ## Historial
 
 - **2026-11-25** — Un cobro mixto puede traer varias transferencias. Cada una es un pago de la orden, con su referencia. El nombre o la razón social del ordenante se guarda una vez.

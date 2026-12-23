@@ -8163,6 +8163,45 @@
       "requires": [
         "pos_credit_payments"
       ]
+    },
+    {
+      "id": "20261222-214040",
+      "at": "2026-12-22T21:40:40-08:00",
+      "scope": "both",
+      "message": "Registrar pago: eliges si el cliente paga en pesos o dólares y se convierte con el tipo de cambio del día del pago. El complemento sale con lo que se recibió.",
+      "status": "shipped",
+      "version": "0.0.456",
+      "shippedAt": "2026-12-22T21:42:00-08:00",
+      "module": "sales-orders",
+      "requires": [
+        "pos_credit_payments"
+      ]
+    },
+    {
+      "id": "20261222-214041",
+      "at": "2026-12-22T21:40:41-08:00",
+      "scope": "both",
+      "message": "Cobrar créditos: las órdenes en dólares sin factura también se cobran al tipo de cambio del día.",
+      "status": "shipped",
+      "version": "0.0.456",
+      "shippedAt": "2026-12-22T21:42:00-08:00",
+      "module": "pos-cash",
+      "requires": [
+        "pos_credit_payments"
+      ]
+    },
+    {
+      "id": "20261222-214041-2",
+      "at": "2026-12-22T21:40:41-08:00",
+      "scope": "frontend",
+      "message": "Folios: ventana de Anticipos y Copiar orden más compacta, con un renglón por folio y botones más chicos.",
+      "status": "shipped",
+      "version": "0.0.456",
+      "shippedAt": "2026-12-22T21:42:00-08:00",
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
     }
   ]
 }

@@ -1,5 +1,6 @@
 import { compactMoneyLine, wrapLines } from '../../sales-orders/utils/escpos.util';
 import { formatCorteDate, formatCorteTime, toUtcDate } from './direct-sale-corte-ticket.util';
+import { isInvoiceVigente } from '../../sales-orders/utils/credit-note.util';
 import { getTodayDateString } from './unclosed-shift-alert';
 import { roundPosMoney } from './cash-drawer';
 
@@ -23,15 +24,15 @@ export function pendingInUsd(pendingMxn: number, rate: number): number {
   return Math.ceil(round(pendingMxn) / rate * 100 - 1e-6) / 100;
 }
 
-/** Orden facturada en dólares: el saldo se debe en dólares y en pesos se paga al tipo de cambio del día. */
+/** Orden en dólares: el saldo se debe en dólares y en pesos se paga al tipo de cambio del día. */
 export interface UsdDebtRates {
-  /** Tipo de cambio de la factura: el saldo de la orden está en pesos a este. */
+  /** Tipo de cambio de la factura (o de la orden, si no hay): el saldo está en pesos a este. */
   invoice: number;
   /** Del día del pago. */
   today: number;
 }
 
-/** Pesos que hay que pagar hoy para liquidar un saldo facturado en dólares. */
+/** Pesos que hay que pagar hoy para liquidar un saldo en dólares. */
 export function pendingToday(pendingMxn: number, rates: UsdDebtRates): number {
   return round((pendingMxn / rates.invoice) * rates.today);
 }
@@ -54,6 +55,56 @@ export function appliedMxn(amount: number, currency: 'MXN' | 'USD', pendingMxn: 
   return amount > pending - 0.001 ? round(pendingMxn) : Math.min(round(amount * rate), round(pendingMxn));
 }
 
+/** Pesos que bajan del saldo de la orden, según la moneda recibida y si la orden es en dólares. */
+export function appliedToBalance(
+  amount: number,
+  currency: 'MXN' | 'USD',
+  pendingMxn: number,
+  usdDebt: UsdDebtRates | null,
+  rate: number | null,
+): number | null {
+  return currency === 'MXN' && usdDebt
+    ? appliedAtTodayRate(amount, pendingMxn, usdDebt)
+    : appliedMxn(amount, currency, pendingMxn, usdDebt?.invoice ?? rate);
+}
+
+export interface RatedInvoice {
+  tipo_comprobante: string | null;
+  invoice_role: string | null;
+  stamp_status: string;
+  sat_status: string | null;
+  currency: string | null;
+  /** `TipoCambio="19.1"`, tal como viene en el XML. */
+  rate_attribute: string | null;
+}
+
+export interface RatedOrder {
+  currency?: string | null;
+  exchange_rate?: number | string | null;
+}
+
+/**
+ * Tipo de cambio al que está en pesos el saldo de una orden que se debe en dólares: el de su factura
+ * vigente o, sin factura, el de la orden. `null` si se debe en pesos.
+ */
+export function usdDebtRate(invoices: RatedInvoice[], order: RatedOrder): number | null {
+  const income = invoices.find(
+    (invoice) => (invoice.tipo_comprobante || 'I') === 'I' && invoice.invoice_role !== 'advance' && isInvoiceVigente(invoice),
+  );
+  if ((income ?? order).currency !== 'USD') return null;
+  const own = Number(/[0-9.]+/.exec(income?.rate_attribute ?? '')?.[0]);
+  return (own > 1 ? own : Number(order.exchange_rate)) || null;
+}
+
+export function usdDebtRates(
+  invoices: RatedInvoice[],
+  order: RatedOrder,
+  dailyRate: number | null,
+): UsdDebtRates | null {
+  const invoice = usdDebtRate(invoices, order);
+  return invoice && dailyRate ? { invoice, today: dailyRate } : null;
+}
+
 export interface CreditPaymentTicket {
   folio: string;
   created_at: Date | string;
@@ -66,7 +117,7 @@ export interface CreditPaymentTicket {
   amount: number;
   exchange_rate: number | null;
   amount_mxn: number;
-  /** `balance_usd` si la factura es en dólares. */
+  /** `balance_usd` si la orden es en dólares. */
   lines: Array<{ folio: string; invoice: string | null; amount_mxn: number; balance_mxn: number; balance_usd?: number | null }>;
   /** Lo que el cliente sigue debiendo en total. */
   customer_balance_mxn: number | null;

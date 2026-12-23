@@ -12,6 +12,9 @@ export declare class SalesOrderPayment {
     payment_date: Date;
     amount: number;
     currency: string;
+    received_currency: 'MXN' | 'USD' | null;
+    received_amount: number | null;
+    exchange_rate: number | null;
     payment_method: PosSalePaymentMethod;
     reference_number: string | null;
     notes: string | null;

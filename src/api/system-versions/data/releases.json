@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.390:0.0.390-1797204763499",
-    "version": "0.0.390",
-    "buildId": "0.0.390-1797204763499",
-    "channel": "frontend",
-    "title": "Versión 0.0.390",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "POS: el vendedor y cajero con código se olvidan al cerrar sesión o cambiar de organización (error «Vendedor no válido para venta POS»)",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-13T23:32:43.499Z"
-  },
-  {
-    "releaseKey": "backend:0.0.356:0.0.356-backend-1797204803621",
-    "version": "0.0.356",
-    "buildId": "0.0.356-backend-1797204803621",
-    "channel": "backend",
-    "title": "Versión 0.0.356",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-13T23:33:23.621Z"
-  },
-  {
     "releaseKey": "frontend:0.0.391:0.0.391-1797205146419",
     "version": "0.0.391",
     "buildId": "0.0.391-1797205146419",
@@ -3600,5 +3570,56 @@
       }
     ],
     "releasedAt": "2026-12-23T05:03:57.430Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.492:0.0.492-1798004453512",
+    "version": "0.0.492",
+    "buildId": "0.0.492-1798004453512",
+    "channel": "frontend",
+    "title": "Versión 0.0.492",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Registrar pago: eliges si el cliente paga en pesos o dólares y se convierte con el tipo de cambio del día del pago. El complemento sale con lo que se recibió.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta",
+        "requires": [
+          "pos_credit_payments"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Cobrar créditos: las órdenes en dólares sin factura también se cobran al tipo de cambio del día.",
+        "module": "pos-cash",
+        "moduleLabel": "POS Caja",
+        "requires": [
+          "pos_credit_payments"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Folios: ventana de Anticipos y Copiar orden más compacta, con un renglón por folio y botones más chicos.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas",
+        "requires": [
+          "advance_payments"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-23T05:40:53.512Z"
+  },
+  {
+    "releaseKey": "backend:0.0.456:0.0.456-backend-1798004494900",
+    "version": "0.0.456",
+    "buildId": "0.0.456-backend-1798004494900",
+    "channel": "backend",
+    "title": "Versión 0.0.456",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-23T05:41:34.900Z"
   }
 ]
