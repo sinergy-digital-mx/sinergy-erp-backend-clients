@@ -1,5 +1,17 @@
 # UI — Actualización de precio
 
+## 2026-12-22 — Costos de compra vivos
+
+Motivo: el último costo que da Compras debe conservarse por producto, no por borrador.
+
+- Migración `1799330000000`: `price_update_purchase_costs` (último costo), `price_update_purchase_cost_logs` (historial), `price_list_version_costs.purchase_cost` y `purchase_cost_at` (copia por versión) y permiso `price_updates:Costs` (se da a los roles que ya tenían `Update`).
+- `GET /tenant/price-updates/costs` (`search`, `filter`: `all | recent | up | down | missing`), `PUT /costs/:productId` `{cost, note?}` y `GET /costs/:productId/history`. Un producto que sale de otro no se captura aquí.
+- Al guardar, `applyPurchaseCost` lo escribe en el borrador abierto y recalcula precios y productos ligados solo si el costo cambió. Las versiones publicadas conservan su copia.
+- Al crear un borrador, el costo base es el de Compras; si cambió contra la versión vigente, se recalculan los precios de ese producto.
+- Orden del costo automático: Compras, versión vigente, última orden recibida. `average_is_manual` = ajustado en el borrador y distinto al de Compras.
+- `GET /:id/sheet` agrega `purchase_cost` y `source_cost`. `no_purchase` cuenta los que no tienen costo de Compras ni orden.
+- Cambiar `source_value` (kilos por caja) ahora también mueve el costo del producto ligado, no solo su precio.
+
 ## 2026-12-22 — Reglas de precio por producto
 
 Motivo: el Excel de la verdulería calcula con costo por caja, margen por producto y kilo derivado de la caja. Antes solo había un margen por lista sobre la unidad base.

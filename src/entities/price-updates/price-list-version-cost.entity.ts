@@ -46,6 +46,13 @@ export class PriceListVersionCost {
   @Column({ type: 'varchar', length: 160, nullable: true })
   note: string | null;
 
+  /** Copia del costo de Compras (price_update_purchase_costs). Al publicar la versión ya no se mueve. */
+  @Column({ type: 'decimal', precision: 16, scale: 4, nullable: true })
+  purchase_cost: string | null;
+
+  @Column({ type: 'datetime', nullable: true })
+  purchase_cost_at: Date | null;
+
   @UpdateDateColumn({ type: 'timestamp' })
   updated_at: Date;
 }

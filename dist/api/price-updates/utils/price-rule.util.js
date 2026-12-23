@@ -4,6 +4,7 @@ exports.PLAIN_COST_RULE = void 0;
 exports.commercialRound = commercialRound;
 exports.priceFromCost = priceFromCost;
 exports.fromSource = fromSource;
+exports.purchaseCostOf = purchaseCostOf;
 const unit_amount_util_1 = require("../../../common/utils/unit-amount.util");
 exports.PLAIN_COST_RULE = { cost_divisor: 1, rounding: 'none' };
 function commercialRound(value) {
@@ -26,5 +27,16 @@ function fromSource(value, operation, amount) {
     if (operation === 'multiply')
         return (0, unit_amount_util_1.roundUnitAmount)(value * amount);
     return (0, unit_amount_util_1.roundUnitAmount)(value + amount);
+}
+function purchaseCostOf(productId, live, sourceOf, depth = 0) {
+    const source = sourceOf(productId);
+    if (!source)
+        return live.get(productId) ?? null;
+    if (depth >= 5)
+        return null;
+    const origin = purchaseCostOf(source.product_id, live, sourceOf, depth + 1);
+    if (!origin || source.operation === 'add')
+        return origin;
+    return { cost: fromSource(origin.cost, source.operation, source.value), at: origin.at };
 }
 //# sourceMappingURL=price-rule.util.js.map

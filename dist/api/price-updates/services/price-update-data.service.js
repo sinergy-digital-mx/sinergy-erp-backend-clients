@@ -55,6 +55,10 @@ let PriceUpdateDataService = class PriceUpdateDataService {
         })
             .sort(compareLists);
     }
+    async loadPurchaseCosts(tenantId, db = this.dataSource) {
+        const rows = await db.query(`SELECT product_id, cost, updated_at, note FROM price_update_purchase_costs WHERE tenant_id = ?`, [tenantId]);
+        return new Map(rows.map((row) => [row.product_id, { cost: Number(row.cost), at: row.updated_at, note: row.note }]));
+    }
     async loadUoms(productIds, db = this.dataSource) {
         const map = new Map();
         if (!productIds.length)

@@ -7950,6 +7950,19 @@
       "requires": [
         "price_updates"
       ]
+    },
+    {
+      "id": "20261222-161909",
+      "at": "2026-12-22T16:19:09-08:00",
+      "scope": "both",
+      "message": "Actualización de precio: nueva vista Costos de compra. Compras captura el último costo de cada producto y entra solo al borrador abierto; la ventana del producto muestra claro el costo por caja, cuántos kilos trae y el costo por kilo",
+      "status": "shipped",
+      "version": "0.0.444",
+      "shippedAt": "2026-12-22T16:20:32-08:00",
+      "module": "products",
+      "requires": [
+        "price_updates"
+      ]
     }
   ]
 }

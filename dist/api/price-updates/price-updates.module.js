@@ -14,22 +14,25 @@ const mailer_configuration_module_1 = require("../mailer-configuration/mailer-co
 const products_module_1 = require("../products/products.module");
 const rbac_module_1 = require("../rbac/rbac.module");
 const price_list_versions_controller_1 = require("./controllers/price-list-versions.controller");
+const purchase_costs_controller_1 = require("./controllers/purchase-costs.controller");
 const price_list_export_service_1 = require("./services/price-list-export.service");
 const price_list_send_service_1 = require("./services/price-list-send.service");
 const price_list_versions_service_1 = require("./services/price-list-versions.service");
 const price_rule_service_1 = require("./services/price-rule.service");
 const price_update_data_service_1 = require("./services/price-update-data.service");
+const purchase_cost_service_1 = require("./services/purchase-cost.service");
 let PriceUpdatesModule = class PriceUpdatesModule {
 };
 exports.PriceUpdatesModule = PriceUpdatesModule;
 exports.PriceUpdatesModule = PriceUpdatesModule = __decorate([
     (0, common_1.Module)({
         imports: [auth_module_1.AuthModule, rbac_module_1.RBACModule, mailer_configuration_module_1.MailerConfigurationModule, products_module_1.ProductsModule],
-        controllers: [price_list_versions_controller_1.PriceListVersionsController],
+        controllers: [price_list_versions_controller_1.PriceListVersionsController, purchase_costs_controller_1.PurchaseCostsController],
         providers: [
             price_update_data_service_1.PriceUpdateDataService,
             price_rule_service_1.PriceRuleService,
             price_list_versions_service_1.PriceListVersionsService,
+            purchase_cost_service_1.PurchaseCostService,
             price_list_export_service_1.PriceListExportService,
             price_list_send_service_1.PriceListSendService,
             s3_service_1.S3Service,

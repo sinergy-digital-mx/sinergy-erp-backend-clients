@@ -1,4 +1,4 @@
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 import { PriceListService } from '../../products/price-list.service';
 import { AddVersionListDto, ApplyMarginsDto, CreatePriceListVersionDto, PublishPriceListVersionDto, QueryPriceListVersionsDto, QueryVersionSheetDto, UpdatePriceListVersionDto, UpdateVersionListDto, UpdateVersionRowDto } from '../dto/price-list-version.dto';
 import { PriceRuleService, ProductPriceRule } from './price-rule.service';
@@ -85,6 +85,15 @@ export interface VersionRowView {
         name: string;
         code: string;
     }>;
+    purchase_cost: {
+        cost: number;
+        updated_at: Date | null;
+    } | null;
+    source_cost: {
+        cost: number | null;
+        purchase_cost: number | null;
+        unit: string;
+    } | null;
     purchase_1: {
         folio: string;
         purchased_at: string;
@@ -108,6 +117,11 @@ type VersionRecord = {
     editable_list_ids: unknown;
     base_version_id: string | null;
 };
+export interface PurchaseCostChange {
+    cost: number;
+    at: Date;
+    note?: string | null;
+}
 export declare class PriceListVersionsService {
     private readonly dataSource;
     private readonly data;
@@ -142,6 +156,8 @@ export declare class PriceListVersionsService {
         };
     }>;
     updateRow(tenantId: string, versionId: string, productId: string, dto: UpdateVersionRowDto): Promise<VersionRowView>;
+    applyPurchaseCost(manager: EntityManager, tenantId: string, productId: string, purchase: PurchaseCostChange): Promise<void>;
+    private writeRow;
     applyMargins(tenantId: string, versionId: string, dto: ApplyMarginsDto): Promise<{
         detail: VersionDetail;
         updated: number;
@@ -155,9 +171,11 @@ export declare class PriceListVersionsService {
     private sheetStats;
     private loadRow;
     private hydrateRows;
+    private sourceCosts;
     private seedProducts;
     private seedItems;
     private snapshotCosts;
+    private recalculate;
     private sourceWrites;
     private saveLinkedCosts;
     private upsertItems;

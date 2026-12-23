@@ -42,3 +42,26 @@ export function fromSource(value: number, operation: SourceOperation, amount: nu
   if (operation === 'multiply') return roundUnitAmount(value * amount);
   return roundUnitAmount(value + amount);
 }
+
+export interface LiveCost {
+  cost: number;
+  at: Date;
+}
+
+/**
+ * Costo de Compras que le toca a un producto: el suyo o, si sale de otro (kilo ← caja), el de su origen ya convertido.
+ * Un recargo fijo (+6) es de precio, no de costo.
+ */
+export function purchaseCostOf(
+  productId: string,
+  live: ReadonlyMap<string, LiveCost>,
+  sourceOf: (id: string) => { product_id: string; operation: SourceOperation; value: number } | null | undefined,
+  depth = 0,
+): LiveCost | null {
+  const source = sourceOf(productId);
+  if (!source) return live.get(productId) ?? null;
+  if (depth >= 5) return null;
+  const origin = purchaseCostOf(source.product_id, live, sourceOf, depth + 1);
+  if (!origin || source.operation === 'add') return origin;
+  return { cost: fromSource(origin.cost, source.operation, source.value), at: origin.at };
+}

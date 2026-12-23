@@ -9,40 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.378:0.0.378-1797115119175",
-    "version": "0.0.378",
-    "buildId": "0.0.378-1797115119175",
-    "channel": "frontend",
-    "title": "Versión 0.0.378",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Calendario de viajes: lista del día en columnas (unidad con sucursal y folio, chofer y destino, estatus) con borde de color",
-        "module": "logistics",
-        "moduleLabel": "Logística",
-        "requires": [
-          "shippings",
-          "trucks"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-12T22:38:39.175Z"
-  },
-  {
-    "releaseKey": "backend:0.0.344:0.0.344-backend-1797115159079",
-    "version": "0.0.344",
-    "buildId": "0.0.344-backend-1797115159079",
-    "channel": "backend",
-    "title": "Versión 0.0.344",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-12T22:39:19.079Z"
-  },
-  {
     "releaseKey": "frontend:0.0.379:0.0.379-1797115668291",
     "version": "0.0.379",
     "buildId": "0.0.379-1797115668291",
@@ -3526,5 +3492,38 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-22T23:04:02.839Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.480:0.0.480-1797985164873",
+    "version": "0.0.480",
+    "buildId": "0.0.480-1797985164873",
+    "channel": "frontend",
+    "title": "Versión 0.0.480",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de precio: nueva vista Costos de compra. Compras captura el último costo de cada producto y entra solo al borrador abierto; la ventana del producto muestra claro el costo por caja, cuántos kilos trae y el costo por kilo",
+        "module": "products",
+        "moduleLabel": "Productos",
+        "requires": [
+          "price_updates"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-23T00:19:24.873Z"
+  },
+  {
+    "releaseKey": "backend:0.0.444:0.0.444-backend-1797985206747",
+    "version": "0.0.444",
+    "buildId": "0.0.444-backend-1797985206747",
+    "channel": "backend",
+    "title": "Versión 0.0.444",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en price updates"
+      }
+    ],
+    "releasedAt": "2026-12-23T00:20:06.747Z"
   }
 ];

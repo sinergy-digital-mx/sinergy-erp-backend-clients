@@ -90,6 +90,20 @@ export class PriceUpdateDataService {
       .sort(compareLists);
   }
 
+  /** Último costo capturado por Compras de cada producto de la organización. */
+  async loadPurchaseCosts(
+    tenantId: string,
+    db: Queryable = this.dataSource,
+  ): Promise<Map<string, { cost: number; at: Date; note: string | null }>> {
+    const rows: Array<{ product_id: string; cost: string; updated_at: Date; note: string | null }> = await db.query(
+      `SELECT product_id, cost, updated_at, note FROM price_update_purchase_costs WHERE tenant_id = ?`,
+      [tenantId],
+    );
+    return new Map(
+      rows.map((row) => [row.product_id, { cost: Number(row.cost), at: row.updated_at, note: row.note }]),
+    );
+  }
+
   async loadUoms(
     productIds: string[],
     db: Queryable = this.dataSource,

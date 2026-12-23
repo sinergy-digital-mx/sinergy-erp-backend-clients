@@ -1,4 +1,4 @@
-import { PLAIN_COST_RULE, commercialRound, fromSource, priceFromCost } from './price-rule.util';
+import { PLAIN_COST_RULE, commercialRound, fromSource, priceFromCost, purchaseCostOf } from './price-rule.util';
 import { priceFromMargin } from './price-update.util';
 
 describe('price rules', () => {
@@ -34,5 +34,27 @@ describe('price rules', () => {
     for (const [cost, margin, factor] of [[20, 15, 1], [10.125, 0, 1], [33.33, 27.5, 12]]) {
       expect(priceFromCost(cost, margin, PLAIN_COST_RULE, factor, 1)).toBe(priceFromMargin(cost, margin, factor, 1));
     }
+  });
+});
+
+describe('purchaseCostOf', () => {
+  const at = new Date('2026-12-22T10:00:00Z');
+  const live = new Map([['caja', { cost: 280, at }]]);
+  const sources: Record<string, { product_id: string; operation: 'divide' | 'multiply' | 'add'; value: number }> = {
+    kilo: { product_id: 'caja', operation: 'divide', value: 9.4 },
+    pelada: { product_id: 'kilo', operation: 'add', value: 6 },
+    huerfano: { product_id: 'otro', operation: 'divide', value: 2 },
+  };
+  const costOf = (id: string) => purchaseCostOf(id, live, (key) => sources[key])?.cost ?? null;
+
+  it('toma el costo propio o lo convierte desde su origen', () => {
+    expect(costOf('caja')).toBe(280);
+    expect(costOf('kilo')).toBe(29.7872);
+    expect(costOf('pelada')).toBe(29.7872);
+  });
+
+  it('sin costo de compras no inventa uno', () => {
+    expect(costOf('huerfano')).toBeNull();
+    expect(costOf('sin-regla')).toBeNull();
   });
 });
