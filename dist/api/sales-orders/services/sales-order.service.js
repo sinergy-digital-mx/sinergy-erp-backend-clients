@@ -1731,6 +1731,17 @@ let SalesOrderService = class SalesOrderService {
             userId,
         }), `crédito ${salesOrderId}`);
     }
+    async capturePosPayments(tenantId, userId, payments) {
+        for (const payment of payments) {
+            await this.captureDebtQuietly(this.debtLedger.capturePayment({
+                tenantId,
+                salesOrderId: payment.sales_order_id,
+                paymentId: payment.id,
+                userId,
+                source: 'pos_cobranza',
+            }), `abono ${payment.id}`);
+        }
+    }
     async captureDebtQuietly(action, context) {
         try {
             await action;

@@ -16,6 +16,7 @@ export interface DirectCorteTicketInput {
     sales: DirectCorteSaleRow[];
     products: DirectCorteProductRow[];
 }
+export declare function toUtcDate(value: Date | string): Date;
 export declare function formatCorteTime(value: Date | string): string;
 export declare function formatCorteDate(shiftDate: string): string;
 export declare function buildDirectCorteTicketLines(input: DirectCorteTicketInput): string[];

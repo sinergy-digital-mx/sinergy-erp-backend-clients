@@ -1,0 +1,77 @@
+import { resolvePaidInInvoice } from '../../sales-orders/utils/payment-complement-amounts.util';
+import {
+  CreditPaymentTicket,
+  appliedMxn,
+  buildCreditPaymentTicketLines,
+  creditPaymentFolio,
+  orderPaymentRate,
+  pendingInUsd,
+} from './credit-payment.util';
+
+describe('importes del cobro de créditos', () => {
+  it('en pesos aplica lo recibido y rechaza lo que pasa del saldo', () => {
+    expect(appliedMxn(500, 'MXN', 1000, null)).toBe(500);
+    expect(appliedMxn(1000, 'MXN', 1000, null)).toBe(1000);
+    expect(appliedMxn(1000.01, 'MXN', 1000, null)).toBeNull();
+  });
+
+  it('en dólares liquida sin dejar centavos', () => {
+    expect(pendingInUsd(6048, 17.9)).toBe(337.88);
+    expect(appliedMxn(337.88, 'USD', 6048, 17.9)).toBe(6048);
+    expect(appliedMxn(100, 'USD', 6048, 17.9)).toBe(1790);
+    expect(appliedMxn(337.89, 'USD', 6048, 17.9)).toBeNull();
+    expect(appliedMxn(1, 'USD', 6048, null)).toBeNull();
+  });
+
+  it('la orden en dólares usa su tipo de cambio; la de pesos, el del día', () => {
+    expect(orderPaymentRate({ currency: 'USD', exchange_rate: '17.900000' }, 19.1)).toBe(17.9);
+    expect(orderPaymentRate({ currency: 'MXN', exchange_rate: 17.9 }, 19.1)).toBe(19.1);
+  });
+});
+
+describe('resolvePaidInInvoice', () => {
+  const usd = { invoiceCurrency: 'USD' as const, invoiceExchangeRate: 19.1, invoiceBalance: 1.36 };
+  it('liquida la factura en dólares aunque el redondeo no sea exacto', () => {
+    expect(resolvePaidInInvoice({ ...usd, amount: 26.04, amountMxn: 26.04, paymentCurrency: 'MXN', settles: true })).toBe(1.36);
+  });
+  it('abono parcial: pesos entre el tipo de cambio de la factura', () => {
+    expect(resolvePaidInInvoice({ ...usd, amount: 10, amountMxn: 10, paymentCurrency: 'MXN', settles: false })).toBe(0.52);
+  });
+  it('nunca pasa del saldo de la factura', () => {
+    expect(
+      resolvePaidInInvoice({
+        amount: 900, amountMxn: 900, paymentCurrency: 'MXN', invoiceCurrency: 'MXN',
+        invoiceExchangeRate: null, invoiceBalance: 800, settles: true,
+      }),
+    ).toBe(800);
+  });
+});
+
+describe('recibo del cobro', () => {
+  const ticket: CreditPaymentTicket = {
+    folio: creditPaymentFolio(7), created_at: '2026-12-23 01:30:00', customer_name: 'Constructora Ñ', cashier_name: 'Ana',
+    branch_name: 'S1 Tijuana', method_label: 'Transferencia', reference: 'SPEI-1', currency: 'MXN', amount: 1500,
+    exchange_rate: null, amount_mxn: 1500,
+    lines: [
+      { folio: 'OSV-1', invoice: 'MZN OSV-1', amount_mxn: 1000, balance_mxn: 0 },
+      { folio: 'OSV-2', invoice: null, amount_mxn: 500, balance_mxn: 250 },
+    ],
+    customer_balance_mxn: 250, complements: [{ folio: 'CP PC-000007', uuid: 'ABC' }], complement_pending: false,
+  };
+  it('lista cada folio con abono y lo que queda', () => {
+    const text = buildCreditPaymentTicketLines(ticket).join('\n');
+    expect(text).toContain('PC-000007');
+    expect(text).toContain('22 dic 2026 5:30 pm');
+    expect(text).toMatch(/OSV-1 {1,2}Factura MZN OSV-1/);
+    expect(text).toContain('Liquidada');
+    expect(text).toContain('$250.00');
+    expect(text).toMatch(/TOTAL PAGADO: +\$1,500\.00/);
+    expect(text).toContain('CP PC-000007');
+    for (const line of text.split('\n')) expect(line.replace(/^!\w+!/, '').length).toBeLessThanOrEqual(48);
+  });
+  it('en dólares dice lo recibido y lo aplicado en pesos', () => {
+    const text = buildCreditPaymentTicketLines({ ...ticket, currency: 'USD', amount: 80, exchange_rate: 19.1 }).join('\n');
+    expect(text).toContain('USD 80.00');
+    expect(text).toContain('Aplicado en pesos:');
+  });
+});

@@ -54,6 +54,7 @@ import { invoiceCurrencyMismatchMessage } from '../utils/sales-order-currency.ut
 import { isFiscalFlagOn } from '../../billing/utils/fiscal-tax-policy.util';
 import { CustomerDebtLedgerService } from '../../accounting/services/customer-debt-ledger.service';
 import { CustomerCreditLedgerService } from '../../accounting/services/customer-credit-ledger.service';
+import { ComplementPayment, PaymentComplementService } from './payment-complement.service';
 import { buildSalesCreditNoteCfdi } from '../utils/credit-note-cfdi.util';
 import {
   CREDIT_NOTE_RELATION_TYPE,
@@ -110,6 +111,8 @@ interface PaymentComplementStamp {
 interface PreparedPaymentComplement {
   status: PaymentComplementStatus;
   stamp: PaymentComplementStamp | null;
+  /** La orden ya tiene CEP de abonos: solo falta timbrar estos pagos. */
+  remaining?: { folio: string; payments: ComplementPayment[] };
 }
 
 @Injectable()
@@ -130,6 +133,7 @@ export class SalesOrderInvoicingService {
     private readonly advancePayments: AdvanceShiftPaymentService,
     private readonly debtLedger: CustomerDebtLedgerService,
     private readonly creditLedger: CustomerCreditLedgerService,
+    private readonly paymentComplements: PaymentComplementService,
     @InjectRepository(ServiceSubscriptionPeriod)
     private readonly periodRepo: Repository<ServiceSubscriptionPeriod>,
   ) {}
@@ -335,6 +339,13 @@ export class SalesOrderInvoicingService {
       }
     }
 
+    // CEP de un pago que cubrió esta orden junto con otras.
+    for (const complement of await this.paymentComplements.findForOrder(tenantId, salesOrderId)) {
+      if (!invoices.some((invoice) => invoice.id === complement.id)) {
+        invoices.push(complement);
+      }
+    }
+
     for (const invoice of invoices) {
       await this.repairStoredStampDate(invoice);
     }
@@ -356,6 +367,18 @@ export class SalesOrderInvoicingService {
     environment?: FinkokEnvironment,
   ): Promise<ElectronicInvoice> {
     const prepared = await this.preparePaymentComplement(salesOrderId, tenantId);
+    if (prepared.remaining) {
+      const { folio, payments } = prepared.remaining;
+      const result = await this.paymentComplements.stamp(tenantId, userId, folio, payments, {
+        sales_order_folio: folio,
+      });
+      const [stamped] = result.stamped;
+      if (!stamped) {
+        const reason = [...result.failed, ...result.notNeeded][0]?.reason;
+        throw new BadRequestException(reason || 'No se puede generar el CEP');
+      }
+      return stamped.invoice;
+    }
     if (!prepared.stamp) {
       throw new BadRequestException(prepared.status.reason || 'No se puede generar el CEP');
     }
@@ -744,6 +767,13 @@ export class SalesOrderInvoicingService {
       return { status: { ...empty, paid: false, reason: null }, stamp: null };
     }
 
+    const partials = (await this.paymentComplements.findForOrder(tenantId, salesOrderId)).filter((invoice) =>
+      this.electronicInvoiceService.isCfdiVigente(invoice),
+    );
+    if (partials.length) {
+      return this.prepareRemainingComplement(order, payments, partials, empty);
+    }
+
     const income = this.pickIncomeInvoice(invoices);
     const complement = this.pickPaymentComplement(invoices, income);
     if (complement) {
@@ -923,6 +953,54 @@ export class SalesOrderInvoicingService {
       const message = error instanceof Error ? error.message : 'No se pudo armar el CEP';
       return { status: { ...empty, reason: message }, stamp: null };
     }
+  }
+
+  /** Orden con abonos ya complementados: al liquidarse se timbran solo los pagos que faltan. */
+  private prepareRemainingComplement(
+    order: SalesOrder,
+    payments: SalesOrderPayment[],
+    partials: ElectronicInvoice[],
+    empty: PaymentComplementStatus,
+  ): PreparedPaymentComplement {
+    const covered = new Set(
+      partials.flatMap((invoice) => this.paymentComplements.documentsOf(invoice)).map((document) => document.payment_id),
+    );
+    const missing = payments.filter(
+      (payment) => payment.source !== 'advance' && Number(payment.amount) > 0 && !covered.has(payment.id),
+    );
+    if (!empty.paid || !missing.length) {
+      return {
+        status: { ...empty, payment_complement: this.mapPaymentComplement(partials[0]) },
+        stamp: null,
+      };
+    }
+    return {
+      status: {
+        ...empty,
+        can_generate: true,
+        related_environment: this.finkokEnvironment(partials[0]) ?? null,
+      },
+      stamp: null,
+      remaining: {
+        folio: `${order.folio}-${partials.length + 1}`,
+        payments: missing.map((payment, index) => ({
+          paymentDate: String(payment.payment_date),
+          paymentMethod: payment.payment_method,
+          reference: payment.reference_number,
+          currency: 'MXN',
+          exchangeRate: null,
+          lines: [
+            {
+              salesOrderId: order.id,
+              paymentId: payment.id,
+              amount: Number(payment.amount),
+              amountMxn: Number(payment.amount),
+              settles: index === missing.length - 1,
+            },
+          ],
+        })),
+      },
+    };
   }
 
   private async sumOrderPayments(tenantId: string, salesOrderId: string): Promise<number> {

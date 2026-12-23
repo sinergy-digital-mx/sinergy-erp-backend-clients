@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.453 · 22 dic
+
+- POS Caja · Caja: nuevo botón «Cobrar créditos». Registra un solo pago para varias órdenes a crédito, imprime un recibo con lo abonado y lo que queda de cada una, y timbra un solo complemento de pago para sus facturas.
+
 #### Versión 0.0.452 · 22 dic
 
 - POS Caja · Cierre del corte: el resultado es más claro y ya no vuelve a mostrar el fondo en la cuenta; la diferencia sale en grande.

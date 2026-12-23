@@ -38,6 +38,8 @@ import { QueryPosBranchDto } from './dto/query-pos-branch.dto';
 import { QueryPosFolioQuotationsDto } from './dto/query-pos-folio-quotations.dto';
 import { CloseDailyShiftDto } from './dto/close-daily-shift.dto';
 import { CollectPosSaleDto } from './dto/collect-pos-sale.dto';
+import { PosCreditPaymentService } from './services/pos-credit-payment.service';
+import { RegisterCreditPaymentDto } from './dto/register-credit-payment.dto';
 import { RegisterPosAbonoDto } from './dto/register-pos-abono.dto';
 import { QueryCollectedSalesDto } from './dto/query-collected-sales.dto';
 import { ReplacePosSaleCartDto } from './dto/replace-pos-sale-cart.dto';
@@ -59,6 +61,7 @@ export class PosShiftsController {
     @Inject(forwardRef(() => QuotationAdvanceInvoiceService))
     private readonly quotationAdvances: QuotationAdvanceInvoiceService,
     private readonly cajaRecallHub: PosCajaRecallHub,
+    private readonly creditPayments: PosCreditPaymentService,
   ) {}
 
   @Post('validate-seller-code')
@@ -442,6 +445,83 @@ export class PosShiftsController {
       salesOrderId,
       typeof body?.billing_branch_id === 'string' ? body.billing_branch_id : undefined,
     );
+  }
+
+  @Get('credit-payments/customers')
+  @RequireAnyPermissions(
+    { entityType: 'PosShift', action: 'Update' },
+    { entityType: 'pos', action: 'Update' },
+  )
+  @ApiOperation({ summary: 'Clientes con créditos por pagar (busca por nombre, RFC o folio)' })
+  async listCreditCustomers(
+    @Req() req: any,
+    @Query('billing_branch_id') branchId?: string,
+    @Query('search') search?: string,
+  ) {
+    return { customers: await this.creditPayments.listCustomers(req.user.tenant_id, req.user.id, branchId, search) };
+  }
+
+  @Get('credit-payments/customers/:customerId/orders')
+  @RequireAnyPermissions(
+    { entityType: 'PosShift', action: 'Update' },
+    { entityType: 'pos', action: 'Update' },
+  )
+  @ApiOperation({ summary: 'Órdenes a crédito con saldo de un cliente, la más vieja primero' })
+  async listCreditOrders(
+    @Param('customerId') customerId: string,
+    @Req() req: any,
+    @Query('billing_branch_id') branchId?: string,
+  ) {
+    return this.creditPayments.listOrders(req.user.tenant_id, req.user.id, Number(customerId) || 0, branchId);
+  }
+
+  @Get('credit-payments')
+  @RequireAnyPermissions(
+    { entityType: 'PosShift', action: 'Update' },
+    { entityType: 'pos', action: 'Update' },
+  )
+  @ApiOperation({ summary: 'Últimos cobros de créditos de la sucursal' })
+  async listCreditPayments(@Req() req: any, @Query('billing_branch_id') branchId?: string) {
+    return { payments: await this.creditPayments.listRecent(req.user.tenant_id, req.user.id, branchId) };
+  }
+
+  @Get('credit-payments/:id')
+  @RequireAnyPermissions(
+    { entityType: 'PosShift', action: 'Update' },
+    { entityType: 'pos', action: 'Update' },
+  )
+  @ApiOperation({ summary: 'Cobro de créditos con su recibo para reimprimir' })
+  async getCreditPayment(@Param('id') id: string, @Req() req: any, @Query('billing_branch_id') branchId?: string) {
+    return this.creditPayments.findOne(req.user.tenant_id, req.user.id, id, branchId);
+  }
+
+  @Post('credit-payments')
+  @RequireAnyPermissions(
+    { entityType: 'PosShift', action: 'Update' },
+    { entityType: 'pos', action: 'Update' },
+  )
+  @ApiOperation({
+    summary: 'Cobrar varios créditos con un solo pago',
+    description:
+      'Baja el saldo de cada orden, deja el dinero en el corte abierto (aparte) y timbra un complemento de pago para las facturas PPD.',
+  })
+  @ApiBody({ type: RegisterCreditPaymentDto })
+  async registerCreditPayment(@Body() dto: RegisterCreditPaymentDto, @Req() req: any) {
+    return this.creditPayments.register(req.user.tenant_id, req.user.id, dto);
+  }
+
+  @Post('credit-payments/:id/complement')
+  @RequireAnyPermissions(
+    { entityType: 'PosShift', action: 'Update' },
+    { entityType: 'pos', action: 'Update' },
+  )
+  @ApiOperation({ summary: 'Volver a timbrar el complemento de pago pendiente' })
+  async retryCreditComplement(
+    @Param('id') id: string,
+    @Req() req: any,
+    @Query('billing_branch_id') branchId?: string,
+  ) {
+    return this.creditPayments.retryComplement(req.user.tenant_id, req.user.id, id, branchId);
   }
 
   @Post('sales/:salesOrderId/abono')

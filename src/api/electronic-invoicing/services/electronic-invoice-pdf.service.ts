@@ -704,8 +704,13 @@ export class ElectronicInvoicePdfService {
       return null;
     }
 
+    // La columna Factura solo hace falta si el pago cubre varias.
+    const several = new Set(lines.map((line) => line.uuid)).size > 1;
+    const amount = (value: string, currency: string) =>
+      `${this.formatCurrency(value)}${currency === 'MXN' ? '' : ` ${currency}`}`;
     const body: Array<Array<string | { text: string; style: string }>> = [
       [
+        ...(several ? [{ text: 'Factura', style: 'tableTh' }] : []),
         { text: 'Fecha de pago', style: 'tableTh' },
         { text: 'Forma de pago', style: 'tableTh' },
         { text: 'Monto', style: 'tableTh' },
@@ -715,11 +720,12 @@ export class ElectronicInvoicePdfService {
     ];
     for (const line of lines) {
       body.push([
+        ...(several ? [line.factura || line.uuid] : []),
         line.fecha || '—',
         labelFormaPago(line.formaPago) || line.formaPago || '—',
-        this.formatCurrency(line.monto),
+        amount(line.monto, line.moneda),
         line.parcialidad || '—',
-        this.formatCurrency(line.saldo || '0'),
+        amount(line.saldo || '0', line.monedaSaldo),
       ]);
     }
 
@@ -728,7 +734,7 @@ export class ElectronicInvoicePdfService {
       {
         table: {
           headerRows: 1,
-          widths: ['*', '*', 70, 70, 70],
+          widths: [...(several ? [95] : []), '*', '*', 70, 60, 70],
           body,
         },
         layout: this.tableLayout(),

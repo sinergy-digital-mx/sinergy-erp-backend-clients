@@ -25,7 +25,7 @@ export interface DirectCorteTicketInput {
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 /** La base regresa «2026-12-16 00:40:24» (UTC, sin zona): se lee como UTC y no como hora local. */
-function toUtcDate(value: Date | string): Date {
+export function toUtcDate(value: Date | string): Date {
   if (value instanceof Date) return value;
   const text = String(value).trim();
   return new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(text) ? text : `${text.replace(' ', 'T')}Z`);

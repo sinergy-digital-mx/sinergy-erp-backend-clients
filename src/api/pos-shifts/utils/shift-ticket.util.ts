@@ -71,7 +71,7 @@ export interface ShiftTicketDetail {
   }>;
   outflows: ShiftTicketOutflow[];
   abonos: ShiftTicketEntry[];
-  abonos_totals: { total_mxn: number };
+  abonos_totals: { total_mxn: number; cash_mxn?: number; cash_usd?: number };
 }
 
 function money(value: Numeric): string {
@@ -211,6 +211,8 @@ export function buildDailyShiftTicketLines(detail: ShiftTicketDetail): string[] 
   );
   if (detail.abonos_totals.total_mxn > 0) {
     lines.push(row('Abonos a credito (aparte):', money(detail.abonos_totals.total_mxn)));
+    const { cash_mxn: cashMxn = 0, cash_usd: cashUsd = 0 } = detail.abonos_totals;
+    if (cashMxn > 0 || cashUsd > 0) lines.push(row('  en efectivo:', cashMxn ? mixed(cashMxn, cashUsd) : usd(cashUsd)));
   }
   if (detail.partial_shifts.length) {
     lines.push('', '!N!CORTES PARCIALES');

@@ -42,6 +42,25 @@ export class PosShiftAbono {
   @Column({ type: 'varchar', length: 120, nullable: true })
   reference_number: string | null;
 
+  /** Cobro de varios créditos al que pertenece. `null` en un abono suelto. */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  credit_payment_id: string | null;
+
+  /** Moneda en que se recibió. `amount_mxn` y los importes por método siempre van en pesos. */
+  @Column({ type: 'varchar', length: 3, default: 'MXN' })
+  received_currency: string;
+
+  @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
+  received_amount: number | null;
+
+  /** Saldo de la orden después de este abono. */
+  @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
+  balance_after_mxn: number | null;
+
+  /** Complemento de pago (CFDI P) que lo incluye. */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  complement_invoice_id: string | null;
+
   @Column()
   created_by: string;
 

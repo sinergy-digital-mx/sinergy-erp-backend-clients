@@ -25,6 +25,11 @@ let PosShiftAbono = class PosShiftAbono {
     amount_card_mxn;
     amount_check_mxn;
     reference_number;
+    credit_payment_id;
+    received_currency;
+    received_amount;
+    balance_after_mxn;
+    complement_invoice_id;
     created_by;
     created_at;
 };
@@ -77,6 +82,26 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 120, nullable: true }),
     __metadata("design:type", Object)
 ], PosShiftAbono.prototype, "reference_number", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], PosShiftAbono.prototype, "credit_payment_id", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 3, default: 'MXN' }),
+    __metadata("design:type", String)
+], PosShiftAbono.prototype, "received_currency", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'decimal', precision: 12, scale: 2, nullable: true }),
+    __metadata("design:type", Object)
+], PosShiftAbono.prototype, "received_amount", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'decimal', precision: 12, scale: 2, nullable: true }),
+    __metadata("design:type", Object)
+], PosShiftAbono.prototype, "balance_after_mxn", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], PosShiftAbono.prototype, "complement_invoice_id", void 0);
 __decorate([
     (0, typeorm_1.Column)(),
     __metadata("design:type", String)

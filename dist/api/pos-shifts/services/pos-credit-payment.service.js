@@ -1,0 +1,492 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+var PosCreditPaymentService_1;
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.PosCreditPaymentService = void 0;
+const common_1 = require("@nestjs/common");
+const typeorm_1 = require("@nestjs/typeorm");
+const typeorm_2 = require("typeorm");
+const uuid_1 = require("uuid");
+const billing_branch_entity_1 = require("../../../entities/billing/billing-branch.entity");
+const customer_entity_1 = require("../../../entities/customers/customer.entity");
+const electronic_invoice_entity_1 = require("../../../entities/electronic-invoicing/electronic-invoice.entity");
+const pos_credit_payment_entity_1 = require("../../../entities/pos/pos-credit-payment.entity");
+const pos_sale_payment_method_enum_1 = require("../../../entities/pos/pos-sale-payment-method.enum");
+const pos_shift_abono_entity_1 = require("../../../entities/pos/pos-shift-abono.entity");
+const sales_order_entity_1 = require("../../../entities/sales-orders/sales-order.entity");
+const sales_order_payment_entity_1 = require("../../../entities/sales-orders/sales-order-payment.entity");
+const user_entity_1 = require("../../../entities/users/user.entity");
+const payment_cfdi_util_1 = require("../../electronic-invoicing/utils/payment-cfdi.util");
+const exchange_rate_service_1 = require("../../exchange-rate/exchange-rate.service");
+const tenant_submodule_util_1 = require("../../rbac/utils/tenant-submodule.util");
+const payment_complement_service_1 = require("../../sales-orders/services/payment-complement.service");
+const sales_order_pos_receipt_service_1 = require("../../sales-orders/services/sales-order-pos-receipt.service");
+const sales_order_service_1 = require("../../sales-orders/services/sales-order.service");
+const credit_note_util_1 = require("../../sales-orders/utils/credit-note.util");
+const pos_sale_collection_mapper_1 = require("../mappers/pos-sale-collection.mapper");
+const pos_shifts_service_1 = require("../pos-shifts.service");
+const credit_payment_util_1 = require("../utils/credit-payment.util");
+const cash_drawer_1 = require("../utils/cash-drawer");
+const unclosed_shift_alert_1 = require("../utils/unclosed-shift-alert");
+const METHOD_LABELS = {
+    cash: 'Efectivo',
+    card: 'Tarjeta',
+    transfer: 'Transferencia',
+    check: 'Cheque',
+};
+const CUSTOMER_NAME_SQL = `COALESCE(NULLIF(c.company_name, ''), NULLIF(TRIM(CONCAT_WS(' ', c.name, c.lastname)), ''), 'Sin nombre')`;
+const OPEN_CREDIT_SQL = `
+  FROM inv_s_sales_orders so
+  JOIN customers c ON c.id = so.customer_id
+  LEFT JOIN (SELECT sales_order_id, SUM(amount) AS paid FROM inv_s_sales_order_payments
+              WHERE tenant_id = ? GROUP BY sales_order_id) p ON p.sales_order_id = so.id
+ WHERE so.tenant_id = ? AND so.fiscal_configuration_id = ? AND so.is_credit = 1
+   AND so.general_status <> 'Cancelada' AND so.payment_status <> 'Pagado'
+   AND so.total - COALESCE(p.paid, 0) > 0.009`;
+let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPaymentService {
+    dataSource;
+    creditPaymentRepo;
+    abonoRepo;
+    posShifts;
+    salesOrders;
+    receipts;
+    complements;
+    exchangeRates;
+    logger = new common_1.Logger(PosCreditPaymentService_1.name);
+    constructor(dataSource, creditPaymentRepo, abonoRepo, posShifts, salesOrders, receipts, complements, exchangeRates) {
+        this.dataSource = dataSource;
+        this.creditPaymentRepo = creditPaymentRepo;
+        this.abonoRepo = abonoRepo;
+        this.posShifts = posShifts;
+        this.salesOrders = salesOrders;
+        this.receipts = receipts;
+        this.complements = complements;
+        this.exchangeRates = exchangeRates;
+    }
+    async listCustomers(tenantId, userId, branchId, search) {
+        const { branch } = await this.context(tenantId, userId, branchId);
+        const fiscalId = branch.fiscal_configuration_id;
+        const term = search?.trim().slice(0, 80);
+        const params = [tenantId, tenantId, fiscalId];
+        let filter = '';
+        if (term) {
+            const like = `%${term.replace(/[\\%_]/g, '\\$&')}%`;
+            filter = ` AND (${CUSTOMER_NAME_SQL} LIKE ? OR CONCAT_WS(' ', c.name, c.lastname) LIKE ? OR c.fiscal_rfc LIKE ?
+        OR EXISTS (SELECT 1 FROM inv_s_sales_orders f WHERE f.tenant_id = so.tenant_id
+          AND f.customer_id = so.customer_id AND f.fiscal_configuration_id = so.fiscal_configuration_id
+          AND f.is_credit = 1 AND f.folio LIKE ?))`;
+            params.push(like, like, like, like);
+        }
+        const rows = await this.dataSource.query(`SELECT c.id AS customer_id, ${CUSTOMER_NAME_SQL} AS customer_name, COUNT(*) AS orders_count,
+              SUM(so.total - COALESCE(p.paid, 0)) AS pending_mxn, MIN(so.created_at) AS oldest_at
+         ${OPEN_CREDIT_SQL}${filter}
+        GROUP BY c.id, customer_name ORDER BY pending_mxn DESC LIMIT 60`, params);
+        return rows.map((row) => ({
+            customer_id: Number(row.customer_id),
+            customer_name: String(row.customer_name),
+            orders_count: Number(row.orders_count),
+            pending_mxn: (0, cash_drawer_1.roundPosMoney)(Number(row.pending_mxn)),
+            oldest_at: row.oldest_at,
+        }));
+    }
+    async listOrders(tenantId, userId, customerId, branchId) {
+        const { branch } = await this.context(tenantId, userId, branchId);
+        const dailyRate = await this.dailyRate(tenantId);
+        const rows = await this.dataSource.query(`SELECT so.id, so.folio, so.created_at, so.total, so.currency, so.exchange_rate, COALESCE(p.paid, 0) AS paid,
+              (SELECT CONCAT_WS(' ', b.code, b.city) FROM billing_branches b WHERE b.id = so.billing_branch_id) AS branch_name
+         ${OPEN_CREDIT_SQL} AND so.customer_id = ?
+        ORDER BY so.created_at ASC, so.folio ASC LIMIT 300`, [tenantId, tenantId, branch.fiscal_configuration_id, customerId]);
+        const invoices = await this.invoicesByOrder(tenantId, rows.map((row) => String(row.id)));
+        const orders = rows
+            .map((row) => {
+            const own = invoices.get(String(row.id)) ?? [];
+            const total = (0, cash_drawer_1.roundPosMoney)(Number(row.total));
+            const pending = this.salesOrders.buildPaymentSummary({ total, currency: row.currency }, [{ amount: Number(row.paid) }], (0, credit_note_util_1.sumVigenteCommercialCreditNotes)(own)).amount_pending;
+            const rate = (0, credit_payment_util_1.orderPaymentRate)(row, dailyRate);
+            const income = own.find((invoice) => invoice.tipo_comprobante === 'I' && invoice.invoice_role !== 'advance' && (0, credit_note_util_1.isInvoiceVigente)(invoice));
+            return {
+                id: String(row.id),
+                folio: String(row.folio),
+                created_at: row.created_at,
+                branch_name: row.branch_name ?? null,
+                document_currency: row.currency === 'USD' ? 'USD' : 'MXN',
+                total_mxn: total,
+                pending_mxn: pending,
+                exchange_rate: rate,
+                pending_usd: rate ? (0, credit_payment_util_1.pendingInUsd)(pending, rate) : null,
+                invoice: income
+                    ? { folio: [income.series, income.folio].filter(Boolean).join(' '), needs_complement: Number(income.is_ppd) === 1 }
+                    : null,
+            };
+        })
+            .filter((order) => order.pending_mxn > 0.009);
+        return { orders, usd_exchange_rate: dailyRate };
+    }
+    async register(tenantId, userId, dto) {
+        const { branch, collector } = await this.context(tenantId, userId, dto.billing_branch_id, dto.collected_by_user_id);
+        const repeated = await this.creditPaymentRepo.findOne({ where: { tenant_id: tenantId, request_id: dto.request_id } });
+        if (repeated)
+            return this.view(repeated);
+        const shift = await this.posShifts.openShiftOfBranch(tenantId, branch.id);
+        if (!shift) {
+            throw new common_1.BadRequestException('No hay corte abierto. El pago no se registró.');
+        }
+        const reference = dto.reference_number?.trim() || null;
+        const method = dto.payment_method;
+        if (!reference && (method === pos_sale_payment_method_enum_1.PosSalePaymentMethod.TRANSFER || method === pos_sale_payment_method_enum_1.PosSalePaymentMethod.CHECK)) {
+            throw new common_1.BadRequestException('Escribe la referencia de la transferencia o el cheque.');
+        }
+        if (reference && method === pos_sale_payment_method_enum_1.PosSalePaymentMethod.TRANSFER) {
+            await this.posShifts.assertTransferReferencesAreNew(tenantId, [{ amount_mxn: 0, reference }]);
+        }
+        const ids = dto.allocations.map((item) => item.sales_order_id);
+        if (new Set(ids).size !== ids.length) {
+            throw new common_1.BadRequestException('Hay una orden repetida en el pago.');
+        }
+        const usd = dto.currency === 'USD';
+        const dailyRate = usd ? await this.dailyRate(tenantId) : null;
+        if (usd && !dailyRate) {
+            throw new common_1.BadRequestException('No hay tipo de cambio del día para recibir dólares.');
+        }
+        let payments = [];
+        let credit;
+        try {
+            ({ credit, payments } = await this.dataSource.transaction((manager) => this.apply(manager, { tenantId, dto, branch, shiftId: shift.id, collectorId: collector.id, reference, dailyRate })));
+        }
+        catch (error) {
+            const winner = await this.creditPaymentRepo.findOne({ where: { tenant_id: tenantId, request_id: dto.request_id } });
+            if (winner)
+                return this.view(winner);
+            throw error;
+        }
+        await this.salesOrders.capturePosPayments(tenantId, collector.id, payments);
+        await this.stampPending(credit, collector.id);
+        return this.view(await this.creditPaymentRepo.findOneByOrFail({ id: credit.id }));
+    }
+    async listRecent(tenantId, userId, branchId) {
+        const { branch } = await this.context(tenantId, userId, branchId);
+        const rows = await this.dataSource.query(`SELECT cp.id, cp.number, cp.created_at, cp.payment_method, cp.currency, cp.amount, cp.amount_mxn,
+              cp.complement_status, cp.complement_error, ${CUSTOMER_NAME_SQL} AS customer_name,
+              (SELECT COUNT(*) FROM pos_shift_abonos a WHERE a.credit_payment_id = cp.id) AS orders_count
+         FROM pos_credit_payments cp JOIN customers c ON c.id = cp.customer_id
+        WHERE cp.tenant_id = ? AND cp.billing_branch_id = ?
+        ORDER BY cp.created_at DESC LIMIT 30`, [tenantId, branch.id]);
+        return rows.map((row) => ({
+            ...row,
+            folio: (0, credit_payment_util_1.creditPaymentFolio)(Number(row.number)),
+            method_label: METHOD_LABELS[String(row.payment_method)] ?? '',
+            amount: Number(row.amount),
+            amount_mxn: Number(row.amount_mxn),
+            orders_count: Number(row.orders_count),
+        }));
+    }
+    async findOne(tenantId, userId, id, branchId) {
+        await this.context(tenantId, userId, branchId);
+        return this.view(await this.load(tenantId, id));
+    }
+    async retryComplement(tenantId, userId, id, branchId) {
+        await this.context(tenantId, userId, branchId);
+        const credit = await this.load(tenantId, id);
+        await this.stampPending(credit, userId);
+        return this.view(await this.load(tenantId, id));
+    }
+    async apply(manager, input) {
+        const { tenantId, dto, branch } = input;
+        const ids = dto.allocations.map((item) => item.sales_order_id);
+        const orders = await manager.getRepository(sales_order_entity_1.SalesOrder).find({
+            where: { id: (0, typeorm_2.In)(ids), tenant_id: tenantId },
+            order: { id: 'ASC' },
+            loadEagerRelations: false,
+            lock: { mode: 'pessimistic_write' },
+        });
+        const byId = new Map(orders.map((order) => [order.id, order]));
+        const previous = await manager.getRepository(sales_order_payment_entity_1.SalesOrderPayment).find({
+            where: { sales_order_id: (0, typeorm_2.In)(ids), tenant_id: tenantId },
+        });
+        const applied = [];
+        for (const item of dto.allocations) {
+            const order = byId.get(item.sales_order_id);
+            if (!order)
+                throw new common_1.NotFoundException('Una de las órdenes ya no existe.');
+            if (Number(order.customer_id) !== dto.customer_id) {
+                throw new common_1.BadRequestException(`${order.folio} es de otro cliente.`);
+            }
+            if (order.fiscal_configuration_id !== branch.fiscal_configuration_id) {
+                throw new common_1.BadRequestException(`${order.folio} es de otra razón social.`);
+            }
+            if (!order.is_credit || order.general_status === 'Cancelada') {
+                throw new common_1.BadRequestException(`${order.folio} ya no es una orden a crédito vigente.`);
+            }
+            const paid = previous.filter((payment) => payment.sales_order_id === order.id);
+            const notes = await this.salesOrders.vigenteCreditNotesTotal(order);
+            const pending = this.salesOrders.buildPaymentSummary(order, paid, notes).amount_pending;
+            const amountMxn = (0, credit_payment_util_1.appliedMxn)(item.amount, dto.currency, pending, (0, credit_payment_util_1.orderPaymentRate)(order, input.dailyRate));
+            if (amountMxn == null || amountMxn <= 0) {
+                throw new common_1.BadRequestException(`El abono de ${order.folio} no coincide con su saldo actual ($${pending.toFixed(2)}). Vuelve a abrir el cliente.`);
+            }
+            applied.push({ order, item, paid, notes, amountMxn });
+        }
+        const [last] = await manager.query('SELECT COALESCE(MAX(number), 0) AS number FROM pos_credit_payments WHERE tenant_id = ? FOR UPDATE', [tenantId]);
+        const number = Number(last?.number ?? 0) + 1;
+        const total = (key) => (0, cash_drawer_1.roundPosMoney)(applied.reduce((sum, row) => sum + key(row), 0));
+        const credit = await manager.getRepository(pos_credit_payment_entity_1.PosCreditPayment).save(manager.getRepository(pos_credit_payment_entity_1.PosCreditPayment).create({
+            id: (0, uuid_1.v4)(),
+            tenant_id: tenantId,
+            number,
+            request_id: dto.request_id,
+            customer_id: dto.customer_id,
+            fiscal_configuration_id: branch.fiscal_configuration_id,
+            billing_branch_id: branch.id,
+            pos_daily_shift_id: input.shiftId,
+            payment_method: dto.payment_method,
+            currency: dto.currency,
+            amount: total((row) => row.item.amount),
+            exchange_rate: input.dailyRate,
+            amount_mxn: total((row) => row.amountMxn),
+            reference_number: input.reference,
+            complement_status: 'pending',
+            created_by: input.collectorId,
+        }));
+        const payments = [];
+        for (const row of applied) {
+            const { order, item, amountMxn } = row;
+            const payment = manager.getRepository(sales_order_payment_entity_1.SalesOrderPayment).create({
+                id: (0, uuid_1.v4)(),
+                tenant_id: tenantId,
+                sales_order_id: order.id,
+                payment_date: new Date((0, unclosed_shift_alert_1.getTodayDateString)()),
+                amount: amountMxn,
+                currency: 'MXN',
+                payment_method: dto.payment_method,
+                reference_number: input.reference,
+                notes: `Cobro de créditos ${(0, credit_payment_util_1.creditPaymentFolio)(number)}`,
+                source: 'pos_cobranza',
+                created_by: input.collectorId,
+            });
+            await manager.getRepository(sales_order_payment_entity_1.SalesOrderPayment).save(payment);
+            payments.push(payment);
+            const summary = this.salesOrders.buildPaymentSummary(order, [...row.paid, payment], row.notes);
+            await manager.getRepository(sales_order_entity_1.SalesOrder).update({ id: order.id, tenant_id: tenantId }, { payment_status: summary.payment_status, updated_by: input.collectorId });
+            const only = (method) => (dto.payment_method === method ? amountMxn : 0);
+            await manager.getRepository(pos_shift_abono_entity_1.PosShiftAbono).save(manager.getRepository(pos_shift_abono_entity_1.PosShiftAbono).create({
+                id: (0, uuid_1.v4)(),
+                tenant_id: tenantId,
+                sales_order_id: order.id,
+                pos_daily_shift_id: input.shiftId,
+                sales_order_payment_id: payment.id,
+                payment_method: dto.payment_method,
+                amount_mxn: amountMxn,
+                amount_cash_mxn: only(pos_sale_payment_method_enum_1.PosSalePaymentMethod.CASH),
+                amount_transfer_mxn: only(pos_sale_payment_method_enum_1.PosSalePaymentMethod.TRANSFER),
+                amount_card_mxn: only(pos_sale_payment_method_enum_1.PosSalePaymentMethod.CARD),
+                amount_check_mxn: only(pos_sale_payment_method_enum_1.PosSalePaymentMethod.CHECK),
+                reference_number: input.reference,
+                credit_payment_id: credit.id,
+                received_currency: dto.currency,
+                received_amount: item.amount,
+                balance_after_mxn: summary.amount_pending,
+                created_by: input.collectorId,
+            }));
+        }
+        return { credit, payments };
+    }
+    async stampPending(credit, userId) {
+        const claim = await this.dataSource.query(`UPDATE pos_credit_payments SET complement_status = 'stamping', updated_at = NOW()
+        WHERE id = ? AND (complement_status IN ('pending', 'failed')
+           OR (complement_status = 'stamping' AND updated_at < NOW() - INTERVAL 5 MINUTE))`, [credit.id]);
+        if (!claim?.affectedRows)
+            return;
+        let status = 'failed';
+        let message = null;
+        try {
+            const abonos = await this.abonoRepo.find({ where: { credit_payment_id: credit.id }, order: { created_at: 'ASC' } });
+            for (const abono of abonos.filter((row) => !row.complement_invoice_id)) {
+                const done = (await this.complements.findForOrder(credit.tenant_id, abono.sales_order_id)).find((invoice) => (0, credit_note_util_1.isInvoiceVigente)(invoice) &&
+                    this.complements.documentsOf(invoice).some((document) => document.payment_id === abono.sales_order_payment_id));
+                if (done) {
+                    abono.complement_invoice_id = done.id;
+                    await this.abonoRepo.update({ id: abono.id }, { complement_invoice_id: done.id });
+                }
+            }
+            const missing = abonos.filter((abono) => !abono.complement_invoice_id);
+            const result = missing.length
+                ? await this.complements.stamp(credit.tenant_id, userId, (0, credit_payment_util_1.creditPaymentFolio)(credit.number), [
+                    {
+                        paymentDate: (0, payment_cfdi_util_1.paymentComplementFecha)(new Date(credit.created_at)),
+                        paymentMethod: credit.payment_method,
+                        reference: credit.reference_number,
+                        currency: credit.currency,
+                        exchangeRate: credit.exchange_rate == null ? null : Number(credit.exchange_rate),
+                        lines: missing.map((abono) => ({
+                            salesOrderId: abono.sales_order_id,
+                            paymentId: abono.sales_order_payment_id,
+                            amount: Number(abono.received_amount),
+                            amountMxn: Number(abono.amount_mxn),
+                            settles: Number(abono.balance_after_mxn) <= 0.009,
+                        })),
+                    },
+                ], { credit_payment_id: credit.id, credit_payment_folio: (0, credit_payment_util_1.creditPaymentFolio)(credit.number) })
+                : null;
+            for (const { invoice, documents } of result?.stamped ?? []) {
+                await this.abonoRepo.update({ sales_order_payment_id: (0, typeorm_2.In)(documents.map((document) => document.payment_id)) }, { complement_invoice_id: invoice.id });
+            }
+            if (result?.failed.length) {
+                message = [...new Set(result.failed.map((item) => item.reason))].join(' ');
+            }
+            else {
+                const stamped = result?.stamped.length || abonos.some((abono) => abono.complement_invoice_id);
+                status = stamped ? 'stamped' : 'none';
+            }
+        }
+        catch (error) {
+            message = error instanceof Error ? error.message : 'No se pudo timbrar el complemento de pago';
+            this.logger.error(`Complemento del cobro ${(0, credit_payment_util_1.creditPaymentFolio)(credit.number)}: ${message}`);
+        }
+        await this.creditPaymentRepo.update({ id: credit.id }, { complement_status: status, complement_error: message?.slice(0, 500) ?? null });
+    }
+    async view(credit) {
+        const manager = this.dataSource.manager;
+        const abonos = await this.abonoRepo.find({ where: { credit_payment_id: credit.id }, order: { created_at: 'ASC' } });
+        const [orders, customer, branch, cashier, invoices, balance] = await Promise.all([
+            manager.getRepository(sales_order_entity_1.SalesOrder).find({
+                where: { id: (0, typeorm_2.In)(abonos.map((abono) => abono.sales_order_id)) },
+                select: { id: true, folio: true, created_at: true },
+                loadEagerRelations: false,
+            }),
+            manager.getRepository(customer_entity_1.Customer).findOne({ where: { id: credit.customer_id, tenant_id: credit.tenant_id } }),
+            manager.getRepository(billing_branch_entity_1.BillingBranch).findOne({
+                where: { id: credit.billing_branch_id },
+                relations: ['fiscal_configuration'],
+            }),
+            manager.getRepository(user_entity_1.User).findOne({ where: { id: credit.created_by } }),
+            this.invoicesByOrder(credit.tenant_id, abonos.map((abono) => abono.sales_order_id)),
+            this.customerBalance(credit),
+        ]);
+        const complementIds = [...new Set(abonos.map((abono) => abono.complement_invoice_id).filter((id) => !!id))];
+        const complements = complementIds.length
+            ? await manager.getRepository(electronic_invoice_entity_1.ElectronicInvoice).find({
+                where: { id: (0, typeorm_2.In)(complementIds) },
+                select: { id: true, uuid: true, series: true, folio: true },
+            })
+            : [];
+        const orderOf = new Map(orders.map((order) => [order.id, order]));
+        const lines = abonos
+            .map((abono) => {
+            const order = orderOf.get(abono.sales_order_id);
+            const income = invoices
+                .get(abono.sales_order_id)
+                ?.find((invoice) => invoice.tipo_comprobante === 'I' && invoice.invoice_role !== 'advance' && (0, credit_note_util_1.isInvoiceVigente)(invoice));
+            return {
+                sales_order_id: abono.sales_order_id,
+                folio: order?.folio ?? '—',
+                order_date: order?.created_at ?? null,
+                invoice: income ? [income.series, income.folio].filter(Boolean).join(' ') : null,
+                amount: Number(abono.received_amount),
+                amount_mxn: Number(abono.amount_mxn),
+                balance_mxn: Number(abono.balance_after_mxn ?? 0),
+                complement_invoice_id: abono.complement_invoice_id,
+            };
+        })
+            .sort((a, b) => +new Date(a.order_date ?? 0) - +new Date(b.order_date ?? 0));
+        const data = {
+            folio: (0, credit_payment_util_1.creditPaymentFolio)(credit.number),
+            created_at: credit.created_at,
+            customer_name: (customer && (0, pos_sale_collection_mapper_1.formatCustomerDisplayName)(customer)) || '',
+            cashier_name: [cashier?.first_name, cashier?.last_name].filter(Boolean).join(' '),
+            branch_name: [branch?.code, branch?.city].filter(Boolean).join(' '),
+            method_label: `${METHOD_LABELS[credit.payment_method] ?? ''}${credit.currency === 'USD' ? ' en dolares' : ''}`,
+            reference: credit.reference_number,
+            currency: credit.currency,
+            amount: Number(credit.amount),
+            exchange_rate: credit.exchange_rate == null ? null : Number(credit.exchange_rate),
+            amount_mxn: Number(credit.amount_mxn),
+            lines,
+            customer_balance_mxn: balance,
+            complements: complements.map((invoice) => ({
+                id: invoice.id,
+                folio: [invoice.series, invoice.folio].filter(Boolean).join(' '),
+                uuid: invoice.uuid ?? '',
+            })),
+            complement_pending: ['pending', 'stamping', 'failed'].includes(credit.complement_status),
+        };
+        const escpos = await this.receipts.buildCorteTicketBase64(credit.tenant_id, credit.fiscal_configuration_id, credit.billing_branch_id, (0, credit_payment_util_1.buildCreditPaymentTicketLines)(data), branch?.fiscal_configuration?.razon_social ?? '');
+        return {
+            id: credit.id,
+            ...data,
+            complement_status: credit.complement_status,
+            complement_error: credit.complement_error,
+            ticket: { escpos_base64: escpos, print_mode: 'raw_escpos_base64' },
+        };
+    }
+    async customerBalance(credit) {
+        const [row] = await this.dataSource.query(`SELECT COALESCE(SUM(so.total - COALESCE(p.paid, 0)), 0) AS pending ${OPEN_CREDIT_SQL} AND so.customer_id = ?`, [credit.tenant_id, credit.tenant_id, credit.fiscal_configuration_id, credit.customer_id]);
+        return (0, cash_drawer_1.roundPosMoney)(Number(row?.pending ?? 0));
+    }
+    async load(tenantId, id) {
+        const credit = await this.creditPaymentRepo.findOne({ where: { id, tenant_id: tenantId } });
+        if (!credit)
+            throw new common_1.NotFoundException('Cobro de créditos no encontrado');
+        return credit;
+    }
+    async context(tenantId, userId, branchId, collectorId) {
+        const enabled = await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.dataSource.query(sql, params), tenantId, tenant_submodule_util_1.POS_CREDIT_PAYMENTS_SUBMODULE);
+        if (!enabled) {
+            throw new common_1.ForbiddenException('El cobro de créditos no está activo en esta organización.');
+        }
+        const caja = await this.posShifts.cajaContext(tenantId, userId, branchId, collectorId);
+        const branch = await this.dataSource
+            .getRepository(billing_branch_entity_1.BillingBranch)
+            .findOne({ where: { id: caja.branchId, fiscal_configuration: { tenant_id: tenantId } } });
+        if (!branch?.fiscal_configuration_id) {
+            throw new common_1.BadRequestException('La sucursal de esta caja no tiene razón social.');
+        }
+        return { collector: caja.collector, branch };
+    }
+    async dailyRate(tenantId) {
+        const row = await this.exchangeRates.getDailyRate(tenantId);
+        const rate = Number(row?.exchange_rate ?? 0);
+        return rate > 0 ? rate : null;
+    }
+    async invoicesByOrder(tenantId, ids) {
+        const map = new Map();
+        if (!ids.length)
+            return map;
+        const rows = await this.dataSource.query(`SELECT id, source_id, uuid, series, folio, total, COALESCE(tipo_comprobante, 'I') AS tipo_comprobante, invoice_role,
+              related_invoice_id, stamp_status, sat_status, LOCATE('MetodoPago="PPD"', xml_stamped) > 0 AS is_ppd
+         FROM electronic_invoices
+        WHERE tenant_id = ? AND source_module = 'sales_orders' AND source_id IN (${ids.map(() => '?').join(', ')})
+        ORDER BY is_ppd DESC, total DESC`, [tenantId, ...ids]);
+        for (const row of rows)
+            map.set(row.source_id, [...(map.get(row.source_id) ?? []), row]);
+        return map;
+    }
+};
+exports.PosCreditPaymentService = PosCreditPaymentService;
+exports.PosCreditPaymentService = PosCreditPaymentService = PosCreditPaymentService_1 = __decorate([
+    (0, common_1.Injectable)(),
+    __param(1, (0, typeorm_1.InjectRepository)(pos_credit_payment_entity_1.PosCreditPayment)),
+    __param(2, (0, typeorm_1.InjectRepository)(pos_shift_abono_entity_1.PosShiftAbono)),
+    __param(4, (0, common_1.Inject)((0, common_1.forwardRef)(() => sales_order_service_1.SalesOrderService))),
+    __param(5, (0, common_1.Inject)((0, common_1.forwardRef)(() => sales_order_pos_receipt_service_1.SalesOrderPosReceiptService))),
+    __param(6, (0, common_1.Inject)((0, common_1.forwardRef)(() => payment_complement_service_1.PaymentComplementService))),
+    __metadata("design:paramtypes", [typeorm_2.DataSource,
+        typeorm_2.Repository,
+        typeorm_2.Repository,
+        pos_shifts_service_1.PosShiftsService,
+        sales_order_service_1.SalesOrderService,
+        sales_order_pos_receipt_service_1.SalesOrderPosReceiptService,
+        payment_complement_service_1.PaymentComplementService,
+        exchange_rate_service_1.ExchangeRateService])
+], PosCreditPaymentService);
+//# sourceMappingURL=pos-credit-payment.service.js.map

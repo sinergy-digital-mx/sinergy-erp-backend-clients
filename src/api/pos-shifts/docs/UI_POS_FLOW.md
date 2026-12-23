@@ -1,5 +1,21 @@
 # Flujo POS — Guía para UI
 
+## 2026-12-22 — Cobro de varios créditos con un solo pago
+Submódulo `pos_credit_payments` (hijo de `pos`; solo Maderería Zona Norte). Sin él, 403. Migración `1799350000000-pos-credit-payments`.
+
+| Método | Ruta (`tenant/pos/…`) | Uso |
+|--------|------|-----|
+| GET | `credit-payments/customers?search&billing_branch_id` | Clientes con saldo (nombre, RFC o folio) |
+| GET | `credit-payments/customers/:customerId/orders` | Órdenes con saldo de la razón social, la más vieja primero |
+| POST | `credit-payments` | Cobrar: `request_id`, `customer_id`, `payment_method`, `currency`, `reference_number`, `allocations[{sales_order_id, amount}]` |
+| GET | `credit-payments` y `credit-payments/:id` | Últimos cobros; detalle con `ticket.escpos_base64` |
+| POST | `credit-payments/:id/complement` | Volver a timbrar |
+
+- `amount` va en la moneda recibida. En dólares se usa el tipo de cambio de la orden, o el del día si la orden es en pesos. Todo o nada: si un saldo cambió, no se registra ningún abono.
+- Cada orden deja un `pos_shift_abonos` ligado por `credit_payment_id`. Va en «Abonos a crédito» del corte y no suma a la caja; `abonos_totals` agrega `cash_usd`.
+- El complemento se timbra después de guardar el cobro. Si falla, el cobro se queda y `complement_status` pasa a `failed`.
+- El abono suelto (`sales/:id/abono`) no cambia.
+
 ## 2026-12-22 — Ticket del corte con todas las ventas; anticipos ya cobrados
 - `GET daily-shift/:id/ticket`: el corte del día y el parcial listan cada cobro con folio, hora, forma de pago y total, más el total y el efectivo. «Ventas cobradas» y «Total vendido» salen de esa misma lista (antes contaban también ventas sin cobrar). El parcial incluye sus salidas de dinero.
 - `pending-sales`: una cotización cuya venta ya se cobró completa deja de salir como anticipo pendiente.

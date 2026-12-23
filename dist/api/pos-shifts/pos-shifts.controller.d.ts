@@ -9,6 +9,8 @@ import { QueryPosBranchDto } from './dto/query-pos-branch.dto';
 import { QueryPosFolioQuotationsDto } from './dto/query-pos-folio-quotations.dto';
 import { CloseDailyShiftDto } from './dto/close-daily-shift.dto';
 import { CollectPosSaleDto } from './dto/collect-pos-sale.dto';
+import { PosCreditPaymentService } from './services/pos-credit-payment.service';
+import { RegisterCreditPaymentDto } from './dto/register-credit-payment.dto';
 import { RegisterPosAbonoDto } from './dto/register-pos-abono.dto';
 import { QueryCollectedSalesDto } from './dto/query-collected-sales.dto';
 import { ReplacePosSaleCartDto } from './dto/replace-pos-sale-cart.dto';
@@ -22,7 +24,8 @@ export declare class PosShiftsController {
     private readonly posShiftsService;
     private readonly quotationAdvances;
     private readonly cajaRecallHub;
-    constructor(posShiftsService: PosShiftsService, quotationAdvances: QuotationAdvanceInvoiceService, cajaRecallHub: PosCajaRecallHub);
+    private readonly creditPayments;
+    constructor(posShiftsService: PosShiftsService, quotationAdvances: QuotationAdvanceInvoiceService, cajaRecallHub: PosCajaRecallHub, creditPayments: PosCreditPaymentService);
     validateSellerCode(dto: ValidateSellerCodeDto, req: any): Promise<{
         seller: {
             id: string;
@@ -239,6 +242,7 @@ export declare class PosShiftsController {
             abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
             abonos_totals: {
                 cash_mxn: number;
+                cash_usd: number;
                 other_mxn: number;
                 total_mxn: number;
             };
@@ -409,6 +413,7 @@ export declare class PosShiftsController {
             abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
             abonos_totals: {
                 cash_mxn: number;
+                cash_usd: number;
                 other_mxn: number;
                 total_mxn: number;
             };
@@ -575,6 +580,7 @@ export declare class PosShiftsController {
             abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
             abonos_totals: {
                 cash_mxn: number;
+                cash_usd: number;
                 other_mxn: number;
                 total_mxn: number;
             };
@@ -740,6 +746,7 @@ export declare class PosShiftsController {
             abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
             abonos_totals: {
                 cash_mxn: number;
+                cash_usd: number;
                 other_mxn: number;
                 total_mxn: number;
             };
@@ -955,6 +962,7 @@ export declare class PosShiftsController {
             abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
             abonos_totals: {
                 cash_mxn: number;
+                cash_usd: number;
                 other_mxn: number;
                 total_mxn: number;
             };
@@ -1651,6 +1659,153 @@ export declare class PosShiftsController {
             amount_collected: number;
             amount_on_credit: number;
         };
+    }>;
+    listCreditCustomers(req: any, branchId?: string, search?: string): Promise<{
+        customers: {
+            customer_id: number;
+            customer_name: string;
+            orders_count: number;
+            pending_mxn: number;
+            oldest_at: unknown;
+        }[];
+    }>;
+    listCreditOrders(customerId: string, req: any, branchId?: string): Promise<{
+        orders: {
+            id: string;
+            folio: string;
+            created_at: any;
+            branch_name: any;
+            document_currency: string;
+            total_mxn: number;
+            pending_mxn: number;
+            exchange_rate: number | null;
+            pending_usd: number | null;
+            invoice: {
+                folio: string;
+                needs_complement: boolean;
+            } | null;
+        }[];
+        usd_exchange_rate: number | null;
+    }>;
+    listCreditPayments(req: any, branchId?: string): Promise<{
+        payments: {
+            folio: string;
+            method_label: string;
+            amount: number;
+            amount_mxn: number;
+            orders_count: number;
+        }[];
+    }>;
+    getCreditPayment(id: string, req: any, branchId?: string): Promise<{
+        complement_status: import("../../entities/pos/pos-credit-payment.entity").PosCreditComplementStatus;
+        complement_error: string | null;
+        ticket: {
+            escpos_base64: string;
+            print_mode: "raw_escpos_base64";
+        };
+        folio: string;
+        created_at: Date;
+        customer_name: string;
+        cashier_name: string;
+        branch_name: string;
+        method_label: string;
+        reference: string | null;
+        currency: "USD" | "MXN";
+        amount: number;
+        exchange_rate: number | null;
+        amount_mxn: number;
+        lines: {
+            sales_order_id: string;
+            folio: string;
+            order_date: Date | null;
+            invoice: string | null;
+            amount: number;
+            amount_mxn: number;
+            balance_mxn: number;
+            complement_invoice_id: string | null;
+        }[];
+        customer_balance_mxn: number;
+        complements: {
+            id: string;
+            folio: string;
+            uuid: string;
+        }[];
+        complement_pending: boolean;
+        id: string;
+    }>;
+    registerCreditPayment(dto: RegisterCreditPaymentDto, req: any): Promise<{
+        complement_status: import("../../entities/pos/pos-credit-payment.entity").PosCreditComplementStatus;
+        complement_error: string | null;
+        ticket: {
+            escpos_base64: string;
+            print_mode: "raw_escpos_base64";
+        };
+        folio: string;
+        created_at: Date;
+        customer_name: string;
+        cashier_name: string;
+        branch_name: string;
+        method_label: string;
+        reference: string | null;
+        currency: "USD" | "MXN";
+        amount: number;
+        exchange_rate: number | null;
+        amount_mxn: number;
+        lines: {
+            sales_order_id: string;
+            folio: string;
+            order_date: Date | null;
+            invoice: string | null;
+            amount: number;
+            amount_mxn: number;
+            balance_mxn: number;
+            complement_invoice_id: string | null;
+        }[];
+        customer_balance_mxn: number;
+        complements: {
+            id: string;
+            folio: string;
+            uuid: string;
+        }[];
+        complement_pending: boolean;
+        id: string;
+    }>;
+    retryCreditComplement(id: string, req: any, branchId?: string): Promise<{
+        complement_status: import("../../entities/pos/pos-credit-payment.entity").PosCreditComplementStatus;
+        complement_error: string | null;
+        ticket: {
+            escpos_base64: string;
+            print_mode: "raw_escpos_base64";
+        };
+        folio: string;
+        created_at: Date;
+        customer_name: string;
+        cashier_name: string;
+        branch_name: string;
+        method_label: string;
+        reference: string | null;
+        currency: "USD" | "MXN";
+        amount: number;
+        exchange_rate: number | null;
+        amount_mxn: number;
+        lines: {
+            sales_order_id: string;
+            folio: string;
+            order_date: Date | null;
+            invoice: string | null;
+            amount: number;
+            amount_mxn: number;
+            balance_mxn: number;
+            complement_invoice_id: string | null;
+        }[];
+        customer_balance_mxn: number;
+        complements: {
+            id: string;
+            folio: string;
+            uuid: string;
+        }[];
+        complement_pending: boolean;
+        id: string;
     }>;
     registerAbono(salesOrderId: string, dto: RegisterPosAbonoDto, req: any): Promise<{
         folio: string;

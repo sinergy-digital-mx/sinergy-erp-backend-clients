@@ -1,4 +1,10 @@
-import { buildPaymentComplementXml, resolveFechaPago, taxesFromIncomeCfdi } from './payment-cfdi.util';
+import {
+  buildPaymentComplementXml,
+  buildPaymentsComplementXml,
+  readPaymentComplementLines,
+  resolveFechaPago,
+  taxesFromIncomeCfdi,
+} from './payment-cfdi.util';
 import { ParsedCfdi } from './cfdi-xml.parser';
 
 const base = {
@@ -118,5 +124,70 @@ describe('taxesFromIncomeCfdi', () => {
         },
       ],
     });
+  });
+});
+
+describe('buildPaymentsComplementXml', () => {
+  const { series, folio, fecha, lugarExpedicion, emisor, receptor } = base;
+  const header = { series, folio, fecha, lugarExpedicion, emisor, receptor };
+  const iva8 = (total: number) => [
+    { impuesto: '002' as const, tipoFactor: 'Tasa' as const, tasaOCuota: '0.080000', base: total / 1.08, importe: total - total / 1.08 },
+  ];
+  const doc = (overrides: object) => ({
+    uuid: 'AAAA', serie: 'MZN', folio: 'OSV-1', moneda: 'MXN' as const, total: 1080, fecha: '2026-10-01T10:00:00',
+    parcialidad: 1, saldoAnterior: 1080, pagado: 1080, pagadoEnMonedaPago: 1080, taxes: iva8(1080), objetoImp: '02' as const,
+    ...overrides,
+  });
+
+  it('un pago liquida una factura y abona a otra', () => {
+    const { xml, amountMxn } = buildPaymentsComplementXml({
+      ...header,
+      payments: [{
+        paymentDate: '2026-10-08', formaPago: '03', reference: 'SPEI-9', currency: 'MXN',
+        documents: [doc({}), doc({ uuid: 'BBBB', folio: 'OSV-2', parcialidad: 2, saldoAnterior: 900, pagado: 540, pagadoEnMonedaPago: 540 })],
+      }],
+    });
+    expect(amountMxn).toBe(1620);
+    expect(xml.match(/<pago20:Pago /g)).toHaveLength(1);
+    expect(xml).toContain('Monto="1620.00" NumOperacion="SPEI-9"');
+    expect(xml).toContain('NumParcialidad="2" ImpSaldoAnt="900.00" ImpPagado="540.00" ImpSaldoInsoluto="360.00"');
+    expect(xml).toContain('BaseP="1500.00"');
+    expect(xml).toContain('MontoTotalPagos="1620.00" TotalTrasladosBaseIVA8="1500.00" TotalTrasladosImpuestoIVA8="120.00"');
+    expect(readPaymentComplementLines(xml).map((line) => [line.factura, line.monto, line.saldo])).toEqual([
+      ['MZN OSV-1', '1080.00', '0.00'],
+      ['MZN OSV-2', '540.00', '360.00'],
+    ]);
+  });
+
+  it('factura en dólares pagada en pesos lleva equivalencia', () => {
+    const usd = doc({ moneda: 'USD', total: 100, saldoAnterior: 100, pagado: 50, pagadoEnMonedaPago: 955, taxes: iva8(100) });
+    const { xml, amountMxn } = buildPaymentsComplementXml({
+      ...header,
+      payments: [{ paymentDate: '2026-10-08', formaPago: '01', currency: 'MXN', documents: [usd] }],
+    });
+    expect(amountMxn).toBe(955);
+    expect(xml).toContain('MonedaP="MXN" TipoCambioP="1" Monto="955.00"');
+    expect(xml).toContain('MonedaDR="USD" EquivalenciaDR="0.0523560209"');
+    expect(xml).toMatch(/BaseP="884\.3\d{5}"/);
+  });
+
+  it('pago en dólares: totales en pesos con el tipo de cambio', () => {
+    const usd = doc({ moneda: 'USD', total: 100, saldoAnterior: 100, pagado: 100, pagadoEnMonedaPago: 100, taxes: iva8(100) });
+    const { xml, amountMxn } = buildPaymentsComplementXml({
+      ...header,
+      payments: [{ paymentDate: '2026-10-08', formaPago: '01', currency: 'USD', exchangeRate: 19.1, documents: [usd] }],
+    });
+    expect(amountMxn).toBe(1910);
+    expect(xml).toContain('MonedaP="USD" TipoCambioP="19.1" Monto="100.00"');
+    expect(xml).toContain('EquivalenciaDR="1"');
+  });
+
+  it('no deja pagar más que el saldo de la factura', () => {
+    expect(() =>
+      buildPaymentsComplementXml({
+        ...header,
+        payments: [{ paymentDate: '2026-10-08', formaPago: '01', currency: 'MXN', documents: [doc({ saldoAnterior: 10 })] }],
+      }),
+    ).toThrow('no cabe en su saldo');
   });
 });

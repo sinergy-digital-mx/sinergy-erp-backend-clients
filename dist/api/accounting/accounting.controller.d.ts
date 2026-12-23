@@ -375,6 +375,7 @@ export declare class AccountingController {
             abonos: import("../pos-shifts/services/pos-shift-ledger.service").PosLedgerEntry[];
             abonos_totals: {
                 cash_mxn: number;
+                cash_usd: number;
                 other_mxn: number;
                 total_mxn: number;
             };

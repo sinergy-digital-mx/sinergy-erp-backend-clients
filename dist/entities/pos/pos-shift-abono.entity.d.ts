@@ -12,6 +12,11 @@ export declare class PosShiftAbono {
     amount_card_mxn: number;
     amount_check_mxn: number;
     reference_number: string | null;
+    credit_payment_id: string | null;
+    received_currency: string;
+    received_amount: number | null;
+    balance_after_mxn: number | null;
+    complement_invoice_id: string | null;
     created_by: string;
     created_at: Date;
 }

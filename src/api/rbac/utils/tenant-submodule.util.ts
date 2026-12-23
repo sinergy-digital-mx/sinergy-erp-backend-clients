@@ -40,6 +40,8 @@ export const PRODUCT_FREIGHT_SUBMODULE = 'product_freight';
 export const POS_NO_INVENTORY_SUBMODULE = 'pos_no_inventory';
 /** Venta directa (hijo de Punto de venta): Registrar venta la marca pagada en efectivo e imprime, sin caja. */
 export const POS_DIRECT_SALE_SUBMODULE = 'pos_direct_sale';
+/** Cobro de créditos (hijo de Punto de venta): un pago en Caja para varias órdenes a crédito. */
+export const POS_CREDIT_PAYMENTS_SUBMODULE = 'pos_credit_payments';
 /** Anticipos (hijo de Cotizaciones): factura de anticipo, cobro y aplicación. */
 export const ADVANCE_PAYMENTS_SUBMODULE = 'advance_payments';
 

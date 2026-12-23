@@ -106,6 +106,9 @@ function buildDailyShiftTicketLines(detail) {
     lines.push(row('Fondo (se queda en caja):', mixed(detail.opening_fund.mxn, detail.opening_fund.usd)), '', '!N!OTROS COBROS', row('Transferencia:', money(drawer.collected_transfer_mxn)), row('Tarjeta:', money(drawer.collected_card_mxn)), row('Cheque:', mixed(drawer.collected_check_mxn, drawer.collected_check_usd)), row('Credito:', money(drawer.collected_credit_mxn)));
     if (detail.abonos_totals.total_mxn > 0) {
         lines.push(row('Abonos a credito (aparte):', money(detail.abonos_totals.total_mxn)));
+        const { cash_mxn: cashMxn = 0, cash_usd: cashUsd = 0 } = detail.abonos_totals;
+        if (cashMxn > 0 || cashUsd > 0)
+            lines.push(row('  en efectivo:', cashMxn ? mixed(cashMxn, cashUsd) : usd(cashUsd)));
     }
     if (detail.partial_shifts.length) {
         lines.push('', '!N!CORTES PARCIALES');

@@ -2226,7 +2226,7 @@ export class SalesOrderService {
     };
   }
 
-  private async vigenteCreditNotesTotal(order: SalesOrder): Promise<number> {
+  async vigenteCreditNotesTotal(order: SalesOrder): Promise<number> {
     const invoices = await this.electronicInvoiceService.findBySource(
       order.tenant_id,
       'sales_orders',
@@ -2235,7 +2235,8 @@ export class SalesOrderService {
     return sumVigenteCommercialCreditNotes(invoices);
   }
 
-  private buildPaymentSummary(
+  /** Pagado y pendiente de la orden. Los importes de la orden siempre están en pesos. */
+  buildPaymentSummary(
     order: SalesOrder,
     payments: SalesOrderPayment[],
     creditNotesTotal = 0,
@@ -2558,6 +2559,26 @@ export class SalesOrderService {
       }),
       `crédito ${salesOrderId}`,
     );
+  }
+
+  /** Abonos ya guardados (cobro de varios créditos): los refleja en el flujo de deuda. */
+  async capturePosPayments(
+    tenantId: string,
+    userId: string,
+    payments: Array<{ id: string; sales_order_id: string }>,
+  ): Promise<void> {
+    for (const payment of payments) {
+      await this.captureDebtQuietly(
+        this.debtLedger.capturePayment({
+          tenantId,
+          salesOrderId: payment.sales_order_id,
+          paymentId: payment.id,
+          userId,
+          source: 'pos_cobranza',
+        }),
+        `abono ${payment.id}`,
+      );
+    }
   }
 
   private async captureDebtQuietly(action: Promise<unknown>, context: string): Promise<void> {

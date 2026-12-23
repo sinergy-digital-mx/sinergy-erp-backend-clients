@@ -28,6 +28,8 @@ const query_pos_branch_dto_1 = require("./dto/query-pos-branch.dto");
 const query_pos_folio_quotations_dto_1 = require("./dto/query-pos-folio-quotations.dto");
 const close_daily_shift_dto_1 = require("./dto/close-daily-shift.dto");
 const collect_pos_sale_dto_1 = require("./dto/collect-pos-sale.dto");
+const pos_credit_payment_service_1 = require("./services/pos-credit-payment.service");
+const register_credit_payment_dto_1 = require("./dto/register-credit-payment.dto");
 const register_pos_abono_dto_1 = require("./dto/register-pos-abono.dto");
 const query_collected_sales_dto_1 = require("./dto/query-collected-sales.dto");
 const replace_pos_sale_cart_dto_1 = require("./dto/replace-pos-sale-cart.dto");
@@ -42,10 +44,12 @@ let PosShiftsController = class PosShiftsController {
     posShiftsService;
     quotationAdvances;
     cajaRecallHub;
-    constructor(posShiftsService, quotationAdvances, cajaRecallHub) {
+    creditPayments;
+    constructor(posShiftsService, quotationAdvances, cajaRecallHub, creditPayments) {
         this.posShiftsService = posShiftsService;
         this.quotationAdvances = quotationAdvances;
         this.cajaRecallHub = cajaRecallHub;
+        this.creditPayments = creditPayments;
     }
     async validateSellerCode(dto, req) {
         return this.posShiftsService.validateSellerCode(req.user.tenant_id, req.user.id, dto.code, dto.billing_branch_id);
@@ -127,6 +131,24 @@ let PosShiftsController = class PosShiftsController {
     }
     async directCollectSale(salesOrderId, body, req) {
         return this.posShiftsService.directCollectSale(req.user.tenant_id, req.user.id, salesOrderId, typeof body?.billing_branch_id === 'string' ? body.billing_branch_id : undefined);
+    }
+    async listCreditCustomers(req, branchId, search) {
+        return { customers: await this.creditPayments.listCustomers(req.user.tenant_id, req.user.id, branchId, search) };
+    }
+    async listCreditOrders(customerId, req, branchId) {
+        return this.creditPayments.listOrders(req.user.tenant_id, req.user.id, Number(customerId) || 0, branchId);
+    }
+    async listCreditPayments(req, branchId) {
+        return { payments: await this.creditPayments.listRecent(req.user.tenant_id, req.user.id, branchId) };
+    }
+    async getCreditPayment(id, req, branchId) {
+        return this.creditPayments.findOne(req.user.tenant_id, req.user.id, id, branchId);
+    }
+    async registerCreditPayment(dto, req) {
+        return this.creditPayments.register(req.user.tenant_id, req.user.id, dto);
+    }
+    async retryCreditComplement(id, req, branchId) {
+        return this.creditPayments.retryComplement(req.user.tenant_id, req.user.id, id, branchId);
     }
     async registerAbono(salesOrderId, dto, req) {
         return this.posShiftsService.registerAbono(req.user.tenant_id, req.user.id, salesOrderId, dto);
@@ -452,6 +474,74 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], PosShiftsController.prototype, "directCollectSale", null);
 __decorate([
+    (0, common_1.Get)('credit-payments/customers'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'PosShift', action: 'Update' }, { entityType: 'pos', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Clientes con créditos por pagar (busca por nombre, RFC o folio)' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)('billing_branch_id')),
+    __param(2, (0, common_1.Query)('search')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String, String]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "listCreditCustomers", null);
+__decorate([
+    (0, common_1.Get)('credit-payments/customers/:customerId/orders'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'PosShift', action: 'Update' }, { entityType: 'pos', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Órdenes a crédito con saldo de un cliente, la más vieja primero' }),
+    __param(0, (0, common_1.Param)('customerId')),
+    __param(1, (0, common_1.Req)()),
+    __param(2, (0, common_1.Query)('billing_branch_id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, String]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "listCreditOrders", null);
+__decorate([
+    (0, common_1.Get)('credit-payments'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'PosShift', action: 'Update' }, { entityType: 'pos', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Últimos cobros de créditos de la sucursal' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)('billing_branch_id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "listCreditPayments", null);
+__decorate([
+    (0, common_1.Get)('credit-payments/:id'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'PosShift', action: 'Update' }, { entityType: 'pos', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Cobro de créditos con su recibo para reimprimir' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
+    __param(2, (0, common_1.Query)('billing_branch_id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, String]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "getCreditPayment", null);
+__decorate([
+    (0, common_1.Post)('credit-payments'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'PosShift', action: 'Update' }, { entityType: 'pos', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Cobrar varios créditos con un solo pago',
+        description: 'Baja el saldo de cada orden, deja el dinero en el corte abierto (aparte) y timbra un complemento de pago para las facturas PPD.',
+    }),
+    (0, swagger_1.ApiBody)({ type: register_credit_payment_dto_1.RegisterCreditPaymentDto }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [register_credit_payment_dto_1.RegisterCreditPaymentDto, Object]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "registerCreditPayment", null);
+__decorate([
+    (0, common_1.Post)('credit-payments/:id/complement'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'PosShift', action: 'Update' }, { entityType: 'pos', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Volver a timbrar el complemento de pago pendiente' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
+    __param(2, (0, common_1.Query)('billing_branch_id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, String]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "retryCreditComplement", null);
+__decorate([
     (0, common_1.Post)('sales/:salesOrderId/abono'),
     (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'PosShift', action: 'Update' }, { entityType: 'pos', action: 'Update' }),
     (0, swagger_1.ApiOperation)({
@@ -736,6 +826,7 @@ exports.PosShiftsController = PosShiftsController = __decorate([
     __param(1, (0, common_1.Inject)((0, common_1.forwardRef)(() => quotation_advance_invoice_service_1.QuotationAdvanceInvoiceService))),
     __metadata("design:paramtypes", [pos_shifts_service_1.PosShiftsService,
         quotation_advance_invoice_service_1.QuotationAdvanceInvoiceService,
-        pos_caja_recall_hub_1.PosCajaRecallHub])
+        pos_caja_recall_hub_1.PosCajaRecallHub,
+        pos_credit_payment_service_1.PosCreditPaymentService])
 ], PosShiftsController);
 //# sourceMappingURL=pos-shifts.controller.js.map

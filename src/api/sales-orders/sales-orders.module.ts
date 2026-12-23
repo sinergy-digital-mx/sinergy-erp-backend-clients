@@ -39,6 +39,7 @@ import { ServiceSubscriptionPeriod } from '../../entities/service-subscriptions/
 import { SalesOrderCreationSettings } from '../../entities/sales-orders/sales-order-creation-settings.entity';
 import { SalesOrderCreationSettingsService } from './services/sales-order-creation-settings.service';
 import { ElectronicInvoicingModule } from '../electronic-invoicing/electronic-invoicing.module';
+import { PaymentComplementService } from './services/payment-complement.service';
 import { SalesOrderInvoicingService } from './services/sales-order-invoicing.service';
 import { ShippingsModule } from '../shippings/shippings.module';
 import { WarehouseControlModule } from '../warehouse-control/warehouse-control.module';
@@ -102,6 +103,7 @@ import { SalesOrderStockWaitService } from './services/sales-order-stock-wait.se
     SalesOrderPosReceiptService,
     SalesOrderExportService,
     SalesOrderInvoicingService,
+    PaymentComplementService,
     SalesOrderProductsPickerService,
     SalesOrderInvoiceEmailService,
     SalesOrderCreationSettingsService,
@@ -111,6 +113,7 @@ import { SalesOrderStockWaitService } from './services/sales-order-stock-wait.se
   exports: [
     SalesOrderService,
     SalesOrderInvoicingService,
+    PaymentComplementService,
     SalesOrderPosReceiptService,
     SalesOrderFulfillmentService,
     SalesOrderPdfService,

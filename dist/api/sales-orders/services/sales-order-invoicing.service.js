@@ -36,6 +36,7 @@ const sales_order_currency_util_1 = require("../utils/sales-order-currency.util"
 const fiscal_tax_policy_util_1 = require("../../billing/utils/fiscal-tax-policy.util");
 const customer_debt_ledger_service_1 = require("../../accounting/services/customer-debt-ledger.service");
 const customer_credit_ledger_service_1 = require("../../accounting/services/customer-credit-ledger.service");
+const payment_complement_service_1 = require("./payment-complement.service");
 const credit_note_cfdi_util_1 = require("../utils/credit-note-cfdi.util");
 const credit_note_util_1 = require("../utils/credit-note.util");
 const global_invoice_util_1 = require("../../accounting/utils/global-invoice.util");
@@ -51,9 +52,10 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
     advancePayments;
     debtLedger;
     creditLedger;
+    paymentComplements;
     periodRepo;
     logger = new common_1.Logger(SalesOrderInvoicingService_1.name);
-    constructor(salesOrderRepo, paymentRepo, customerRepo, electronicInvoiceService, advanceCfdi, posShiftsService, advancePayments, debtLedger, creditLedger, periodRepo) {
+    constructor(salesOrderRepo, paymentRepo, customerRepo, electronicInvoiceService, advanceCfdi, posShiftsService, advancePayments, debtLedger, creditLedger, paymentComplements, periodRepo) {
         this.salesOrderRepo = salesOrderRepo;
         this.paymentRepo = paymentRepo;
         this.customerRepo = customerRepo;
@@ -63,6 +65,7 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
         this.advancePayments = advancePayments;
         this.debtLedger = debtLedger;
         this.creditLedger = creditLedger;
+        this.paymentComplements = paymentComplements;
         this.periodRepo = periodRepo;
     }
     async registerExistingInvoice(salesOrderId, tenantId, userId, files, typedUuid) {
@@ -216,6 +219,11 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
                 invoices.unshift(advance);
             }
         }
+        for (const complement of await this.paymentComplements.findForOrder(tenantId, salesOrderId)) {
+            if (!invoices.some((invoice) => invoice.id === complement.id)) {
+                invoices.push(complement);
+            }
+        }
         for (const invoice of invoices) {
             await this.repairStoredStampDate(invoice);
         }
@@ -226,6 +234,18 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
     }
     async stampPaymentComplement(salesOrderId, tenantId, userId, environment) {
         const prepared = await this.preparePaymentComplement(salesOrderId, tenantId);
+        if (prepared.remaining) {
+            const { folio, payments } = prepared.remaining;
+            const result = await this.paymentComplements.stamp(tenantId, userId, folio, payments, {
+                sales_order_folio: folio,
+            });
+            const [stamped] = result.stamped;
+            if (!stamped) {
+                const reason = [...result.failed, ...result.notNeeded][0]?.reason;
+                throw new common_1.BadRequestException(reason || 'No se puede generar el CEP');
+            }
+            return stamped.invoice;
+        }
         if (!prepared.stamp) {
             throw new common_1.BadRequestException(prepared.status.reason || 'No se puede generar el CEP');
         }
@@ -518,6 +538,10 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
         if (order.general_status === 'Cancelada') {
             return { status: { ...empty, paid: false, reason: null }, stamp: null };
         }
+        const partials = (await this.paymentComplements.findForOrder(tenantId, salesOrderId)).filter((invoice) => this.electronicInvoiceService.isCfdiVigente(invoice));
+        if (partials.length) {
+            return this.prepareRemainingComplement(order, payments, partials, empty);
+        }
         const income = this.pickIncomeInvoice(invoices);
         const complement = this.pickPaymentComplement(invoices, income);
         if (complement) {
@@ -686,6 +710,43 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
             const message = error instanceof Error ? error.message : 'No se pudo armar el CEP';
             return { status: { ...empty, reason: message }, stamp: null };
         }
+    }
+    prepareRemainingComplement(order, payments, partials, empty) {
+        const covered = new Set(partials.flatMap((invoice) => this.paymentComplements.documentsOf(invoice)).map((document) => document.payment_id));
+        const missing = payments.filter((payment) => payment.source !== 'advance' && Number(payment.amount) > 0 && !covered.has(payment.id));
+        if (!empty.paid || !missing.length) {
+            return {
+                status: { ...empty, payment_complement: this.mapPaymentComplement(partials[0]) },
+                stamp: null,
+            };
+        }
+        return {
+            status: {
+                ...empty,
+                can_generate: true,
+                related_environment: this.finkokEnvironment(partials[0]) ?? null,
+            },
+            stamp: null,
+            remaining: {
+                folio: `${order.folio}-${partials.length + 1}`,
+                payments: missing.map((payment, index) => ({
+                    paymentDate: String(payment.payment_date),
+                    paymentMethod: payment.payment_method,
+                    reference: payment.reference_number,
+                    currency: 'MXN',
+                    exchangeRate: null,
+                    lines: [
+                        {
+                            salesOrderId: order.id,
+                            paymentId: payment.id,
+                            amount: Number(payment.amount),
+                            amountMxn: Number(payment.amount),
+                            settles: index === missing.length - 1,
+                        },
+                    ],
+                })),
+            },
+        };
     }
     async sumOrderPayments(tenantId, salesOrderId) {
         const row = await this.paymentRepo
@@ -987,7 +1048,7 @@ exports.SalesOrderInvoicingService = SalesOrderInvoicingService = SalesOrderInvo
     __param(1, (0, typeorm_1.InjectRepository)(sales_order_payment_entity_1.SalesOrderPayment)),
     __param(2, (0, typeorm_1.InjectRepository)(customer_entity_1.Customer)),
     __param(5, (0, common_1.Inject)((0, common_1.forwardRef)(() => pos_shifts_service_1.PosShiftsService))),
-    __param(9, (0, typeorm_1.InjectRepository)(service_subscription_period_entity_1.ServiceSubscriptionPeriod)),
+    __param(10, (0, typeorm_1.InjectRepository)(service_subscription_period_entity_1.ServiceSubscriptionPeriod)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,
@@ -997,6 +1058,7 @@ exports.SalesOrderInvoicingService = SalesOrderInvoicingService = SalesOrderInvo
         advance_shift_payment_service_1.AdvanceShiftPaymentService,
         customer_debt_ledger_service_1.CustomerDebtLedgerService,
         customer_credit_ledger_service_1.CustomerCreditLedgerService,
+        payment_complement_service_1.PaymentComplementService,
         typeorm_2.Repository])
 ], SalesOrderInvoicingService);
 const UUID_PATTERN = /[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/;

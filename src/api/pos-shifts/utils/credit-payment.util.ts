@@ -1,0 +1,99 @@
+import { compactMoneyLine, wrapLines } from '../../sales-orders/utils/escpos.util';
+import { formatCorteDate, formatCorteTime, toUtcDate } from './direct-sale-corte-ticket.util';
+import { getTodayDateString } from './unclosed-shift-alert';
+
+const round = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
+
+export function creditPaymentFolio(number: number): string {
+  return `PC-${String(number).padStart(6, '0')}`;
+}
+
+/** Pesos por dólar para abonar a una orden: el de la orden si es en dólares; si no, el del día. */
+export function orderPaymentRate(
+  order: { currency?: string | null; exchange_rate?: number | string | null },
+  dailyRate: number | null,
+): number | null {
+  const own = order.currency === 'USD' ? Number(order.exchange_rate) : 0;
+  return own > 0 ? own : dailyRate;
+}
+
+/** Saldo en dólares, hacia arriba al centavo: pagarlo liquida la orden. */
+export function pendingInUsd(pendingMxn: number, rate: number): number {
+  return Math.ceil(round(pendingMxn) / rate * 100 - 1e-6) / 100;
+}
+
+/** Pesos que se aplican al saldo. `null` si el importe pasa del saldo. */
+export function appliedMxn(amount: number, currency: 'MXN' | 'USD', pendingMxn: number, rate: number | null): number | null {
+  if (currency === 'MXN') return amount > pendingMxn + 0.001 ? null : round(amount);
+  if (!rate) return null;
+  const pending = pendingInUsd(pendingMxn, rate);
+  if (amount > pending + 0.001) return null;
+  return amount > pending - 0.001 ? round(pendingMxn) : Math.min(round(amount * rate), round(pendingMxn));
+}
+
+export interface CreditPaymentTicket {
+  folio: string;
+  created_at: Date | string;
+  customer_name: string;
+  cashier_name: string;
+  branch_name: string;
+  method_label: string;
+  reference: string | null;
+  currency: 'MXN' | 'USD';
+  amount: number;
+  exchange_rate: number | null;
+  amount_mxn: number;
+  lines: Array<{ folio: string; invoice: string | null; amount_mxn: number; balance_mxn: number }>;
+  /** Lo que el cliente sigue debiendo en total. */
+  customer_balance_mxn: number | null;
+  complements: Array<{ folio: string; uuid: string }>;
+  complement_pending: boolean;
+}
+
+const money = (value: number) =>
+  `$${(Number(value) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+const row = (label: string, value: string) =>
+  compactMoneyLine(label, value).split('\n').map((line) => `!N!${line}`).join('\n');
+
+const text = (value: string, style = 'N') => wrapLines(value).map((line) => `!${style}!${line}`);
+
+/** Recibo único del pago: cada folio con lo aplicado y lo que queda debiendo. */
+export function buildCreditPaymentTicketLines(ticket: CreditPaymentTicket): string[] {
+  const usd = ticket.currency === 'USD';
+  const lines = [
+    '!CB!RECIBO DE PAGO A CREDITO',
+    `!CB!${ticket.folio}`,
+    `!C!${formatCorteDate(getTodayDateString(toUtcDate(ticket.created_at)))} ${formatCorteTime(ticket.created_at)}`,
+    ...(ticket.branch_name ? text(ticket.branch_name, 'C') : []),
+    '',
+    ...text(`Cliente: ${ticket.customer_name}`),
+    ...(ticket.cashier_name ? text(`Recibe: ${ticket.cashier_name}`) : []),
+    ...text(`Forma de pago: ${ticket.method_label}`),
+    ...(ticket.reference ? text(`Referencia: ${ticket.reference}`) : []),
+    '',
+  ];
+  for (const line of ticket.lines) {
+    lines.push(
+      ...text(line.invoice ? `${line.folio}  Factura ${line.invoice}` : line.folio),
+      row('  Abono:', money(line.amount_mxn)),
+      row('  Queda:', line.balance_mxn > 0.004 ? money(line.balance_mxn) : 'Liquidada'),
+    );
+  }
+  lines.push('');
+  if (usd) {
+    lines.push(row('RECIBIDO:', `USD ${ticket.amount.toFixed(2)}`));
+    if (ticket.exchange_rate) lines.push(row('Tipo de cambio del dia:', String(Number(ticket.exchange_rate))));
+  }
+  lines.push(row(usd ? 'Aplicado en pesos:' : 'TOTAL PAGADO:', money(ticket.amount_mxn)));
+  if (ticket.customer_balance_mxn != null) {
+    lines.push(row('Saldo del cliente hoy:', money(ticket.customer_balance_mxn)));
+  }
+  for (const complement of ticket.complements) {
+    lines.push('', ...text(`Complemento de pago ${complement.folio}`), ...text(complement.uuid));
+  }
+  if (ticket.complement_pending) {
+    lines.push('', ...text('Complemento de pago pendiente de timbrar'));
+  }
+  return [...lines, '', '', '!C!______________________', '!C!Firma'];
+}

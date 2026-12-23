@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.toUtcDate = toUtcDate;
 exports.formatCorteTime = formatCorteTime;
 exports.formatCorteDate = formatCorteDate;
 exports.buildDirectCorteTicketLines = buildDirectCorteTicketLines;

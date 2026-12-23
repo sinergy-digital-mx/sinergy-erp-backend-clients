@@ -6,6 +6,7 @@ export declare const PRODUCT_SIZES_SUBMODULE = "product_sizes";
 export declare const PRODUCT_FREIGHT_SUBMODULE = "product_freight";
 export declare const POS_NO_INVENTORY_SUBMODULE = "pos_no_inventory";
 export declare const POS_DIRECT_SALE_SUBMODULE = "pos_direct_sale";
+export declare const POS_CREDIT_PAYMENTS_SUBMODULE = "pos_credit_payments";
 export declare const ADVANCE_PAYMENTS_SUBMODULE = "advance_payments";
 export declare function isAdvanceInvoicingEnabled(query: QueryFn, fiscal: {
     tenant_id?: string | null;

@@ -2621,6 +2621,16 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
             usd: Number(result?.usd ?? 0),
         };
     }
+    async cajaContext(tenantId, userId, branchId, operatorId) {
+        const terminal = await this.requireCobranzaTerminal(tenantId, userId);
+        return {
+            collector: await this.resolveCajaOperator(tenantId, terminal, operatorId),
+            branchId: await this.resolveAccessibleBranchId(terminal, branchId),
+        };
+    }
+    openShiftOfBranch(tenantId, branchId) {
+        return this.getBranchOpenDailyShift(tenantId, branchId);
+    }
     async registerAbono(tenantId, cobranzaUserId, salesOrderId, dto) {
         const cobranzaUser = await this.requireCobranzaTerminal(tenantId, cobranzaUserId);
         const collector = await this.resolveCajaOperator(tenantId, cobranzaUser, dto.collected_by_user_id);
@@ -2707,7 +2717,10 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
         const advances = await this.advanceShiftPayments.sumActiveByShift(dailyShiftId);
         const abonos = await this.abonoRepo
             .createQueryBuilder('abono')
-            .select('COALESCE(SUM(abono.amount_cash_mxn), 0)', 'cash_mxn')
+            .select(`COALESCE(SUM(CASE WHEN abono.received_currency = 'USD' THEN 0 ELSE abono.amount_cash_mxn END), 0)`, 'cash_mxn')
+            .addSelect(`COALESCE(SUM(CASE WHEN abono.received_currency = 'USD' AND abono.payment_method = 'cash'
+           THEN abono.received_amount ELSE 0 END), 0)`, 'cash_usd')
+            .addSelect('COALESCE(SUM(abono.amount_mxn), 0)', 'total_mxn')
             .addSelect('COALESCE(SUM(abono.amount_transfer_mxn), 0)', 'transfer_mxn')
             .addSelect('COALESCE(SUM(abono.amount_card_mxn), 0)', 'card_mxn')
             .addSelect('COALESCE(SUM(abono.amount_check_mxn), 0)', 'check_mxn')
@@ -2722,6 +2735,8 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
             check_usd: Number(result?.check_usd ?? 0),
             credit_mxn: Number(result?.credit_mxn ?? 0),
             abonos_cash_mxn: (0, cash_drawer_1.roundPosMoney)(Number(abonos?.cash_mxn ?? 0)),
+            abonos_cash_usd: (0, cash_drawer_1.roundPosMoney)(Number(abonos?.cash_usd ?? 0)),
+            abonos_total_mxn: (0, cash_drawer_1.roundPosMoney)(Number(abonos?.total_mxn ?? 0)),
             abonos_other_mxn: (0, cash_drawer_1.roundPosMoney)(Number(abonos?.transfer_mxn ?? 0) + Number(abonos?.card_mxn ?? 0) + Number(abonos?.check_mxn ?? 0)),
         };
     }
@@ -2974,8 +2989,9 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
             abonos: ledger.abonos,
             abonos_totals: {
                 cash_mxn: cashTotals.abonos_cash_mxn,
+                cash_usd: cashTotals.abonos_cash_usd,
                 other_mxn: cashTotals.abonos_other_mxn,
-                total_mxn: (0, cash_drawer_1.roundPosMoney)(cashTotals.abonos_cash_mxn + cashTotals.abonos_other_mxn),
+                total_mxn: cashTotals.abonos_total_mxn,
             },
             outflows: ledger.outflows,
             movements: ledger.movements,

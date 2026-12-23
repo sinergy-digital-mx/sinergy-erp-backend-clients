@@ -297,7 +297,8 @@ export class PosShiftLedgerService {
   private async loadAbonos(dailyShiftId: string): Promise<PosLedgerEntry[]> {
     const rows: Array<Record<string, unknown>> = await this.dataSource.query(
       `SELECT a.created_at, so.id AS sales_order_id, so.folio, ${CUSTOMER_NAME_SQL} AS customer_name,
-              a.amount_mxn, a.amount_cash_mxn, a.amount_transfer_mxn, a.amount_card_mxn, a.amount_check_mxn
+              a.amount_mxn, a.amount_cash_mxn, a.amount_transfer_mxn, a.amount_card_mxn, a.amount_check_mxn,
+              a.received_currency, a.received_amount
          FROM pos_shift_abonos a
          JOIN inv_s_sales_orders so ON so.id = a.sales_order_id
          LEFT JOIN customers c ON c.id = so.customer_id
@@ -306,7 +307,10 @@ export class PosShiftLedgerService {
       [dailyShiftId],
     );
     return rows.map((row) => {
-      const cashMxn = roundPosMoney(Number(row.amount_cash_mxn ?? 0));
+      const inUsd = row.received_currency === 'USD';
+      const cash = roundPosMoney(Number(row.amount_cash_mxn ?? 0));
+      const cashMxn = inUsd ? 0 : cash;
+      const cashUsd = inUsd && cash > 0 ? roundPosMoney(Number(row.received_amount ?? 0)) : 0;
       const transfer = Number(row.amount_transfer_mxn ?? 0);
       const card = Number(row.amount_card_mxn ?? 0);
       const check = Number(row.amount_check_mxn ?? 0);
@@ -318,9 +322,9 @@ export class PosShiftLedgerService {
         customer_name: (row.customer_name as string) ?? null,
         total_mxn: roundPosMoney(Number(row.amount_mxn ?? 0)),
         cash_mxn: cashMxn,
-        cash_usd: 0,
+        cash_usd: cashUsd,
         other_mxn: roundPosMoney(transfer + card + check),
-        method_label: methodLabel({ cashMxn, cashUsd: 0, transfer, card, check, credit: 0 }),
+        method_label: methodLabel({ cashMxn, cashUsd, transfer, card, check, credit: 0 }),
       };
     });
   }

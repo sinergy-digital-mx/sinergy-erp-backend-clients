@@ -285,6 +285,7 @@ export declare class PosShiftsService {
             abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
             abonos_totals: {
                 cash_mxn: number;
+                cash_usd: number;
                 other_mxn: number;
                 total_mxn: number;
             };
@@ -464,6 +465,7 @@ export declare class PosShiftsService {
             abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
             abonos_totals: {
                 cash_mxn: number;
+                cash_usd: number;
                 other_mxn: number;
                 total_mxn: number;
             };
@@ -629,6 +631,7 @@ export declare class PosShiftsService {
         abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
         abonos_totals: {
             cash_mxn: number;
+            cash_usd: number;
             other_mxn: number;
             total_mxn: number;
         };
@@ -796,6 +799,7 @@ export declare class PosShiftsService {
         abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
         abonos_totals: {
             cash_mxn: number;
+            cash_usd: number;
             other_mxn: number;
             total_mxn: number;
         };
@@ -987,6 +991,7 @@ export declare class PosShiftsService {
         abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
         abonos_totals: {
             cash_mxn: number;
+            cash_usd: number;
             other_mxn: number;
             total_mxn: number;
         };
@@ -1554,7 +1559,7 @@ export declare class PosShiftsService {
         payer: PayerContact;
     }>;
     private validateAndNormalizePayment;
-    private assertTransferReferencesAreNew;
+    assertTransferReferencesAreNew(tenantId: string, payments: PosTransferPayment[], salesOrderId?: string): Promise<void>;
     private assertPaymentMethodShape;
     private assertCustomerCanUseCredit;
     private exchangeRateByOrderMoment;
@@ -2216,6 +2221,11 @@ export declare class PosShiftsService {
     private resolveAccessibleBranchId;
     private userCanAccessBranch;
     private getShiftRemovedTotals;
+    cajaContext(tenantId: string, userId: string, branchId?: string, operatorId?: string): Promise<{
+        collector: User;
+        branchId: string;
+    }>;
+    openShiftOfBranch(tenantId: string, branchId: string): Promise<PosDailyShift | null>;
     registerAbono(tenantId: string, cobranzaUserId: string, salesOrderId: string, dto: RegisterPosAbonoDto): Promise<{
         folio: string;
         abono_id: string;

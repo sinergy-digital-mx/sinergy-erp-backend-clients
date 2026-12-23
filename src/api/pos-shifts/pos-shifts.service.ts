@@ -1667,7 +1667,7 @@ export class PosShiftsService {
     };
   }
 
-  private async assertTransferReferencesAreNew(
+  async assertTransferReferencesAreNew(
     tenantId: string,
     payments: PosTransferPayment[],
     salesOrderId?: string,
@@ -3314,6 +3314,19 @@ export class PosShiftsService {
     };
   }
 
+  /** Terminal de caja, quién cobra y sucursal, ya validados. */
+  async cajaContext(tenantId: string, userId: string, branchId?: string, operatorId?: string) {
+    const terminal = await this.requireCobranzaTerminal(tenantId, userId);
+    return {
+      collector: await this.resolveCajaOperator(tenantId, terminal, operatorId),
+      branchId: await this.resolveAccessibleBranchId(terminal, branchId),
+    };
+  }
+
+  openShiftOfBranch(tenantId: string, branchId: string) {
+    return this.getBranchOpenDailyShift(tenantId, branchId);
+  }
+
   async registerAbono(
     tenantId: string,
     cobranzaUserId: string,
@@ -3424,13 +3437,24 @@ export class PosShiftsService {
     const advances = await this.advanceShiftPayments.sumActiveByShift(dailyShiftId);
     const abonos = await this.abonoRepo
       .createQueryBuilder('abono')
-      .select('COALESCE(SUM(abono.amount_cash_mxn), 0)', 'cash_mxn')
+      .select(
+        `COALESCE(SUM(CASE WHEN abono.received_currency = 'USD' THEN 0 ELSE abono.amount_cash_mxn END), 0)`,
+        'cash_mxn',
+      )
+      .addSelect(
+        `COALESCE(SUM(CASE WHEN abono.received_currency = 'USD' AND abono.payment_method = 'cash'
+           THEN abono.received_amount ELSE 0 END), 0)`,
+        'cash_usd',
+      )
+      .addSelect('COALESCE(SUM(abono.amount_mxn), 0)', 'total_mxn')
       .addSelect('COALESCE(SUM(abono.amount_transfer_mxn), 0)', 'transfer_mxn')
       .addSelect('COALESCE(SUM(abono.amount_card_mxn), 0)', 'card_mxn')
       .addSelect('COALESCE(SUM(abono.amount_check_mxn), 0)', 'check_mxn')
       .where('abono.pos_daily_shift_id = :dailyShiftId', { dailyShiftId })
       .getRawOne<{
         cash_mxn: string;
+        cash_usd: string;
+        total_mxn: string;
         transfer_mxn: string;
         card_mxn: string;
         check_mxn: string;
@@ -3445,6 +3469,8 @@ export class PosShiftsService {
       check_usd: Number(result?.check_usd ?? 0),
       credit_mxn: Number(result?.credit_mxn ?? 0),
       abonos_cash_mxn: roundPosMoney(Number(abonos?.cash_mxn ?? 0)),
+      abonos_cash_usd: roundPosMoney(Number(abonos?.cash_usd ?? 0)),
+      abonos_total_mxn: roundPosMoney(Number(abonos?.total_mxn ?? 0)),
       abonos_other_mxn: roundPosMoney(
         Number(abonos?.transfer_mxn ?? 0) + Number(abonos?.card_mxn ?? 0) + Number(abonos?.check_mxn ?? 0),
       ),
@@ -3756,8 +3782,10 @@ export class PosShiftsService {
       /** Abonos a crédito del corte: aparte, no suman al saldo de caja. */
       abonos_totals: {
         cash_mxn: cashTotals.abonos_cash_mxn,
+        /** Dólares recibidos en efectivo; su equivalente ya va en `total_mxn`. */
+        cash_usd: cashTotals.abonos_cash_usd,
         other_mxn: cashTotals.abonos_other_mxn,
-        total_mxn: roundPosMoney(cashTotals.abonos_cash_mxn + cashTotals.abonos_other_mxn),
+        total_mxn: cashTotals.abonos_total_mxn,
       },
       outflows: ledger.outflows,
       movements: ledger.movements,

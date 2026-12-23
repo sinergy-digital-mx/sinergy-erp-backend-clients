@@ -38,6 +38,7 @@ const service_subscription_period_entity_1 = require("../../entities/service-sub
 const sales_order_creation_settings_entity_1 = require("../../entities/sales-orders/sales-order-creation-settings.entity");
 const sales_order_creation_settings_service_1 = require("./services/sales-order-creation-settings.service");
 const electronic_invoicing_module_1 = require("../electronic-invoicing/electronic-invoicing.module");
+const payment_complement_service_1 = require("./services/payment-complement.service");
 const sales_order_invoicing_service_1 = require("./services/sales-order-invoicing.service");
 const shippings_module_1 = require("../shippings/shippings.module");
 const warehouse_control_module_1 = require("../warehouse-control/warehouse-control.module");
@@ -104,6 +105,7 @@ exports.SalesOrdersModule = SalesOrdersModule = __decorate([
             sales_order_pos_receipt_service_1.SalesOrderPosReceiptService,
             sales_order_export_service_1.SalesOrderExportService,
             sales_order_invoicing_service_1.SalesOrderInvoicingService,
+            payment_complement_service_1.PaymentComplementService,
             sales_order_products_picker_service_1.SalesOrderProductsPickerService,
             sales_order_invoice_email_service_1.SalesOrderInvoiceEmailService,
             sales_order_creation_settings_service_1.SalesOrderCreationSettingsService,
@@ -113,6 +115,7 @@ exports.SalesOrdersModule = SalesOrdersModule = __decorate([
         exports: [
             sales_order_service_1.SalesOrderService,
             sales_order_invoicing_service_1.SalesOrderInvoicingService,
+            payment_complement_service_1.PaymentComplementService,
             sales_order_pos_receipt_service_1.SalesOrderPosReceiptService,
             sales_order_fulfillment_service_1.SalesOrderFulfillmentService,
             sales_order_pdf_service_1.SalesOrderPdfService,

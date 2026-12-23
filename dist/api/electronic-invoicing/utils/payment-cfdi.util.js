@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.buildPaymentComplementXml = buildPaymentComplementXml;
+exports.buildPaymentsComplementXml = buildPaymentsComplementXml;
 exports.paymentComplementFecha = paymentComplementFecha;
 exports.formaPagoFromSalesMethod = formaPagoFromSalesMethod;
 exports.taxesFromIncomeCfdi = taxesFromIncomeCfdi;
@@ -21,9 +22,13 @@ function buildPaymentComplementXml(input) {
     const pagosXml = slices
         .map((slice, index) => pagoXml(input, slice, index + 1, taxPlan[index] ?? []))
         .join('');
+    const xml = complementXml(input, totalesAttrs(slices, taxPlan), pagosXml);
+    return { xml, amount: invoiceCents / 100 };
+}
+function complementXml(input, totales, pagosXml) {
     const series = input.series?.trim();
     const serieAttr = series ? ` Serie="${escapeXml(series)}"` : '';
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+    return `<?xml version="1.0" encoding="UTF-8"?>
 <cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:pago20="http://www.sat.gob.mx/Pagos20" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sat.gob.mx/cfd/4 http://www.sat.gob.mx/sitio_internet/cfd/4/cfdv40.xsd http://www.sat.gob.mx/Pagos20 http://www.sat.gob.mx/sitio_internet/cfd/Pagos/Pagos20.xsd" Version="4.0"${serieAttr} Folio="${escapeXml(input.folio)}" Fecha="${escapeXml(input.fecha)}" SubTotal="0" Total="0" Moneda="XXX" TipoDeComprobante="P" Exportacion="01" LugarExpedicion="${escapeXml(input.lugarExpedicion)}">
   <cfdi:Emisor Rfc="${escapeXml(input.emisor.rfc)}" Nombre="${escapeXml(input.emisor.nombre)}" RegimenFiscal="${escapeXml(input.emisor.regimen)}"/>
   <cfdi:Receptor Rfc="${escapeXml(input.receptor.rfc)}" Nombre="${escapeXml(input.receptor.nombre)}" DomicilioFiscalReceptor="${escapeXml(input.receptor.postalCode)}" RegimenFiscalReceptor="${escapeXml(input.receptor.regimen)}" UsoCFDI="CP01"/>
@@ -32,11 +37,100 @@ function buildPaymentComplementXml(input) {
   </cfdi:Conceptos>
   <cfdi:Complemento>
     <pago20:Pagos Version="2.0">
-      <pago20:Totales ${totalesAttrs(slices, taxPlan)}/>${pagosXml}
+      <pago20:Totales ${totales}/>${pagosXml}
     </pago20:Pagos>
   </cfdi:Complemento>
 </cfdi:Comprobante>`;
-    return { xml, amount: invoiceCents / 100 };
+}
+function buildPaymentsComplementXml(input) {
+    if (!input.payments.length || input.payments.some((payment) => !payment.documents.length)) {
+        throw new Error('No hay facturas pagadas para armar el CEP.');
+    }
+    const buckets = new Map();
+    let amountMxn = 0;
+    const pagos = input.payments.map((payment) => {
+        const usd = payment.currency === 'USD';
+        const rate = usd ? Number(payment.exchangeRate) : 1;
+        if (!(rate > 0)) {
+            throw new Error('El pago en dólares necesita tipo de cambio.');
+        }
+        const taxesP = new Map();
+        let sameCurrency = true;
+        const doctos = payment.documents.map((doc) => {
+            const paidCents = cents(doc.pagado);
+            const previousCents = cents(doc.saldoAnterior);
+            if (paidCents <= 0 || paidCents > previousCents) {
+                throw new Error(`El pago de la factura ${doc.folio || doc.uuid} no cabe en su saldo.`);
+            }
+            const same = doc.moneda === payment.currency;
+            sameCurrency = sameCurrency && same;
+            const equivalencia = same ? '1' : (doc.pagado / doc.pagadoEnMonedaPago).toFixed(10);
+            const taxes = doc.objetoImp === '02' ? documentTaxes(doc, paidCents) : [];
+            for (const row of taxes) {
+                const key = `${row.tax.impuesto}|${row.tax.tipoFactor}|${normalizeRate(row.tax.tasaOCuota)}`;
+                const current = taxesP.get(key) ?? { tax: row.tax, base: 0, importe: 0 };
+                current.base += row.baseCents / 100 / Number(equivalencia);
+                current.importe += row.importeCents / 100 / Number(equivalencia);
+                taxesP.set(key, current);
+            }
+            return `
+        <pago20:DoctoRelacionado IdDocumento="${escapeXml(doc.uuid)}"${optionalAttr('Serie', doc.serie)}${optionalAttr('Folio', doc.folio)} MonedaDR="${doc.moneda}" EquivalenciaDR="${equivalencia}" NumParcialidad="${doc.parcialidad}" ImpSaldoAnt="${money(previousCents)}" ImpPagado="${money(paidCents)}" ImpSaldoInsoluto="${money(previousCents - paidCents)}" ObjetoImpDR="${doc.objetoImp}">${impuestosXml(taxes)}
+        </pago20:DoctoRelacionado>`;
+        });
+        const decimals = sameCurrency ? 2 : 6;
+        const montoCents = payment.documents.reduce((sum, doc) => sum + cents(doc.moneda === payment.currency ? doc.pagado : doc.pagadoEnMonedaPago), 0);
+        amountMxn += (montoCents / 100) * rate;
+        const rowsP = [...taxesP.values()].map((row) => {
+            const base = row.base.toFixed(decimals);
+            const importe = row.importe.toFixed(decimals);
+            if (row.tax.impuesto === '002') {
+                const key = row.tax.tipoFactor === 'Exento' ? 'Exento' : ivaBucket(row.tax.tasaOCuota);
+                if (!key) {
+                    throw new Error('La factura tiene una tasa de IVA que el CEP no puede agrupar.');
+                }
+                const bucket = buckets.get(key) ?? { base: 0, importe: 0 };
+                bucket.base += Number(base) * rate;
+                bucket.importe += Number(importe) * rate;
+                buckets.set(key, bucket);
+            }
+            const head = ` BaseP="${base}" ImpuestoP="${row.tax.impuesto}" TipoFactorP="${row.tax.tipoFactor}"`;
+            const tail = row.tax.tipoFactor === 'Exento'
+                ? ''
+                : ` TasaOCuotaP="${normalizeRate(row.tax.tasaOCuota)}" ImporteP="${importe}"`;
+            return `
+            <pago20:TrasladoP${head}${tail}/>`;
+        });
+        const impuestosP = rowsP.length
+            ? `
+        <pago20:ImpuestosP>
+          <pago20:TrasladosP>${rowsP.join('')}
+          </pago20:TrasladosP>
+        </pago20:ImpuestosP>`
+            : '';
+        const newest = payment.documents.reduce((max, doc) => (doc.fecha > max ? doc.fecha : max), '');
+        const fechaPago = resolveFechaPago(payment.paymentDate, newest, input.fecha);
+        const tipoCambio = usd ? String(Number(rate.toFixed(6))) : '1';
+        return `
+      <pago20:Pago FechaPago="${escapeXml(fechaPago)}" FormaDePagoP="${escapeXml(payment.formaPago)}" MonedaP="${payment.currency}" TipoCambioP="${tipoCambio}" Monto="${money(montoCents)}"${optionalAttr('NumOperacion', payment.reference?.trim().slice(0, 100))}>${doctos.join('')}${impuestosP}
+      </pago20:Pago>`;
+    });
+    const totals = [...buckets.entries()].map(([key, bucket]) => [key, { base: cents(bucket.base), importe: cents(bucket.importe) }]);
+    return {
+        xml: complementXml(input, bucketsAttrs(cents(amountMxn), new Map(totals)), pagos.join('')),
+        amountMxn: cents(amountMxn) / 100,
+    };
+}
+function documentTaxes(doc, paidCents) {
+    const totalCents = cents(doc.total);
+    return doc.taxes.map((tax) => {
+        const baseCents = Math.round((cents(tax.base) * paidCents) / totalCents);
+        const importeCents = tax.tipoFactor === 'Exento' ? 0 : Math.round(baseCents * Number(tax.tasaOCuota));
+        return { tax, baseCents, importeCents };
+    });
+}
+function optionalAttr(name, value) {
+    const text = value?.trim();
+    return text ? ` ${name}="${escapeXml(text)}"` : '';
 }
 function paymentComplementFecha(now = new Date()) {
     return (0, self_invoice_cfdi_xml_util_1.formatCfdiFecha)(now, BUSINESS_TIME_ZONE).replace('T24:', 'T00:');
@@ -93,15 +187,23 @@ function readPaymentComplementLines(xml) {
     const lines = [];
     for (const block of pagos) {
         const open = /<(?:[\w.-]+:)?Pago\b[^>]*>/i.exec(block)?.[0] ?? '';
-        const docto = /<(?:[\w.-]+:)?DoctoRelacionado\b[^>]*\/?>/i.exec(block)?.[0] ?? '';
-        lines.push({
-            fecha: readAttr(open, 'FechaPago'),
-            formaPago: readAttr(open, 'FormaDePagoP'),
-            monto: readAttr(open, 'Monto'),
-            parcialidad: readAttr(docto, 'NumParcialidad'),
-            saldo: readAttr(docto, 'ImpSaldoInsoluto'),
-            uuid: readAttr(docto, 'IdDocumento'),
-        });
+        const doctos = block.match(/<(?:[\w.-]+:)?DoctoRelacionado\b[^>]*\/?>/gi) ?? [''];
+        for (const docto of doctos) {
+            const several = doctos.length > 1;
+            const monedaPago = readAttr(open, 'MonedaP') || 'MXN';
+            const monedaSaldo = readAttr(docto, 'MonedaDR') || monedaPago;
+            lines.push({
+                fecha: readAttr(open, 'FechaPago'),
+                formaPago: readAttr(open, 'FormaDePagoP'),
+                monto: several ? readAttr(docto, 'ImpPagado') : readAttr(open, 'Monto'),
+                parcialidad: readAttr(docto, 'NumParcialidad'),
+                saldo: readAttr(docto, 'ImpSaldoInsoluto'),
+                uuid: readAttr(docto, 'IdDocumento'),
+                factura: [readAttr(docto, 'Serie'), readAttr(docto, 'Folio')].filter(Boolean).join(' '),
+                moneda: several ? monedaSaldo : monedaPago,
+                monedaSaldo,
+            });
+        }
     }
     return lines;
 }
@@ -220,6 +322,9 @@ function totalesAttrs(slices, taxPlan) {
             buckets.set(key, current);
         }
     }
+    return bucketsAttrs(monto, buckets);
+}
+function bucketsAttrs(monto, buckets) {
     const attrs = [`MontoTotalPagos="${money(monto)}"`];
     for (const rate of ['16', '8', '0']) {
         const bucket = buckets.get(rate);

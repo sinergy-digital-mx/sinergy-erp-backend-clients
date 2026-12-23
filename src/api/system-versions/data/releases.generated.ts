@@ -9,42 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.387:0.0.387-1797127255935",
-    "version": "0.0.387",
-    "buildId": "0.0.387-1797127255935",
-    "channel": "frontend",
-    "title": "Versión 0.0.387",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Caja del día: Total, Anticipo y Pendiente centrados con su encabezado",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      },
-      {
-        "scope": "frontend",
-        "message": "Detalle del corte: ojito para ver el ticket junto al folio",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-13T02:00:55.935Z"
-  },
-  {
-    "releaseKey": "backend:0.0.353:0.0.353-backend-1797127296071",
-    "version": "0.0.353",
-    "buildId": "0.0.353-backend-1797127296071",
-    "channel": "backend",
-    "title": "Versión 0.0.353",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-13T02:01:36.071Z"
-  },
-  {
     "releaseKey": "frontend:0.0.388:0.0.388-1797127861501",
     "version": "0.0.388",
     "buildId": "0.0.388-1797127861501",
@@ -3579,5 +3543,46 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-23T03:25:17.456Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.489:0.0.489-1797998971406",
+    "version": "0.0.489",
+    "buildId": "0.0.489-1797998971406",
+    "channel": "frontend",
+    "title": "Versión 0.0.489",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Caja: nuevo botón «Cobrar créditos». Registra un solo pago para varias órdenes a crédito, imprime un recibo con lo abonado y lo que queda de cada una, y timbra un solo complemento de pago para sus facturas.",
+        "module": "pos-cash",
+        "moduleLabel": "POS Caja",
+        "requires": [
+          "pos_credit_payments"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-23T04:09:31.406Z"
+  },
+  {
+    "releaseKey": "backend:0.0.453:0.0.453-backend-1797999010224",
+    "version": "0.0.453",
+    "buildId": "0.0.453-backend-1797999010224",
+    "channel": "backend",
+    "title": "Versión 0.0.453",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en facturación electrónica"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en accesos y permisos"
+      }
+    ],
+    "releasedAt": "2026-12-23T04:10:10.224Z"
   }
 ];

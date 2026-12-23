@@ -46,6 +46,35 @@ export interface BuiltPaymentComplement {
     amount: number;
 }
 export declare function buildPaymentComplementXml(input: PaymentComplementInput): BuiltPaymentComplement;
+type ComplementHeader = Pick<PaymentComplementInput, 'series' | 'folio' | 'fecha' | 'lugarExpedicion' | 'emisor' | 'receptor'>;
+export interface PaidDocument {
+    uuid: string;
+    serie?: string | null;
+    folio?: string | null;
+    moneda: 'MXN' | 'USD';
+    total: number;
+    fecha: string;
+    parcialidad: number;
+    saldoAnterior: number;
+    pagado: number;
+    pagadoEnMonedaPago: number;
+    taxes: PaymentComplementTax[];
+    objetoImp: '01' | '02';
+}
+export interface DocumentsPayment {
+    paymentDate: string;
+    formaPago: string;
+    reference?: string | null;
+    currency: 'MXN' | 'USD';
+    exchangeRate?: number | null;
+    documents: PaidDocument[];
+}
+export declare function buildPaymentsComplementXml(input: ComplementHeader & {
+    payments: DocumentsPayment[];
+}): {
+    xml: string;
+    amountMxn: number;
+};
 export declare function paymentComplementFecha(now?: Date): string;
 export declare function formaPagoFromSalesMethod(method: string | null | undefined): string | null;
 export declare function taxesFromIncomeCfdi(cfdi: ParsedCfdi): {
@@ -59,6 +88,10 @@ export interface PaymentComplementPdfLine {
     parcialidad: string;
     saldo: string;
     uuid: string;
+    factura: string;
+    moneda: string;
+    monedaSaldo: string;
 }
 export declare function readPaymentComplementLines(xml: string): PaymentComplementPdfLine[];
 export declare function resolveFechaPago(paymentDate: string, relatedFecha: string, comprobanteFecha: string): string;
+export {};

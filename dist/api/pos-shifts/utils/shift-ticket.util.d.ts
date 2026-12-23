@@ -85,6 +85,8 @@ export interface ShiftTicketDetail {
     abonos: ShiftTicketEntry[];
     abonos_totals: {
         total_mxn: number;
+        cash_mxn?: number;
+        cash_usd?: number;
     };
 }
 export declare function shiftDifferenceLabel(mxn: Numeric, dollars: Numeric, rate: number | null): string;

@@ -1,0 +1,33 @@
+export declare function creditPaymentFolio(number: number): string;
+export declare function orderPaymentRate(order: {
+    currency?: string | null;
+    exchange_rate?: number | string | null;
+}, dailyRate: number | null): number | null;
+export declare function pendingInUsd(pendingMxn: number, rate: number): number;
+export declare function appliedMxn(amount: number, currency: 'MXN' | 'USD', pendingMxn: number, rate: number | null): number | null;
+export interface CreditPaymentTicket {
+    folio: string;
+    created_at: Date | string;
+    customer_name: string;
+    cashier_name: string;
+    branch_name: string;
+    method_label: string;
+    reference: string | null;
+    currency: 'MXN' | 'USD';
+    amount: number;
+    exchange_rate: number | null;
+    amount_mxn: number;
+    lines: Array<{
+        folio: string;
+        invoice: string | null;
+        amount_mxn: number;
+        balance_mxn: number;
+    }>;
+    customer_balance_mxn: number | null;
+    complements: Array<{
+        folio: string;
+        uuid: string;
+    }>;
+    complement_pending: boolean;
+}
+export declare function buildCreditPaymentTicketLines(ticket: CreditPaymentTicket): string[];

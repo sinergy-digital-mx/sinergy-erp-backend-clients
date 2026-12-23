@@ -18,8 +18,10 @@ const sales_order_entity_1 = require("../../entities/sales-orders/sales-order.en
 const quotation_entity_1 = require("../../entities/quotations/quotation.entity");
 const pos_sale_collection_entity_1 = require("../../entities/pos/pos-sale-collection.entity");
 const pos_shift_abono_entity_1 = require("../../entities/pos/pos-shift-abono.entity");
+const pos_credit_payment_entity_1 = require("../../entities/pos/pos-credit-payment.entity");
 const pos_cash_outflow_entity_1 = require("../../entities/pos/pos-cash-outflow.entity");
 const pos_shift_ledger_service_1 = require("./services/pos-shift-ledger.service");
+const pos_credit_payment_service_1 = require("./services/pos-credit-payment.service");
 const advance_shift_payment_entity_1 = require("../../entities/pos/advance-shift-payment.entity");
 const sales_order_payment_entity_1 = require("../../entities/sales-orders/sales-order-payment.entity");
 const advance_shift_payment_service_1 = require("./services/advance-shift-payment.service");
@@ -51,6 +53,7 @@ exports.PosShiftsModule = PosShiftsModule = __decorate([
                 customer_entity_1.Customer,
                 pos_sale_collection_entity_1.PosSaleCollection,
                 pos_shift_abono_entity_1.PosShiftAbono,
+                pos_credit_payment_entity_1.PosCreditPayment,
                 pos_cash_outflow_entity_1.PosCashOutflow,
                 advance_shift_payment_entity_1.AdvanceShiftPayment,
                 sales_order_payment_entity_1.SalesOrderPayment,
@@ -64,7 +67,7 @@ exports.PosShiftsModule = PosShiftsModule = __decorate([
             electronic_invoicing_module_1.ElectronicInvoicingModule,
         ],
         controllers: [pos_shifts_controller_1.PosShiftsController],
-        providers: [pos_shifts_service_1.PosShiftsService, advance_shift_payment_service_1.AdvanceShiftPaymentService, pos_caja_recall_hub_1.PosCajaRecallHub, pos_shift_ledger_service_1.PosShiftLedgerService],
+        providers: [pos_shifts_service_1.PosShiftsService, advance_shift_payment_service_1.AdvanceShiftPaymentService, pos_caja_recall_hub_1.PosCajaRecallHub, pos_shift_ledger_service_1.PosShiftLedgerService, pos_credit_payment_service_1.PosCreditPaymentService],
         exports: [pos_shifts_service_1.PosShiftsService, advance_shift_payment_service_1.AdvanceShiftPaymentService, pos_caja_recall_hub_1.PosCajaRecallHub, pos_shift_ledger_service_1.PosShiftLedgerService],
     })
 ], PosShiftsModule);

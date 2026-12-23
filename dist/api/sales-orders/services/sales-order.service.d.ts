@@ -1111,8 +1111,16 @@ export declare class SalesOrderService {
     private assertPosSellerUser;
     private resolveAssignedSellerUserId;
     private mapOrderLocation;
-    private vigenteCreditNotesTotal;
-    private buildPaymentSummary;
+    vigenteCreditNotesTotal(order: SalesOrder): Promise<number>;
+    buildPaymentSummary(order: SalesOrder, payments: SalesOrderPayment[], creditNotesTotal?: number): {
+        amount_paid: number;
+        amount_pending: number;
+        payment_status: string;
+        currency: string;
+        order_total: number;
+        credit_notes_total: number;
+        customer_credit: number;
+    };
     private mapPaymentWithDocuments;
     private mapPaymentDocument;
     updateNotes(id: string, dto: UpdateSalesOrderNotesDto, tenantId: string, userId: string): Promise<SalesOrder>;
@@ -1122,6 +1130,10 @@ export declare class SalesOrderService {
     fulfill(id: string, dto: FulfillSalesOrderDto, tenantId: string, userId: string): Promise<SalesOrder>;
     cancel(id: string, tenantId: string, userId: string): Promise<SalesOrder>;
     captureCreditCharge(salesOrderId: string, tenantId: string, userId: string): Promise<void>;
+    capturePosPayments(tenantId: string, userId: string, payments: Array<{
+        id: string;
+        sales_order_id: string;
+    }>): Promise<void>;
     private captureDebtQuietly;
     private getCancelBlockedReason;
     getPosReturnBlockedReason(order: SalesOrder, tenantId: string): Promise<string | null>;

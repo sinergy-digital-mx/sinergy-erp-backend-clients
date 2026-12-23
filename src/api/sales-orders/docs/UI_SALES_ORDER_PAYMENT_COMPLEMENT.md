@@ -1,5 +1,12 @@
 # UI — Comprobante electrónico de pago (CEP)
 
+## 2026-12-22 — Un complemento para varias facturas y pagos parciales
+- El cobro de créditos de Caja timbra un solo CFDI P con un `DoctoRelacionado` por factura PPD: parcialidad, saldo anterior, pagado y saldo que queda. Se timbra aunque la orden siga con saldo. Las órdenes sin factura o PUE no entran.
+- Si la factura es en otra moneda se manda `EquivalenciaDR`. El ambiente tiene que ser el mismo que el de las facturas.
+- El complemento compartido aparece en los comprobantes de cada orden. Si la orden se termina de pagar por otro lado, el botón de Pagos timbra solo lo que falta.
+- El PDF agrega la columna Factura cuando hay varias. Código: `payment-complement.service.ts`, `buildPaymentsComplementXml`.
+
+
 2026-10-14. En Pagos, junto a **Generar CEP**, hay selector Demo / Producción. En localhost arranca en Demo, salvo que la factura ligada ya tenga ambiente: entonces se preselecciona ese. El POST manda `{ "environment": "demo" | "production" }`. Si se omite, el servidor usa el ambiente de la factura. El CEP tiene que ir en el mismo ambiente que esa factura.
 
 2026-10-09. Tab **Pagos** del detalle de la orden de venta.
