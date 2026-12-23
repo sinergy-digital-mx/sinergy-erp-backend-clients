@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.450 · 22 dic
+
+- POS Caja · Corte parcial y final: botón «Ver ventas» con las ventas, salidas y retiros que suman lo que hay en caja.
+
 #### Versión 0.0.449 · 22 dic
 
 - POS Caja · Corte de caja: regresan los botones de más y menos, con flechas y Tab. Al registrar un parcial o cerrar el día, el ticket se imprime solo con todas las ventas. Un anticipo cuya venta ya se cobró deja de salir como pendiente.

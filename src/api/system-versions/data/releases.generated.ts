@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.384:0.0.384-1797125386800",
-    "version": "0.0.384",
-    "buildId": "0.0.384-1797125386800",
-    "channel": "frontend",
-    "title": "Versión 0.0.384",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cuentas por pagar: opción Año en el periodo",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      }
-    ],
-    "releasedAt": "2026-12-13T01:29:46.800Z"
-  },
-  {
-    "releaseKey": "backend:0.0.350:0.0.350-backend-1797125427909",
-    "version": "0.0.350",
-    "buildId": "0.0.350-backend-1797125427909",
-    "channel": "backend",
-    "title": "Versión 0.0.350",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-13T01:30:27.909Z"
-  },
-  {
     "releaseKey": "frontend:0.0.385:0.0.385-1797125470449",
     "version": "0.0.385",
     "buildId": "0.0.385-1797125470449",
@@ -3577,5 +3547,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-23T02:54:37.780Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.486:0.0.486-1797995279195",
+    "version": "0.0.486",
+    "buildId": "0.0.486-1797995279195",
+    "channel": "frontend",
+    "title": "Versión 0.0.486",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Corte parcial y final: botón «Ver ventas» con las ventas, salidas y retiros que suman lo que hay en caja.",
+        "module": "pos-cash",
+        "moduleLabel": "POS Caja"
+      }
+    ],
+    "releasedAt": "2026-12-23T03:07:59.195Z"
+  },
+  {
+    "releaseKey": "backend:0.0.450:0.0.450-backend-1797995324535",
+    "version": "0.0.450",
+    "buildId": "0.0.450-backend-1797995324535",
+    "channel": "backend",
+    "title": "Versión 0.0.450",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-23T03:08:44.535Z"
   }
 ];

@@ -8071,6 +8071,16 @@
       "requires": [
         "advance_payments"
       ]
+    },
+    {
+      "id": "20261222-190704",
+      "at": "2026-12-22T19:07:04-08:00",
+      "scope": "frontend",
+      "message": "Corte parcial y final: botón «Ver ventas» con las ventas, salidas y retiros que suman lo que hay en caja.",
+      "status": "shipped",
+      "version": "0.0.450",
+      "shippedAt": "2026-12-22T19:09:13-08:00",
+      "module": "pos-cash"
     }
   ]
 }
