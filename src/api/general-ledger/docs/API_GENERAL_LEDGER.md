@@ -2,6 +2,10 @@
 
 Catálogo de cuentas, pólizas y estado de resultados por razón social. Base: `/api/tenant/general-ledger`. Módulo `general_ledger`; permisos `general_ledger:ViewMenu | Read | Create | Post | Configure`. Vistas: `src/app/features/general-ledger/docs/UI_GENERAL_LEDGER.md` del frontend.
 
+## 2026-12-23 — Régimen en `/fiscals`
+
+- `GET /fiscals` incluye `fiscal_regime` y `persona_type`: la pantalla inicial recomienda cómo registrar el costo según el régimen.
+
 ## 2026-12-23 — Primera versión
 
 La migración `1799390000000-general-ledger` lo activa solo en Verdulería. Las demás organizaciones quedan con el módulo apagado; al activarlo en otra hay que dar los permisos a sus roles.

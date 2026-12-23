@@ -33,7 +33,7 @@ export class LedgerSetupService {
   listFiscals(tenantId: string): Promise<FiscalConfiguration[]> {
     return this.dataSource.getRepository(FiscalConfiguration).find({
       where: { tenant_id: tenantId, status: 'active' },
-      select: ['id', 'razon_social', 'rfc'],
+      select: ['id', 'razon_social', 'rfc', 'fiscal_regime', 'persona_type'],
       order: { razon_social: 'ASC' },
     });
   }
