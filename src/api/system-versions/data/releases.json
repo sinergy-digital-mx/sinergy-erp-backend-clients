@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.392:0.0.392-1797205598485",
-    "version": "0.0.392",
-    "buildId": "0.0.392-1797205598485",
-    "channel": "frontend",
-    "title": "Versión 0.0.392",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Instalador Mac: cierra QZ por completo, verifica que el certificado quedó copiado y explica el permiso «Gestión de apps» si macOS lo bloquea",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-13T23:46:38.485Z"
-  },
-  {
-    "releaseKey": "backend:0.0.358:0.0.358-backend-1797205637654",
-    "version": "0.0.358",
-    "buildId": "0.0.358-backend-1797205637654",
-    "channel": "backend",
-    "title": "Versión 0.0.358",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-13T23:47:17.654Z"
-  },
-  {
     "releaseKey": "frontend:0.0.393:0.0.393-1797205999778",
     "version": "0.0.393",
     "buildId": "0.0.393-1797205999778",
@@ -3621,5 +3591,35 @@
       }
     ],
     "releasedAt": "2026-12-23T08:56:40.999Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.494:0.0.494-1798017127947",
+    "version": "0.0.494",
+    "buildId": "0.0.494-1798017127947",
+    "channel": "frontend",
+    "title": "Versión 0.0.494",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "IPhone: la barra de arriba toma el color de tu marca y ya no muestra el velo claro sobre la hora (iOS 26 y 27).",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      }
+    ],
+    "releasedAt": "2026-12-23T09:12:07.947Z"
+  },
+  {
+    "releaseKey": "backend:0.0.458:0.0.458-backend-1798017167532",
+    "version": "0.0.458",
+    "buildId": "0.0.458-backend-1798017167532",
+    "channel": "backend",
+    "title": "Versión 0.0.458",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-23T09:12:47.532Z"
   }
 ]

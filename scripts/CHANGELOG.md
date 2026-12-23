@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.458 · 23 dic
+
+- Plataforma · IPhone: la barra de arriba toma el color de tu marca y ya no muestra el velo claro sobre la hora (iOS 26 y 27).
+
 #### Versión 0.0.457 · 23 dic
 
 - Plataforma · IPhone: la barra de arriba ya no se ve borrosa en la app instalada (iOS 26 y 27) y el fondo del inicio de sesión ya no muestra divisiones ni franja blanca abajo.

@@ -8212,6 +8212,16 @@
       "version": "0.0.457",
       "shippedAt": "2026-12-23T00:57:06-08:00",
       "module": "platform"
+    },
+    {
+      "id": "20261223-011157",
+      "at": "2026-12-23T01:11:57-08:00",
+      "scope": "frontend",
+      "message": "iPhone: la barra de arriba toma el color de tu marca y ya no muestra el velo claro sobre la hora (iOS 26 y 27).",
+      "status": "shipped",
+      "version": "0.0.458",
+      "shippedAt": "2026-12-23T01:13:12-08:00",
+      "module": "platform"
     }
   ]
 }
