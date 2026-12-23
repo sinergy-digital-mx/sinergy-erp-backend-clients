@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.465 · 23 dic
+
+- POS Caja · Pago mixto: al recibir dólares y pesos el cambio sale bien, sin importar cuál se capture primero. El total se ve siempre arriba mientras cobras.
+- POS Caja · Vista previa del ticket: los importes ya no se cortan al siguiente renglón.
+
 #### Versión 0.0.464 · 23 dic
 
 - POS Caja · Tickets: los montos ya no se cortan ni bajan de renglón en impresoras de 42 caracteres, y el ticket de retiro sale solo con el efectivo retirado, la nota y las firmas

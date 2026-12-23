@@ -3,40 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.399:0.0.399-1797280844155",
-        "version": "0.0.399",
-        "buildId": "0.0.399-1797280844155",
-        "channel": "frontend",
-        "title": "Versión 0.0.399",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Carta porte: el año del vehículo se manda como AnioModeloVM (CP 3.1); antes daba XML mal formado",
-                "module": "logistics",
-                "moduleLabel": "Logística",
-                "requires": [
-                    "shippings",
-                    "trucks"
-                ]
-            }
-        ],
-        "releasedAt": "2026-12-14T20:40:44.155Z"
-    },
-    {
-        "releaseKey": "backend:0.0.365:0.0.365-backend-1797280888028",
-        "version": "0.0.365",
-        "buildId": "0.0.365-backend-1797280888028",
-        "channel": "backend",
-        "title": "Versión 0.0.365",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en logística"
-            }
-        ],
-        "releasedAt": "2026-12-14T20:41:28.028Z"
-    },
-    {
         "releaseKey": "frontend:0.0.400:0.0.400-1797281503546",
         "version": "0.0.400",
         "buildId": "0.0.400-1797281503546",
@@ -3665,6 +3631,42 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-23T19:25:50.213Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.501:0.0.501-1798054657325",
+        "version": "0.0.501",
+        "buildId": "0.0.501-1798054657325",
+        "channel": "frontend",
+        "title": "Versión 0.0.501",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Pago mixto: al recibir dólares y pesos el cambio sale bien, sin importar cuál se capture primero. El total se ve siempre arriba mientras cobras.",
+                "module": "pos-cash",
+                "moduleLabel": "POS Caja"
+            },
+            {
+                "scope": "frontend",
+                "message": "Vista previa del ticket: los importes ya no se cortan al siguiente renglón.",
+                "module": "pos-cash",
+                "moduleLabel": "POS Caja"
+            }
+        ],
+        "releasedAt": "2026-12-23T19:37:37.325Z"
+    },
+    {
+        "releaseKey": "backend:0.0.465:0.0.465-backend-1798054693858",
+        "version": "0.0.465",
+        "buildId": "0.0.465-backend-1798054693858",
+        "channel": "backend",
+        "title": "Versión 0.0.465",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-23T19:38:13.858Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
