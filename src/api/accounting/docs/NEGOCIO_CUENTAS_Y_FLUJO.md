@@ -2,6 +2,8 @@
 
 Fecha: 2026-11-09
 
+Fecha de cambio: 2026-12-23 — Cuentas por cobrar y flujo de deuda parten de las mismas órdenes.
+
 Fecha de cambio: 2026-11-09 — El corte de la empresa es nuestra razón social.
 
 Cómo están hechos estos tres reportes de Cobranza, a nivel negocio, para reconstruirlos en otro sistema con sus propios documentos. No describe pantallas de caja, cortes del día ni factura a público en general.
@@ -12,7 +14,7 @@ Los tres viven como pestañas de la misma Cobranza. Cada uno responde una pregun
 |---------|----------|----------|-------|
 | Cuentas por pagar | ¿Cuánto le debemos hoy a cada proveedor? | Proveedores, por orden de compra, de nuestra razón social | Saldo abierto. El mes o un rango solo dejan las órdenes creadas en esas fechas |
 | Cuentas por cobrar | ¿Qué órdenes de venta siguen sin pagarse, agrupadas por la razón social del cliente? | Clientes con nombre real, de nuestra razón social | Saldo abierto completo. No se recorta por fechas |
-| Flujo de deuda | ¿Cómo envejeció el crédito y qué cargos y abonos hubo? | Solo ventas a crédito, contra nuestra razón social | Antigüedad al cierre del periodo. Flujo dentro del rango, con saldo inicial |
+| Flujo de deuda | ¿Cómo envejeció el crédito y qué cargos y abonos hubo? | Ventas a crédito y ventas pendientes de clientes con crédito activo, contra nuestra razón social | Antigüedad al cierre del periodo. Flujo dentro del rango, con saldo inicial |
 
 El corte de la empresa es **nuestra razón social**: en cuentas por pagar, la que compró; en cuentas por cobrar y en el flujo de deuda, la que facturó. En pagar y en cobrar puede ir vacía, y entonces entran todas. En el flujo hay que elegirla. Nombre, RFC, folio, nuestra razón social y vencimiento se congelan cuando nace el movimiento del libro.
 
@@ -107,7 +109,7 @@ Una orden de venta entra si:
 4. El cliente es una cuenta real. Quedan fuera el mostrador y el público en general.
 5. Después de la nota de crédito, el monto de la lista sigue siendo mayor que cero.
 
-Entra también una venta de contado de un cliente con nombre, si esa orden sigue pendiente. El flujo de deuda, en cambio, solo guarda las ventas a crédito. Por eso los dos reportes no tienen que coincidir.
+El cliente debe tener crédito activo con la razón social de la venta. No importa si la orden se marcó a crédito ni si tiene almacén asignado. El flujo de deuda parte de las mismas órdenes; solo difiere en que resta los abonos parciales y el anticipo.
 
 ### Cuánto muestra la lista
 
@@ -173,7 +175,7 @@ Arriba va el tipo de cambio del sistema.
 
 ## 3. Flujo de deuda
 
-Es el libro del crédito. Solo entran órdenes vendidas a crédito. Una venta de contado no entra, aunque haya quedado pendiente o tenga movimientos viejos. El mostrador no entra. El anticipo no es deuda.
+Es el libro del crédito. Entran las órdenes vendidas a crédito y las que siguen pendientes de clientes con crédito activo, aunque no se hayan marcado a crédito. Una venta de contado de un cliente sin crédito no entra. El mostrador no entra. El anticipo no es deuda.
 
 El libro se lleva contra **nuestra** razón social, la que facturó, porque el crédito del cliente es por esa razón social. Sin elegirla, el reporte no calcula y pide seleccionarla.
 
@@ -183,7 +185,7 @@ Hay dos vistas del mismo libro.
 
 Responde cuánto debe cada cliente al **último día del periodo**. El inicio del rango no se usa. Si el periodo es el mes, el corte es hoy, no el fin de mes calendario futuro.
 
-Solo cuentan órdenes a crédito cuyo saldo, después del último movimiento hasta ese día, sigue arriba de cero. El saldo de cada orden es el que quedó en el libro, ya sin anticipo.
+Solo cuentan órdenes cuyo saldo, después del último movimiento hasta ese día, sigue arriba de cero. El saldo de cada orden es el que quedó en el libro, ya sin anticipo.
 
 Una fila por cliente. Dos clientes con la misma razón social no se juntan. El nombre, el RFC, el folio y nuestra razón social son los que se congelaron cuando ocurrió el movimiento.
 

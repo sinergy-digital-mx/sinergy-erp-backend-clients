@@ -8,6 +8,11 @@ Guía para Pollux: módulo **Cobranza y pagos** (menú Finanzas). Los filtros su
 
 - Antes «Caja y cuentas» / «Contabilidad». Solo cambia el nombre; rutas y permisos siguen igual. La contabilidad (pólizas y estado de resultados) es otro módulo: `src/api/general-ledger/docs/API_GENERAL_LEDGER.md`.
 
+## 2026-12-23 — Cuentas por cobrar y Flujo de deuda con la misma regla
+
+- Cuentas por cobrar (lista, detalle y Excel) ya incluye las órdenes sin almacén asignado; antes se descartaban.
+- Flujo de deuda ya incluye las órdenes pendientes de clientes con crédito activo aunque la orden no esté marcada a crédito. Detalle en `UI_DEBT_FLOW.md`.
+
 ## 2026-12-11 — Punto de venta: manuales según razón social
 
 - `loadPosEnteredOrders`: las OV `MANUAL` solo entran si `fiscal_configurations.manual_orders_to_caja = 1` o ya tienen fila en `pos_sale_collections`. Las `POS` no cambian.

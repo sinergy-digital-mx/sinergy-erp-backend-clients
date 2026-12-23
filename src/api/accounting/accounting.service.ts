@@ -1428,7 +1428,6 @@ export class AccountingService {
       .createQueryBuilder('so')
       .leftJoinAndSelect('so.customer', 'customer')
       .leftJoinAndSelect('so.seller_user', 'seller_user')
-      .innerJoin('so.warehouse', 'warehouse')
       .where('so.tenant_id = :tenantId', { tenantId })
       .andWhere('so.payment_status = :pending', { pending: 'Pendiente' })
       .andWhere('so.general_status NOT IN (:...excluded)', {
@@ -1500,7 +1499,6 @@ export class AccountingService {
     const qb = this.salesOrderRepo
       .createQueryBuilder('so')
       .innerJoinAndSelect('so.customer', 'customer')
-      .innerJoin('so.warehouse', 'warehouse')
       .where('so.tenant_id = :tenantId', { tenantId })
       .andWhere('so.payment_status = :pending', { pending: 'Pendiente' })
       .andWhere('so.general_status NOT IN (:...excluded)', {
@@ -1742,7 +1740,6 @@ export class AccountingService {
     const qb = this.salesOrderRepo
       .createQueryBuilder('so')
       .innerJoinAndSelect('so.customer', 'customer')
-      .innerJoin('so.warehouse', 'warehouse')
       .where('so.tenant_id = :tenantId', { tenantId })
       .andWhere('so.payment_status = :pending', { pending: 'Pendiente' })
       .andWhere('so.general_status NOT IN (:...excluded)', {

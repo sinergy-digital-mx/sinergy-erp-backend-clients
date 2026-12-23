@@ -8616,6 +8616,26 @@
       "requires": [
         "general_ledger"
       ]
+    },
+    {
+      "id": "20261223-150223",
+      "at": "2026-12-23T15:02:23-08:00",
+      "scope": "backend",
+      "message": "Cuentas por cobrar incluye las órdenes pendientes sin almacén asignado, que antes no aparecían.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "accounting"
+    },
+    {
+      "id": "20261223-150223-2",
+      "at": "2026-12-23T15:02:23-08:00",
+      "scope": "backend",
+      "message": "Flujo de deuda muestra las órdenes pendientes de clientes con crédito activo, aunque la orden no se haya marcado a crédito.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "accounting"
     }
   ]
 }

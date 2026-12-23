@@ -9,15 +9,19 @@ import {
 import { DebtFlowPeriod, DebtFlowView, QueryDebtFlowDto } from '../dto/query-debt-flow.dto';
 import {
   DebtAgingBucket,
+  customerDebtDisplayName,
   debtAgingBucket,
+  debtDueDate,
   debtMovementDescription,
   debtMovementLabel,
   debtPaymentMethodLabel,
   formatDebtDateTime,
   formatDebtDay,
+  isWalkInDebtCustomer,
   roundDebtMoney,
   stripAdvanceFromDebtMovements,
 } from '../utils/customer-debt-ledger.util';
+import { PendingSaleOrder, reconcilePendingSale } from '../utils/pending-sale-debt.util';
 
 type FlowOptions = {
   allRows?: boolean;
@@ -47,6 +51,33 @@ type DebtMovementRow = {
   advance_requested: number | string | null;
   advance_paid: number | string | null;
   advance_invoiced: number | string | null;
+};
+
+type PendingSaleRow = PendingSaleOrder & {
+  id: string;
+  folio: string;
+  currency: string | null;
+  created_at: Date | string;
+  created_key: string;
+  customer_id: number | string;
+  name: string | null;
+  lastname: string | null;
+  company_name: string | null;
+  fiscal_razon_social: string | null;
+  fiscal_rfc: string | null;
+  company_razon_social: string | null;
+  credit_days: number | string | null;
+};
+
+type PendingSalePaymentRow = {
+  id: string;
+  sales_order_id: string;
+  amount: number | string;
+  payment_method: string | null;
+  reference_number: string | null;
+  source: string | null;
+  created_at: Date | string;
+  created_key: string;
 };
 
 export type DebtAgingRow = {
@@ -447,13 +478,126 @@ export class CustomerDebtFlowService {
     filters: QueryDebtFlowDto,
     asOf: Date,
   ): Promise<DebtMovementRow[]> {
-    const { where, params } = this.baseWhere(
-      tenantId,
-      filters,
-      ['l.occurred_at <= ?'],
-      [this.formatSqlDateTime(asOf)],
+    const asOfKey = this.formatSqlDateTime(asOf);
+    const [credit, pendingSales] = await Promise.all([
+      this.loadMovements(
+        tenantId,
+        this.baseWhere(tenantId, filters, ['so.is_credit = 1', 'l.occurred_at <= ?'], [asOfKey]),
+      ),
+      this.pendingSaleMovements(tenantId, filters),
+    ]);
+    return [
+      ...[...groupByOrder(stripAdvanceFromDebtMovements(credit)).values()].flatMap(chargeFirst),
+      ...pendingSales.filter((row) => row.occurred_key <= asOfKey),
+    ];
+  }
+
+  /**
+   * Ventas que no se marcaron a crédito, de clientes con crédito activo en esta razón social.
+   * Es la misma regla de Cuentas por cobrar. Se cuadran contra la orden de hoy, así que el
+   * corte por fecha va después.
+   */
+  private async pendingSaleMovements(
+    tenantId: string,
+    filters: QueryDebtFlowDto,
+  ): Promise<DebtMovementRow[]> {
+    const customerClause = filters.customer_id ? 'AND so.customer_id = ?' : '';
+    const orders: PendingSaleRow[] = await this.dataSource.query(
+      `
+      SELECT
+        so.id, so.folio, so.total, so.payment_status, so.general_status, so.created_at,
+        DATE_FORMAT(so.created_at, '%Y-%m-%d %H:%i:%s') AS created_key,
+        COALESCE(NULLIF(so.currency, ''), 'MXN') AS currency,
+        so.customer_id, c.name, c.lastname, c.company_name, c.fiscal_razon_social, c.fiscal_rfc,
+        fc.razon_social AS company_razon_social,
+        cc.credit_days,
+        (SELECT MAX(q.advance_requested_total) FROM inv_s_quotations q
+          WHERE q.tenant_id = so.tenant_id AND q.converted_to_sales_order_id = so.id
+        ) AS advance_requested,
+        (SELECT SUM(p.amount) FROM inv_s_sales_order_payments p
+          WHERE p.tenant_id = so.tenant_id AND p.sales_order_id = so.id AND p.source = 'advance'
+        ) AS advance_paid,
+        ${invoicedTotalSql('advance')} AS advance_invoiced,
+        ${invoicedTotalSql('credit_note')} AS credit_notes
+      FROM inv_s_sales_orders so
+      INNER JOIN customers c ON c.id = so.customer_id
+      INNER JOIN customer_credits cc
+        ON cc.tenant_id = so.tenant_id
+       AND cc.customer_id = so.customer_id
+       AND cc.fiscal_configuration_id = so.fiscal_configuration_id
+       AND cc.credit_enabled = 1
+      LEFT JOIN fiscal_configurations fc ON fc.id = so.fiscal_configuration_id
+      WHERE so.tenant_id = ?
+        AND so.fiscal_configuration_id = ?
+        AND so.is_credit = 0
+        AND so.general_status <> 'En cola'
+        AND (
+          so.payment_status = 'Pendiente'
+          OR EXISTS (
+            SELECT 1 FROM acc_customer_debt_ledger l
+            WHERE l.tenant_id = so.tenant_id AND l.sales_order_id = so.id
+          )
+        )
+        ${customerClause}
+      ORDER BY so.created_at ASC, so.id ASC
+      `,
+      [
+        tenantId,
+        filters.fiscal_configuration_id,
+        ...(filters.customer_id ? [filters.customer_id] : []),
+      ],
     );
-    const rows: DebtMovementRow[] = await this.dataSource.query(
+    const eligible = orders.filter((order) => !isWalkInDebtCustomer(order));
+    if (!eligible.length) return [];
+
+    const ids = eligible.map((order) => order.id);
+    const marks = ids.map(() => '?').join(',');
+    const [ledger, payments] = await Promise.all([
+      this.loadMovements(tenantId, {
+        where: `l.tenant_id = ? AND l.sales_order_id IN (${marks})`,
+        params: [tenantId, ...ids],
+      }),
+      this.dataSource.query(
+        `
+        SELECT id, sales_order_id, amount, payment_method, reference_number, source, created_at,
+               DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS created_key
+        FROM inv_s_sales_order_payments
+        WHERE tenant_id = ? AND sales_order_id IN (${marks})
+          AND COALESCE(source, '') <> 'advance'
+          AND COALESCE(payment_method, '') <> 'credit'
+        ORDER BY created_at ASC, id ASC
+        `,
+        [tenantId, ...ids],
+      ) as Promise<PendingSalePaymentRow[]>,
+    ]);
+    const ledgerByOrder = groupByOrder(stripAdvanceFromDebtMovements(ledger));
+    const paymentsByOrder = groupByOrder(payments);
+
+    const term = filters.search?.trim().toLowerCase();
+    return eligible.flatMap((order) => {
+      const orderPayments = paymentsByOrder.get(order.id) ?? [];
+      const paid = orderPayments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+      const history =
+        ledgerByOrder.get(order.id) ??
+        orderPayments.map((payment) => toPendingSalePayment(order, payment));
+      const rows = chargeFirst(
+        reconcilePendingSale(order, history, paid, () => toPendingSaleCharge(order)),
+      );
+      if (!term) return rows;
+      const matches = rows.some((row) =>
+        [row.customer_name, row.customer_rfc, row.folio].some((value) =>
+          value?.toLowerCase().includes(term),
+        ),
+      );
+      return matches ? rows : [];
+    });
+  }
+
+  private async loadMovements(
+    tenantId: string,
+    { where, params }: { where: string; params: unknown[] },
+  ): Promise<DebtMovementRow[]> {
+    return this.dataSource.query(
       `
       SELECT
         l.id, l.customer_id, l.customer_name, l.customer_rfc, l.fiscal_razon_social,
@@ -471,7 +615,6 @@ export class CustomerDebtFlowService {
       INNER JOIN inv_s_sales_orders so
         ON so.id = l.sales_order_id
        AND so.tenant_id = l.tenant_id
-       AND so.is_credit = 1
       LEFT JOIN inv_s_sales_order_payments pay
         ON pay.id = l.sales_order_payment_id
        AND pay.tenant_id = l.tenant_id
@@ -502,11 +645,10 @@ export class CustomerDebtFlowService {
         GROUP BY source_id
       ) adv_i ON adv_i.sales_order_id = so.id
       WHERE ${where}
-      ORDER BY l.occurred_at ASC, l.created_at ASC, l.id ASC
+      ORDER BY (l.movement_type = 'charge') DESC, l.occurred_at ASC, l.created_at ASC, l.id ASC
       `,
       [tenantId, tenantId, tenantId, ...params],
     );
-    return stripAdvanceFromDebtMovements(rows);
   }
 
   private baseWhere(
@@ -660,6 +802,87 @@ function lastDebtOrder<T extends { sales_order_id: string }>(rows: T[]): T[] {
   const latest = new Map<string, T>();
   for (const row of rows) latest.set(row.sales_order_id, row);
   return [...latest.values()];
+}
+
+function groupByOrder<T extends { sales_order_id: string }>(rows: T[]): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const row of rows) {
+    const list = groups.get(row.sales_order_id);
+    if (list) list.push(row);
+    else groups.set(row.sales_order_id, [row]);
+  }
+  return groups;
+}
+
+/** El cargo no puede quedar después de su primer abono: al ordenar por fecha revivía la deuda. */
+function chargeFirst(rows: DebtMovementRow[]): DebtMovementRow[] {
+  const [charge, next] = rows;
+  if (!charge || !next || charge.occurred_key <= next.occurred_key) return rows;
+  return [
+    { ...charge, occurred_at: next.occurred_at, occurred_key: next.occurred_key },
+    ...rows.slice(1),
+  ];
+}
+
+/** Suma de facturas vigentes de la orden con ese papel (anticipo o nota de crédito). */
+function invoicedTotalSql(role: 'advance' | 'credit_note'): string {
+  return `(SELECT SUM(ei.total) FROM electronic_invoices ei
+          WHERE ei.tenant_id = so.tenant_id
+            AND ei.source_id = so.id
+            AND ei.invoice_role = '${role}'
+            AND (ei.sat_status IS NULL OR ei.sat_status <> 'Cancelado')
+            AND (
+              ei.sat_status = 'Vigente'
+              OR ei.stamp_status IN ('stamped', 'cancel_pending', 'cancel_error')
+            )
+        )`;
+}
+
+/** Cargo de una venta pendiente que el libro no registró: nace con la orden. */
+function toPendingSaleCharge(order: PendingSaleRow): DebtMovementRow {
+  return {
+    id: `pending:${order.id}`,
+    customer_id: order.customer_id,
+    customer_name: customerDebtDisplayName(order),
+    customer_rfc: order.fiscal_rfc?.trim() || null,
+    fiscal_razon_social: order.company_razon_social,
+    sales_order_id: order.id,
+    folio: order.folio,
+    movement_type: CustomerDebtLedgerMovementType.CHARGE,
+    amount_delta: 0,
+    balance_after: 0,
+    order_balance_after: 0,
+    occurred_at: order.created_at,
+    due_date: debtDueDate(new Date(order.created_at), Number(order.credit_days ?? 0)),
+    payment_method: null,
+    reference_number: null,
+    source: 'pending_sale',
+    occurred_key: order.created_key,
+    currency: order.currency,
+    order_total: order.total,
+    payment_source: null,
+    advance_requested: order.advance_requested ?? null,
+    advance_paid: order.advance_paid ?? null,
+    advance_invoiced: order.advance_invoiced ?? null,
+  };
+}
+
+function toPendingSalePayment(
+  order: PendingSaleRow,
+  payment: PendingSalePaymentRow,
+): DebtMovementRow {
+  return {
+    ...toPendingSaleCharge(order),
+    id: payment.id,
+    movement_type: CustomerDebtLedgerMovementType.PAYMENT,
+    amount_delta: -roundDebtMoney(Number(payment.amount || 0)),
+    occurred_at: payment.created_at,
+    payment_method: payment.payment_method,
+    reference_number: payment.reference_number,
+    source: payment.source,
+    occurred_key: payment.created_key,
+    payment_source: payment.source,
+  };
 }
 
 function toIso(value: Date | string): string {

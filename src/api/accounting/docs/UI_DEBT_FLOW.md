@@ -2,6 +2,13 @@
 
 Histórico descargable de lo que el cliente nos debe. Dos vistas, mismo corte de fechas que Existencia de inventarios.
 
+## 2026-12-23 — Misma regla que Cuentas por cobrar
+
+- Entran las órdenes con `is_credit` y, además, las que no lo tienen si el cliente tiene crédito activo (`customer_credits.credit_enabled = 1`) en esa razón social. Sustituye la regla del 2026-11-03 de solo `is_credit`.
+- Las que no tienen `is_credit` se cuadran al leer contra la orden actual (`pending-sale-debt.util.ts`): total menos anticipo, abonos y notas de crédito. Si el libro no tiene su cargo, nace con la fecha de la orden y sus días de crédito; si la orden se editó, manda el importe actual. No se escribe en `acc_customer_debt_ledger`.
+- El cargo siempre va antes de su primer abono, aunque el libro los haya guardado al revés.
+- Sigue habiendo dos diferencias a propósito con Cuentas por cobrar: aquí se restan los abonos parciales y el anticipo pedido.
+
 **2026-11-09.** El reporte ya no filtra ni muestra sucursal. La razón social es obligatoria. Antigüedad, flujo y Excel muestran la razón social congelada al nacer el movimiento.
 
 **2026-11-03.** En Cobranza los filtros van sueltos, como en las otras pestañas: razón social y búsqueda en fila, y Descargar Excel junto al periodo. Ya no van dentro de una tarjeta.
