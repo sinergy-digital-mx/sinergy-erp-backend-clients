@@ -150,6 +150,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -198,6 +200,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -359,6 +363,8 @@ export declare class WarehouseControlService {
                         quantity_picked: number;
                         uom_name: string;
                         weighed: boolean;
+                        open_quantity: boolean;
+                        uom_factor: number;
                         verify_issue: string | null;
                         verify_qty: number | null;
                         quantity_base_requested: number;
@@ -407,6 +413,8 @@ export declare class WarehouseControlService {
                         quantity_picked: number;
                         uom_name: string;
                         weighed: boolean;
+                        open_quantity: boolean;
+                        uom_factor: number;
                         verify_issue: string | null;
                         verify_qty: number | null;
                         quantity_base_requested: number;
@@ -513,6 +521,8 @@ export declare class WarehouseControlService {
                     quantity_picked: number;
                     uom_name: string;
                     weighed: boolean;
+                    open_quantity: boolean;
+                    uom_factor: number;
                     verify_issue: string | null;
                     verify_qty: number | null;
                     quantity_base_requested: number;
@@ -561,6 +571,8 @@ export declare class WarehouseControlService {
                     quantity_picked: number;
                     uom_name: string;
                     weighed: boolean;
+                    open_quantity: boolean;
+                    uom_factor: number;
                     verify_issue: string | null;
                     verify_qty: number | null;
                     quantity_base_requested: number;
@@ -666,6 +678,8 @@ export declare class WarehouseControlService {
                     quantity_picked: number;
                     uom_name: string;
                     weighed: boolean;
+                    open_quantity: boolean;
+                    uom_factor: number;
                     verify_issue: string | null;
                     verify_qty: number | null;
                     quantity_base_requested: number;
@@ -714,6 +728,8 @@ export declare class WarehouseControlService {
                     quantity_picked: number;
                     uom_name: string;
                     weighed: boolean;
+                    open_quantity: boolean;
+                    uom_factor: number;
                     verify_issue: string | null;
                     verify_qty: number | null;
                     quantity_base_requested: number;
@@ -868,6 +884,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -916,6 +934,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -1021,6 +1041,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -1069,6 +1091,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -1174,6 +1198,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -1222,6 +1248,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -1327,6 +1355,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -1375,6 +1405,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -1480,6 +1512,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -1528,6 +1562,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -1633,6 +1669,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -1681,6 +1719,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -1786,6 +1826,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -1834,6 +1876,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -1943,6 +1987,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -1991,6 +2037,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -2100,6 +2148,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -2148,6 +2198,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -2263,6 +2315,8 @@ export declare class WarehouseControlService {
                     quantity_picked: number;
                     uom_name: string;
                     weighed: boolean;
+                    open_quantity: boolean;
+                    uom_factor: number;
                     verify_issue: string | null;
                     verify_qty: number | null;
                     quantity_base_requested: number;
@@ -2311,6 +2365,8 @@ export declare class WarehouseControlService {
                     quantity_picked: number;
                     uom_name: string;
                     weighed: boolean;
+                    open_quantity: boolean;
+                    uom_factor: number;
                     verify_issue: string | null;
                     verify_qty: number | null;
                     quantity_base_requested: number;
@@ -2423,6 +2479,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;
@@ -2471,6 +2529,8 @@ export declare class WarehouseControlService {
                 quantity_picked: number;
                 uom_name: string;
                 weighed: boolean;
+                open_quantity: boolean;
+                uom_factor: number;
                 verify_issue: string | null;
                 verify_qty: number | null;
                 quantity_base_requested: number;

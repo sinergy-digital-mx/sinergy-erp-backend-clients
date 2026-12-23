@@ -15,6 +15,18 @@ import {
   ControlDeskTaskStatus,
 } from '../../entities/control-desk/control-desk.constants';
 
+/** Así empieza la nota de una tarea cuando la orden cambió (la pantalla la distingue de una verificación). */
+export const DESK_CHANGE_NOTE_PREFIX = 'Cambió la orden: ';
+
+/** Lo que se soltó de Mesa antes de cambiar los productos de la orden. */
+export interface DeskChangeContext {
+  job: ControlDeskJob;
+  /** Tareas a las que les cambió algo. */
+  touched: Set<string>;
+  /** Almacén que ya surtía cada renglón. */
+  warehouseByDetail: Map<string, string>;
+}
+
 type StockRow = {
   warehouse_id: string;
   available: string;
@@ -94,6 +106,167 @@ export class ControlDeskLifecycleService {
       details,
       billingBranchId: branchId,
     });
+  }
+
+  /** Orden que vuelve a esperar inventario: sale de Mesa (nadie ha empezado a surtirla). */
+  async dropJob(manager: EntityManager, tenantId: string, salesOrderId: string): Promise<void> {
+    const job = await this.findActiveJob(manager, tenantId, salesOrderId);
+    if (!job) return;
+    this.assertJobEditable(job);
+    await manager.delete(ControlDeskJob, { id: job.id });
+  }
+
+  /**
+   * Cambio de productos con la orden ya en Mesa, paso 1: quita de las tareas los renglones que se
+   * van a cambiar o borrar. Lo demás que ya surtió el almacén se conserva.
+   */
+  async detachDetails(
+    manager: EntityManager,
+    tenantId: string,
+    salesOrderId: string,
+    detailIds: string[],
+  ): Promise<DeskChangeContext | null> {
+    const job = await this.findActiveJob(manager, tenantId, salesOrderId);
+    if (!job || job.status === 'cancelled') return null;
+    const ids = new Set(detailIds);
+    const context: DeskChangeContext = { job, touched: new Set(), warehouseByDetail: new Map() };
+    for (const task of job.tasks ?? []) {
+      for (const line of task.lines ?? []) {
+        if (!ids.has(line.sales_order_detail_id)) continue;
+        context.touched.add(task.id);
+        if (!context.warehouseByDetail.has(line.sales_order_detail_id)) {
+          context.warehouseByDetail.set(line.sales_order_detail_id, line.warehouse_id);
+        }
+        await manager.delete(ControlDeskPickLine, { id: line.id });
+      }
+    }
+    return context;
+  }
+
+  /**
+   * Paso 2: mete a las tareas los renglones nuevos o cambiados. Si el almacén ya había empezado o
+   * terminado, la tarea se vuelve a abrir con la nota del cambio.
+   */
+  async attachDetails(
+    manager: EntityManager,
+    context: DeskChangeContext,
+    params: {
+      tenantId: string;
+      userId: string;
+      billingBranchId: string;
+      details: SalesOrderDetail[];
+      note: string;
+    },
+  ): Promise<{ warehouseIds: string[] }> {
+    const { job, touched } = context;
+    const { tenantId, userId, details, billingBranchId } = params;
+    const tasks = await manager.find(ControlDeskPickTask, { where: { job_id: job.id } });
+    const byWarehouse = new Map(tasks.map((task) => [task.warehouse_id, task]));
+
+    for (const detail of details) {
+      const splits = await this.splitDetailByHeld(
+        manager,
+        detail,
+        billingBranchId,
+        tenantId,
+        context.warehouseByDetail.get(detail.id) ?? null,
+      );
+      for (const split of splits) {
+        let task = byWarehouse.get(split.warehouseId);
+        if (!task) {
+          task = await manager.save(
+            ControlDeskPickTask,
+            manager.create(ControlDeskPickTask, {
+              id: uuidv4(),
+              tenant_id: tenantId,
+              job_id: job.id,
+              warehouse_id: split.warehouseId,
+              status: 'pending',
+            }),
+          );
+          byWarehouse.set(split.warehouseId, task);
+        }
+        touched.add(task.id);
+        await manager.save(
+          ControlDeskPickLine,
+          manager.create(ControlDeskPickLine, {
+            id: uuidv4(),
+            tenant_id: tenantId,
+            task_id: task.id,
+            sales_order_detail_id: detail.id,
+            warehouse_id: split.warehouseId,
+            quantity_base_requested: split.quantityBase,
+            quantity_base_picked: 0,
+            status: 'pending',
+          }),
+        );
+      }
+    }
+
+    const warehouseIds: string[] = [];
+    for (const task of byWarehouse.values()) {
+      if (!touched.has(task.id)) continue;
+      warehouseIds.push(task.warehouse_id);
+      const left = await manager.count(ControlDeskPickLine, { where: { task_id: task.id } });
+      if (!left) {
+        await manager.delete(ControlDeskPickTask, { id: task.id });
+        continue;
+      }
+      if (task.status === 'pending') {
+        // Ya está en piso: el almacén ve qué cambió aunque no haya empezado.
+        if (job.position_id && params.note) {
+          await manager.update(ControlDeskPickTask, { id: task.id }, { return_note: params.note.slice(0, 500) });
+        }
+        continue;
+      }
+      // Lo que ya se puso se conserva; los faltantes se vuelven a revisar.
+      await manager.update(ControlDeskPickLine, { task_id: task.id, status: 'short' }, { status: 'pending' });
+      await manager.update(
+        ControlDeskPickTask,
+        { id: task.id },
+        {
+          status: task.status === 'cancelled' ? 'pending' : 'in_progress',
+          completed_at: null,
+          completed_by: null,
+          return_note: params.note.slice(0, 500) || null,
+          returned_at: new Date(),
+          returned_by: userId,
+        },
+      );
+    }
+    await this.refreshJobProgress(manager, job.id, userId);
+    return { warehouseIds };
+  }
+
+  /** Reparte según los lotes ya apartados; lo que falte va al almacén que ya lo surtía o al de más existencia. */
+  private async splitDetailByHeld(
+    manager: EntityManager,
+    detail: SalesOrderDetail,
+    billingBranchId: string,
+    tenantId: string,
+    currentWarehouseId: string | null,
+  ): Promise<Array<{ warehouseId: string; quantityBase: number }>> {
+    const needed = Number(detail.quantity_base_uom || 0);
+    const rows: { warehouse_id: string; held: string | number }[] = await manager.query(
+      `SELECT b.warehouse_id, SUM(a.quantity_allocated) AS held
+         FROM inv_s_sales_order_batch_allocations a
+         JOIN inv_s_batches b ON b.id = a.inventory_batch_id
+        WHERE a.sales_order_detail_id = ? AND a.delivered_at IS NULL
+        GROUP BY b.warehouse_id
+        ORDER BY held DESC`,
+      [detail.id],
+    );
+    const splits = rows
+      .map((row) => ({ warehouseId: row.warehouse_id, quantityBase: parseFloat(Number(row.held).toFixed(3)) }))
+      .filter((row) => row.quantityBase > 0);
+    if (!splits.length && !currentWarehouseId) {
+      return this.splitDetailByStock(manager, detail, billingBranchId, tenantId);
+    }
+    const held = splits.reduce((sum, row) => sum + row.quantityBase, 0);
+    const missing = parseFloat((needed - held).toFixed(3));
+    if (!splits.length) return [{ warehouseId: currentWarehouseId as string, quantityBase: Math.max(needed, 0) }];
+    if (missing > 0.0005) splits[0].quantityBase = parseFloat((splits[0].quantityBase + missing).toFixed(3));
+    return splits;
   }
 
   async cancelJobForSalesOrder(
@@ -338,7 +511,8 @@ export class ControlDeskLifecycleService {
       remaining = parseFloat((remaining - take).toFixed(3));
     }
 
-    if (remaining > 0) {
+    // Sin cantidad («por pesar») también entra a la tarea: el almacén captura cuánto salió.
+    if (remaining > 0 || !splits.length) {
       const fallbackId =
         stocks.sort(
           (a, b) =>

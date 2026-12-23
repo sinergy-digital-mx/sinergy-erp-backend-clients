@@ -25,7 +25,7 @@ exports.UpdateSalesOrderLineItemDto = UpdateSalesOrderLineItemDto;
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ description: 'Cantidad en la UOM de la línea' }),
     (0, class_validator_1.IsNumber)(),
-    (0, class_validator_1.Min)(0.001),
+    (0, class_validator_1.Min)(0),
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Number)
 ], UpdateSalesOrderLineItemDto.prototype, "quantity", void 0);

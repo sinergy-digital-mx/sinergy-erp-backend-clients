@@ -24,8 +24,9 @@ export class CreateSalesOrderLineItemDto {
   @IsUUID()
   product_uom_id: string;
 
+  /** 0 = «por pesar»: solo órdenes manuales de organizaciones con esa regla (lo valida el servicio). */
   @IsNumber()
-  @IsPositive()
+  @Min(0)
   quantity: number;
 
   @ApiProperty({

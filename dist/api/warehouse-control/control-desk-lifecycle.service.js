@@ -7,7 +7,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 };
 var ControlDeskLifecycleService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ControlDeskLifecycleService = void 0;
+exports.ControlDeskLifecycleService = exports.DESK_CHANGE_NOTE_PREFIX = void 0;
 const common_1 = require("@nestjs/common");
 const uuid_1 = require("uuid");
 const inventory_batch_entity_1 = require("../../entities/purchase-orders/inventory-batch.entity");
@@ -17,6 +17,7 @@ const control_desk_pick_task_entity_1 = require("../../entities/control-desk/con
 const control_desk_pick_line_entity_1 = require("../../entities/control-desk/control-desk-pick-line.entity");
 const current_delivery_util_1 = require("../sales-orders/utils/current-delivery.util");
 const control_desk_constants_1 = require("../../entities/control-desk/control-desk.constants");
+exports.DESK_CHANGE_NOTE_PREFIX = 'Cambió la orden: ';
 let ControlDeskLifecycleService = ControlDeskLifecycleService_1 = class ControlDeskLifecycleService {
     logger = new common_1.Logger(ControlDeskLifecycleService_1.name);
     async findActiveJob(manager, tenantId, salesOrderId) {
@@ -61,6 +62,115 @@ let ControlDeskLifecycleService = ControlDeskLifecycleService_1 = class ControlD
             details,
             billingBranchId: branchId,
         });
+    }
+    async dropJob(manager, tenantId, salesOrderId) {
+        const job = await this.findActiveJob(manager, tenantId, salesOrderId);
+        if (!job)
+            return;
+        this.assertJobEditable(job);
+        await manager.delete(control_desk_job_entity_1.ControlDeskJob, { id: job.id });
+    }
+    async detachDetails(manager, tenantId, salesOrderId, detailIds) {
+        const job = await this.findActiveJob(manager, tenantId, salesOrderId);
+        if (!job || job.status === 'cancelled')
+            return null;
+        const ids = new Set(detailIds);
+        const context = { job, touched: new Set(), warehouseByDetail: new Map() };
+        for (const task of job.tasks ?? []) {
+            for (const line of task.lines ?? []) {
+                if (!ids.has(line.sales_order_detail_id))
+                    continue;
+                context.touched.add(task.id);
+                if (!context.warehouseByDetail.has(line.sales_order_detail_id)) {
+                    context.warehouseByDetail.set(line.sales_order_detail_id, line.warehouse_id);
+                }
+                await manager.delete(control_desk_pick_line_entity_1.ControlDeskPickLine, { id: line.id });
+            }
+        }
+        return context;
+    }
+    async attachDetails(manager, context, params) {
+        const { job, touched } = context;
+        const { tenantId, userId, details, billingBranchId } = params;
+        const tasks = await manager.find(control_desk_pick_task_entity_1.ControlDeskPickTask, { where: { job_id: job.id } });
+        const byWarehouse = new Map(tasks.map((task) => [task.warehouse_id, task]));
+        for (const detail of details) {
+            const splits = await this.splitDetailByHeld(manager, detail, billingBranchId, tenantId, context.warehouseByDetail.get(detail.id) ?? null);
+            for (const split of splits) {
+                let task = byWarehouse.get(split.warehouseId);
+                if (!task) {
+                    task = await manager.save(control_desk_pick_task_entity_1.ControlDeskPickTask, manager.create(control_desk_pick_task_entity_1.ControlDeskPickTask, {
+                        id: (0, uuid_1.v4)(),
+                        tenant_id: tenantId,
+                        job_id: job.id,
+                        warehouse_id: split.warehouseId,
+                        status: 'pending',
+                    }));
+                    byWarehouse.set(split.warehouseId, task);
+                }
+                touched.add(task.id);
+                await manager.save(control_desk_pick_line_entity_1.ControlDeskPickLine, manager.create(control_desk_pick_line_entity_1.ControlDeskPickLine, {
+                    id: (0, uuid_1.v4)(),
+                    tenant_id: tenantId,
+                    task_id: task.id,
+                    sales_order_detail_id: detail.id,
+                    warehouse_id: split.warehouseId,
+                    quantity_base_requested: split.quantityBase,
+                    quantity_base_picked: 0,
+                    status: 'pending',
+                }));
+            }
+        }
+        const warehouseIds = [];
+        for (const task of byWarehouse.values()) {
+            if (!touched.has(task.id))
+                continue;
+            warehouseIds.push(task.warehouse_id);
+            const left = await manager.count(control_desk_pick_line_entity_1.ControlDeskPickLine, { where: { task_id: task.id } });
+            if (!left) {
+                await manager.delete(control_desk_pick_task_entity_1.ControlDeskPickTask, { id: task.id });
+                continue;
+            }
+            if (task.status === 'pending') {
+                if (job.position_id && params.note) {
+                    await manager.update(control_desk_pick_task_entity_1.ControlDeskPickTask, { id: task.id }, { return_note: params.note.slice(0, 500) });
+                }
+                continue;
+            }
+            await manager.update(control_desk_pick_line_entity_1.ControlDeskPickLine, { task_id: task.id, status: 'short' }, { status: 'pending' });
+            await manager.update(control_desk_pick_task_entity_1.ControlDeskPickTask, { id: task.id }, {
+                status: task.status === 'cancelled' ? 'pending' : 'in_progress',
+                completed_at: null,
+                completed_by: null,
+                return_note: params.note.slice(0, 500) || null,
+                returned_at: new Date(),
+                returned_by: userId,
+            });
+        }
+        await this.refreshJobProgress(manager, job.id, userId);
+        return { warehouseIds };
+    }
+    async splitDetailByHeld(manager, detail, billingBranchId, tenantId, currentWarehouseId) {
+        const needed = Number(detail.quantity_base_uom || 0);
+        const rows = await manager.query(`SELECT b.warehouse_id, SUM(a.quantity_allocated) AS held
+         FROM inv_s_sales_order_batch_allocations a
+         JOIN inv_s_batches b ON b.id = a.inventory_batch_id
+        WHERE a.sales_order_detail_id = ? AND a.delivered_at IS NULL
+        GROUP BY b.warehouse_id
+        ORDER BY held DESC`, [detail.id]);
+        const splits = rows
+            .map((row) => ({ warehouseId: row.warehouse_id, quantityBase: parseFloat(Number(row.held).toFixed(3)) }))
+            .filter((row) => row.quantityBase > 0);
+        if (!splits.length && !currentWarehouseId) {
+            return this.splitDetailByStock(manager, detail, billingBranchId, tenantId);
+        }
+        const held = splits.reduce((sum, row) => sum + row.quantityBase, 0);
+        const missing = parseFloat((needed - held).toFixed(3));
+        if (!splits.length)
+            return [{ warehouseId: currentWarehouseId, quantityBase: Math.max(needed, 0) }];
+        if (missing > 0.0005)
+            splits[0].quantityBase = parseFloat((splits[0].quantityBase + missing).toFixed(3));
+        return splits;
     }
     async cancelJobForSalesOrder(manager, tenantId, salesOrderId, userId) {
         const job = await this.findActiveJob(manager, tenantId, salesOrderId);
@@ -220,7 +330,7 @@ let ControlDeskLifecycleService = ControlDeskLifecycleService_1 = class ControlD
             });
             remaining = parseFloat((remaining - take).toFixed(3));
         }
-        if (remaining > 0) {
+        if (remaining > 0 || !splits.length) {
             const fallbackId = stocks.sort((a, b) => parseFloat(b.available?.toString() || '0') -
                 parseFloat(a.available?.toString() || '0'))[0]?.warehouse_id ??
                 (await this.firstWarehouseOfBranch(manager, tenantId, billingBranchId));

@@ -39,6 +39,8 @@ const inventory_service_1 = require("../../inventory/inventory.service");
 const sales_order_products_picker_service_1 = require("../services/sales-order-products-picker.service");
 const dto_1 = require("../dto");
 const sales_order_creation_settings_service_1 = require("../services/sales-order-creation-settings.service");
+const product_movement_history_service_1 = require("../services/product-movement-history.service");
+const sales_order_change_notice_service_1 = require("../services/sales-order-change-notice.service");
 const sales_order_redelivery_service_1 = require("../services/sales-order-redelivery.service");
 const sales_order_stock_wait_service_1 = require("../services/sales-order-stock-wait.service");
 const update_sales_order_stock_policy_dto_1 = require("../dto/update-sales-order-stock-policy.dto");
@@ -56,8 +58,10 @@ let SalesOrderController = class SalesOrderController {
     creationSettings;
     stockWait;
     redeliveries;
+    changeNotice;
+    productMovements;
     dataSource;
-    constructor(salesOrderService, documentsService, posReceiptService, inventoryService, productsPicker, exportService, invoicingService, invoiceEmailService, shippingsService, creationSettings, stockWait, redeliveries, dataSource) {
+    constructor(salesOrderService, documentsService, posReceiptService, inventoryService, productsPicker, exportService, invoicingService, invoiceEmailService, shippingsService, creationSettings, stockWait, redeliveries, changeNotice, productMovements, dataSource) {
         this.salesOrderService = salesOrderService;
         this.documentsService = documentsService;
         this.posReceiptService = posReceiptService;
@@ -70,11 +74,23 @@ let SalesOrderController = class SalesOrderController {
         this.creationSettings = creationSettings;
         this.stockWait = stockWait;
         this.redeliveries = redeliveries;
+        this.changeNotice = changeNotice;
+        this.productMovements = productMovements;
         this.dataSource = dataSource;
     }
     async getSalesTrend(filters, req) {
         this.assertCanViewSalesStats(req.user);
         return this.salesOrderService.getSalesTrend(req.user.tenant_id, filters);
+    }
+    getNoticeGroups(req) {
+        return this.changeNotice.groups(req.user.tenant_id);
+    }
+    getProductMovements(productId, customerId, excludeOrderId, req) {
+        return this.productMovements.find(req.user.tenant_id, productId, {
+            customerId: Number(customerId) > 0 ? Number(customerId) : null,
+            excludeOrderId: excludeOrderId || null,
+            includePurchases: (0, jwt_permission_util_1.userHasJwtPermission)(req.user, 'purchase_orders', 'Read'),
+        });
     }
     getCreationSettings(req) {
         return this.creationSettings.get(req.user.tenant_id);
@@ -90,6 +106,12 @@ let SalesOrderController = class SalesOrderController {
             throw new common_1.ForbiddenException('No puedes cambiar la configuración de órdenes de venta');
         }
         return this.creationSettings.updateStockPolicy(req.user.tenant_id, req.user.id, dto.allow_out_of_stock);
+    }
+    updateRules(body, req) {
+        if (!(0, jwt_permission_util_1.userHasJwtPermission)(req.user, 'sales_orders', 'Update')) {
+            throw new common_1.ForbiddenException('No puedes cambiar la configuración de órdenes de venta');
+        }
+        return this.creationSettings.updateRules(req.user.tenant_id, req.user.id, body);
     }
     updateManualCajaSettings(dto, req) {
         if (!(0, jwt_permission_util_1.userHasJwtPermission)(req.user, 'sales_orders', 'Update')) {
@@ -124,6 +146,14 @@ let SalesOrderController = class SalesOrderController {
     async addLineItem(id, dto, req) {
         await this.salesOrderService.addLineItem(id, dto, req.user.tenant_id, req.user.id);
         return this.findOne(id, req);
+    }
+    async applyChanges(id, dto, req) {
+        const { tenant_id: tenantId, id: userId } = req.user;
+        const result = await this.salesOrderService.applyChanges(id, dto, tenantId, userId);
+        const notice = dto.notify_group
+            ? await this.changeNotice.send(id, result.summary, dto.notify_group, tenantId, userId)
+            : null;
+        return { ...result, notice };
     }
     async updateLineItem(orderId, lineItemId, dto, req) {
         await this.salesOrderService.updateLineItem(orderId, lineItemId, dto, req.user.tenant_id, req.user.id);
@@ -364,7 +394,8 @@ let SalesOrderController = class SalesOrderController {
         };
     }
     async setDeliveryDate(id, body, req) {
-        return this.salesOrderService.setDeliveryDate(id, String(body?.expected_delivery_date || ''), req.user.tenant_id, req.user.id);
+        const time = body?.expected_delivery_time === undefined ? undefined : String(body.expected_delivery_time || '');
+        return this.salesOrderService.setDeliveryDate(id, String(body?.expected_delivery_date || ''), req.user.tenant_id, req.user.id, time);
     }
     async cancelRedelivery(id, req) {
         return this.redeliveries.cancelOpen(id, req.user.tenant_id, req.user.id);
@@ -427,6 +458,28 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], SalesOrderController.prototype, "getSalesTrend", null);
 __decorate([
+    (0, common_1.Get)('notice-groups'),
+    (0, swagger_1.ApiOperation)({ summary: 'Grupos de WhatsApp para avisar cambios de la orden' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], SalesOrderController.prototype, "getNoticeGroups", null);
+__decorate([
+    (0, common_1.Get)('product-movements/:productId'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Últimos movimientos de un producto',
+        description: 'Ventas al cliente, ventas en general y, con permiso purchase_orders:Read, compras. Para capturar la orden.',
+    }),
+    __param(0, (0, common_1.Param)('productId')),
+    __param(1, (0, common_1.Query)('customer_id')),
+    __param(2, (0, common_1.Query)('exclude_order_id')),
+    __param(3, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object, Object]),
+    __metadata("design:returntype", void 0)
+], SalesOrderController.prototype, "getProductMovements", null);
+__decorate([
     (0, common_1.Get)('creation-settings'),
     (0, swagger_1.ApiOperation)({
         summary: 'Configuración del alta de órdenes de venta',
@@ -461,6 +514,18 @@ __decorate([
     __metadata("design:paramtypes", [update_sales_order_stock_policy_dto_1.UpdateSalesOrderStockPolicyDto, Object]),
     __metadata("design:returntype", void 0)
 ], SalesOrderController.prototype, "updateStockPolicy", null);
+__decorate([
+    (0, common_1.Put)('creation-settings/rules'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Reglas de órdenes de venta de la organización',
+        description: 'Solo cambia las reglas que vienen en el cuerpo. Sin reglas guardadas, todo queda como siempre.',
+    }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", void 0)
+], SalesOrderController.prototype, "updateRules", null);
 __decorate([
     (0, common_1.Put)('creation-settings/manual-caja'),
     (0, swagger_1.ApiOperation)({
@@ -541,6 +606,20 @@ __decorate([
     __metadata("design:paramtypes", [String, dto_1.CreateSalesOrderLineItemDto, Object]),
     __metadata("design:returntype", Promise)
 ], SalesOrderController.prototype, "addLineItem", null);
+__decorate([
+    (0, common_1.Post)(':id/changes'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Modificar la orden en una sola operación',
+        description: 'Productos agregados, cambiados y quitados, entrega y notas. Si está en Mesa de Control, solo toca los renglones que cambiaron y avisa en vivo. Con notify_group manda el resumen al grupo de WhatsApp.',
+    }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, dto_1.ApplySalesOrderChangesDto, Object]),
+    __metadata("design:returntype", Promise)
+], SalesOrderController.prototype, "applyChanges", null);
 __decorate([
     (0, common_1.Patch)(':orderId/line-items/:lineItemId'),
     (0, swagger_1.ApiOperation)({
@@ -1094,7 +1173,7 @@ __decorate([
     (0, common_1.Patch)(':id/delivery-date'),
     (0, swagger_1.ApiOperation)({
         summary: 'Poner la fecha de entrega',
-        description: 'Ventas define la fecha (p. ej. orden por faltante «por definir»). Body { expected_delivery_date: AAAA-MM-DD }.',
+        description: 'Ventas define la fecha y, si quiere, la hora. Body { expected_delivery_date: AAAA-MM-DD, expected_delivery_time?: HH:mm | null }.',
     }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
@@ -1231,6 +1310,8 @@ exports.SalesOrderController = SalesOrderController = __decorate([
         sales_order_creation_settings_service_1.SalesOrderCreationSettingsService,
         sales_order_stock_wait_service_1.SalesOrderStockWaitService,
         sales_order_redelivery_service_1.SalesOrderRedeliveryService,
+        sales_order_change_notice_service_1.SalesOrderChangeNoticeService,
+        product_movement_history_service_1.ProductMovementHistoryService,
         typeorm_1.DataSource])
 ], SalesOrderController);
 //# sourceMappingURL=sales-order.controller.js.map

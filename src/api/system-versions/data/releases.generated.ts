@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.403:0.0.403-1797312601757",
-    "version": "0.0.403",
-    "buildId": "0.0.403-1797312601757",
-    "channel": "frontend",
-    "title": "Versión 0.0.403",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Editar usuario desde la ficha del empleado ya trae nombre, correo y teléfono guardados. POS, Gerente, Sucursales y Es chofer ahora se prenden por empresa; en inmobiliarias no aparecen.",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      }
-    ],
-    "releasedAt": "2026-12-15T05:30:01.757Z"
-  },
-  {
-    "releaseKey": "backend:0.0.369:0.0.369-backend-1797312635082",
-    "version": "0.0.369",
-    "buildId": "0.0.369-backend-1797312635082",
-    "channel": "backend",
-    "title": "Versión 0.0.369",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-15T05:30:35.082Z"
-  },
-  {
     "releaseKey": "frontend:0.0.404:0.0.404-1797314153625",
     "version": "0.0.404",
     "buildId": "0.0.404-1797314153625",
@@ -3716,5 +3686,92 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-23T21:54:50.892Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.505:0.0.505-1798063315753",
+    "version": "0.0.505",
+    "buildId": "0.0.505-1798063315753",
+    "channel": "frontend",
+    "title": "Versión 0.0.505",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Las órdenes sin terminar ya no se pierden: al cerrar la ventana o cambiar de vista queda abajo «Orden sin terminar» para continuar. También en Crear orden con IA. Se activa por organización.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "Modificar una orden usa la misma ventana que crearla, aunque ya esté en Mesa de Control, y puede avisar los cambios a un grupo de WhatsApp. Se activa por organización.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta",
+        "requires": [
+          "warehouse_control"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Productos con cantidad 0 quedan «Por pesar» y Mesa de Control captura los kilos; si el precio va en $0 pide confirmar. Se activa por organización.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta",
+        "requires": [
+          "warehouse_control"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Lista: filtro con o sin factura. Por organización: notas, fecha con hora de creación, aviso de monto mínimo y ocultar sucursal.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "Historial de ventas y compras de cada producto al capturar (Ctrl+H), horario fácil de abrir con teclado y cambio de fecha y hora de entrega desde la orden.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "Detalle del viaje: encabezado a la mitad de alto y tiempo estimado entre cada punto.",
+        "module": "logistics",
+        "moduleLabel": "Logística",
+        "requires": [
+          "shippings"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "En celular ya no salen textos en blanco sobre blanco en avisos y enlaces.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      }
+    ],
+    "releasedAt": "2026-12-23T22:01:55.753Z"
+  },
+  {
+    "releaseKey": "backend:0.0.469:0.0.469-backend-1798063353840",
+    "version": "0.0.469",
+    "buildId": "0.0.469-backend-1798063353840",
+    "channel": "backend",
+    "title": "Versión 0.0.469",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ai"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en WhatsApp"
+      }
+    ],
+    "releasedAt": "2026-12-23T22:02:33.840Z"
   }
 ];

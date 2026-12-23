@@ -22,6 +22,8 @@ import { GlobalDiscountsModule } from '../global-discounts/global-discounts.modu
 import { S3Service } from '../../common/services/s3.service';
 import { SalesOrderController } from './controllers/sales-order.controller';
 import { SalesOrderService } from './services/sales-order.service';
+import { ProductMovementHistoryService } from './services/product-movement-history.service';
+import { SalesOrderChangeNoticeService } from './services/sales-order-change-notice.service';
 import { SalesOrderRedeliveryService } from './services/sales-order-redelivery.service';
 import { SalesOrderFolioService } from './services/sales-order-folio.service';
 import { SalesOrderFulfillmentService } from './services/sales-order-fulfillment.service';
@@ -110,6 +112,8 @@ import { SalesOrderStockWaitService } from './services/sales-order-stock-wait.se
     SalesOrderCreationSettingsService,
     SalesOrderStockWaitService,
     SalesOrderRedeliveryService,
+    SalesOrderChangeNoticeService,
+    ProductMovementHistoryService,
     S3Service,
   ],
   exports: [

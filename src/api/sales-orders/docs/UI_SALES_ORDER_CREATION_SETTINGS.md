@@ -1,5 +1,23 @@
 # UI — Configuración del alta de órdenes de venta
 
+## 2026-12-23 — Reglas por organización (`rules`)
+
+`GET creation-settings` devuelve `rules`; `PUT creation-settings/rules` guarda las que se manden. Viven en `sales_order_creation_settings.fields.rules` (sin columnas nuevas).
+
+| Regla | Inicial | Qué hace |
+|---|---|---|
+| `list_branch`, `list_scope` | `true` | Sucursal e Inventario/Servicios en la lista |
+| `list_notes`, `list_created_time` | `false` | Notas y fecha con hora en la lista |
+| `min_order_amount` | `null` | Marca las órdenes por debajo (MXN) |
+| `allow_zero_quantity` | `false` | Cantidad 0 = por pesar |
+| `confirm_zero_price` | `false` | Confirmar precio $0 |
+| `keep_drafts` | `false` | Conservar órdenes sin terminar |
+| `full_edit` | `false` | Modificar en la ventana completa, también en Mesa |
+| `product_history` | `false` | Historial del producto al capturar |
+| `notify_group_on_change`, `notify_group` | `false`, `null` | Avisar cambios a un grupo de WhatsApp |
+
+Los valores iniciales dejan a cada organización como estaba. Encendidas solo en Verdulería.
+
 ## 2026-12-16 — Órdenes sin stock (por organización)
 
 - Columna `sales_order_creation_settings.allow_out_of_stock` (migración `1799220000000`). `GET creation-settings` la devuelve; `PUT creation-settings/stock-policy { allow_out_of_stock }` (sales_orders:Update) la cambia.

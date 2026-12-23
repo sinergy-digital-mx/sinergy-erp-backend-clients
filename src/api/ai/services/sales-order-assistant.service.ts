@@ -87,12 +87,15 @@ export interface AssistantTurnResult {
   lines: AssistantLine[];
   /** Fecha de entrega que pidió el usuario ("para mañana"), AAAA-MM-DD; null si no la dijo. */
   delivery_date: string | null;
+  /** Hora de entrega que pidió el usuario ("a las 10 AM"), HH:mm; null si no la dijo. */
+  delivery_time: string | null;
 }
 
 interface ExtractResult {
   reply: string;
   customer_hint: string | null;
   delivery_date?: string | null;
+  delivery_time?: string | null;
   lines: { ref: string; quantity: number | null; unit: string | null; note: string | null }[];
 }
 
@@ -158,6 +161,7 @@ export class SalesOrderAssistantService {
       customer: customerResult,
       lines,
       delivery_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
+      delivery_time: normalizeDeliveryTime(extracted?.delivery_time),
     };
   }
 
@@ -489,6 +493,13 @@ export class SalesOrderAssistantService {
       .filter(Boolean)
       .join('\n\n');
   }
+}
+
+/** Hora de la IA a HH:mm de 24 horas; cualquier otra cosa se descarta. */
+export function normalizeDeliveryTime(value: unknown): string | null {
+  const match = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(String(value ?? '').trim());
+  if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) return null;
+  return `${match[1].padStart(2, '0')}:${match[2]}`;
 }
 
 /** Cliente para la pantalla: su nombre primero; la empresa o razón social como detalle. */

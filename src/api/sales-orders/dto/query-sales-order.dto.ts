@@ -114,6 +114,16 @@ export class QuerySalesOrderDto {
   @IsBoolean()
   with_downloads?: boolean;
 
+  /** true = con factura vigente (propia o global); false = sin factura. */
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === true || value === 'true' || value === '1') return true;
+    if (value === false || value === 'false' || value === '0') return false;
+    return value;
+  })
+  @IsBoolean()
+  invoiced?: boolean;
+
   @IsOptional()
   @IsDateString()
   created_from?: string;

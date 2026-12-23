@@ -31,6 +31,8 @@ const sales_order_batch_allocation_entity_1 = require("../../../entities/sales-o
 const sales_order_payment_entity_1 = require("../../../entities/sales-orders/sales-order-payment.entity");
 const sales_order_payment_document_entity_1 = require("../../../entities/sales-orders/sales-order-payment-document.entity");
 const resolve_product_uom_util_1 = require("../../products/utils/resolve-product-uom.util");
+const sales_order_change_message_util_1 = require("../utils/sales-order-change-message.util");
+const sales_order_rules_util_1 = require("../utils/sales-order-rules.util");
 const sales_order_clone_util_1 = require("../utils/sales-order-clone.util");
 const customer_purchase_trend_util_1 = require("../../customers/utils/customer-purchase-trend.util");
 const sales_order_list_stats_util_1 = require("../utils/sales-order-list-stats.util");
@@ -86,6 +88,8 @@ const sale_scope_util_1 = require("../utils/sale-scope.util");
 const sales_order_collection_channel_util_1 = require("../utils/sales-order-collection-channel.util");
 const tenant_submodule_util_2 = require("../../rbac/utils/tenant-submodule.util");
 const advances_pos_only_util_1 = require("../../billing/utils/advances-pos-only.util");
+const EDITABLE_LINE_STATUSES = ['Creada', 'Reservada', 'En Selección'];
+const LIVE_INVOICE_SQL = "stamp_status IN ('stamped', 'cancel_pending', 'cancel_error') AND COALESCE(sat_status, '') <> 'Cancelado'";
 let SalesOrderService = class SalesOrderService {
     static { SalesOrderService_1 = this; }
     soRepo;
@@ -262,7 +266,9 @@ let SalesOrderService = class SalesOrderService {
         const line_discount = (line_subtotal * discount_pct) / 100;
         return {
             discount_percentage: discount_pct,
-            discount_unit: Number(item.quantity) > 0 ? line_discount / Number(item.quantity) : 0,
+            discount_unit: Number(item.quantity) > 0
+                ? line_discount / Number(item.quantity)
+                : (Number(item.unit_price) * discount_pct) / 100,
             line_discount,
             product_discount_id: null,
         };
@@ -403,6 +409,8 @@ let SalesOrderService = class SalesOrderService {
         let collectedByUserId = null;
         let posQueued = false;
         const customerId = await this.resolveSalesOrderCustomerId(tenantId, dto.customer_id, isPosSale);
+        if (!fromQuotation)
+            await this.assertLineQuantities(tenantId, dto.line_items, isPosSale);
         await this.applyCreationDefaults(tenantId, dto, isPosSale);
         const location = await this.resolveSalesOrderLocation(tenantId, dto, isPosSale, userId);
         if (isPosSale && !dto.seller_user_id) {
@@ -524,9 +532,13 @@ let SalesOrderService = class SalesOrderService {
                     discount_unit: discountAmounts.discount_unit,
                     product_discount_id: discountAmounts.product_discount_id,
                     iva_percentage: iva_pct,
-                    iva_unit: Number(item.quantity) > 0 ? line_iva / Number(item.quantity) : 0,
+                    iva_unit: Number(item.quantity) > 0
+                        ? line_iva / Number(item.quantity)
+                        : (Math.max(Number(item.unit_price) - discountAmounts.discount_unit, 0) * iva_pct) / 100,
                     ieps_percentage: ieps_pct,
-                    ieps_unit: Number(item.quantity) > 0 ? line_ieps / Number(item.quantity) : 0,
+                    ieps_unit: Number(item.quantity) > 0
+                        ? line_ieps / Number(item.quantity)
+                        : (Math.max(Number(item.unit_price) - discountAmounts.discount_unit, 0) * ieps_pct) / 100,
                     created_by: userId,
                 });
                 await qr.manager.save(sales_order_detail_entity_1.SalesOrderDetail, detail);
@@ -624,6 +636,7 @@ let SalesOrderService = class SalesOrderService {
         if (!dto.line_items?.length) {
             throw new common_1.BadRequestException('La orden debe tener al menos un producto');
         }
+        await this.assertLineQuantities(tenantId, dto.line_items, true);
         const qr = this.dataSource.createQueryRunner();
         await qr.connect();
         await qr.startTransaction();
@@ -836,7 +849,7 @@ let SalesOrderService = class SalesOrderService {
         return (0, sales_order_list_stats_util_1.buildSalesOrderListStats)(rows);
     }
     applyListFilters(qb, filters) {
-        const { search, general_status, payment_status, exclude_paid, has_advance, is_credit, sales_order_type, sale_scope, collection_channel, fiscal_configuration_id, billing_branch_id, customer_id, created_from, created_to, } = filters;
+        const { search, general_status, payment_status, exclude_paid, has_advance, is_credit, sales_order_type, sale_scope, collection_channel, fiscal_configuration_id, billing_branch_id, customer_id, created_from, created_to, invoiced, } = filters;
         if (search) {
             const uuidTerm = search.trim();
             const uuidSql = /^[0-9a-f-]{6,36}$/i.test(uuidTerm)
@@ -908,6 +921,17 @@ let SalesOrderService = class SalesOrderService {
         }
         if (billing_branch_id) {
             qb.leftJoin('so.warehouse', 'warehouse').andWhere('(so.billing_branch_id = :billing_branch_id OR (so.billing_branch_id IS NULL AND warehouse.billing_branch_id = :billing_branch_id))', { billing_branch_id });
+        }
+        if (typeof invoiced === 'boolean') {
+            qb.andWhere(`${invoiced ? '' : 'NOT '}(EXISTS (
+          SELECT 1 FROM electronic_invoices inv_f
+          WHERE inv_f.tenant_id = so.tenant_id AND inv_f.source_module = 'sales_orders' AND inv_f.source_id = so.id
+            AND inv_f.tipo_comprobante = 'I' AND inv_f.${LIVE_INVOICE_SQL.replace('COALESCE(sat_status', 'COALESCE(inv_f.sat_status')}
+        ) OR EXISTS (
+          SELECT 1 FROM global_invoice_orders gio_f
+          INNER JOIN global_invoices gi_f ON gi_f.id = gio_f.global_invoice_id AND gi_f.status IN ('pending', 'active')
+          WHERE gio_f.sales_order_id = so.id
+        ))`);
         }
         if (customer_id)
             qb.andWhere('so.customer_id = :customer_id', { customer_id });
@@ -1091,6 +1115,7 @@ let SalesOrderService = class SalesOrderService {
         const cancelBlockedReason = await this.getCancelBlockedReason(so, tenantId);
         const collectionActions = await this.collectionActions(so, tenantId);
         const advance = await this.describeAdvance(so, tenantId);
+        const rules = await this.loadRules(tenantId);
         const controlDesk = await this.warehouseControlService.getSalesOrderSummary(so.id, tenantId);
         const header = {
             ...this.mapOrderLocation(so),
@@ -1129,9 +1154,10 @@ let SalesOrderService = class SalesOrderService {
             can_stamp_advance: advance.canStamp && !(0, advances_pos_only_util_1.isAdvancesPosOnly)(so.fiscal_configuration),
             can_apply_advance: advance.canApply && !(0, advances_pos_only_util_1.isAdvancesPosOnly)(so.fiscal_configuration),
             advance_invoice: advance.summary,
-            can_edit_lines: this.resolveCanEditLines(so.general_status, controlDesk) &&
+            can_edit_lines: this.resolveCanEditLines(so.general_status, controlDesk, rules.full_edit) &&
                 !advance.summary &&
                 !(await this.dataSource.manager.count(sales_order_redelivery_entity_1.SalesOrderRedelivery, { where: { sales_order_id: so.id } })),
+            full_edit: rules.full_edit,
             control_desk: controlDesk,
         };
         return {
@@ -1824,6 +1850,9 @@ let SalesOrderService = class SalesOrderService {
             }), `abono ${payment.id}`);
         }
     }
+    async captureWeighedCharge(salesOrderId, tenantId, userId) {
+        await this.captureDebtQuietly(this.debtLedger.captureCharge({ tenantId, salesOrderId, userId }), `cargo al pesar ${salesOrderId}`);
+    }
     async captureDebtQuietly(action, context) {
         try {
             await action;
@@ -1912,6 +1941,7 @@ let SalesOrderService = class SalesOrderService {
         }
         await this.assertNoRedeliveries(this.dataSource.manager, id);
         const isPosSale = (dto.sales_order_type || existing.sales_order_type) === 'POS';
+        await this.assertLineQuantities(tenantId, dto.line_items, isPosSale);
         await this.applyCreationDefaults(tenantId, dto, isPosSale);
         const location = await this.resolveSalesOrderLocation(tenantId, dto, isPosSale, userId);
         const qr = this.dataSource.createQueryRunner();
@@ -2023,177 +2053,146 @@ let SalesOrderService = class SalesOrderService {
         });
     }
     async addLineItem(orderId, dto, tenantId, userId) {
-        const qr = this.dataSource.createQueryRunner();
-        await qr.connect();
-        await qr.startTransaction();
-        try {
-            const so = await qr.manager.findOne(sales_order_entity_1.SalesOrder, {
-                where: { id: orderId, tenant_id: tenantId },
-            });
-            if (!so) {
-                throw new common_1.NotFoundException(`Orden de venta no encontrada: ${orderId}`);
-            }
-            await this.assertLineItemsEditable(qr, so, tenantId);
-            const saleScope = (0, sale_scope_util_1.resolveSaleScope)(so.sale_scope, so.sales_order_type === 'POS');
-            const lineKinds = await this.loadProductKinds(qr, [dto.product_id]);
-            this.assertLineItemsMatchSaleScope([dto], saleScope, lineKinds);
-            const added = await this.insertSalesOrderLineItems(qr, so.id, [dto], userId, tenantId, so.fiscal_configuration_id);
-            await this.holdManualInventoryIfNeeded(qr, so, added, userId);
-            await this.recomputeTotals(qr, so.id, tenantId, userId);
-            const details = await qr.manager.find(sales_order_detail_entity_1.SalesOrderDetail, {
-                where: { sales_order_id: so.id },
-            });
-            await this.controlDeskLifecycle.syncJobForSalesOrder(qr.manager, {
-                tenantId,
-                userId,
-                salesOrder: so,
-                details,
-                requiresSelection: !!so.requires_selection_assembly,
-            });
-            await qr.commitTransaction();
-        }
-        catch (err) {
-            await qr.rollbackTransaction();
-            throw err;
-        }
-        finally {
-            await qr.release();
-        }
-        this.regenerateDocumentoOriginalPreservingLanguage(orderId, tenantId, userId).catch((err) => {
-            this.logger.error('[PDF] Error regenerating DOCUMENTO_ORIGINAL after add line:', err);
-        });
+        await this.applyChanges(orderId, { added: [dto] }, tenantId, userId);
     }
     async updateLineItem(orderId, lineItemId, dto, tenantId, userId) {
-        const qr = this.dataSource.createQueryRunner();
-        await qr.connect();
-        await qr.startTransaction();
-        try {
-            const so = await qr.manager.findOne(sales_order_entity_1.SalesOrder, {
-                where: { id: orderId, tenant_id: tenantId },
-            });
-            if (!so) {
-                throw new common_1.NotFoundException(`Orden de venta no encontrada: ${orderId}`);
-            }
-            await this.assertLineItemsEditable(qr, so, tenantId);
-            const line = await qr.manager.findOne(sales_order_detail_entity_1.SalesOrderDetail, {
-                where: { id: lineItemId, sales_order_id: orderId },
-                relations: ['batch_allocations'],
-            });
-            if (!line) {
-                throw new common_1.NotFoundException(`Línea no encontrada: ${lineItemId}`);
-            }
-            const allocationChanged = this.lineAllocationChanged(line, dto);
-            if (allocationChanged && line.batch_allocations?.length) {
-                await this.fulfillmentService.releaseAllocations(line.batch_allocations, qr.manager);
-                line.batch_allocations = [];
-            }
-            if (dto.quantity !== undefined) {
-                line.quantity = dto.quantity;
-            }
-            if (dto.unit_price !== undefined) {
-                line.unit_price = (0, unit_amount_util_1.roundUnitAmount)(dto.unit_price);
-            }
-            const taxPolicy = await (0, fiscal_tax_policy_util_1.loadFiscalTaxPolicy)(qr.manager, so.fiscal_configuration_id, tenantId);
-            if (dto.iva_percentage !== undefined || !taxPolicy.ivaEnabled) {
-                line.iva_percentage = (0, fiscal_tax_policy_util_1.clampTaxPercentages)(Number(dto.iva_percentage ?? line.iva_percentage ?? 0), 0, taxPolicy).ivaPercentage;
-            }
-            if (dto.ieps_percentage !== undefined || !taxPolicy.iepsEnabled) {
-                line.ieps_percentage = (0, fiscal_tax_policy_util_1.clampTaxPercentages)(0, Number(dto.ieps_percentage ?? line.ieps_percentage ?? 0), taxPolicy).iepsPercentage;
-            }
-            if (dto.notes !== undefined) {
-                line.notes = dto.notes?.trim() || null;
-            }
-            const productUomId = dto.product_uom_id || line.product_uom_id;
-            const productUomRow = await this.resolveProductUom(qr, line.product_id, productUomId, tenantId);
-            line.product_uom_id = productUomRow.id;
-            const factor = productUomRow.factor || 1;
-            line.quantity_base_uom = productUomRow.is_base
-                ? Number(line.quantity)
-                : Number(line.quantity) * factor;
-            const discountAmounts = await this.resolveLineDiscountAmounts(tenantId, {
-                product_id: line.product_id,
-                product_uom_id: productUomRow.id,
-                quantity: Number(line.quantity),
-                unit_price: Number(line.unit_price),
-                discount_percentage: dto.discount_percentage !== undefined
-                    ? dto.discount_percentage
-                    : Number(line.discount_percentage || 0),
-                product_discount_id: line.product_discount_id ?? undefined,
-                iva_percentage: Number(line.iva_percentage || 0),
-                ieps_percentage: Number(line.ieps_percentage || 0),
-            }, productUomRow.id);
-            line.discount_percentage = discountAmounts.discount_percentage;
-            line.discount_unit = discountAmounts.discount_unit;
-            line.product_discount_id = discountAmounts.product_discount_id;
-            this.applyPersistedLineTaxes(line);
-            await qr.manager.save(sales_order_detail_entity_1.SalesOrderDetail, line);
-            if (allocationChanged) {
-                await this.holdManualInventoryIfNeeded(qr, so, [line], userId);
-            }
-            await this.recomputeTotals(qr, so.id, tenantId, userId);
-            const details = await qr.manager.find(sales_order_detail_entity_1.SalesOrderDetail, {
-                where: { sales_order_id: so.id },
-            });
-            await this.controlDeskLifecycle.syncJobForSalesOrder(qr.manager, {
-                tenantId,
-                userId,
-                salesOrder: so,
-                details,
-                requiresSelection: !!so.requires_selection_assembly,
-            });
-            await qr.commitTransaction();
-        }
-        catch (err) {
-            await qr.rollbackTransaction();
-            throw err;
-        }
-        finally {
-            await qr.release();
-        }
-        this.regenerateDocumentoOriginalPreservingLanguage(orderId, tenantId, userId).catch((err) => {
-            this.logger.error('[PDF] Error regenerating DOCUMENTO_ORIGINAL after update line:', err);
-        });
+        await this.applyChanges(orderId, { updated: [{ ...dto, id: lineItemId }] }, tenantId, userId);
     }
     async removeLineItem(orderId, lineItemId, tenantId, userId) {
+        await this.applyChanges(orderId, { removed: [lineItemId] }, tenantId, userId);
+    }
+    async applyChanges(orderId, dto, tenantId, userId) {
+        const rules = await this.loadRules(tenantId);
+        const added = dto.added ?? [];
+        const updated = dto.updated ?? [];
+        const removed = [...new Set(dto.removed ?? [])];
+        const changesLines = added.length + updated.length + removed.length > 0;
+        const summary = [];
+        let inControlDesk = false;
+        let movedToWaiting = false;
+        let warehouseIds = [];
+        let jobId = null;
         const qr = this.dataSource.createQueryRunner();
         await qr.connect();
         await qr.startTransaction();
         try {
             const so = await qr.manager.findOne(sales_order_entity_1.SalesOrder, {
                 where: { id: orderId, tenant_id: tenantId },
+                lock: { mode: 'pessimistic_write' },
             });
             if (!so) {
                 throw new common_1.NotFoundException(`Orden de venta no encontrada: ${orderId}`);
             }
-            await this.assertLineItemsEditable(qr, so, tenantId);
-            const line = await qr.manager.findOne(sales_order_detail_entity_1.SalesOrderDetail, {
-                where: { id: lineItemId, sales_order_id: orderId },
-                relations: ['batch_allocations'],
-            });
-            if (!line) {
-                throw new common_1.NotFoundException(`Línea no encontrada: ${lineItemId}`);
+            if (['Cancelada', 'Entregada'].includes(so.general_status)) {
+                throw new common_1.BadRequestException(`La orden está ${so.general_status}: ya no se puede modificar.`);
             }
-            const remaining = await qr.manager.count(sales_order_detail_entity_1.SalesOrderDetail, {
-                where: { sales_order_id: orderId },
-            });
-            if (remaining <= 1) {
-                throw new common_1.BadRequestException('La orden debe tener al menos un producto');
+            const activeJob = await this.controlDeskLifecycle.findActiveJob(qr.manager, tenantId, so.id);
+            const job = activeJob && activeJob.status !== 'cancelled' ? activeJob : null;
+            inControlDesk = !!job;
+            jobId = job?.id ?? null;
+            if (changesLines) {
+                const isPos = so.sales_order_type === 'POS';
+                await this.assertLineQuantities(tenantId, [...added, ...updated], isPos, rules);
+                await this.assertLineItemsEditable(qr, so, job, rules);
+                const labels = await this.changeLabels(qr, so.id, added);
+                const current = await qr.manager.find(sales_order_detail_entity_1.SalesOrderDetail, {
+                    where: { sales_order_id: so.id },
+                    relations: ['batch_allocations'],
+                });
+                const byId = new Map(current.map((line) => [line.id, line]));
+                for (const id of [...removed, ...updated.map((line) => line.id)]) {
+                    if (!byId.has(id))
+                        throw new common_1.NotFoundException('Un producto ya no está en la orden. Vuelve a abrirla.');
+                }
+                const removedSet = new Set(removed);
+                if (updated.some((line) => removedSet.has(line.id))) {
+                    throw new common_1.BadRequestException('Un producto no se puede cambiar y quitar a la vez.');
+                }
+                if (current.length - removed.length + added.length < 1) {
+                    throw new common_1.BadRequestException('La orden debe tener al menos un producto');
+                }
+                const reallocated = updated.filter((line) => this.lineAllocationChanged(byId.get(line.id), line));
+                const deskContext = job
+                    ? await this.controlDeskLifecycle.detachDetails(qr.manager, tenantId, so.id, [
+                        ...removed,
+                        ...reallocated.map((line) => line.id),
+                    ])
+                    : null;
+                const deskNotes = [];
+                for (const id of removed) {
+                    const line = byId.get(id);
+                    if (line.batch_allocations?.length) {
+                        await this.fulfillmentService.releaseAllocations(line.batch_allocations, qr.manager);
+                    }
+                    await qr.manager.delete(sales_order_detail_entity_1.SalesOrderDetail, { id, sales_order_id: so.id });
+                    deskNotes.push(`Se quitó ${labels.product(line.product_id)} (${labels.quantity(line.quantity, line.product_uom_id)})`);
+                }
+                const touchedLines = [];
+                const moneyNotes = [];
+                for (const change of updated) {
+                    const line = byId.get(change.id);
+                    const before = { quantity: Number(line.quantity), uom: line.product_uom_id, price: Number(line.unit_price), notes: line.notes };
+                    const reallocate = reallocated.includes(change);
+                    await this.applyLineChange(qr, so, line, change, reallocate, tenantId);
+                    if (reallocate) {
+                        touchedLines.push(line);
+                        deskNotes.push(`${labels.product(line.product_id)}: ${labels.quantity(before.quantity, before.uom)} → ${labels.quantity(line.quantity, line.product_uom_id)}`);
+                    }
+                    if ((before.notes ?? '') !== (line.notes ?? '')) {
+                        deskNotes.push(`${labels.product(line.product_id)}, nota: ${line.notes || 'sin nota'}`);
+                    }
+                    if (Math.abs(before.price - Number(line.unit_price)) > 0.000001) {
+                        moneyNotes.push(`${labels.product(line.product_id)}: precio ${before.price.toFixed(2)} → ${Number(line.unit_price).toFixed(2)}`);
+                    }
+                }
+                if (added.length) {
+                    const saleScope = (0, sale_scope_util_1.resolveSaleScope)(so.sale_scope, isPos);
+                    const lineKinds = await this.loadProductKinds(qr, added.map((line) => line.product_id));
+                    this.assertLineItemsMatchSaleScope(added, saleScope, lineKinds);
+                    const inserted = await this.insertSalesOrderLineItems(qr, so.id, added, userId, tenantId, so.fiscal_configuration_id);
+                    touchedLines.push(...inserted);
+                    for (const line of inserted) {
+                        deskNotes.push(`Se agregó ${labels.product(line.product_id)}, ${labels.quantity(line.quantity, line.product_uom_id)}`);
+                    }
+                }
+                summary.push(...deskNotes, ...moneyNotes);
+                await this.recomputeTotals(qr, so.id, tenantId, userId);
+                if (so.requires_selection_assembly) {
+                    const result = await this.syncDeskAfterChange(qr, so, {
+                        hadJob: !!job,
+                        started: !!job && (!!job.position_id || (job.tasks ?? []).some((task) => task.status !== 'pending')),
+                        deskContext,
+                        touchedLines,
+                        note: deskNotes.join(' · '),
+                        tenantId,
+                        userId,
+                    });
+                    movedToWaiting = result.movedToWaiting;
+                    inControlDesk = result.inControlDesk;
+                    warehouseIds = result.warehouseIds;
+                }
+                else {
+                    await this.holdManualInventoryIfNeeded(qr, so, touchedLines, userId);
+                }
             }
-            if (line.batch_allocations?.length) {
-                await this.fulfillmentService.releaseAllocations(line.batch_allocations, qr.manager);
+            const patch = {};
+            if (dto.expected_delivery_date) {
+                const date = dto.expected_delivery_date.slice(0, 10);
+                patch.expected_delivery_date = new Date(`${date}T12:00:00`);
+                patch.delivery_date_pending = false;
+                summary.push(`Entrega: ${(0, sales_order_change_message_util_1.formatChangeDate)(date)}`);
             }
-            await qr.manager.delete(sales_order_detail_entity_1.SalesOrderDetail, { id: lineItemId, sales_order_id: orderId });
-            await this.recomputeTotals(qr, so.id, tenantId, userId);
-            const details = await qr.manager.find(sales_order_detail_entity_1.SalesOrderDetail, {
-                where: { sales_order_id: so.id },
-            });
-            await this.controlDeskLifecycle.syncJobForSalesOrder(qr.manager, {
-                tenantId,
-                userId,
-                salesOrder: so,
-                details,
-                requiresSelection: !!so.requires_selection_assembly,
-            });
+            if (dto.expected_delivery_time !== undefined) {
+                patch.expected_delivery_time = dto.expected_delivery_time || null;
+                summary.push(`Hora de entrega: ${(0, sales_order_change_message_util_1.formatChangeTime)(dto.expected_delivery_time) || 'sin hora'}`);
+            }
+            if (dto.notes !== undefined) {
+                patch.notes = dto.notes?.trim() || null;
+                summary.push(`Notas: ${patch.notes || 'sin notas'}`);
+            }
+            if (Object.keys(patch).length) {
+                await qr.manager.update(sales_order_entity_1.SalesOrder, { id: so.id }, { ...patch, updated_by: userId });
+            }
             await qr.commitTransaction();
         }
         catch (err) {
@@ -2203,9 +2202,124 @@ let SalesOrderService = class SalesOrderService {
         finally {
             await qr.release();
         }
-        this.regenerateDocumentoOriginalPreservingLanguage(orderId, tenantId, userId).catch((err) => {
-            this.logger.error('[PDF] Error regenerating DOCUMENTO_ORIGINAL after remove line:', err);
+        this.realtime.emitToTenant(tenantId, 'control-desk:changed', {
+            source: 'sales-order',
+            action: 'order-changed',
+            job_id: jobId,
+            sales_order_id: orderId,
+            warehouse_ids: warehouseIds,
         });
+        this.regenerateDocumentoOriginalPreservingLanguage(orderId, tenantId, userId).catch((err) => {
+            this.logger.error('[PDF] Error regenerating DOCUMENTO_ORIGINAL after order change:', err);
+        });
+        return { in_control_desk: inControlDesk, moved_to_waiting: movedToWaiting, summary };
+    }
+    async applyLineChange(qr, so, line, dto, reallocate, tenantId) {
+        if (reallocate && line.batch_allocations?.length) {
+            await this.fulfillmentService.releaseAllocations(line.batch_allocations, qr.manager);
+            line.batch_allocations = [];
+        }
+        if (dto.quantity !== undefined)
+            line.quantity = dto.quantity;
+        if (reallocate)
+            line.quantity_ordered = null;
+        if (dto.unit_price !== undefined)
+            line.unit_price = (0, unit_amount_util_1.roundUnitAmount)(dto.unit_price);
+        const taxPolicy = await (0, fiscal_tax_policy_util_1.loadFiscalTaxPolicy)(qr.manager, so.fiscal_configuration_id, tenantId);
+        if (dto.iva_percentage !== undefined || !taxPolicy.ivaEnabled) {
+            line.iva_percentage = (0, fiscal_tax_policy_util_1.clampTaxPercentages)(Number(dto.iva_percentage ?? line.iva_percentage ?? 0), 0, taxPolicy).ivaPercentage;
+        }
+        if (dto.ieps_percentage !== undefined || !taxPolicy.iepsEnabled) {
+            line.ieps_percentage = (0, fiscal_tax_policy_util_1.clampTaxPercentages)(0, Number(dto.ieps_percentage ?? line.ieps_percentage ?? 0), taxPolicy).iepsPercentage;
+        }
+        if (dto.notes !== undefined)
+            line.notes = dto.notes?.trim() || null;
+        const productUomRow = await this.resolveProductUom(qr, line.product_id, dto.product_uom_id || line.product_uom_id, tenantId);
+        line.product_uom_id = productUomRow.id;
+        line.quantity_base_uom = productUomRow.is_base
+            ? Number(line.quantity)
+            : Number(line.quantity) * (productUomRow.factor || 1);
+        const discountAmounts = await this.resolveLineDiscountAmounts(tenantId, {
+            product_id: line.product_id,
+            product_uom_id: productUomRow.id,
+            quantity: Number(line.quantity),
+            unit_price: Number(line.unit_price),
+            discount_percentage: dto.discount_percentage !== undefined
+                ? dto.discount_percentage
+                : Number(line.discount_percentage || 0),
+            product_discount_id: line.product_discount_id ?? undefined,
+            iva_percentage: Number(line.iva_percentage || 0),
+            ieps_percentage: Number(line.ieps_percentage || 0),
+        }, productUomRow.id);
+        line.discount_percentage = discountAmounts.discount_percentage;
+        line.discount_unit = discountAmounts.discount_unit;
+        line.product_discount_id = discountAmounts.product_discount_id;
+        this.applyPersistedLineTaxes(line);
+        await qr.manager.save(sales_order_detail_entity_1.SalesOrderDetail, line);
+    }
+    async changeLabels(qr, salesOrderId, added) {
+        const productIds = [...new Set(added.map((line) => line.product_id))];
+        const rows = await qr.manager.query(`SELECT p.id AS product_id, p.name, pu.id AS uom_id, u.name AS uom
+         FROM products p
+         JOIN product_uoms pu ON pu.product_id = p.id
+         JOIN uom_catalog u ON u.id = pu.uom_catalog_id
+        WHERE p.id IN (SELECT product_id FROM inv_s_sales_order_details WHERE sales_order_id = ?)
+           ${productIds.length ? `OR p.id IN (${productIds.map(() => '?').join(', ')})` : ''}`, [salesOrderId, ...productIds]);
+        const names = new Map(rows.map((row) => [row.product_id, row.name]));
+        const uoms = new Map(rows.map((row) => [row.uom_id, row.uom]));
+        return {
+            product: (id) => names.get(id) ?? 'Producto',
+            quantity: (value, uomId) => Number(value) > 0
+                ? `${parseFloat(Number(value).toFixed(3))} ${uoms.get(uomId) ?? ''}`.trim()
+                : `por pesar${uoms.get(uomId) ? ` (${uoms.get(uomId)})` : ''}`,
+        };
+    }
+    async syncDeskAfterChange(qr, so, params) {
+        const { tenantId, userId, deskContext, touchedLines } = params;
+        if (touchedLines.length)
+            await this.holdAvailableLines(qr, so, touchedLines, userId);
+        const details = await qr.manager.find(sales_order_detail_entity_1.SalesOrderDetail, { where: { sales_order_id: so.id } });
+        const fullyHeld = await this.isFullyHeld(qr, details);
+        const setStatus = (general_status) => qr.manager.update(sales_order_entity_1.SalesOrder, { id: so.id }, { general_status, updated_by: userId });
+        if (params.hadJob && so.general_status === 'Reservada' && !fullyHeld && !params.started) {
+            await this.controlDeskLifecycle.dropJob(qr.manager, tenantId, so.id);
+            await setStatus('Creada');
+            return { inControlDesk: false, movedToWaiting: true, warehouseIds: [] };
+        }
+        if (params.hadJob && deskContext) {
+            const { warehouseIds } = await this.controlDeskLifecycle.attachDetails(qr.manager, deskContext, {
+                tenantId,
+                userId,
+                billingBranchId: so.billing_branch_id ?? deskContext.job.billing_branch_id,
+                details: touchedLines,
+                note: params.note ? `${control_desk_lifecycle_service_1.DESK_CHANGE_NOTE_PREFIX}${params.note}` : '',
+            });
+            return { inControlDesk: true, movedToWaiting: false, warehouseIds };
+        }
+        if (so.general_status === 'Creada' && !fullyHeld) {
+            return { inControlDesk: false, movedToWaiting: false, warehouseIds: [] };
+        }
+        if (so.general_status === 'Creada')
+            await setStatus('Reservada');
+        await this.controlDeskLifecycle.syncJobForSalesOrder(qr.manager, {
+            tenantId,
+            userId,
+            salesOrder: so,
+            details,
+            requiresSelection: true,
+        });
+        return { inControlDesk: true, movedToWaiting: false, warehouseIds: [] };
+    }
+    async isFullyHeld(qr, details) {
+        const goods = await this.filterGoodsDetails(qr, details);
+        if (!goods.length)
+            return true;
+        const rows = await qr.manager.query(`SELECT sales_order_detail_id AS id, SUM(quantity_allocated) AS held
+         FROM inv_s_sales_order_batch_allocations
+        WHERE delivered_at IS NULL AND sales_order_detail_id IN (${goods.map(() => '?').join(', ')})
+        GROUP BY sales_order_detail_id`, goods.map((line) => line.id));
+        const held = new Map(rows.map((row) => [row.id, Number(row.held)]));
+        return goods.every((line) => (held.get(line.id) ?? 0) + 0.001 >= Number(line.quantity_base_uom || 0));
     }
     async holdCreatedOrder(id, tenantId, userId) {
         const so = await this.findOne(id, tenantId);
@@ -2335,7 +2449,10 @@ let SalesOrderService = class SalesOrderService {
             items,
         };
     }
-    async setDeliveryDate(id, date, tenantId, userId) {
+    async setDeliveryDate(id, date, tenantId, userId, time) {
+        if (time && !/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(time)) {
+            throw new common_1.BadRequestException('La hora de entrega no es válida.');
+        }
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) {
             throw new common_1.BadRequestException('Elige la fecha de entrega.');
         }
@@ -2345,7 +2462,13 @@ let SalesOrderService = class SalesOrderService {
         if (['Cancelada', 'Entregada'].includes(so.general_status)) {
             throw new common_1.BadRequestException(`La orden está ${so.general_status}: ya no se cambia la fecha.`);
         }
-        await this.soRepo.update({ id, tenant_id: tenantId }, { expected_delivery_date: new Date(`${date}T12:00:00`), delivery_date_pending: false, updated_by: userId });
+        await this.soRepo.update({ id, tenant_id: tenantId }, {
+            expected_delivery_date: new Date(`${date}T12:00:00`),
+            ...(time !== undefined ? { expected_delivery_time: time || null } : {}),
+            delivery_date_pending: false,
+            updated_by: userId,
+        });
+        this.realtime.emitToTenant(tenantId, 'control-desk:changed', { source: 'sales-order', action: 'order-changed', sales_order_id: id });
         this.realtime.emitToTenant(tenantId, 'sales-order:backorder-dated', { id, folio: so.folio });
         return { id, folio: so.folio, expected_delivery_date: date, delivery_date_pending: false };
     }
@@ -2470,9 +2593,13 @@ let SalesOrderService = class SalesOrderService {
                 discount_unit: discountAmounts.discount_unit,
                 product_discount_id: discountAmounts.product_discount_id,
                 iva_percentage: iva_pct,
-                iva_unit: Number(item.quantity) > 0 ? line_iva / Number(item.quantity) : 0,
+                iva_unit: Number(item.quantity) > 0
+                    ? line_iva / Number(item.quantity)
+                    : (Math.max(Number(item.unit_price) - discountAmounts.discount_unit, 0) * iva_pct) / 100,
                 ieps_percentage: ieps_pct,
-                ieps_unit: Number(item.quantity) > 0 ? line_ieps / Number(item.quantity) : 0,
+                ieps_unit: Number(item.quantity) > 0
+                    ? line_ieps / Number(item.quantity)
+                    : (Math.max(Number(item.unit_price) - discountAmounts.discount_unit, 0) * ieps_pct) / 100,
                 created_by: userId,
             });
             await qr.manager.save(sales_order_detail_entity_1.SalesOrderDetail, detail);
@@ -2480,7 +2607,9 @@ let SalesOrderService = class SalesOrderService {
         }
         return saved;
     }
-    resolveCanEditLines(status, controlDesk) {
+    resolveCanEditLines(status, controlDesk, fullEdit = false) {
+        if (fullEdit)
+            return EDITABLE_LINE_STATUSES.includes(status ?? '');
         if (status === 'Creada' || status === 'Reservada') {
             return !controlDesk?.position?.id;
         }
@@ -2507,13 +2636,21 @@ let SalesOrderService = class SalesOrderService {
         }
         return Math.abs(Number(dto.quantity) - Number(line.quantity)) > 0.0000001;
     }
-    async assertLineItemsEditable(qr, so, tenantId) {
-        if (so.general_status !== 'Creada' && so.general_status !== 'En Selección') {
-            throw new common_1.BadRequestException(`No se puede actualizar la línea de la orden de venta con estado: ${so.general_status}`);
+    async assertLineItemsEditable(qr, so, job, rules) {
+        if (!EDITABLE_LINE_STATUSES.includes(so.general_status)) {
+            throw new common_1.BadRequestException(`La orden está ${so.general_status}: sus productos ya no se pueden cambiar.`);
         }
         await this.assertNoRedeliveries(qr.manager, so.id);
-        const existingJob = await this.controlDeskLifecycle.findActiveJob(qr.manager, tenantId, so.id);
-        this.controlDeskLifecycle.assertJobEditable(existingJob);
+        if (!rules.full_edit) {
+            this.controlDeskLifecycle.assertJobEditable(job);
+            return;
+        }
+        const invoices = await qr.manager.query(`SELECT 1 FROM electronic_invoices
+        WHERE tenant_id = ? AND source_module = 'sales_orders' AND source_id = ?
+          AND tipo_comprobante = 'I' AND ${LIVE_INVOICE_SQL} LIMIT 1`, [so.tenant_id, so.id]);
+        if (invoices.length) {
+            throw new common_1.BadRequestException('La orden ya tiene factura: cancélala antes de cambiar los productos.');
+        }
     }
     async assertNoRedeliveries(manager, salesOrderId) {
         if (await manager.count(sales_order_redelivery_entity_1.SalesOrderRedelivery, { where: { sales_order_id: salesOrderId } })) {
@@ -2522,13 +2659,19 @@ let SalesOrderService = class SalesOrderService {
     }
     applyPersistedLineTaxes(line) {
         const qty = Number(line.quantity || 0);
+        if (qty <= 0) {
+            const unit = Math.max(Number(line.unit_price || 0) - Number(line.discount_unit || 0), 0);
+            line.iva_unit = (unit * Number(line.iva_percentage || 0)) / 100;
+            line.ieps_unit = (unit * Number(line.ieps_percentage || 0)) / 100;
+            return;
+        }
         const lineSubtotal = qty * Number(line.unit_price || 0);
         const lineDiscount = qty * Number(line.discount_unit || 0);
         const taxable = Math.max(lineSubtotal - lineDiscount, 0);
         const lineIva = (taxable * Number(line.iva_percentage || 0)) / 100;
         const lineIeps = (taxable * Number(line.ieps_percentage || 0)) / 100;
-        line.iva_unit = qty > 0 ? lineIva / qty : 0;
-        line.ieps_unit = qty > 0 ? lineIeps / qty : 0;
+        line.iva_unit = lineIva / qty;
+        line.ieps_unit = lineIeps / qty;
     }
     async recomputeTotals(qr, salesOrderId, tenantId, userId, options = {}) {
         const so = await qr.manager.findOne(sales_order_entity_1.SalesOrder, { where: { id: salesOrderId, tenant_id: tenantId } });
@@ -2884,6 +3027,25 @@ let SalesOrderService = class SalesOrderService {
         catch {
             return (0, sales_order_creation_settings_util_1.normalizeSalesOrderCreationFields)(undefined);
         }
+    }
+    async loadRules(tenantId) {
+        try {
+            const row = await this.dataSource.getRepository(sales_order_creation_settings_entity_1.SalesOrderCreationSettings).findOne({
+                where: { tenant_id: tenantId },
+            });
+            return (0, sales_order_rules_util_1.readSalesOrderRules)(row?.fields);
+        }
+        catch {
+            return (0, sales_order_rules_util_1.readSalesOrderRules)(undefined);
+        }
+    }
+    async assertLineQuantities(tenantId, items, isPosSale, rules) {
+        const open = (items ?? []).some((item) => item.quantity !== undefined && !(Number(item.quantity) > 0));
+        if (!open)
+            return;
+        if (!isPosSale && (rules ?? (await this.loadRules(tenantId))).allow_zero_quantity)
+            return;
+        throw new common_1.BadRequestException('La cantidad de cada producto debe ser mayor a cero.');
     }
     async applyCreationDefaults(tenantId, dto, isPosSale) {
         if (isPosSale) {

@@ -1,5 +1,9 @@
 # UI — Listado de órdenes de venta (razón social + sucursal)
 
+## 2026-12-23 — Filtro con o sin factura
+
+`invoiced=true|false` en el listado y en la exportación.
+
 ## 2026-12-05 — Buscar por UUID de la factura
 
 `search` del listado también encuentra la orden por el UUID (folio fiscal), completo o un pedazo de 6+ caracteres hex:

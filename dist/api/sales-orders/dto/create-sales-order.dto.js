@@ -39,7 +39,7 @@ __decorate([
 ], CreateSalesOrderLineItemDto.prototype, "product_uom_id", void 0);
 __decorate([
     (0, class_validator_1.IsNumber)(),
-    (0, class_validator_1.IsPositive)(),
+    (0, class_validator_1.Min)(0),
     __metadata("design:type", Number)
 ], CreateSalesOrderLineItemDto.prototype, "quantity", void 0);
 __decorate([

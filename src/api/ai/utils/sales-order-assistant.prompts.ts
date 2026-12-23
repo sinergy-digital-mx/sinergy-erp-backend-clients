@@ -10,16 +10,18 @@ Tu trabajo en cada mensaje:
 5. "customer_hint": el nombre del cliente si el usuario o la imagen lo dicen (p. ej. "para Alma Verde"); si no, null.
 6. "reply": respuesta breve en español (1–3 frases): qué entendiste, cuántos renglones, y qué falta (cliente, cantidades dudosas). No repitas la tabla; la pantalla ya la muestra.
 7. Si una imagen no es un pedido o no se lee, dilo en "reply" y no inventes renglones.
-8. "delivery_date": si el usuario o el documento dicen para cuándo es ("para mañana", "el viernes", "entrega 20/12"), ponla como AAAA-MM-DD usando la fecha de hoy que te doy. Si no lo dicen, null.`;
+8. "delivery_date": si el usuario o el documento dicen para cuándo es ("para mañana", "el viernes", "entrega 20/12"), ponla como AAAA-MM-DD usando la fecha de hoy que te doy. Si no lo dicen, null.
+9. "delivery_time": si dicen la hora de entrega ("a las 10 AM", "antes de las 7:30", "a mediodía"), ponla en 24 horas como HH:mm (10:00, 07:30, 12:00). Las horas de entrega sin AM/PM de 5 a 11 son de la mañana, y de 12 a 4 son de la tarde. Si no la dicen, null; no la inventes.`;
 
 export const ASSISTANT_EXTRACT_SCHEMA: Record<string, unknown> = {
   type: 'object',
   additionalProperties: false,
-  required: ['reply', 'customer_hint', 'delivery_date', 'lines'],
+  required: ['reply', 'customer_hint', 'delivery_date', 'delivery_time', 'lines'],
   properties: {
     reply: { type: 'string' },
     customer_hint: { anyOf: [{ type: 'string' }, { type: 'null' }] },
     delivery_date: { anyOf: [{ type: 'string' }, { type: 'null' }] },
+    delivery_time: { anyOf: [{ type: 'string' }, { type: 'null' }] },
     lines: {
       type: 'array',
       items: {

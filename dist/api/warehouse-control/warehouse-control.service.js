@@ -470,6 +470,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             const redelivery = await (0, current_delivery_util_1.openRedelivery)(qr.manager, job.sales_order_id);
             let hasShort = false;
             let weightAdjusted = false;
+            let openCaptured = false;
             for (const line of task.lines ?? []) {
                 const requested = parseFloat(line.quantity_base_requested.toString());
                 const picked = dto.lines?.length
@@ -478,7 +479,12 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                         : requested
                     : requested;
                 const weighed = isWeightUomName(line.sales_order_detail?.product_uom?.uom?.name);
-                if (weighed) {
+                const open = requested <= 0.0005;
+                if (open) {
+                    if (picked < 0)
+                        throw new common_1.BadRequestException('La cantidad no puede ser negativa');
+                }
+                else if (weighed) {
                     if (picked > requested * WEIGHT_MAX_OVER + 0.0005) {
                         throw new common_1.BadRequestException(`El peso de ${line.sales_order_detail?.product?.name ?? 'un producto'} es mucho mayor a lo pedido. Revisa los kilos.`);
                     }
@@ -501,7 +507,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                 if (missing > 0.0005) {
                     await this.fulfillmentService.allocateFifo(detail, actor.userId, qr.manager, { warehouseId: task.warehouse_id }, parseFloat(missing.toFixed(3)));
                 }
-                const short = weighed ? picked <= 0.0005 : picked + 0.0005 < requested;
+                const short = weighed || open ? picked <= 0.0005 : picked + 0.0005 < requested;
                 if (short) {
                     hasShort = true;
                 }
@@ -518,6 +524,17 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                     if (picked > 0.0005) {
                         await qr.manager.update(sales_order_redelivery_line_entity_1.SalesOrderRedeliveryLine, { redelivery_id: redelivery.id, sales_order_detail_id: detail.id }, { quantity: parseFloat((picked * ratio).toFixed(3)), quantity_base: parseFloat(picked.toFixed(3)) });
                     }
+                }
+                else if (open) {
+                    const uom = line.sales_order_detail?.product_uom;
+                    const factor = uom && !uom.is_base && Number(uom.factor) > 0 ? Number(uom.factor) : 1;
+                    await qr.manager.update(sales_order_detail_entity_1.SalesOrderDetail, { id: detail.id }, {
+                        quantity: parseFloat((picked / factor).toFixed(3)),
+                        quantity_base_uom: parseFloat(picked.toFixed(3)),
+                        updated_by: actor.userId,
+                    });
+                    weightAdjusted = true;
+                    openCaptured = true;
                 }
                 else if (weighed) {
                     const detailQty = this.toQty(detail.quantity);
@@ -552,6 +569,11 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             await this.lifecycle.refreshJobProgress(qr.manager, job.id, actor.userId);
             await qr.commitTransaction();
             this.logger.log(`Tarea ${task.id} cerrada (${hasShort ? 'short' : 'picked'}) por ${actor.userId}`);
+            if (openCaptured) {
+                await this.moduleRef
+                    .get(sales_order_service_1.SalesOrderService, { strict: false })
+                    .captureWeighedCharge(job.sales_order_id, tenantId, actor.userId);
+            }
             this.notify(tenantId, job, 'task-complete');
             return this.findOneJob(job.id, tenantId, actor);
         }
@@ -1603,6 +1625,8 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                 quantity_picked: quantityPicked,
                 uom_name: uom?.name ?? null,
                 weighed: isWeightUomName(uom?.name),
+                open_quantity: requested <= 0.0005,
+                uom_factor: detail?.product_uom && !detail.product_uom.is_base ? Number(detail.product_uom.factor) || 1 : 1,
                 verify_issue: line.verify_issue ?? null,
                 verify_qty: line.verify_qty != null ? Number(line.verify_qty) : null,
                 quantity_base_requested: requested,
