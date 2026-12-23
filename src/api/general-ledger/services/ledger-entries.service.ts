@@ -147,7 +147,7 @@ export class LedgerEntriesService {
       };
     });
     const issues: SourceIssue[] = [...loaded.values()].flatMap((result) => result.issues);
-    return { rules: pending, issues: [...issues, ...(await this.cancelledSources(fiscalId, period))] };
+    return { rules: pending, issues: [...issues, ...(await this.changedSources(fiscalId, period))] };
   }
 
   /**
@@ -485,21 +485,29 @@ export class LedgerEntriesService {
   }
 
   /** Órdenes que se cancelaron después de contabilizarse. */
-  private async cancelledSources(fiscalId: string, period: string): Promise<SourceIssue[]> {
-    const rows: Array<{ rule_key: LedgerRuleKey; folio: string; date: string; type: string; number: number | null }> =
-      await this.dataSource.query(
-        `SELECT e.rule_key, d.folio, d.date, e.type, e.number
-         FROM gl_entries e
-         JOIN gl_entry_documents d ON d.entry_id = e.id AND d.source_type = 'sales_order'
-         JOIN inv_s_sales_orders so ON so.id = d.source_id AND so.general_status = 'Cancelada'
-         WHERE e.fiscal_configuration_id = ? AND e.period = ? AND e.status = 'posted'`,
-        [fiscalId, period],
-      );
+  private async changedSources(fiscalId: string, period: string): Promise<SourceIssue[]> {
+    const rows: Array<{
+      rule_key: LedgerRuleKey;
+      folio: string;
+      date: string;
+      type: string;
+      number: number | null;
+      cancelled: number | string;
+    }> = await this.dataSource.query(
+      `SELECT e.rule_key, d.folio, d.date, e.type, e.number, so.general_status = 'Cancelada' AS cancelled
+       FROM gl_entries e
+       JOIN gl_entry_documents d ON d.entry_id = e.id AND d.source_type = 'sales_order'
+       JOIN inv_s_sales_orders so ON so.id = d.source_id
+       WHERE e.fiscal_configuration_id = ? AND e.period = ? AND e.status = 'posted'
+         AND (so.general_status = 'Cancelada'
+           OR (e.rule_key = 'sales' AND COALESCE(so.currency, 'MXN') = 'MXN' AND ABS(so.total - d.total) >= 0.01))`,
+      [fiscalId, period],
+    );
     return rows.map((row) => ({
       rule: row.rule_key,
       folio: row.folio,
       date: row.date,
-      reason: `Se canceló después de contabilizarse en ${ENTRY_TYPE_LABELS[row.type as LedgerEntry['type']]} ${row.number}`,
+      reason: `${Number(row.cancelled) ? 'Se canceló' : 'Cambió su total'} después de contabilizarse en ${ENTRY_TYPE_LABELS[row.type as LedgerEntry['type']]} ${row.number}`,
     }));
   }
 

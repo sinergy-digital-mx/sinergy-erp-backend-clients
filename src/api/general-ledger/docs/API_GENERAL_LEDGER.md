@@ -19,6 +19,7 @@ Catálogo de cuentas, pólizas y estado de resultados por razón social. Base: `
 - Nunca se mezclan meses en una póliza.
 - Ciclo: `draft` → `posted` → `cancelled`. El número se asigna al contabilizar. Cancelar conserva el número y libera los documentos.
 - Volver a generar rehace los borradores del mes con los datos de hoy. No toca los editados a mano ni los contabilizados, y quita los borradores de reglas que ya no aplican.
+- Si una venta contabilizada se cancela o cambia su total (producto que el cliente ya no quiso), sale en «Necesitan atención»: se cancela la póliza y se genera de nuevo. En ventas en dólares solo se avisa la cancelación.
 - Un mes cerrado no admite cambios hasta reabrirlo. No se cierra con borradores pendientes.
 
 ### Criterios contables
