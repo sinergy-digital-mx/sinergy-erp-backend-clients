@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.475 · 24 dic
+
+- Configuración · Al quitar un almacén ahora se describe todo lo que tiene (existencia, órdenes con producto apartado, transferencias, compras, auditorías y cotizaciones, con sus folios), eliges a qué almacén va y todo se mueve en un solo paso.
+
 #### Versión 0.0.474 · 24 dic
 
 - Configuración · Al quitar un almacén que ya tiene inventario, el sistema pregunta a qué almacén de la sucursal moverlo, hace la transferencia y lo deja inactivo con su historial. Antes, guardar la sucursal daba un error del servidor. Si hay órdenes apartad

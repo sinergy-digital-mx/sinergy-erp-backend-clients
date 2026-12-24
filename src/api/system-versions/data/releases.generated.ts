@@ -9,67 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.409:0.0.409-1797376894956",
-    "version": "0.0.409",
-    "buildId": "0.0.409-1797376894956",
-    "channel": "frontend",
-    "title": "Versión 0.0.409",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Logística › Choferes: nuevo botón Agregar chofer. Crea al chofer solo con acceso a su portal (sin administrador) y pide licencia y RFC para la carta porte. Los choferes que no tenían rol ya pueden entrar a su portal.",
-        "module": "logistics",
-        "moduleLabel": "Logística",
-        "requires": [
-          "shippings",
-          "trucks"
-        ]
-      },
-      {
-        "scope": "frontend",
-        "message": "Punto de venta en tableta (iPad, Samsung, Android): botones y letra más grandes, carrito más cómodo y la sucursal/vendedor en un solo botón arriba. En computadora se ve igual.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "Anticipos ahora es un submódulo que se prende por organización (además de la casilla en cada razón social). Solo Madería lo tiene prendido; a nadie le cambia nada.",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones",
-        "requires": [
-          "advance_payments"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-15T23:21:34.956Z"
-  },
-  {
-    "releaseKey": "backend:0.0.375:0.0.375-backend-1797376931841",
-    "version": "0.0.375",
-    "buildId": "0.0.375-backend-1797376931841",
-    "channel": "backend",
-    "title": "Versión 0.0.375",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en accesos y permisos"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-15T23:22:11.841Z"
-  },
-  {
     "releaseKey": "frontend:0.0.410:0.0.410-1797378415900",
     "version": "0.0.410",
     "buildId": "0.0.410-1797378415900",
@@ -3851,5 +3790,39 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-24T19:52:26.604Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.511:0.0.511-1798143972647",
+    "version": "0.0.511",
+    "buildId": "0.0.511-1798143972647",
+    "channel": "frontend",
+    "title": "Versión 0.0.511",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Al quitar un almacén ahora se describe todo lo que tiene (existencia, órdenes con producto apartado, transferencias, compras, auditorías y cotizaciones, con sus folios), eliges a qué almacén va y todo se mueve en un solo paso.",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      }
+    ],
+    "releasedAt": "2026-12-24T20:26:12.647Z"
+  },
+  {
+    "releaseKey": "backend:0.0.475:0.0.475-backend-1798144008544",
+    "version": "0.0.475",
+    "buildId": "0.0.475-backend-1798144008544",
+    "channel": "backend",
+    "title": "Versión 0.0.475",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en facturación"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      }
+    ],
+    "releasedAt": "2026-12-24T20:26:48.544Z"
   }
 ];

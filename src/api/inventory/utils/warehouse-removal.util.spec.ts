@@ -1,26 +1,37 @@
-import { MAX_REMOVAL_BATCHES, warehouseRemovalBlocker } from './warehouse-removal.util';
+import {
+  averageCost,
+  mergeLineStatus,
+  mergeTaskStatus,
+  nextBalance,
+  realBalance,
+  warehouseRemovalBlocker,
+} from './warehouse-removal.util';
 
-const base = { batches: 5, open_transfers: 0, open_orders: 0, destinations: 2 };
+describe('quitar almacén', () => {
+  it('solo lo impide no tener a dónde mover', () => {
+    expect(warehouseRemovalBlocker('Racks', 5, 2)).toBeNull();
+    expect(warehouseRemovalBlocker('Racks', 0, 0)).toBeNull();
+    expect(warehouseRemovalBlocker('Racks', 1, 0)).toContain('no tiene otro almacén');
+  });
 
-describe('warehouseRemovalBlocker', () => {
-  it('deja quitarlo si hay a dónde mover la existencia', () => {
-    expect(warehouseRemovalBlocker('Racks', base)).toBeNull();
+  it('junta tareas de surtido sin dar por terminado lo pendiente', () => {
+    expect(mergeTaskStatus('pending', 'pending')).toBe('pending');
+    expect(mergeTaskStatus('picked', 'pending')).toBe('in_progress');
+    expect(mergeTaskStatus('picked', 'short')).toBe('short');
+    expect(mergeTaskStatus('cancelled', 'picked')).toBe('picked');
+    expect(mergeLineStatus('picked', 'pending')).toBe('pending');
+    expect(mergeLineStatus('picked', 'picked')).toBe('picked');
+    expect(mergeLineStatus('short', 'picked')).toBe('short');
   });
-  it('sin existencia no necesita destino', () => {
-    expect(warehouseRemovalBlocker('Racks', { ...base, batches: 0, destinations: 0 })).toBeNull();
-  });
-  it('dice los folios que lo impiden', () => {
-    expect(
-      warehouseRemovalBlocker('Racks', { ...base, open_transfers: 1, transfer_folios: ['TRF-000170'] }),
-    ).toContain('sin recibir (TRF-000170).');
-    expect(
-      warehouseRemovalBlocker('Racks', { ...base, open_orders: 5, order_folios: ['OSV-1', 'OSV-2'] }),
-    ).toContain('(OSV-1, OSV-2…)');
-  });
-  it('avisa de órdenes apartadas, transferencias abiertas, tope de lotes y falta de destino', () => {
-    expect(warehouseRemovalBlocker('Racks', { ...base, open_orders: 1 })).toContain('1 orden de venta');
-    expect(warehouseRemovalBlocker('Racks', { ...base, open_transfers: 2 })).toContain('2 transferencias');
-    expect(warehouseRemovalBlocker('Racks', { ...base, batches: MAX_REMOVAL_BATCHES + 1 })).toContain('por partes');
-    expect(warehouseRemovalBlocker('Racks', { ...base, destinations: 0 })).toContain('no tiene otro almacén');
+
+  it('el kardex sale en cero del viejo y suma en el nuevo al mismo costo', () => {
+    const source = { quantity: 10, cost: 250 };
+    const cost = averageCost(source);
+    expect(cost).toBe(25);
+    expect(nextBalance(source, -10, cost)).toEqual({ quantity: 0, cost: 0 });
+    expect(nextBalance({ quantity: 5, cost: 100 }, 10, cost)).toEqual({ quantity: 15, cost: 350 });
+    expect(nextBalance(undefined, 10, null)).toEqual({ quantity: 10, cost: null });
+    expect(nextBalance(realBalance(3.3, 1.5), -3.3, 1.5)).toEqual({ quantity: 0, cost: 0 });
+    expect(averageCost({ quantity: 0, cost: 0 })).toBeNull();
   });
 });

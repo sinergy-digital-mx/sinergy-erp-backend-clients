@@ -1,8 +1,9 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsUUID } from 'class-validator';
+import { WarehouseDependency } from '../utils/warehouse-removal.util';
 
 export class RemoveWarehouseDto {
-  @ApiPropertyOptional({ description: 'Almacén de la misma sucursal al que se mueve la existencia. Obligatorio si hay existencia.' })
+  @ApiPropertyOptional({ description: 'Almacén de la misma sucursal al que se mueve todo. Obligatorio si hay algo que mover.' })
   @IsOptional()
   @IsUUID()
   destination_warehouse_id?: string;
@@ -14,17 +15,15 @@ export interface WarehouseRemovalDestination {
   prefix: string | null;
 }
 
-/** Qué pasa si se quita el almacén (lo que muestra el diálogo). */
+/** Qué se mueve si se quita el almacén (lo que muestra el diálogo). */
 export interface WarehouseRemovalSummary {
   id: string;
   name: string;
   status: string;
   /** Con historia no se borra: queda inactivo. */
   in_use: boolean;
-  batches: number;
-  products: number;
-  open_transfers: number;
-  open_orders: number;
+  /** Todo lo vivo que apunta al almacén; vacío = se desactiva sin preguntar destino. */
+  dependencies: WarehouseDependency[];
   /** Motivo por el que hoy no se puede quitar; null si se puede. */
   blocker: string | null;
   destinations: WarehouseRemovalDestination[];
@@ -33,6 +32,7 @@ export interface WarehouseRemovalSummary {
 export interface WarehouseRemovalResult {
   id: string;
   status: 'inactive';
-  transfer_folio: string | null;
-  batches_moved: number;
+  destination: WarehouseRemovalDestination | null;
+  /** Lo que se movió, contado dentro de la misma operación. */
+  moved: WarehouseDependency[];
 }

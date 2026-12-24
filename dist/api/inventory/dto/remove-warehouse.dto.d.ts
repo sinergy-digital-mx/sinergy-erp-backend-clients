@@ -1,3 +1,4 @@
+import { WarehouseDependency } from '../utils/warehouse-removal.util';
 export declare class RemoveWarehouseDto {
     destination_warehouse_id?: string;
 }
@@ -11,16 +12,13 @@ export interface WarehouseRemovalSummary {
     name: string;
     status: string;
     in_use: boolean;
-    batches: number;
-    products: number;
-    open_transfers: number;
-    open_orders: number;
+    dependencies: WarehouseDependency[];
     blocker: string | null;
     destinations: WarehouseRemovalDestination[];
 }
 export interface WarehouseRemovalResult {
     id: string;
     status: 'inactive';
-    transfer_folio: string | null;
-    batches_moved: number;
+    destination: WarehouseRemovalDestination | null;
+    moved: WarehouseDependency[];
 }

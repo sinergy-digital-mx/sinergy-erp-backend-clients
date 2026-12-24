@@ -36,7 +36,7 @@ exports.WarehouseRemovalController = WarehouseRemovalController;
 __decorate([
     (0, common_1.Get)(),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'FiscalConfiguration', action: 'Update' }),
-    (0, swagger_1.ApiOperation)({ summary: 'Qué pasa si se quita el almacén: existencia, destinos posibles y qué lo impide' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Qué se mueve si se quita el almacén, a dónde se puede y qué lo impide' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
@@ -47,7 +47,7 @@ __decorate([
     (0, common_1.Post)(),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'FiscalConfiguration', action: 'Update' }, { entityType: 'Inventory', action: 'Transfer' }),
-    (0, swagger_1.ApiOperation)({ summary: 'Mover la existencia a otro almacén de la sucursal y dejar este inactivo' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Mover todo lo vivo a otro almacén de la sucursal y dejar este inactivo' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
     __param(2, (0, common_1.Req)()),

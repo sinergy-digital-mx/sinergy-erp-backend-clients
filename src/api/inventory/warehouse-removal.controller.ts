@@ -15,7 +15,7 @@ export class WarehouseRemovalController {
 
   @Get()
   @RequirePermissions({ entityType: 'FiscalConfiguration', action: 'Update' })
-  @ApiOperation({ summary: 'Qué pasa si se quita el almacén: existencia, destinos posibles y qué lo impide' })
+  @ApiOperation({ summary: 'Qué se mueve si se quita el almacén, a dónde se puede y qué lo impide' })
   summary(@Param('id') id: string, @Req() req: any) {
     return this.removal.summary(id, req.user.tenant_id);
   }
@@ -26,7 +26,7 @@ export class WarehouseRemovalController {
     { entityType: 'FiscalConfiguration', action: 'Update' },
     { entityType: 'Inventory', action: 'Transfer' },
   )
-  @ApiOperation({ summary: 'Mover la existencia a otro almacén de la sucursal y dejar este inactivo' })
+  @ApiOperation({ summary: 'Mover todo lo vivo a otro almacén de la sucursal y dejar este inactivo' })
   remove(@Param('id') id: string, @Body() dto: RemoveWarehouseDto, @Req() req: any) {
     return this.removal.remove(id, dto.destination_warehouse_id, req.user.tenant_id, req.user.id);
   }

@@ -1,5 +1,16 @@
 # UI — Sucursales de configuración fiscal
 
+## 2026-12-24 — Quitar un almacén mueve todo a otro (reemplaza la transferencia y los bloqueos de abajo)
+
+- `GET /tenant/warehouses/:id/removal` responde `dependencies[]` (`key`, `label`, `count`, `detail`, `folios` con los primeros 6), `destinations[]` y `blocker` (solo si no hay otro almacén activo con prefijo en la sucursal).
+- `POST` igual que antes; `destination_warehouse_id` es obligatorio si hay algo que mover. Todo va en una transacción (`utils/warehouse-relocation.util.ts`):
+  - **Lotes:** cambian de almacén con su mismo número y etiqueta, así lo apartado a cada orden se va con ellos. Sin tope de lotes ni folio de transferencia.
+  - **Kardex:** por producto, una salida del viejo y una entrada al nuevo (`reference_type = 'warehouse'`). El saldo parte de la existencia real de los lotes.
+  - **Mesa de Control:** la tarea pasa al nuevo; si la orden ya tenía una ahí, se juntan.
+  - **Transferencias sin recibir:** cambian su origen o destino. Si eran entre los dos almacenes, se cierran y la mercancía regresa a su lote.
+  - También pasan órdenes sin entregar, compras por recibir, auditorías abiertas, cotizaciones `Creada`, envíos abiertos, clientes y usuarios asignados.
+- La historia (kardex, ventas entregadas, mermas) se queda con el almacén viejo. En el historial de un lote movido, el movimiento de origen muestra el almacén actual.
+
 ## 2026-12-24 — Quitar un almacén con inventario
 
 - Antes, quitar de la lista un almacén con lotes hacía fallar el PUT con 500 («El servidor tuvo un problema»). Ahora responde **409** con el nombre del almacén, antes de guardar nada. Igual en `DELETE .../branches/:id` y `DELETE /tenant/warehouses/:id`.

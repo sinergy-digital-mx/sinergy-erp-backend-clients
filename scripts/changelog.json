@@ -8646,6 +8646,16 @@
       "version": "0.0.474",
       "shippedAt": "2026-12-24T11:52:52-08:00",
       "module": "settings"
+    },
+    {
+      "id": "20261224-122610",
+      "at": "2026-12-24T12:26:10-08:00",
+      "scope": "both",
+      "message": "Al quitar un almacén ahora se describe todo lo que tiene (existencia, órdenes con producto apartado, transferencias, compras, auditorías y cotizaciones, con sus folios), eliges a qué almacén va y todo se mueve en un solo paso.",
+      "status": "shipped",
+      "version": "0.0.475",
+      "shippedAt": "2026-12-24T12:27:12-08:00",
+      "module": "settings"
     }
   ]
 }

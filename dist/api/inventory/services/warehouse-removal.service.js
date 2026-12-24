@@ -15,108 +15,127 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("typeorm");
 const inventory_transfer_status_enum_1 = require("../../../entities/inventory/inventory-transfer-status.enum");
 const warehouse_usage_util_1 = require("../../warehouse/utils/warehouse-usage.util");
+const warehouse_relocation_util_1 = require("../utils/warehouse-relocation.util");
 const warehouse_removal_util_1 = require("../utils/warehouse-removal.util");
-const inventory_transfer_service_1 = require("./inventory-transfer.service");
-const ORDERS_IN_WAREHOUSE = ['Creada', 'Reservada', 'En Selección', 'Lista para envío'];
+const FOLIOS_SHOWN = 6;
 let WarehouseRemovalService = WarehouseRemovalService_1 = class WarehouseRemovalService {
     dataSource;
-    transfers;
     logger = new common_1.Logger(WarehouseRemovalService_1.name);
-    constructor(dataSource, transfers) {
+    constructor(dataSource) {
         this.dataSource = dataSource;
-        this.transfers = transfers;
     }
-    async summary(id, tenantId) {
-        const [warehouse] = await this.dataSource.query(`SELECT id, name, status, billing_branch_id FROM warehouses WHERE id = ? AND tenant_id = ? LIMIT 1`, [id, tenantId]);
+    summary(id, tenantId) {
+        return this.buildSummary((sql, params) => this.dataSource.query(sql, params), id, tenantId);
+    }
+    async remove(id, destinationId, tenantId, userId) {
+        const qr = this.dataSource.createQueryRunner();
+        await qr.connect();
+        await qr.startTransaction();
+        try {
+            const run = (sql, params) => qr.query(sql, params);
+            await run(`SELECT id FROM warehouses WHERE id IN (?) AND tenant_id = ? ORDER BY id FOR UPDATE`, [
+                [id, destinationId ?? id],
+                tenantId,
+            ]);
+            await run(`SELECT id FROM inv_s_batches WHERE warehouse_id = ? FOR UPDATE`, [id]);
+            const summary = await this.buildSummary(run, id, tenantId);
+            if (summary.blocker)
+                throw new common_1.ConflictException(summary.blocker);
+            let destination = null;
+            if (summary.dependencies.length) {
+                destination = summary.destinations.find((item) => item.id === destinationId) ?? null;
+                if (!destination) {
+                    throw new common_1.BadRequestException(`Elige a qué almacén de la sucursal se mueve lo que tiene "${summary.name}".`);
+                }
+                await (0, warehouse_relocation_util_1.relocateWarehouse)(run, { tenantId, userId, source: summary, destination });
+            }
+            await run(`UPDATE warehouses SET status = 'inactive' WHERE id = ? AND tenant_id = ?`, [id, tenantId]);
+            await qr.commitTransaction();
+            this.logger.log(`Almacén ${id} inactivo${destination ? ` → ${destination.id}` : ''}: ${summary.dependencies.map((item) => `${item.key}=${item.count}`).join(' ') || 'sin nada que mover'}`);
+            return { id, status: 'inactive', destination, moved: summary.dependencies };
+        }
+        catch (error) {
+            await qr.rollbackTransaction();
+            throw error;
+        }
+        finally {
+            await qr.release();
+        }
+    }
+    async buildSummary(run, id, tenantId) {
+        const [warehouse] = await run(`SELECT id, name, status, billing_branch_id FROM warehouses WHERE id = ? AND tenant_id = ? LIMIT 1`, [id, tenantId]);
         if (!warehouse)
             throw new common_1.NotFoundException('Almacén no encontrado');
-        const inUse = await (0, warehouse_usage_util_1.findWarehousesInUse)((sql, params) => this.dataSource.query(sql, params), [id]);
-        const [stock] = await this.dataSource.query(`SELECT COUNT(*) AS batches, COUNT(DISTINCT product_id) AS products
-         FROM inv_s_batches WHERE tenant_id = ? AND warehouse_id = ? AND available_quantity > 0`, [tenantId, id]);
-        const [open] = await this.dataSource.query(`SELECT COUNT(*) AS total, SUBSTRING_INDEX(GROUP_CONCAT(folio ORDER BY folio), ',', 3) AS folios
-         FROM inv_s_inventory_transfers
-        WHERE tenant_id = ? AND (source_warehouse_id = ? OR destination_warehouse_id = ?) AND status IN (?)`, [tenantId, id, id, inventory_transfer_status_enum_1.OPEN_TRANSFER_STATUSES]);
-        const [orders] = await this.dataSource.query(`SELECT COUNT(DISTINCT so.id) AS total,
-              SUBSTRING_INDEX(GROUP_CONCAT(DISTINCT so.folio ORDER BY so.folio), ',', 3) AS folios
-         FROM inv_s_batches b
-         JOIN inv_s_sales_order_batch_allocations a ON a.inventory_batch_id = b.id AND a.delivered_at IS NULL
-         JOIN inv_s_sales_order_details d ON d.id = a.sales_order_detail_id
-         JOIN inv_s_sales_orders so ON so.id = d.sales_order_id
-        WHERE b.tenant_id = ? AND b.warehouse_id = ? AND so.general_status IN (?)`, [tenantId, id, ORDERS_IN_WAREHOUSE]);
+        const inUse = await (0, warehouse_usage_util_1.findWarehousesInUse)(run, [id]);
         const destinations = warehouse.billing_branch_id
-            ? await this.dataSource.query(`SELECT id, name, prefix FROM warehouses
+            ? await run(`SELECT id, name, prefix FROM warehouses
             WHERE tenant_id = ? AND billing_branch_id = ? AND id <> ? AND status = 'active' AND COALESCE(prefix, '') <> ''
             ORDER BY name`, [tenantId, warehouse.billing_branch_id, id])
             : [];
-        const counts = {
-            batches: Number(stock.batches),
-            open_transfers: Number(open.total),
-            open_orders: Number(orders.total),
-        };
+        const dependencies = await this.loadDependencies(run, id, tenantId);
         return {
             id: warehouse.id,
             name: warehouse.name,
             status: warehouse.status,
             in_use: inUse.has(id),
-            products: Number(stock.products),
-            ...counts,
-            blocker: (0, warehouse_removal_util_1.warehouseRemovalBlocker)(warehouse.name, {
-                ...counts,
-                destinations: destinations.length,
-                order_folios: splitFolios(orders.folios),
-                transfer_folios: splitFolios(open.folios),
-            }),
+            dependencies,
+            blocker: (0, warehouse_removal_util_1.warehouseRemovalBlocker)(warehouse.name, dependencies.length, destinations.length),
             destinations,
         };
     }
-    async remove(id, destinationId, tenantId, userId) {
-        const summary = await this.summary(id, tenantId);
-        if (summary.blocker)
-            throw new common_1.ConflictException(summary.blocker);
-        let folio = null;
-        if (summary.batches > 0) {
-            const destination = summary.destinations.find((item) => item.id === destinationId);
-            if (!destination) {
-                throw new common_1.BadRequestException(`Elige a qué almacén de la sucursal se mueve la existencia de "${summary.name}".`);
-            }
-            folio = await this.moveStock(summary, destination, tenantId, userId);
-        }
-        const result = await this.dataSource.query(`UPDATE warehouses w SET w.status = 'inactive'
-        WHERE w.id = ? AND w.tenant_id = ?
-          AND NOT EXISTS (SELECT 1 FROM inv_s_batches b WHERE b.warehouse_id = w.id AND b.available_quantity > 0)`, [id, tenantId]);
-        if (!Number(result?.affectedRows)) {
-            throw new common_1.ConflictException(`Entró existencia nueva a "${summary.name}" mientras se movía. Inténtalo otra vez.`);
-        }
-        this.logger.log(`Almacén ${id} inactivo; ${summary.batches} lotes movidos${folio ? ` con ${folio}` : ''}`);
-        return { id, status: 'inactive', transfer_folio: folio, batches_moved: summary.batches };
-    }
-    async moveStock(source, destination, tenantId, userId) {
-        const batches = await this.dataSource.query(`SELECT id, available_quantity FROM inv_s_batches
-        WHERE tenant_id = ? AND warehouse_id = ? AND available_quantity > 0 ORDER BY created_at, id`, [tenantId, source.id]);
-        const transfer = await this.transfers.create({
-            source_warehouse_id: source.id,
-            destination_warehouse_id: destination.id,
-            notes: `Se quitó el almacén ${source.name}`,
-            lines: batches.map((batch) => ({ inventory_batch_id: batch.id, quantity: Number(batch.available_quantity) })),
-        }, tenantId, userId);
-        try {
-            const lines = await this.dataSource.query(`SELECT id, quantity FROM inv_s_inventory_transfer_lines WHERE inventory_transfer_id = ?`, [transfer.id]);
-            await this.transfers.receive(transfer.id, { lines: lines.map((line) => ({ id: line.id, quantity_received: Number(line.quantity) })) }, tenantId, userId);
-        }
-        catch (error) {
-            await this.transfers.cancel(transfer.id, tenantId, userId);
-            throw error;
-        }
-        return transfer.folio;
+    async loadDependencies(run, id, tenantId) {
+        const [stock] = await run(`SELECT COUNT(*) AS batches, COUNT(DISTINCT product_id) AS products
+         FROM inv_s_batches WHERE tenant_id = ? AND warehouse_id = ? AND available_quantity > 0`, [tenantId, id]);
+        const held = await run(`SELECT DISTINCT so.id, so.folio
+         FROM inv_s_batches b
+         JOIN inv_s_sales_order_batch_allocations a ON a.inventory_batch_id = b.id AND a.delivered_at IS NULL
+         JOIN inv_s_sales_order_details d ON d.id = a.sales_order_detail_id
+         JOIN inv_s_sales_orders so ON so.id = d.sales_order_id
+        WHERE b.tenant_id = ? AND b.warehouse_id = ? AND so.general_status NOT IN (?)`, [tenantId, id, warehouse_removal_util_1.CLOSED_ORDER_STATUSES]);
+        const picking = await run(`SELECT DISTINCT so.id, so.folio
+         FROM control_desk_pick_tasks t
+         JOIN control_desk_jobs j ON j.id = t.job_id AND j.status <> 'cancelled'
+         JOIN inv_s_sales_orders so ON so.id = j.sales_order_id
+        WHERE t.tenant_id = ? AND t.warehouse_id = ? AND t.status <> 'cancelled' AND so.general_status NOT IN (?)`, [tenantId, id, warehouse_removal_util_1.CLOSED_ORDER_STATUSES]);
+        const assigned = await run(`SELECT id, folio FROM inv_s_sales_orders WHERE tenant_id = ? AND warehouse_id = ? AND general_status NOT IN (?)`, [tenantId, id, warehouse_removal_util_1.CLOSED_ORDER_STATUSES]);
+        const folios = async (sql, params) => (await run(sql, params)).map((row) => String(row.folio ?? '')).sort();
+        const transfersOut = await folios(`SELECT folio FROM inv_s_inventory_transfers WHERE tenant_id = ? AND source_warehouse_id = ? AND status IN (?)`, [tenantId, id, inventory_transfer_status_enum_1.OPEN_TRANSFER_STATUSES]);
+        const transfersIn = await folios(`SELECT folio FROM inv_s_inventory_transfers WHERE tenant_id = ? AND destination_warehouse_id = ? AND status IN (?)`, [tenantId, id, inventory_transfer_status_enum_1.OPEN_TRANSFER_STATUSES]);
+        const purchases = await folios(`SELECT folio FROM inv_s_purchase_order_batch WHERE tenant_id = ? AND warehouse_id = ? AND general_status NOT IN ('Recibida', 'Cancelada')`, [tenantId, id]);
+        const audits = await folios(`SELECT folio FROM inv_s_inventory_audits WHERE tenant_id = ? AND warehouse_id = ? AND status IN ('draft', 'submitted')`, [tenantId, id]);
+        const quotations = await folios(`SELECT folio FROM inv_s_quotations WHERE tenant_id = ? AND warehouse_id = ? AND general_status = 'Creada'`, [tenantId, id]);
+        const shippings = await folios(`SELECT folio FROM shippings WHERE tenant_id = ? AND origin_warehouse_id = ? AND status NOT IN ('Completado', 'Cancelado')`, [tenantId, id]);
+        const [people] = await run(`SELECT (SELECT COUNT(*) FROM customers WHERE tenant_id = ? AND warehouse_id = ?) AS customers,
+              (SELECT COUNT(*) FROM user_warehouse_assignments WHERE tenant_id = ? AND warehouse_id = ?) AS users`, [tenantId, id, tenantId, id]);
+        const orders = [...new Map([...held, ...picking, ...assigned].map((row) => [row.id, row.folio])).values()].sort();
+        const products = Number(stock.products);
+        const item = (key, label, count, detail = null, list = []) => ({ key, label, count, detail, folios: list.slice(0, FOLIOS_SHOWN) });
+        return [
+            item('stock', 'Productos con existencia', products, `en ${(0, warehouse_removal_util_1.plural)(Number(stock.batches), 'lote', 'lotes')}`),
+            item('orders', 'Órdenes de venta sin entregar', orders.length, [
+                held.length ? `${held.length} con producto apartado aquí` : '',
+                picking.length ? `${picking.length} por surtir en Mesa de Control` : '',
+            ]
+                .filter(Boolean)
+                .join(' · ') || null, orders),
+            item('transfers', 'Transferencias sin recibir', transfersOut.length + transfersIn.length, [
+                transfersOut.length ? (0, warehouse_removal_util_1.plural)(transfersOut.length, 'sale de aquí', 'salen de aquí') : '',
+                transfersIn.length ? (0, warehouse_removal_util_1.plural)(transfersIn.length, 'viene para acá', 'vienen para acá') : '',
+            ]
+                .filter(Boolean)
+                .join(' · ') || null, [...transfersOut, ...transfersIn]),
+            item('purchases', 'Órdenes de compra por recibir', purchases.length, null, purchases),
+            item('audits', 'Auditorías de inventario abiertas', audits.length, null, audits),
+            item('quotations', 'Cotizaciones abiertas', quotations.length, null, quotations),
+            item('shippings', 'Envíos abiertos', shippings.length, null, shippings),
+            item('customers', 'Clientes con este almacén', Number(people.customers)),
+            item('users', 'Usuarios asignados', Number(people.users)),
+        ].filter((row) => row.count > 0);
     }
 };
 exports.WarehouseRemovalService = WarehouseRemovalService;
 exports.WarehouseRemovalService = WarehouseRemovalService = WarehouseRemovalService_1 = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [typeorm_1.DataSource,
-        inventory_transfer_service_1.InventoryTransferService])
+    __metadata("design:paramtypes", [typeorm_1.DataSource])
 ], WarehouseRemovalService);
-function splitFolios(value) {
-    return value ? String(value).split(',') : [];
-}
 //# sourceMappingURL=warehouse-removal.service.js.map

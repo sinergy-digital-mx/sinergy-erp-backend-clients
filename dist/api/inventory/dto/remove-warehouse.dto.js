@@ -17,7 +17,7 @@ class RemoveWarehouseDto {
 }
 exports.RemoveWarehouseDto = RemoveWarehouseDto;
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Almacén de la misma sucursal al que se mueve la existencia. Obligatorio si hay existencia.' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Almacén de la misma sucursal al que se mueve todo. Obligatorio si hay algo que mover.' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
