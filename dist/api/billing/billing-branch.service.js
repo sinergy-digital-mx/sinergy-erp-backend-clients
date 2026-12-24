@@ -22,6 +22,7 @@ const warehouse_entity_1 = require("../../entities/warehouse/warehouse.entity");
 const document_prefix_util_1 = require("../../common/utils/document-prefix.util");
 const crypto_1 = require("crypto");
 const warehouse_address_util_1 = require("../warehouse/utils/warehouse-address.util");
+const warehouse_usage_util_1 = require("../warehouse/utils/warehouse-usage.util");
 let BillingBranchService = class BillingBranchService {
     branchRepository;
     fiscalConfigRepository;
@@ -92,7 +93,8 @@ let BillingBranchService = class BillingBranchService {
             where: { billing_branch_id: id, tenant_id: tenantId },
             order: { name: 'ASC' },
         });
-        return this.toBranchDetailResponse(branch, warehouses);
+        const inUse = await (0, warehouse_usage_util_1.findWarehousesInUse)(this.runQuery, warehouses.map((warehouse) => warehouse.id));
+        return this.toBranchDetailResponse(branch, warehouses, inUse);
     }
     async update(id, fiscalConfigId, tenantId, dto) {
         const branch = await this.branchRepository.findOne({
@@ -143,6 +145,10 @@ let BillingBranchService = class BillingBranchService {
         if (!branch) {
             throw new common_1.NotFoundException('Sucursal no encontrada');
         }
+        const warehouses = await this.warehouseRepository.find({
+            where: { billing_branch_id: id, tenant_id: tenantId },
+        });
+        await (0, warehouse_usage_util_1.assertWarehousesRemovable)(this.runQuery, warehouses);
         await this.warehouseRepository.delete({
             billing_branch_id: id,
             tenant_id: tenantId,
@@ -162,6 +168,7 @@ let BillingBranchService = class BillingBranchService {
             display_name: `${branch.fiscal_configuration.rfc} - ${branch.code}`,
         }));
     }
+    runQuery = (sql, params) => this.warehouseRepository.query(sql, params);
     resolveBranchName(dto) {
         const name = (dto.name ?? dto.code ?? '').trim();
         if (!name) {
@@ -235,6 +242,8 @@ let BillingBranchService = class BillingBranchService {
                 where: { billing_branch_id: branchId, tenant_id: tenantId },
             })
             : [];
+        const incomingIds = new Set(warehouses.map((item) => item.id).filter(Boolean));
+        await (0, warehouse_usage_util_1.assertWarehousesRemovable)(this.runQuery, existing.filter((row) => !incomingIds.has(row.id)));
         for (const item of warehouses) {
             if (item.id) {
                 const current = existing.find((row) => row.id === item.id);
@@ -307,7 +316,7 @@ let BillingBranchService = class BillingBranchService {
             payload.metadata = item.metadata;
         return payload;
     }
-    toWarehouseResponse(warehouse) {
+    toWarehouseResponse(warehouse, inUse) {
         return {
             id: warehouse.id,
             name: warehouse.name,
@@ -323,12 +332,13 @@ let BillingBranchService = class BillingBranchService {
             longitude: warehouse.longitude != null ? Number(warehouse.longitude) : null,
             status: warehouse.status,
             metadata: warehouse.metadata,
+            in_use: inUse.has(warehouse.id),
             created_at: warehouse.created_at,
             updated_at: warehouse.updated_at,
         };
     }
-    toBranchDetailResponse(branch, warehouses) {
-        const mappedWarehouses = warehouses.map((warehouse) => this.toWarehouseResponse(warehouse));
+    toBranchDetailResponse(branch, warehouses, inUse) {
+        const mappedWarehouses = warehouses.map((warehouse) => this.toWarehouseResponse(warehouse, inUse));
         return {
             ...branch,
             name: branch.code,

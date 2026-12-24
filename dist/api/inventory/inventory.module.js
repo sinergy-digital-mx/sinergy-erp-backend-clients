@@ -34,6 +34,8 @@ const inventory_branch_report_service_1 = require("./services/inventory-branch-r
 const inventory_controller_1 = require("./inventory.controller");
 const inventory_transfer_controller_1 = require("./inventory-transfer.controller");
 const inventory_audit_controller_1 = require("./inventory-audit.controller");
+const warehouse_removal_controller_1 = require("./warehouse-removal.controller");
+const warehouse_removal_service_1 = require("./services/warehouse-removal.service");
 const inventory_transfer_service_1 = require("./services/inventory-transfer.service");
 const inventory_transfer_folio_service_1 = require("./services/inventory-transfer-folio.service");
 const inventory_transfer_pdf_service_1 = require("./services/inventory-transfer-pdf.service");
@@ -82,6 +84,7 @@ exports.InventoryModule = InventoryModule = __decorate([
             inventory_service_1.InventoryService,
             inventory_branch_report_service_1.InventoryBranchReportService,
             inventory_transfer_service_1.InventoryTransferService,
+            warehouse_removal_service_1.WarehouseRemovalService,
             inventory_transfer_folio_service_1.InventoryTransferFolioService,
             inventory_transfer_pdf_service_1.InventoryTransferPdfService,
             inventory_export_service_1.InventoryExportService,
@@ -91,7 +94,7 @@ exports.InventoryModule = InventoryModule = __decorate([
             inventory_stock_flow_service_1.InventoryStockFlowService,
             s3_service_1.S3Service,
         ],
-        controllers: [inventory_controller_1.InventoryController, inventory_transfer_controller_1.InventoryTransferController, inventory_audit_controller_1.InventoryAuditController],
+        controllers: [inventory_controller_1.InventoryController, inventory_transfer_controller_1.InventoryTransferController, inventory_audit_controller_1.InventoryAuditController, warehouse_removal_controller_1.WarehouseRemovalController],
         exports: [
             inventory_service_1.InventoryService,
             inventory_transfer_service_1.InventoryTransferService,

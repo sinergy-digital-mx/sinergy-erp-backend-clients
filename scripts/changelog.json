@@ -8642,9 +8642,9 @@
       "at": "2026-12-24T11:51:16-08:00",
       "scope": "both",
       "message": "Al quitar un almacén que ya tiene inventario, el sistema pregunta a qué almacén de la sucursal moverlo, hace la transferencia y lo deja inactivo con su historial. Antes, guardar la sucursal daba un error del servidor. Si hay órdenes apartad",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.474",
+      "shippedAt": "2026-12-24T11:52:52-08:00",
       "module": "settings"
     }
   ]

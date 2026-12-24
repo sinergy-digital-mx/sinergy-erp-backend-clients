@@ -19,6 +19,7 @@ type BranchWarehouseResponse = {
     longitude: number | null;
     status: string;
     metadata: Record<string, any> | null;
+    in_use: boolean;
     created_at: Date;
     updated_at: Date;
 };
@@ -44,6 +45,7 @@ export declare class BillingBranchService {
         name: string;
         display_name: string;
     })[]>;
+    private readonly runQuery;
     private resolveBranchName;
     private assertFiscalConfiguration;
     private syncWarehouses;

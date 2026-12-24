@@ -3,46 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.408:0.0.408-1797362909893",
-        "version": "0.0.408",
-        "buildId": "0.0.408-1797362909893",
-        "channel": "frontend",
-        "title": "Versión 0.0.408",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Nueva configuración del ticket en Configuración POS › Ticket: se elige qué lleva (nombre, fecha, dirección, productos, pagos, QR, mensaje) por organización, razón social o sucursal, con vista previa. La Góndola de la Venecia queda con ticke",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            },
-            {
-                "scope": "frontend",
-                "message": "Ticket: los nombres largos ya no rompen el ticket (el nombre se acomoda a la izquierda y el precio queda alineado a la derecha) y se puede elegir letra en negrita o alta. En impresoras Star la letra sale más gruesa.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-15T19:28:29.893Z"
-    },
-    {
-        "releaseKey": "backend:0.0.374:0.0.374-backend-1797362946732",
-        "version": "0.0.374",
-        "buildId": "0.0.374-backend-1797362946732",
-        "channel": "backend",
-        "title": "Versión 0.0.374",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en pos configuration"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en ventas"
-            }
-        ],
-        "releasedAt": "2026-12-15T19:29:06.732Z"
-    },
-    {
         "releaseKey": "frontend:0.0.409:0.0.409-1797376894956",
         "version": "0.0.409",
         "buildId": "0.0.409-1797376894956",
@@ -3855,6 +3815,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-23T23:03:14.279Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.510:0.0.510-1798141908152",
+        "version": "0.0.510",
+        "buildId": "0.0.510-1798141908152",
+        "channel": "frontend",
+        "title": "Versión 0.0.510",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Al quitar un almacén que ya tiene inventario, el sistema pregunta a qué almacén de la sucursal moverlo, hace la transferencia y lo deja inactivo con su historial. Antes, guardar la sucursal daba un error del servidor. Si hay órdenes apartad",
+                "module": "settings",
+                "moduleLabel": "Configuración"
+            }
+        ],
+        "releasedAt": "2026-12-24T19:51:48.152Z"
+    },
+    {
+        "releaseKey": "backend:0.0.474:0.0.474-backend-1798141946604",
+        "version": "0.0.474",
+        "buildId": "0.0.474-backend-1798141946604",
+        "channel": "backend",
+        "title": "Versión 0.0.474",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Sucursales: quitar un almacén mueve su inventario y lo deja inactivo"
+            }
+        ],
+        "releasedAt": "2026-12-24T19:52:26.604Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

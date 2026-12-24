@@ -20,6 +20,7 @@ const warehouse_entity_1 = require("../../entities/warehouse/warehouse.entity");
 const document_prefix_util_1 = require("../../common/utils/document-prefix.util");
 const crypto_1 = require("crypto");
 const warehouse_address_util_1 = require("./utils/warehouse-address.util");
+const warehouse_usage_util_1 = require("./utils/warehouse-usage.util");
 let WarehouseService = class WarehouseService {
     repo;
     constructor(repo) {
@@ -123,6 +124,7 @@ let WarehouseService = class WarehouseService {
     }
     async remove(id, tenantId) {
         const warehouse = await this.findOne(id, tenantId);
+        await (0, warehouse_usage_util_1.assertWarehousesRemovable)((sql, params) => this.repo.query(sql, params), [warehouse]);
         await this.repo.remove(warehouse);
     }
 };

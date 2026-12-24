@@ -24,6 +24,7 @@ export declare class BillingBranchController {
             longitude: number | null;
             status: string;
             metadata: Record<string, any> | null;
+            in_use: boolean;
             created_at: Date;
             updated_at: Date;
         }[];
@@ -50,6 +51,7 @@ export declare class BillingBranchController {
             longitude: number | null;
             status: string;
             metadata: Record<string, any> | null;
+            in_use: boolean;
             created_at: Date;
             updated_at: Date;
         }[];
@@ -72,6 +74,7 @@ export declare class BillingBranchController {
             longitude: number | null;
             status: string;
             metadata: Record<string, any> | null;
+            in_use: boolean;
             created_at: Date;
             updated_at: Date;
         }[];
