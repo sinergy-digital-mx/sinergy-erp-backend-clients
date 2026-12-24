@@ -25,6 +25,8 @@ import { InventoryBranchReportService } from './services/inventory-branch-report
 import { InventoryController } from './inventory.controller';
 import { InventoryTransferController } from './inventory-transfer.controller';
 import { InventoryAuditController } from './inventory-audit.controller';
+import { WarehouseRemovalController } from './warehouse-removal.controller';
+import { WarehouseRemovalService } from './services/warehouse-removal.service';
 import { InventoryTransferService } from './services/inventory-transfer.service';
 import { InventoryTransferFolioService } from './services/inventory-transfer-folio.service';
 import { InventoryTransferPdfService } from './services/inventory-transfer-pdf.service';
@@ -70,6 +72,7 @@ import { PurchaseOrdersModule } from '../purchase-orders/purchase-orders.module'
     InventoryService,
     InventoryBranchReportService,
     InventoryTransferService,
+    WarehouseRemovalService,
     InventoryTransferFolioService,
     InventoryTransferPdfService,
     InventoryExportService,
@@ -79,7 +82,7 @@ import { PurchaseOrdersModule } from '../purchase-orders/purchase-orders.module'
     InventoryStockFlowService,
     S3Service,
   ],
-  controllers: [InventoryController, InventoryTransferController, InventoryAuditController],
+  controllers: [InventoryController, InventoryTransferController, InventoryAuditController, WarehouseRemovalController],
   exports: [
     InventoryService,
     InventoryTransferService,

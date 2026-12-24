@@ -18,6 +18,10 @@ import {
   assertWarehouseLocation,
   mapWarehousePersistError,
 } from '../warehouse/utils/warehouse-address.util';
+import {
+  assertWarehousesRemovable,
+  findWarehousesInUse,
+} from '../warehouse/utils/warehouse-usage.util';
 
 type BranchWarehouseResponse = {
   id: string;
@@ -34,6 +38,8 @@ type BranchWarehouseResponse = {
   longitude: number | null;
   status: string;
   metadata: Record<string, any> | null;
+  /** Ya tiene inventario o movimientos: no se puede eliminar. */
+  in_use: boolean;
   created_at: Date;
   updated_at: Date;
 };
@@ -148,7 +154,11 @@ export class BillingBranchService {
       order: { name: 'ASC' },
     });
 
-    return this.toBranchDetailResponse(branch, warehouses);
+    const inUse = await findWarehousesInUse(
+      this.runQuery,
+      warehouses.map((warehouse) => warehouse.id),
+    );
+    return this.toBranchDetailResponse(branch, warehouses, inUse);
   }
 
   async update(
@@ -219,6 +229,11 @@ export class BillingBranchService {
       throw new NotFoundException('Sucursal no encontrada');
     }
 
+    const warehouses = await this.warehouseRepository.find({
+      where: { billing_branch_id: id, tenant_id: tenantId },
+    });
+    await assertWarehousesRemovable(this.runQuery, warehouses);
+
     await this.warehouseRepository.delete({
       billing_branch_id: id,
       tenant_id: tenantId,
@@ -240,6 +255,9 @@ export class BillingBranchService {
       display_name: `${branch.fiscal_configuration.rfc} - ${branch.code}`,
     }));
   }
+
+  private readonly runQuery = (sql: string, params: unknown[]) =>
+    this.warehouseRepository.query(sql, params as any[]);
 
   private resolveBranchName(dto: { name?: string; code?: string }): string {
     const name = (dto.name ?? dto.code ?? '').trim();
@@ -343,6 +361,13 @@ export class BillingBranchService {
           })
         : [];
 
+    // Los que ya no vienen en la lista se borran: se revisa antes de guardar nada.
+    const incomingIds = new Set(warehouses.map((item) => item.id).filter(Boolean));
+    await assertWarehousesRemovable(
+      this.runQuery,
+      existing.filter((row) => !incomingIds.has(row.id)),
+    );
+
     for (const item of warehouses) {
       if (item.id) {
         const current = existing.find((row) => row.id === item.id);
@@ -417,7 +442,7 @@ export class BillingBranchService {
     return payload;
   }
 
-  private toWarehouseResponse(warehouse: Warehouse): BranchWarehouseResponse {
+  private toWarehouseResponse(warehouse: Warehouse, inUse: Set<string>): BranchWarehouseResponse {
     return {
       id: warehouse.id,
       name: warehouse.name,
@@ -433,13 +458,18 @@ export class BillingBranchService {
       longitude: warehouse.longitude != null ? Number(warehouse.longitude) : null,
       status: warehouse.status,
       metadata: warehouse.metadata,
+      in_use: inUse.has(warehouse.id),
       created_at: warehouse.created_at,
       updated_at: warehouse.updated_at,
     };
   }
 
-  private toBranchDetailResponse(branch: BillingBranch, warehouses: Warehouse[]): BillingBranchDetail {
-    const mappedWarehouses = warehouses.map((warehouse) => this.toWarehouseResponse(warehouse));
+  private toBranchDetailResponse(
+    branch: BillingBranch,
+    warehouses: Warehouse[],
+    inUse: Set<string>,
+  ): BillingBranchDetail {
+    const mappedWarehouses = warehouses.map((warehouse) => this.toWarehouseResponse(warehouse, inUse));
 
     return {
       ...branch,

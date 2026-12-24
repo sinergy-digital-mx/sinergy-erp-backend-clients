@@ -8636,6 +8636,16 @@
       "version": "0.0.473",
       "shippedAt": "2026-12-23T15:03:35-08:00",
       "module": "accounting"
+    },
+    {
+      "id": "20261224-115116",
+      "at": "2026-12-24T11:51:16-08:00",
+      "scope": "both",
+      "message": "Al quitar un almacén que ya tiene inventario, el sistema pregunta a qué almacén de la sucursal moverlo, hace la transferencia y lo deja inactivo con su historial. Antes, guardar la sucursal daba un error del servidor. Si hay órdenes apartad",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "settings"
     }
   ]
 }

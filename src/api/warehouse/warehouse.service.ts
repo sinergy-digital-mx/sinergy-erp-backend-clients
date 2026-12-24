@@ -12,6 +12,7 @@ import {
   assertWarehouseLocation,
   mapWarehousePersistError,
 } from './utils/warehouse-address.util';
+import { assertWarehousesRemovable } from './utils/warehouse-usage.util';
 
 @Injectable()
 export class WarehouseService {
@@ -143,6 +144,10 @@ export class WarehouseService {
 
   async remove(id: string, tenantId: string): Promise<void> {
     const warehouse = await this.findOne(id, tenantId);
+    await assertWarehousesRemovable(
+      (sql, params) => this.repo.query(sql, params as any[]),
+      [warehouse],
+    );
     await this.repo.remove(warehouse);
   }
 }

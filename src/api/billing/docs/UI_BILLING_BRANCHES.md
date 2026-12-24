@@ -1,5 +1,13 @@
 # UI — Sucursales de configuración fiscal
 
+## 2026-12-24 — Quitar un almacén con inventario
+
+- Antes, quitar de la lista un almacén con lotes hacía fallar el PUT con 500 («El servidor tuvo un problema»). Ahora responde **409** con el nombre del almacén, antes de guardar nada. Igual en `DELETE .../branches/:id` y `DELETE /tenant/warehouses/:id`.
+- `GET .../branches/:id` trae `in_use` en cada almacén (tiene lotes, kardex, transferencias, órdenes, etc.).
+- `GET /tenant/warehouses/:id/removal`: existencia, destinos posibles (misma sucursal, activos y con prefijo) y `blocker` con el motivo si no se puede.
+- `POST /tenant/warehouses/:id/removal` `{ destination_warehouse_id? }`: crea y recibe una transferencia con toda la existencia y deja el almacén `inactive`. Pide `FiscalConfiguration:Update` e `Inventory:Transfer`.
+- No se puede si hay producto apartado en órdenes sin surtir, transferencias sin recibir o más de 300 lotes. A otra sucursal se usa Transferencias, porque lleva envío.
+
 **2026-10-31 — dirección del almacén.** Cada almacén necesita calle, ciudad, estado, código postal y país. Si falta o el dato no es válido (C.P. de México distinto de 5 dígitos, coordenada suelta, texto demasiado largo), guardar responde **400** con el nombre del almacén y qué falta. Ejemplo: `El almacén "Bodega Norte" necesita dirección (calle, ciudad, estado, código postal, país). Usa la de la sucursal o captura una.` No debe verse un error genérico del servidor. En el sub-modal, el aviso queda en Ubicación y el botón **Usar misma dirección que la sucursal** copia la de la sucursal. GPS sigue siendo opcional, pero latitud y longitud van juntas.
 
 Guía para Pollux: pestaña **Sucursales** en el modal **Editar Configuración Fiscal**.
