@@ -8656,6 +8656,16 @@
       "version": "0.0.475",
       "shippedAt": "2026-12-24T12:27:12-08:00",
       "module": "settings"
+    },
+    {
+      "id": "20261224-122849",
+      "at": "2026-12-24T12:28:49-08:00",
+      "scope": "frontend",
+      "message": "La ventana para quitar un almacén es más ancha y muestra cada cosa en su tarjeta, con sus folios.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "settings"
     }
   ]
 }

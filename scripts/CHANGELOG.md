@@ -6,7 +6,9 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **24 dic** · Configuración · La ventana para quitar un almacén es más ancha y muestra cada cosa en su tarjeta, con sus folios.
 
 ## Enviados
 
