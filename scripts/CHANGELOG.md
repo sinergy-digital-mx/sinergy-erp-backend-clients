@@ -6,7 +6,9 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **29 dic** · Productos · Actualización de precios: un precio nuevo en una lista toma el IVA o IEPS que el producto ya usa en sus otras listas.
 
 ## Enviados
 

@@ -9325,6 +9325,19 @@
       "version": "0.0.502",
       "shippedAt": "2026-12-29T15:30:25-08:00",
       "module": "products"
+    },
+    {
+      "id": "20261229-153832",
+      "at": "2026-12-29T15:38:32-08:00",
+      "scope": "backend",
+      "message": "Actualización de precios: un precio nuevo en una lista toma el IVA o IEPS que el producto ya usa en sus otras listas.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "products",
+      "requires": [
+        "price_updates"
+      ]
     }
   ]
 }

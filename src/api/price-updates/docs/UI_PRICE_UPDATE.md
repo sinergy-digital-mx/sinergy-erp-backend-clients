@@ -1,5 +1,13 @@
 # UI — Actualización de precio
 
+## 2026-12-29 — El impuesto es del producto
+
+Por qué: un precio nuevo en una lista donde el producto no tenía quedaba sin IVA ni IEPS.
+
+- Al publicar, ese precio toma el impuesto que el producto ya usa en sus otras listas (el más repetido que no sea cero). Si no tiene en ninguna, queda en cero.
+- Los precios que ya existían conservan su impuesto.
+- Solo aplica aquí. El catálogo sigue guardando el impuesto en cada precio, porque Maderería usa 8% y 16% en un mismo producto.
+
 ## 2026-12-29 — Agente de IA de precios
 
 Por qué: preguntar cómo está un producto, qué precio conviene y actualizarlo desde un chat.

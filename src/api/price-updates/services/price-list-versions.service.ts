@@ -891,7 +891,8 @@ export class PriceListVersionsService {
         [versionId],
       );
 
-      // Solo los precios cambiados se escriben en product_prices.
+      // Solo los precios cambiados se escriben en product_prices. El impuesto es del producto: un precio
+      // en una lista donde no tenía toma el que ya usa en las demás (el más repetido que no sea cero).
       await manager.query(
         `INSERT INTO product_prices (
            id, product_id, price_list_id, product_uom_id, price,
@@ -899,8 +900,24 @@ export class PriceListVersionsService {
            subtotal, total, created_at, updated_at
          )
          SELECT UUID(), i.product_id, i.price_list_id, i.product_uom_id, i.price,
-                0, 0, 0, 0, ROUND(i.price, 2), ROUND(i.price, 2), NOW(), NOW()
+                COALESCE(tax.iva, 0), COALESCE(tax.ieps, 0),
+                ROUND(i.price * COALESCE(tax.iva, 0) / 100, 2),
+                ROUND(i.price * COALESCE(tax.ieps, 0) / 100, 2),
+                ROUND(i.price, 2),
+                ROUND(i.price * (1 + (COALESCE(tax.iva, 0) + COALESCE(tax.ieps, 0)) / 100), 2),
+                NOW(), NOW()
          FROM price_list_version_items i
+         LEFT JOIN (
+           SELECT pp.product_id, pp.iva_percentage AS iva, IF(? = 0, 0, pp.ieps_percentage) AS ieps,
+                  ROW_NUMBER() OVER (
+                    PARTITION BY pp.product_id
+                    ORDER BY COUNT(*) DESC, pp.iva_percentage DESC, pp.ieps_percentage DESC
+                  ) AS position
+           FROM product_prices pp
+           INNER JOIN products p ON p.id = pp.product_id AND p.tenant_id = ?
+           WHERE pp.iva_percentage > 0 OR pp.ieps_percentage > 0
+           GROUP BY pp.product_id, pp.iva_percentage, pp.ieps_percentage
+         ) tax ON tax.product_id = i.product_id AND tax.position = 1
          WHERE i.version_id = ?
            AND (i.previous_price IS NULL OR ABS(i.price - i.previous_price) > ${COST_EPSILON})
          ON DUPLICATE KEY UPDATE
@@ -915,7 +932,7 @@ export class PriceListVersionsService {
              + (VALUES(price) * IF(? = 0, 0, ieps_percentage) / 100)
            , 2),
            updated_at = NOW()`,
-        [versionId, iepsFlag, iepsFlag, iepsFlag],
+        [iepsFlag, tenantId, versionId, iepsFlag, iepsFlag, iepsFlag],
       );
 
       await manager.query(
