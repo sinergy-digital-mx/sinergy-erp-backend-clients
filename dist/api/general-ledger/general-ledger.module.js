@@ -20,10 +20,13 @@ const received_invoice_entity_1 = require("../../entities/general-ledger/receive
 const sat_connection_entity_1 = require("../../entities/general-ledger/sat-connection.entity");
 const sat_download_entity_1 = require("../../entities/general-ledger/sat-download.entity");
 const accounting_module_1 = require("../accounting/accounting.module");
+const ai_module_1 = require("../ai/ai.module");
 const finkok_encryption_service_1 = require("../electronic-invoicing/services/finkok-encryption.service");
 const rbac_module_1 = require("../rbac/rbac.module");
 const general_ledger_controller_1 = require("./general-ledger.controller");
+const ledger_agent_controller_1 = require("./ledger-agent.controller");
 const received_invoices_controller_1 = require("./received-invoices.controller");
+const ledger_agent_service_1 = require("./services/ledger-agent.service");
 const ledger_automation_service_1 = require("./services/ledger-automation.service");
 const ledger_closing_service_1 = require("./services/ledger-closing.service");
 const ledger_entries_service_1 = require("./services/ledger-entries.service");
@@ -54,8 +57,9 @@ exports.GeneralLedgerModule = GeneralLedgerModule = __decorate([
             ]),
             rbac_module_1.RBACModule,
             accounting_module_1.AccountingModule,
+            ai_module_1.AiModule,
         ],
-        controllers: [received_invoices_controller_1.ReceivedInvoicesController, general_ledger_controller_1.GeneralLedgerController],
+        controllers: [ledger_agent_controller_1.LedgerAgentController, received_invoices_controller_1.ReceivedInvoicesController, general_ledger_controller_1.GeneralLedgerController],
         providers: [
             ledger_setup_service_1.LedgerSetupService,
             ledger_source_service_1.LedgerSourceService,
@@ -64,6 +68,7 @@ exports.GeneralLedgerModule = GeneralLedgerModule = __decorate([
             ledger_closing_service_1.LedgerClosingService,
             ledger_expenses_service_1.LedgerExpensesService,
             ledger_automation_service_1.LedgerAutomationService,
+            ledger_agent_service_1.LedgerAgentService,
             received_invoices_service_1.ReceivedInvoicesService,
             sat_client_service_1.SatClientService,
             sat_sync_service_1.SatSyncService,

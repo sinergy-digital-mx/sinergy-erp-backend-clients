@@ -9311,9 +9311,9 @@
       "at": "2026-12-29T15:29:03-08:00",
       "scope": "both",
       "message": "Agente de IA en Contabilidad: pregunta por cuentas, clientes, impuestos y qué falta para cerrar; prepara y cambia pólizas. No toca meses cerrados ni ya presentados.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.502",
+      "shippedAt": "2026-12-29T15:30:25-08:00",
       "module": "general-ledger"
     },
     {
@@ -9321,9 +9321,9 @@
       "at": "2026-12-29T15:29:03-08:00",
       "scope": "both",
       "message": "Agente de IA en listas de precio: precio, últimas compras, costo y precio recomendado de un producto; cambia precios en el borrador y publica al confirmar.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.502",
+      "shippedAt": "2026-12-29T15:30:25-08:00",
       "module": "products"
     }
   ]

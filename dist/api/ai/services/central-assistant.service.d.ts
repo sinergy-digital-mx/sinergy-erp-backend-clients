@@ -1,24 +1,16 @@
 import { DataSource } from 'typeorm';
-import { AiClientService } from './ai-client.service';
+import type { AgentHistoryItem, AgentTurnResult } from '../agent.types';
+import { AgentLoopService } from './agent-loop.service';
 import { AssistantAction, AssistantCaller, AssistantToolsService } from './assistant-tools.service';
 import { WhatsappMessageService } from '../../whatsapp/services/whatsapp-message.service';
-export declare const AI_ASSISTANT_SUBMODULE = "ai_assistant";
-export interface CentralAssistantHistoryItem {
-    role: 'user' | 'assistant';
-    text: string;
-}
-export interface CentralAssistantTurnResult {
-    reply: string;
-    actions: AssistantAction[];
-    tools_used: string[];
-}
+export type CentralAssistantHistoryItem = AgentHistoryItem;
+export type CentralAssistantTurnResult = AgentTurnResult<AssistantAction>;
 export declare class CentralAssistantService {
-    private readonly ai;
+    private readonly loop;
     private readonly tools;
     private readonly dataSource;
     private readonly whatsapp;
-    private readonly logger;
-    constructor(ai: AiClientService, tools: AssistantToolsService, dataSource: DataSource, whatsapp: WhatsappMessageService);
+    constructor(loop: AgentLoopService, tools: AssistantToolsService, dataSource: DataSource, whatsapp: WhatsappMessageService);
     sendWhatsapp(caller: AssistantCaller, input: {
         phone: string;
         customer_id?: string;
@@ -29,7 +21,6 @@ export declare class CentralAssistantService {
         phone: string;
         phone_saved: boolean;
     }>;
-    ensureEnabled(tenantId: string): Promise<void>;
     private ensureAdmin;
     turn(caller: AssistantCaller, input: {
         message: string;

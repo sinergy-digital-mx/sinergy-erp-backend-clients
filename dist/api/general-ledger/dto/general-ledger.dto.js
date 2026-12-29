@@ -9,9 +9,10 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AccountMovementsDto = exports.StatementQueryDto = exports.SaveAccountDto = exports.SaveExpensesDto = exports.DismissReceivedDto = exports.ReceivedUuidsDto = exports.SatConnectionOptionsDto = exports.SatConnectionDto = exports.SatFileDto = exports.RemoveFilingDto = exports.FilingDto = exports.TaxProfileDto = exports.RepeatEntryDto = exports.SettingsDto = exports.CancelEntryDto = exports.PostEntriesDto = exports.SaveEntryDto = exports.EntryLineDto = exports.QueryEntriesDto = exports.GenerateEntriesDto = exports.PeriodDto = exports.FiscalQueryDto = void 0;
+exports.LedgerAgentConfirmDto = exports.LedgerAgentTurnDto = exports.AccountMovementsDto = exports.StatementQueryDto = exports.SaveAccountDto = exports.SaveExpensesDto = exports.DismissReceivedDto = exports.ReceivedUuidsDto = exports.SatConnectionOptionsDto = exports.SatConnectionDto = exports.SatFileDto = exports.RemoveFilingDto = exports.FilingDto = exports.TaxProfileDto = exports.RepeatEntryDto = exports.SettingsDto = exports.CancelEntryDto = exports.AgentPostDto = exports.AgentCancelDto = exports.AgentEntryIdDto = exports.AgentEntryDto = exports.PostEntriesDto = exports.SaveEntryDto = exports.EntryLineDto = exports.QueryEntriesDto = exports.GenerateEntriesDto = exports.PeriodDto = exports.FiscalQueryDto = void 0;
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
+const agent_dto_1 = require("../../ai/dto/agent.dto");
 const PERIOD = /^\d{4}-(0[1-9]|1[0-2])$/;
 const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const ENTRY_TYPES = ['journal', 'income', 'expense'];
@@ -157,6 +158,39 @@ __decorate([
     (0, class_validator_1.IsUUID)(undefined, { each: true }),
     __metadata("design:type", Array)
 ], PostEntriesDto.prototype, "ids", void 0);
+class AgentEntryDto extends SaveEntryDto {
+    entry_id;
+}
+exports.AgentEntryDto = AgentEntryDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], AgentEntryDto.prototype, "entry_id", void 0);
+class AgentEntryIdDto extends FiscalQueryDto {
+    entry_id;
+}
+exports.AgentEntryIdDto = AgentEntryIdDto;
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], AgentEntryIdDto.prototype, "entry_id", void 0);
+class AgentCancelDto extends AgentEntryIdDto {
+    reason;
+}
+exports.AgentCancelDto = AgentCancelDto;
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.Length)(3, 200),
+    __metadata("design:type", String)
+], AgentCancelDto.prototype, "reason", void 0);
+class AgentPostDto extends PostEntriesDto {
+}
+exports.AgentPostDto = AgentPostDto;
+__decorate([
+    (0, class_validator_1.ArrayMaxSize)(200),
+    __metadata("design:type", Array)
+], AgentPostDto.prototype, "ids", void 0);
 class CancelEntryDto {
     reason;
 }
@@ -463,4 +497,25 @@ __decorate([
     (0, class_validator_1.Max)(12),
     __metadata("design:type", Number)
 ], AccountMovementsDto.prototype, "to_month", void 0);
+class LedgerAgentTurnDto extends agent_dto_1.AgentTurnDto {
+    fiscal_configuration_id;
+    period;
+}
+exports.LedgerAgentTurnDto = LedgerAgentTurnDto;
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], LedgerAgentTurnDto.prototype, "fiscal_configuration_id", void 0);
+__decorate([
+    (0, class_validator_1.Matches)(PERIOD, { message: 'El periodo debe tener el formato AAAA-MM' }),
+    __metadata("design:type", String)
+], LedgerAgentTurnDto.prototype, "period", void 0);
+class LedgerAgentConfirmDto extends agent_dto_1.AgentConfirmDto {
+    fiscal_configuration_id;
+}
+exports.LedgerAgentConfirmDto = LedgerAgentConfirmDto;
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], LedgerAgentConfirmDto.prototype, "fiscal_configuration_id", void 0);
 //# sourceMappingURL=general-ledger.dto.js.map

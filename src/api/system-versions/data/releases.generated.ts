@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.437:0.0.437-1797540764628",
-    "version": "0.0.437",
-    "buildId": "0.0.437-1797540764628",
-    "channel": "frontend",
-    "title": "Versión 0.0.437",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Asistente IA: también para roles de administrador como Dirección (Maderería)",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      }
-    ],
-    "releasedAt": "2026-12-17T20:52:44.628Z"
-  },
-  {
-    "releaseKey": "backend:0.0.403:0.0.403-backend-1797540802803",
-    "version": "0.0.403",
-    "buildId": "0.0.403-backend-1797540802803",
-    "channel": "backend",
-    "title": "Versión 0.0.403",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en accesos y permisos"
-      }
-    ],
-    "releasedAt": "2026-12-17T20:53:22.803Z"
-  },
-  {
     "releaseKey": "frontend:0.0.438:0.0.438-1797542501074",
     "version": "0.0.438",
     "buildId": "0.0.438-1797542501074",
@@ -4029,5 +3999,41 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-29T22:32:39.854Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.543:0.0.543-1798586969841",
+    "version": "0.0.543",
+    "buildId": "0.0.543-1798586969841",
+    "channel": "frontend",
+    "title": "Versión 0.0.543",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Agente de IA en Contabilidad: pregunta por cuentas, clientes, impuestos y qué falta para cerrar; prepara y cambia pólizas. No toca meses cerrados ni ya presentados.",
+        "module": "general-ledger",
+        "moduleLabel": "Contabilidad"
+      },
+      {
+        "scope": "frontend",
+        "message": "Agente de IA en listas de precio: precio, últimas compras, costo y precio recomendado de un producto; cambia precios en el borrador y publica al confirmar.",
+        "module": "products",
+        "moduleLabel": "Productos"
+      }
+    ],
+    "releasedAt": "2026-12-29T23:29:29.841Z"
+  },
+  {
+    "releaseKey": "backend:0.0.502:0.0.502-backend-1798587004388",
+    "version": "0.0.502",
+    "buildId": "0.0.502-backend-1798587004388",
+    "channel": "backend",
+    "title": "Versión 0.0.502",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Agente de IA en Contabilidad y en actualización de precios"
+      }
+    ],
+    "releasedAt": "2026-12-29T23:30:04.388Z"
   }
 ];

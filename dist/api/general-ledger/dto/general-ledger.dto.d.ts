@@ -1,6 +1,7 @@
 import type { StatementSection, LedgerAccountType } from '../../../entities/general-ledger/ledger-account.entity';
 import type { LedgerEntryStatus, LedgerEntryType } from '../../../entities/general-ledger/ledger-entry.entity';
 import type { LedgerFilingKind } from '../../../entities/general-ledger/ledger-filing.entity';
+import { AgentConfirmDto, AgentTurnDto } from '../../ai/dto/agent.dto';
 import type { LedgerConcept, LedgerRule, LedgerRuleKey } from '../general-ledger.constants';
 export declare class FiscalQueryDto {
     fiscal_configuration_id: string;
@@ -33,6 +34,18 @@ export declare class SaveEntryDto extends FiscalQueryDto {
     lines: EntryLineDto[];
 }
 export declare class PostEntriesDto extends FiscalQueryDto {
+    ids: string[];
+}
+export declare class AgentEntryDto extends SaveEntryDto {
+    entry_id?: string;
+}
+export declare class AgentEntryIdDto extends FiscalQueryDto {
+    entry_id: string;
+}
+export declare class AgentCancelDto extends AgentEntryIdDto {
+    reason: string;
+}
+export declare class AgentPostDto extends PostEntriesDto {
     ids: string[];
 }
 export declare class CancelEntryDto {
@@ -112,4 +125,11 @@ export declare class StatementQueryDto extends FiscalQueryDto {
 export declare class AccountMovementsDto extends StatementQueryDto {
     from_month: number;
     to_month: number;
+}
+export declare class LedgerAgentTurnDto extends AgentTurnDto {
+    fiscal_configuration_id: string;
+    period: string;
+}
+export declare class LedgerAgentConfirmDto extends AgentConfirmDto {
+    fiscal_configuration_id: string;
 }

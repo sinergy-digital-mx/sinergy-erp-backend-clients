@@ -8,36 +8,27 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-var CentralAssistantService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CentralAssistantService = exports.AI_ASSISTANT_SUBMODULE = void 0;
+exports.CentralAssistantService = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("typeorm");
-const ai_client_service_1 = require("./ai-client.service");
+const agent_loop_service_1 = require("./agent-loop.service");
 const assistant_tools_service_1 = require("./assistant-tools.service");
-const tenant_submodule_util_1 = require("../../rbac/utils/tenant-submodule.util");
 const whatsapp_message_service_1 = require("../../whatsapp/services/whatsapp-message.service");
 const whatsapp_util_1 = require("../../whatsapp/utils/whatsapp.util");
-exports.AI_ASSISTANT_SUBMODULE = 'ai_assistant';
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const MAX_HISTORY = 20;
-const MAX_TOOL_ROUNDS = 8;
-const TIMEZONE = 'America/Tijuana';
-let CentralAssistantService = CentralAssistantService_1 = class CentralAssistantService {
-    ai;
+let CentralAssistantService = class CentralAssistantService {
+    loop;
     tools;
     dataSource;
     whatsapp;
-    logger = new common_1.Logger(CentralAssistantService_1.name);
-    constructor(ai, tools, dataSource, whatsapp) {
-        this.ai = ai;
+    constructor(loop, tools, dataSource, whatsapp) {
+        this.loop = loop;
         this.tools = tools;
         this.dataSource = dataSource;
         this.whatsapp = whatsapp;
     }
     async sendWhatsapp(caller, input, file) {
-        await this.ensureEnabled(caller.tenantId);
+        await this.loop.ensureEnabled(caller.tenantId);
         await this.ensureAdmin(caller);
         const phone = (0, whatsapp_util_1.normalizeWhatsappPhone)(input.phone);
         if (!phone)
@@ -76,11 +67,6 @@ let CentralAssistantService = CentralAssistantService_1 = class CentralAssistant
             : await this.whatsapp.sendText(caller.tenantId, caller.userId, { phone, text, ...reference });
         return { status: String(queued?.status ?? 'queued'), phone, phone_saved: phoneSaved };
     }
-    async ensureEnabled(tenantId) {
-        const enabled = await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.dataSource.query(sql, params), tenantId, exports.AI_ASSISTANT_SUBMODULE);
-        if (!enabled)
-            throw new common_1.ForbiddenException('El Asistente IA no está activo para tu empresa.');
-    }
     async ensureAdmin(caller) {
         const rows = await this.dataSource.query(`SELECT 1 FROM rbac_user_roles ur
          JOIN rbac_roles r ON r.id = ur.role_id AND r.tenant_id = ur.tenant_id
@@ -90,101 +76,18 @@ let CentralAssistantService = CentralAssistantService_1 = class CentralAssistant
             throw new common_1.ForbiddenException('El Asistente IA por ahora es solo para administradores.');
     }
     async turn(caller, input, files = []) {
-        await this.ensureEnabled(caller.tenantId);
+        await this.loop.ensureEnabled(caller.tenantId);
         await this.ensureAdmin(caller);
-        const message = (input.message ?? '').trim().slice(0, 4000);
-        if (!message && !files.length)
-            throw new common_1.BadRequestException('Escribe un mensaje');
-        const content = [];
-        for (const file of files) {
-            const type = String(file.mimetype || '').toLowerCase();
-            if (IMAGE_TYPES.includes(type)) {
-                if (file.buffer.length > MAX_IMAGE_BYTES)
-                    throw new common_1.BadRequestException(`La imagen ${file.originalname} pesa más de 5 MB`);
-                content.push({
-                    type: 'image',
-                    source: { type: 'base64', media_type: type, data: file.buffer.toString('base64') },
-                });
-            }
-            else if (type === 'application/pdf') {
-                content.push({
-                    type: 'document',
-                    source: { type: 'base64', media_type: 'application/pdf', data: file.buffer.toString('base64') },
-                    title: file.originalname,
-                });
-            }
-            else {
-                throw new common_1.BadRequestException('Solo fotos (JPG, PNG, WEBP) o PDF');
-            }
-        }
-        content.push({ type: 'text', text: message || 'Revisa el archivo adjunto.' });
-        const messages = [];
-        for (const item of (input.history ?? []).slice(-MAX_HISTORY)) {
-            const text = String(item?.text ?? '').trim().slice(0, 4000);
-            if (!text)
-                continue;
-            const role = item.role === 'assistant' ? 'assistant' : 'user';
-            const last = messages[messages.length - 1];
-            if (last && last.role === role && typeof last.content === 'string')
-                last.content += `\n\n${text}`;
-            else
-                messages.push({ role, content: text });
-        }
-        if (messages.length && messages[0].role === 'assistant')
-            messages.shift();
-        if (messages.length && messages[messages.length - 1].role === 'user') {
-            const prev = messages.pop();
-            content.unshift({ type: 'text', text: String(prev.content) });
-        }
-        messages.push({ role: 'user', content });
         const tools = await this.tools.available(caller);
-        const system = await this.systemPrompt(caller, tools.map((tool) => tool.name));
-        const { client, model, useFallback } = await this.ai.agentClient(caller.tenantId);
-        const actions = [];
-        const used = [];
-        for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
-            let response;
-            try {
-                response = await client.beta.messages.create({
-                    model,
-                    max_tokens: 6000,
-                    ...(useFallback ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' } : {}),
-                    system,
-                    output_config: { effort: 'low' },
-                    ...(tools.length && round < MAX_TOOL_ROUNDS ? { tools: tools } : {}),
-                    messages,
-                });
-            }
-            catch (error) {
-                throw await this.ai.userError(error);
-            }
-            if (response.stop_reason === 'refusal') {
-                return { reply: 'No puedo ayudarte con eso.', actions, tools_used: used };
-            }
-            const toolUses = response.content.filter((block) => block.type === 'tool_use');
-            if (response.stop_reason !== 'tool_use' || !toolUses.length) {
-                const reply = response.content
-                    .filter((block) => block.type === 'text')
-                    .map((block) => block.text)
-                    .join('')
-                    .trim();
-                if (!reply && !actions.length)
-                    throw new common_1.BadGatewayException('La IA no respondió. Intenta otra vez.');
-                return { reply, actions, tools_used: used };
-            }
-            messages.push({ role: 'assistant', content: response.content });
-            const results = [];
-            for (const use of toolUses) {
-                used.push(use.name);
-                const result = await this.tools.run(caller, use.name, (use.input ?? {}));
-                if (result.action)
-                    actions.push(result.action);
-                results.push({ type: 'tool_result', tool_use_id: use.id, content: JSON.stringify(result.content).slice(0, 30000) });
-            }
-            messages.push({ role: 'user', content: results });
-        }
-        this.logger.warn('El asistente llegó al límite de vueltas con herramientas');
-        return { reply: 'No terminé de revisar todo. Hazme la pregunta más concreta.', actions, tools_used: used };
+        return this.loop.run({
+            tenantId: caller.tenantId,
+            system: await this.systemPrompt(caller, tools.map((tool) => tool.name)),
+            tools,
+            message: input.message,
+            history: input.history,
+            files,
+            run: (name, args) => this.tools.run(caller, name, args),
+        });
     }
     async systemPrompt(caller, toolNames) {
         const [tenant] = await this.dataSource.query(`SELECT name FROM rbac_tenants WHERE id = ? LIMIT 1`, [caller.tenantId]);
@@ -193,8 +96,7 @@ let CentralAssistantService = CentralAssistantService_1 = class CentralAssistant
         const modules = await this.dataSource.query(`SELECT m.name FROM tenant_modules tm JOIN modules m ON m.id = tm.module_id
         WHERE tm.tenant_id = ? AND tm.is_enabled = 1 AND m.parent_module_id IS NULL
         ORDER BY m.sort_order, m.name`, [caller.tenantId]);
-        const today = new Intl.DateTimeFormat('en-CA', { timeZone: TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-        const weekday = new Intl.DateTimeFormat('es-MX', { timeZone: TIMEZONE, weekday: 'long' }).format(new Date());
+        const { date: today, weekday } = (0, agent_loop_service_1.todayInTijuana)();
         return [
             `Eres el asistente del ERP de la empresa «${tenant?.name ?? 'la empresa'}». Hablas con ${userName || 'un usuario'}.`,
             `Hoy es ${weekday} ${today} (hora de Tijuana). Usa fechas AAAA-MM-DD en las herramientas.`,
@@ -218,9 +120,9 @@ let CentralAssistantService = CentralAssistantService_1 = class CentralAssistant
     }
 };
 exports.CentralAssistantService = CentralAssistantService;
-exports.CentralAssistantService = CentralAssistantService = CentralAssistantService_1 = __decorate([
+exports.CentralAssistantService = CentralAssistantService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [ai_client_service_1.AiClientService,
+    __metadata("design:paramtypes", [agent_loop_service_1.AgentLoopService,
         assistant_tools_service_1.AssistantToolsService,
         typeorm_1.DataSource,
         whatsapp_message_service_1.WhatsappMessageService])

@@ -92,7 +92,7 @@ exports.AccountingModule = AccountingModule = __decorate([
             payment_complements_service_1.PaymentComplementsService,
             customer_schedule_service_1.CustomerScheduleService,
         ],
-        exports: [accounting_service_1.AccountingService, average_cost_report_service_1.AverageCostReportService],
+        exports: [accounting_service_1.AccountingService, average_cost_report_service_1.AverageCostReportService, receivables_service_1.ReceivablesService],
     })
 ], AccountingModule);
 //# sourceMappingURL=accounting.module.js.map
