@@ -17,6 +17,8 @@ export declare class InventoryBatchMovementsService {
         total: number;
     }>;
     listForLoadedBatch(batch: InventoryBatch): Promise<InventoryBatchMovementDto[]>;
+    private loadAdjustmentRows;
+    private buildAdjustmentOriginMovement;
     private loadWasteRows;
     private buildOriginMovement;
     private movement;

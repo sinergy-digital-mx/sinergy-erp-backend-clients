@@ -126,6 +126,7 @@ export declare class InventoryService {
     private mapToDetailResponseDto;
     private resolvePedimentoNumbers;
     private optionalMoney;
+    private batchOwnCost;
     private unitCostFromPurchaseLine;
     private attachBatchCosting;
     getProductMargin(tenantId: string, productId: string): Promise<ProductMarginResponseDto>;

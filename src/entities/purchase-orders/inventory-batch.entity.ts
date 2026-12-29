@@ -119,6 +119,13 @@ export class InventoryBatch {
   @Column({ nullable: true })
   transferred_from_batch_id: string | null;
 
+  /**
+   * Costo unitario MXN del lote cuando no viene de una orden de compra
+   * (lotes creados por ajuste de inventario). Con OC se sigue leyendo de la línea de OC.
+   */
+  @Column({ type: 'decimal', precision: 16, scale: 4, nullable: true })
+  unit_cost_mxn: number | null;
+
   @Column()
   created_by: string;
 

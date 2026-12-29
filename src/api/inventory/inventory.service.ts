@@ -80,8 +80,12 @@ import {
   toMxnSalePrice,
 } from '../products/utils/sale-price-currency.util';
 
-/** Costo unitario en UOM de inventario: precio OC × (qty original / qty convertida). */
+/**
+ * Costo unitario en UOM de inventario: precio OC × (qty original / qty convertida).
+ * Lotes sin OC (ajustes de inventario) usan su propio `unit_cost_mxn`.
+ */
 const UNIT_COST_SQL = `(
+  CASE WHEN pod.id IS NULL AND batch.unit_cost_mxn IS NOT NULL THEN batch.unit_cost_mxn ELSE (
   CASE
     WHEN pod.real_unit_cost_mxn IS NOT NULL THEN pod.real_unit_cost_mxn
     ELSE COALESCE(pod.received_original_unit_total, pod.unit_total, 0)
@@ -94,6 +98,7 @@ const UNIT_COST_SQL = `(
       THEN pod.received_original_quantity / pod.received_converted_quantity
       ELSE 1
     END
+  ) END
 )`;
 
 type BatchDetailBaseDto = Omit<BatchDetailResponseDto, 'margin_detail' | 'price_uom_names'>;
@@ -299,7 +304,10 @@ export class InventoryService {
         `COALESCE(SUM(CASE
           WHEN pod.id IS NOT NULL
            AND (pod.unit_total IS NOT NULL OR pod.received_original_unit_total IS NOT NULL)
-          THEN batch.available_quantity ELSE 0 END), 0)`,
+          THEN batch.available_quantity
+          WHEN pod.id IS NULL AND batch.unit_cost_mxn IS NOT NULL
+          THEN batch.available_quantity
+          ELSE 0 END), 0)`,
         'qty_with_po_cost',
       )
       .addSelect('COUNT(batch.id)', 'batches')
@@ -2288,8 +2296,10 @@ export class InventoryService {
       pedimento_numbers: pedimentoNumbers,
       vendor_invoice_number: vendorInvoiceNumbers[0] ?? null,
       vendor_invoice_numbers: vendorInvoiceNumbers,
-      payment_currency: batch.purchase_order_batch?.payment_currency ?? null,
-      unit_cost: this.unitCostFromPurchaseLine(batch.purchase_order_detail),
+      payment_currency:
+        batch.purchase_order_batch?.payment_currency ??
+        (this.batchOwnCost(batch) != null ? 'MXN' : null),
+      unit_cost: this.unitCostFromPurchaseLine(batch.purchase_order_detail) ?? this.batchOwnCost(batch),
       real_unit_cost_usd: this.optionalMoney(batch.purchase_order_detail?.real_unit_cost_usd),
       real_unit_cost_mxn: this.optionalMoney(batch.purchase_order_detail?.real_unit_cost_mxn),
       customs_exchange_rate: this.optionalMoney(
@@ -2358,6 +2368,14 @@ export class InventoryService {
     }
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  /** Costo propio del lote (solo lotes sin OC, p. ej. creados por ajuste de inventario). */
+  private batchOwnCost(batch: InventoryBatch): number | null {
+    if (batch.purchase_order_detail_id) {
+      return null;
+    }
+    return this.optionalMoney(batch.unit_cost_mxn);
   }
 
   private unitCostFromPurchaseLine(line?: {

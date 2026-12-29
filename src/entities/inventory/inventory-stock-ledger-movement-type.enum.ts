@@ -13,4 +13,8 @@ export enum InventoryStockLedgerMovementType {
   PURCHASE_REVERSAL = 'purchase_reversal',
   /** Salida por merma (recepción o inventario). */
   WASTE = 'waste',
+  /** Entrada manual autorizada (ajuste AJI). */
+  MANUAL_ENTRY = 'manual_entry',
+  /** Reclasificación (ajuste AJI): salida del producto mal capturado y entrada del correcto. */
+  RECLASSIFICATION = 'reclassification',
 }

@@ -8,6 +8,8 @@ import { InventoryTransferLine } from '../../entities/inventory/inventory-transf
 import { ShippingInventoryTransfer } from '../../entities/logistics/shipping-inventory-transfer.entity';
 import { InventoryAudit } from '../../entities/inventory/inventory-audit.entity';
 import { InventoryAuditLine } from '../../entities/inventory/inventory-audit-line.entity';
+import { InventoryAdjustment } from '../../entities/inventory/inventory-adjustment.entity';
+import { InventoryAdjustmentLine } from '../../entities/inventory/inventory-adjustment-line.entity';
 import { SalesOrderBatchAllocation } from '../../entities/sales-orders/sales-order-batch-allocation.entity';
 import { ProductPrice } from '../../entities/products/product-price.entity';
 import { ProductDiscount } from '../../entities/products/product-discount.entity';
@@ -25,6 +27,8 @@ import { InventoryBranchReportService } from './services/inventory-branch-report
 import { InventoryController } from './inventory.controller';
 import { InventoryTransferController } from './inventory-transfer.controller';
 import { InventoryAuditController } from './inventory-audit.controller';
+import { InventoryAdjustmentController } from './inventory-adjustment.controller';
+import { InventoryAdjustmentService } from './services/inventory-adjustment.service';
 import { WarehouseRemovalController } from './warehouse-removal.controller';
 import { WarehouseRemovalService } from './services/warehouse-removal.service';
 import { InventoryTransferService } from './services/inventory-transfer.service';
@@ -51,6 +55,8 @@ import { PurchaseOrdersModule } from '../purchase-orders/purchase-orders.module'
       ShippingInventoryTransfer,
       InventoryAudit,
       InventoryAuditLine,
+      InventoryAdjustment,
+      InventoryAdjustmentLine,
       SalesOrderBatchAllocation,
       ProductPrice,
       ProductDiscount,
@@ -78,11 +84,18 @@ import { PurchaseOrdersModule } from '../purchase-orders/purchase-orders.module'
     InventoryExportService,
     InventoryAuditFolioService,
     InventoryAuditService,
+    InventoryAdjustmentService,
     InventoryBatchMovementsService,
     InventoryStockFlowService,
     S3Service,
   ],
-  controllers: [InventoryController, InventoryTransferController, InventoryAuditController, WarehouseRemovalController],
+  controllers: [
+    InventoryController,
+    InventoryTransferController,
+    InventoryAuditController,
+    InventoryAdjustmentController,
+    WarehouseRemovalController,
+  ],
   exports: [
     InventoryService,
     InventoryTransferService,

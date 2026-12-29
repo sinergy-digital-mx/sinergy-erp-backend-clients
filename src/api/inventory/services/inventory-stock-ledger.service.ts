@@ -13,6 +13,7 @@ export const STOCK_LEDGER_REFERENCE = {
   INVENTORY_BATCH: 'inventory_batch',
   PRODUCT: 'product',
   WASTE_RECORD: 'waste_record',
+  INVENTORY_ADJUSTMENT: 'inventory_adjustment',
 } as const;
 
 export type AppendStockLedgerParams = {

@@ -16,6 +16,34 @@ import { InventoryBatchMovementDto } from '../dto/inventory-batch-movement.dto';
 import { parseDbDateTimeAsUtc } from '../../../common/utils/api-datetime.util';
 import { formatUserDisplayName } from '../utils/user-display-name.util';
 import { WASTE_REASON_LABELS, WasteReason } from '../../../entities/waste/waste.enums';
+import {
+  INVENTORY_ADJUSTMENT_BATCH_TAG,
+  INVENTORY_ADJUSTMENT_REASON_LABELS,
+  InventoryAdjustmentReason,
+} from '../../../entities/inventory/inventory-adjustment.enums';
+
+/** Renglón de ajuste autorizado que toca un lote (origen o creado). */
+type AdjustmentMovementRow = {
+  line_id: string;
+  adjustment_id: string;
+  folio: string;
+  line_type: string;
+  reason: string;
+  notes: string | null;
+  source_batch_id: string | null;
+  source_quantity: string | number | null;
+  source_batch_number: string | null;
+  source_product_name: string | null;
+  created_batch_id: string | null;
+  created_batch_number: string | null;
+  product_name: string | null;
+  quantity: string | number;
+  authorized_at: Date;
+  created_by: string | null;
+  creator_name: string | null;
+  authorized_by: string | null;
+  authorizer_name: string | null;
+};
 
 function formatQty(value: unknown): string {
   const parsed = parseFloat(String(value ?? 0));
@@ -122,9 +150,47 @@ export class InventoryBatchMovementsService {
     const inboundTransfer = transfers.find(
       (line) => line.destination_inventory_batch_id === batch.id,
     );
+    const adjustmentRows = await this.loadAdjustmentRows(batch);
+    const originAdjustment =
+      adjustmentRows.find((row) => row.created_batch_id === batch.id) ?? null;
     movements.push(
-      this.buildOriginMovement(batch, inboundTransfer ?? null, userById, uom),
+      originAdjustment
+        ? this.buildAdjustmentOriginMovement(batch, originAdjustment, uom)
+        : this.buildOriginMovement(batch, inboundTransfer ?? null, userById, uom),
     );
+
+    // Reclasificaciones que sacaron existencia de este lote
+    for (const row of adjustmentRows) {
+      if (row.source_batch_id !== batch.id) {
+        continue;
+      }
+      const qty = formatQty(row.source_quantity);
+      const reasonLabel =
+        INVENTORY_ADJUSTMENT_REASON_LABELS[row.reason as InventoryAdjustmentReason] ?? row.reason;
+      movements.push(
+        this.movement({
+          id: `reclassified_out:${row.line_id}`,
+          occurred_at: row.authorized_at,
+          type: INVENTORY_BATCH_MOVEMENT_TYPES.RECLASSIFIED_OUT,
+          direction: 'out',
+          quantity: qty,
+          description: `Salieron ${qty} ${uom} por reclasificación ${row.folio} hacia ${row.product_name ?? 'otro producto'} (lote ${row.created_batch_number ?? '—'}). ${reasonLabel}${row.notes ? `: ${row.notes}` : ''}.`,
+          actor_id: row.created_by,
+          actor_name: row.creator_name?.trim() || null,
+          authorized_by_id: row.authorized_by,
+          authorized_by_name: row.authorizer_name?.trim() || null,
+          authorized_at: row.authorized_at,
+          metadata: {
+            adjustment_id: row.adjustment_id,
+            adjustment_folio: row.folio,
+            related_batch_id: row.created_batch_id,
+            related_batch_number: row.created_batch_number,
+            reason: row.reason,
+            uom_name: uom,
+          },
+        }),
+      );
+    }
 
     for (const line of transfers) {
       if (line.destination_inventory_batch_id === batch.id) {
@@ -263,6 +329,83 @@ export class InventoryBatchMovementsService {
     });
 
     return movements;
+  }
+
+  /** Renglones de ajustes autorizados donde el lote es origen o fue creado (si no existe la tabla, nada). */
+  private async loadAdjustmentRows(batch: InventoryBatch): Promise<AdjustmentMovementRow[]> {
+    const tag = batch.source_tag_identifier?.trim().toUpperCase() ?? '';
+    try {
+      return await this.batchRepo.manager.query(
+        `
+        SELECT l.id AS line_id, a.id AS adjustment_id, a.folio, l.line_type, l.reason, l.notes,
+               l.source_batch_id, l.source_quantity, sb.batch_number AS source_batch_number,
+               sp.name AS source_product_name,
+               l.created_batch_id, cb.batch_number AS created_batch_number,
+               p.name AS product_name, l.quantity, a.authorized_at,
+               a.created_by,
+               TRIM(CONCAT(COALESCE(cu.first_name, ''), ' ', COALESCE(cu.last_name, ''))) AS creator_name,
+               a.authorized_by,
+               TRIM(CONCAT(COALESCE(au.first_name, ''), ' ', COALESCE(au.last_name, ''))) AS authorizer_name
+        FROM inv_s_inventory_adjustment_lines l
+        INNER JOIN inv_s_inventory_adjustments a ON a.id = l.inventory_adjustment_id
+        LEFT JOIN inv_s_batches sb ON sb.id = l.source_batch_id
+        LEFT JOIN products sp ON sp.id = sb.product_id
+        LEFT JOIN inv_s_batches cb ON cb.id = l.created_batch_id
+        LEFT JOIN products p ON p.id = l.product_id
+        LEFT JOIN users cu ON cu.id = a.created_by
+        LEFT JOIN users au ON au.id = a.authorized_by
+        WHERE a.tenant_id = ? AND a.status = 'posted'
+          AND (l.source_batch_id = ? ${tag === INVENTORY_ADJUSTMENT_BATCH_TAG ? 'OR l.created_batch_id = ?' : ''})
+        ORDER BY a.authorized_at ASC
+        `,
+        tag === INVENTORY_ADJUSTMENT_BATCH_TAG
+          ? [batch.tenant_id, batch.id, batch.id]
+          : [batch.tenant_id, batch.id],
+      );
+    } catch (error) {
+      if (String((error as Error)?.message ?? '').includes("doesn't exist")) {
+        return [];
+      }
+      throw error;
+    }
+  }
+
+  private buildAdjustmentOriginMovement(
+    batch: InventoryBatch,
+    row: AdjustmentMovementRow,
+    uom: string,
+  ): InventoryBatchMovementDto {
+    const qty = formatQty(batch.initial_quantity);
+    const reasonLabel =
+      INVENTORY_ADJUSTMENT_REASON_LABELS[row.reason as InventoryAdjustmentReason] ?? row.reason;
+    const isReclass = row.line_type === 'reclassification';
+    const warehouseName = batch.warehouse?.name ?? '';
+    return this.movement({
+      id: `${isReclass ? 'reclassified_in' : 'manual_entry'}:${row.line_id}`,
+      occurred_at: row.authorized_at,
+      type: isReclass
+        ? INVENTORY_BATCH_MOVEMENT_TYPES.RECLASSIFIED_IN
+        : INVENTORY_BATCH_MOVEMENT_TYPES.MANUAL_ENTRY,
+      direction: 'in',
+      quantity: qty,
+      description: isReclass
+        ? `Entraron ${qty} ${uom} por reclasificación ${row.folio} desde el lote ${row.source_batch_number ?? '—'} (${row.source_product_name ?? 'otro producto'}). ${reasonLabel}${row.notes ? `: ${row.notes}` : ''}.`
+        : `Entraron ${qty} ${uom} por entrada manual ${row.folio} en ${warehouseName || 'almacén'}. ${reasonLabel}${row.notes ? `: ${row.notes}` : ''}.`,
+      actor_id: row.created_by,
+      actor_name: row.creator_name?.trim() || null,
+      authorized_by_id: row.authorized_by,
+      authorized_by_name: row.authorizer_name?.trim() || null,
+      authorized_at: row.authorized_at,
+      metadata: {
+        adjustment_id: row.adjustment_id,
+        adjustment_folio: row.folio,
+        related_batch_id: row.source_batch_id,
+        related_batch_number: row.source_batch_number,
+        reason: row.reason,
+        warehouse_name: warehouseName || null,
+        uom_name: uom,
+      },
+    });
   }
 
   private async loadWasteRows(batch: InventoryBatch): Promise<

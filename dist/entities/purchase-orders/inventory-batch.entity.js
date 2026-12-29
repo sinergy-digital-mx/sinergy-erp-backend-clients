@@ -43,6 +43,7 @@ let InventoryBatch = class InventoryBatch {
     purchase_order_detail_id;
     transferred_from_batch;
     transferred_from_batch_id;
+    unit_cost_mxn;
     created_by;
     created_at;
 };
@@ -155,6 +156,10 @@ __decorate([
     (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", Object)
 ], InventoryBatch.prototype, "transferred_from_batch_id", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'decimal', precision: 16, scale: 4, nullable: true }),
+    __metadata("design:type", Object)
+], InventoryBatch.prototype, "unit_cost_mxn", void 0);
 __decorate([
     (0, typeorm_1.Column)(),
     __metadata("design:type", String)

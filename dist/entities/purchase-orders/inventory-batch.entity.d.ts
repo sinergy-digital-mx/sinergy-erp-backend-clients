@@ -36,6 +36,7 @@ export declare class InventoryBatch {
     purchase_order_detail_id: string;
     transferred_from_batch: InventoryBatch | null;
     transferred_from_batch_id: string | null;
+    unit_cost_mxn: number | null;
     created_by: string;
     created_at: Date;
 }

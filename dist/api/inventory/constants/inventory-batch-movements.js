@@ -10,6 +10,9 @@ exports.INVENTORY_BATCH_MOVEMENT_TYPES = {
     STOCK_SOLD: 'stock_sold',
     INVENTORY_ADJUSTED: 'inventory_adjusted',
     WASTE_OUT: 'waste_out',
+    RECLASSIFIED_IN: 'reclassified_in',
+    RECLASSIFIED_OUT: 'reclassified_out',
+    MANUAL_ENTRY: 'manual_entry',
 };
 exports.INVENTORY_BATCH_MOVEMENT_TYPE_LABELS = {
     created: 'Lote creado',
@@ -20,5 +23,8 @@ exports.INVENTORY_BATCH_MOVEMENT_TYPE_LABELS = {
     stock_sold: 'Salida por venta',
     inventory_adjusted: 'Ajuste de inventario',
     waste_out: 'Salida por merma',
+    reclassified_in: 'Entrada por reclasificación',
+    reclassified_out: 'Salida por reclasificación',
+    manual_entry: 'Entrada manual',
 };
 //# sourceMappingURL=inventory-batch-movements.js.map

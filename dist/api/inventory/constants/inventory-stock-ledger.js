@@ -14,6 +14,8 @@ exports.STOCK_LEDGER_MOVEMENT_TYPE_LABELS = {
     [inventory_stock_ledger_movement_type_enum_1.InventoryStockLedgerMovementType.OPENING_BALANCE]: 'Saldo inicial',
     [inventory_stock_ledger_movement_type_enum_1.InventoryStockLedgerMovementType.PURCHASE_REVERSAL]: 'Salida por cancelación de compra',
     [inventory_stock_ledger_movement_type_enum_1.InventoryStockLedgerMovementType.WASTE]: 'Salida por merma',
+    [inventory_stock_ledger_movement_type_enum_1.InventoryStockLedgerMovementType.MANUAL_ENTRY]: 'Entrada manual',
+    [inventory_stock_ledger_movement_type_enum_1.InventoryStockLedgerMovementType.RECLASSIFICATION]: 'Reclasificación',
 };
 function formatStockQty(value) {
     const parsed = parseFloat(String(value ?? 0));

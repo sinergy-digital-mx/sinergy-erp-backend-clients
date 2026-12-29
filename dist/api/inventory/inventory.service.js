@@ -48,6 +48,7 @@ const inventory_batch_movements_1 = require("./constants/inventory-batch-movemen
 const inventory_margin_util_1 = require("./utils/inventory-margin.util");
 const sale_price_currency_util_1 = require("../products/utils/sale-price-currency.util");
 const UNIT_COST_SQL = `(
+  CASE WHEN pod.id IS NULL AND batch.unit_cost_mxn IS NOT NULL THEN batch.unit_cost_mxn ELSE (
   CASE
     WHEN pod.real_unit_cost_mxn IS NOT NULL THEN pod.real_unit_cost_mxn
     ELSE COALESCE(pod.received_original_unit_total, pod.unit_total, 0)
@@ -60,6 +61,7 @@ const UNIT_COST_SQL = `(
       THEN pod.received_original_quantity / pod.received_converted_quantity
       ELSE 1
     END
+  ) END
 )`;
 const BRANCH_SUMMARY_PAGE_MAX = 40;
 const SIGNED_PHOTO_CACHE_MS = 8 * 60 * 1000;
@@ -202,7 +204,10 @@ let InventoryService = InventoryService_1 = class InventoryService {
             .addSelect(`COALESCE(SUM(CASE
           WHEN pod.id IS NOT NULL
            AND (pod.unit_total IS NOT NULL OR pod.received_original_unit_total IS NOT NULL)
-          THEN batch.available_quantity ELSE 0 END), 0)`, 'qty_with_po_cost')
+          THEN batch.available_quantity
+          WHEN pod.id IS NULL AND batch.unit_cost_mxn IS NOT NULL
+          THEN batch.available_quantity
+          ELSE 0 END), 0)`, 'qty_with_po_cost')
             .addSelect('COUNT(batch.id)', 'batches')
             .groupBy('batch.product_id')
             .addGroupBy('batch.uom_id')
@@ -1567,8 +1572,9 @@ let InventoryService = InventoryService_1 = class InventoryService {
             pedimento_numbers: pedimentoNumbers,
             vendor_invoice_number: vendorInvoiceNumbers[0] ?? null,
             vendor_invoice_numbers: vendorInvoiceNumbers,
-            payment_currency: batch.purchase_order_batch?.payment_currency ?? null,
-            unit_cost: this.unitCostFromPurchaseLine(batch.purchase_order_detail),
+            payment_currency: batch.purchase_order_batch?.payment_currency ??
+                (this.batchOwnCost(batch) != null ? 'MXN' : null),
+            unit_cost: this.unitCostFromPurchaseLine(batch.purchase_order_detail) ?? this.batchOwnCost(batch),
             real_unit_cost_usd: this.optionalMoney(batch.purchase_order_detail?.real_unit_cost_usd),
             real_unit_cost_mxn: this.optionalMoney(batch.purchase_order_detail?.real_unit_cost_mxn),
             customs_exchange_rate: this.optionalMoney(batch.purchase_order_batch?.customs_exchange_rate),
@@ -1633,6 +1639,12 @@ let InventoryService = InventoryService_1 = class InventoryService {
         }
         const parsed = Number(value);
         return Number.isFinite(parsed) ? parsed : null;
+    }
+    batchOwnCost(batch) {
+        if (batch.purchase_order_detail_id) {
+            return null;
+        }
+        return this.optionalMoney(batch.unit_cost_mxn);
     }
     unitCostFromPurchaseLine(line) {
         if (!line) {

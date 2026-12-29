@@ -17,6 +17,8 @@ const inventory_transfer_line_entity_1 = require("../../entities/inventory/inven
 const shipping_inventory_transfer_entity_1 = require("../../entities/logistics/shipping-inventory-transfer.entity");
 const inventory_audit_entity_1 = require("../../entities/inventory/inventory-audit.entity");
 const inventory_audit_line_entity_1 = require("../../entities/inventory/inventory-audit-line.entity");
+const inventory_adjustment_entity_1 = require("../../entities/inventory/inventory-adjustment.entity");
+const inventory_adjustment_line_entity_1 = require("../../entities/inventory/inventory-adjustment-line.entity");
 const sales_order_batch_allocation_entity_1 = require("../../entities/sales-orders/sales-order-batch-allocation.entity");
 const product_price_entity_1 = require("../../entities/products/product-price.entity");
 const product_discount_entity_1 = require("../../entities/products/product-discount.entity");
@@ -34,6 +36,8 @@ const inventory_branch_report_service_1 = require("./services/inventory-branch-r
 const inventory_controller_1 = require("./inventory.controller");
 const inventory_transfer_controller_1 = require("./inventory-transfer.controller");
 const inventory_audit_controller_1 = require("./inventory-audit.controller");
+const inventory_adjustment_controller_1 = require("./inventory-adjustment.controller");
+const inventory_adjustment_service_1 = require("./services/inventory-adjustment.service");
 const warehouse_removal_controller_1 = require("./warehouse-removal.controller");
 const warehouse_removal_service_1 = require("./services/warehouse-removal.service");
 const inventory_transfer_service_1 = require("./services/inventory-transfer.service");
@@ -63,6 +67,8 @@ exports.InventoryModule = InventoryModule = __decorate([
                 shipping_inventory_transfer_entity_1.ShippingInventoryTransfer,
                 inventory_audit_entity_1.InventoryAudit,
                 inventory_audit_line_entity_1.InventoryAuditLine,
+                inventory_adjustment_entity_1.InventoryAdjustment,
+                inventory_adjustment_line_entity_1.InventoryAdjustmentLine,
                 sales_order_batch_allocation_entity_1.SalesOrderBatchAllocation,
                 product_price_entity_1.ProductPrice,
                 product_discount_entity_1.ProductDiscount,
@@ -90,11 +96,18 @@ exports.InventoryModule = InventoryModule = __decorate([
             inventory_export_service_1.InventoryExportService,
             inventory_audit_folio_service_1.InventoryAuditFolioService,
             inventory_audit_service_1.InventoryAuditService,
+            inventory_adjustment_service_1.InventoryAdjustmentService,
             inventory_batch_movements_service_1.InventoryBatchMovementsService,
             inventory_stock_flow_service_1.InventoryStockFlowService,
             s3_service_1.S3Service,
         ],
-        controllers: [inventory_controller_1.InventoryController, inventory_transfer_controller_1.InventoryTransferController, inventory_audit_controller_1.InventoryAuditController, warehouse_removal_controller_1.WarehouseRemovalController],
+        controllers: [
+            inventory_controller_1.InventoryController,
+            inventory_transfer_controller_1.InventoryTransferController,
+            inventory_audit_controller_1.InventoryAuditController,
+            inventory_adjustment_controller_1.InventoryAdjustmentController,
+            warehouse_removal_controller_1.WarehouseRemovalController,
+        ],
         exports: [
             inventory_service_1.InventoryService,
             inventory_transfer_service_1.InventoryTransferService,

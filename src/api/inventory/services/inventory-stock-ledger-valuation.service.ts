@@ -14,6 +14,7 @@ type BatchValuationRow = {
   payment_currency: string | null;
   customs_exchange_rate: number | string | null;
   list_price: number | string | null;
+  batch_unit_cost_mxn: number | string | null;
 };
 
 /**
@@ -36,6 +37,7 @@ export class InventoryStockLedgerValuationService {
         pod.real_unit_cost_mxn AS real_unit_cost_mxn,
         pob.payment_currency AS payment_currency,
         pob.customs_exchange_rate AS customs_exchange_rate,
+        b.unit_cost_mxn AS batch_unit_cost_mxn,
         (
           SELECT pp.price
           FROM product_prices pp
@@ -99,13 +101,22 @@ export class InventoryStockLedgerValuationService {
       uomScale = orig / conv;
     }
 
-    const unitCostMxn = resolveUnitCostMxn({
-      real_unit_cost_mxn: row.real_unit_cost_mxn,
-      unit_cost: unitCost,
-      uom_scale: uomScale,
-      payment_currency: row.payment_currency,
-      customs_exchange_rate: row.customs_exchange_rate,
-    });
+    const hasPurchaseCost =
+      row.real_unit_cost_mxn != null ||
+      row.received_original_unit_total != null ||
+      row.unit_total != null;
+    const batchCost = parseFloat(String(row.batch_unit_cost_mxn ?? ''));
+    // Lote sin OC (ajuste de inventario): usa el costo guardado en el lote.
+    const unitCostMxn =
+      !hasPurchaseCost && Number.isFinite(batchCost)
+        ? roundStockMoney(batchCost)
+        : resolveUnitCostMxn({
+            real_unit_cost_mxn: row.real_unit_cost_mxn,
+            unit_cost: unitCost,
+            uom_scale: uomScale,
+            payment_currency: row.payment_currency,
+            customs_exchange_rate: row.customs_exchange_rate,
+          });
 
     const list = parseFloat(String(row.list_price ?? ''));
     const unitSalePriceMxn = Number.isFinite(list)

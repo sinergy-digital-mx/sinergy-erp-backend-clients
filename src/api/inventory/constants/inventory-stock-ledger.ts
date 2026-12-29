@@ -14,6 +14,8 @@ export const STOCK_LEDGER_MOVEMENT_TYPE_LABELS: Record<
   [InventoryStockLedgerMovementType.OPENING_BALANCE]: 'Saldo inicial',
   [InventoryStockLedgerMovementType.PURCHASE_REVERSAL]: 'Salida por cancelación de compra',
   [InventoryStockLedgerMovementType.WASTE]: 'Salida por merma',
+  [InventoryStockLedgerMovementType.MANUAL_ENTRY]: 'Entrada manual',
+  [InventoryStockLedgerMovementType.RECLASSIFICATION]: 'Reclasificación',
 };
 
 export function formatStockQty(value: unknown): string {

@@ -8,5 +8,7 @@ export declare enum InventoryStockLedgerMovementType {
     AUDIT_ADJUSTMENT = "audit_adjustment",
     OPENING_BALANCE = "opening_balance",
     PURCHASE_REVERSAL = "purchase_reversal",
-    WASTE = "waste"
+    WASTE = "waste",
+    MANUAL_ENTRY = "manual_entry",
+    RECLASSIFICATION = "reclassification"
 }

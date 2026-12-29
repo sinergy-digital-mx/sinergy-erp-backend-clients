@@ -530,9 +530,9 @@ export class InventoryStockFlowService {
             THEN ABS(l.quantity_delta) * COALESCE(l.unit_cost_mxn, 0)
             ELSE 0
           END) AS transfer_out_cost,
-          SUM(CASE WHEN l.movement_type = 'audit_adjustment' THEN l.quantity_delta ELSE 0 END) AS adjustments_qty,
+          SUM(CASE WHEN l.movement_type IN ('audit_adjustment', 'manual_entry', 'reclassification') THEN l.quantity_delta ELSE 0 END) AS adjustments_qty,
           SUM(CASE
-            WHEN l.movement_type = 'audit_adjustment'
+            WHEN l.movement_type IN ('audit_adjustment', 'manual_entry', 'reclassification')
             THEN l.quantity_delta * COALESCE(l.unit_cost_mxn, 0)
             ELSE 0
           END) AS adjustments_cost
@@ -772,9 +772,9 @@ export class InventoryStockFlowService {
             THEN ABS(l.quantity_delta) * COALESCE(l.unit_cost_mxn, 0)
             ELSE 0
           END) AS transfer_out_cost,
-          SUM(CASE WHEN l.movement_type = 'audit_adjustment' THEN l.quantity_delta ELSE 0 END) AS adjustments_qty,
+          SUM(CASE WHEN l.movement_type IN ('audit_adjustment', 'manual_entry', 'reclassification') THEN l.quantity_delta ELSE 0 END) AS adjustments_qty,
           SUM(CASE
-            WHEN l.movement_type = 'audit_adjustment'
+            WHEN l.movement_type IN ('audit_adjustment', 'manual_entry', 'reclassification')
             THEN l.quantity_delta * COALESCE(l.unit_cost_mxn, 0)
             ELSE 0
           END) AS adjustments_cost
@@ -981,7 +981,7 @@ export class InventoryStockFlowService {
         movement_type: row.movement_type,
         movement_type_label: typeLabel,
         title: typeLabel,
-        description: this.buildDescription(row.movement_type, qtyAbs, uom, folio),
+        description: this.buildDescription(row.movement_type, qtyAbs, uom, folio, delta),
         quantity_in: delta > 0 ? formatStockQty(delta) : null,
         quantity_out: delta < 0 ? formatStockQty(absDelta) : null,
         balance_after: formatStockQty(nextQty),
@@ -1012,6 +1012,7 @@ export class InventoryStockFlowService {
     qty: string,
     uom: string,
     folio: string,
+    delta = 0,
   ): string {
     switch (type) {
       case InventoryStockLedgerMovementType.PURCHASE_RECEIPT:
@@ -1030,6 +1031,12 @@ export class InventoryStockFlowService {
         return `Salieron ${qty} ${uom} por transferencia${folio}.`.trim();
       case InventoryStockLedgerMovementType.AUDIT_ADJUSTMENT:
         return `Ajuste de ${qty} ${uom} por auditoría${folio}.`.trim();
+      case InventoryStockLedgerMovementType.MANUAL_ENTRY:
+        return `Entraron ${qty} ${uom} por entrada manual${folio}.`.trim();
+      case InventoryStockLedgerMovementType.RECLASSIFICATION:
+        return delta < 0
+          ? `Salieron ${qty} ${uom} por reclasificación${folio}.`.trim()
+          : `Entraron ${qty} ${uom} por reclasificación${folio}.`.trim();
       default:
         return `${qty} ${uom}${folio}`.trim();
     }
