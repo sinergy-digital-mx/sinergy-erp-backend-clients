@@ -502,8 +502,24 @@ let PriceListVersionsService = class PriceListVersionsService {
            subtotal, total, created_at, updated_at
          )
          SELECT UUID(), i.product_id, i.price_list_id, i.product_uom_id, i.price,
-                0, 0, 0, 0, ROUND(i.price, 2), ROUND(i.price, 2), NOW(), NOW()
+                COALESCE(tax.iva, 0), COALESCE(tax.ieps, 0),
+                ROUND(i.price * COALESCE(tax.iva, 0) / 100, 2),
+                ROUND(i.price * COALESCE(tax.ieps, 0) / 100, 2),
+                ROUND(i.price, 2),
+                ROUND(i.price * (1 + (COALESCE(tax.iva, 0) + COALESCE(tax.ieps, 0)) / 100), 2),
+                NOW(), NOW()
          FROM price_list_version_items i
+         LEFT JOIN (
+           SELECT pp.product_id, pp.iva_percentage AS iva, IF(? = 0, 0, pp.ieps_percentage) AS ieps,
+                  ROW_NUMBER() OVER (
+                    PARTITION BY pp.product_id
+                    ORDER BY COUNT(*) DESC, pp.iva_percentage DESC, pp.ieps_percentage DESC
+                  ) AS position
+           FROM product_prices pp
+           INNER JOIN products p ON p.id = pp.product_id AND p.tenant_id = ?
+           WHERE pp.iva_percentage > 0 OR pp.ieps_percentage > 0
+           GROUP BY pp.product_id, pp.iva_percentage, pp.ieps_percentage
+         ) tax ON tax.product_id = i.product_id AND tax.position = 1
          WHERE i.version_id = ?
            AND (i.previous_price IS NULL OR ABS(i.price - i.previous_price) > ${COST_EPSILON})
          ON DUPLICATE KEY UPDATE
@@ -517,7 +533,7 @@ let PriceListVersionsService = class PriceListVersionsService {
              + (VALUES(price) * iva_percentage / 100)
              + (VALUES(price) * IF(? = 0, 0, ieps_percentage) / 100)
            , 2),
-           updated_at = NOW()`, [versionId, iepsFlag, iepsFlag, iepsFlag]);
+           updated_at = NOW()`, [iepsFlag, tenantId, versionId, iepsFlag, iepsFlag, iepsFlag]);
             await manager.query(`UPDATE price_list_versions
          SET status = 'superseded', superseded_at = NOW(), updated_at = NOW()
          WHERE tenant_id = ? AND status = 'published'`, [tenantId]);

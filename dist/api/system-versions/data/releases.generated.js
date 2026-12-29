@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.438:0.0.438-1797542501074",
-        "version": "0.0.438",
-        "buildId": "0.0.438-1797542501074",
-        "channel": "frontend",
-        "title": "Versión 0.0.438",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Descargas en PDF (carta porte y demás): si cambiaron los permisos, la sesión se renueva sola en lugar de marcar Unauthorized",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            }
-        ],
-        "releasedAt": "2026-12-17T21:21:41.074Z"
-    },
-    {
-        "releaseKey": "backend:0.0.404:0.0.404-backend-1797542538690",
-        "version": "0.0.404",
-        "buildId": "0.0.404-backend-1797542538690",
-        "channel": "backend",
-        "title": "Versión 0.0.404",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-17T21:22:18.690Z"
-    },
-    {
         "releaseKey": "frontend:0.0.439:0.0.439-1797543366233",
         "version": "0.0.439",
         "buildId": "0.0.439-1797543366233",
@@ -4029,6 +3999,39 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-29T23:30:04.388Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.544:0.0.544-1798587531088",
+        "version": "0.0.544",
+        "buildId": "0.0.544-1798587531088",
+        "channel": "frontend",
+        "title": "Versión 0.0.544",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Actualización de precios: un precio nuevo en una lista toma el IVA o IEPS que el producto ya usa en sus otras listas.",
+                "module": "products",
+                "moduleLabel": "Productos",
+                "requires": [
+                    "price_updates"
+                ]
+            }
+        ],
+        "releasedAt": "2026-12-29T23:38:51.088Z"
+    },
+    {
+        "releaseKey": "backend:0.0.503:0.0.503-backend-1798587562151",
+        "version": "0.0.503",
+        "buildId": "0.0.503-backend-1798587562151",
+        "channel": "backend",
+        "title": "Versión 0.0.503",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Precios: un precio nuevo toma el impuesto del producto"
+            }
+        ],
+        "releasedAt": "2026-12-29T23:39:22.151Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
