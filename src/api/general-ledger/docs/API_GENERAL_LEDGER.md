@@ -2,6 +2,20 @@
 
 Catálogo de cuentas, pólizas y estado de resultados por razón social. Base: `/api/tenant/general-ledger`. Módulo `general_ledger`; permisos `general_ledger:ViewMenu | Read | Create | Post | Configure`. Vistas: `src/app/features/general-ledger/docs/UI_GENERAL_LEDGER.md` del frontend.
 
+## 2026-12-29 — Agente de IA
+
+Por qué: consultar, revisar y registrar desde un chat, sin saber en qué pantalla está cada cosa.
+
+| Método | Ruta | Permiso |
+| --- | --- | --- |
+| POST | `/agent/turn` (multipart: `fiscal_configuration_id`, `period`, `message`, `history`, `files`) | Read |
+| POST | `/agent/confirm` (`fiscal_configuration_id`, `kind`, `payload`) | Read, y el de cada cambio |
+
+- **Consulta (Read):** estado del mes e impuestos estimados, revisión de errores, cuentas y movimientos, cliente o proveedor, pólizas, pólizas parecidas, estado de resultados, balance, IVA y facturas recibidas. Lo que debe un cliente pide además `Accounting:Read`.
+- **Cambios (tarjeta):** `save_entry`, `delete_draft` y `generate_month` piden Create; `post_entries` (hasta 200) y `cancel_entry` piden Post.
+- **Candado:** no cambia nada en un mes cerrado ni en uno con pagos, declaración de proveedores o balanza ya presentados. La declaración anual bloquea todo su año. El envío del catálogo no bloquea. Se revisa al preparar y al confirmar; las pantallas de siempre conservan su regla (solo mes cerrado).
+- Cerrar o reabrir un mes y registrar un acuse se hacen en su pantalla; el agente da el botón.
+
 ## 2026-12-29 — Facturas recibidas desde el SAT y pólizas en XML
 
 Por qué: que las facturas de proveedores lleguen solas y que las pólizas estén listas si el SAT las pide.

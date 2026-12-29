@@ -1,5 +1,17 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-29 — Agentes de IA por pantalla
+
+Por qué: Contabilidad y Actualización de precios necesitan su propio agente, con sus funciones y permisos.
+
+- `services/agent-loop.service.ts` tiene el ciclo de preguntas y herramientas. Lo comparten el asistente central y los agentes de pantalla; `AiModule` lo exporta.
+- Un agente nuevo define sus herramientas (`AgentTool`: nombre, descripción, permisos y `run`), su texto de instrucciones y dos rutas: `POST …/agent/turn` y `POST …/agent/confirm`.
+- La IA solo ve las herramientas que el usuario puede usar. No necesita ser administrador, a diferencia del asistente central.
+- Ninguna herramienta guarda. Un cambio regresa como tarjeta (`AgentConfirmCard`); al confirmarla, el servidor valida otra vez los datos, el permiso y el estado.
+- Los errores propios (400, 403, 404) llegan a la IA para que corrija; los internos no se muestran.
+- Las instrucciones y herramientas se guardan en caché de la IA para gastar menos. En la última vuelta ya no consulta: contesta con lo que tiene.
+- Requiere el submódulo `ai_assistant` y la IA configurada en la empresa.
+
 ## 2026-12-23 — Hora de entrega en órdenes
 
 `turn` devuelve `delivery_time` (`HH:mm` o `null`) y acepta cantidad 0 cuando el pedido no la trae.

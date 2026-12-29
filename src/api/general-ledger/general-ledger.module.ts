@@ -11,10 +11,13 @@ import { ReceivedInvoice } from '../../entities/general-ledger/received-invoice.
 import { SatConnection } from '../../entities/general-ledger/sat-connection.entity';
 import { SatDownload } from '../../entities/general-ledger/sat-download.entity';
 import { AccountingModule } from '../accounting/accounting.module';
+import { AiModule } from '../ai/ai.module';
 import { FinkokEncryptionService } from '../electronic-invoicing/services/finkok-encryption.service';
 import { RBACModule } from '../rbac/rbac.module';
 import { GeneralLedgerController } from './general-ledger.controller';
+import { LedgerAgentController } from './ledger-agent.controller';
 import { ReceivedInvoicesController } from './received-invoices.controller';
+import { LedgerAgentService } from './services/ledger-agent.service';
 import { LedgerAutomationService } from './services/ledger-automation.service';
 import { LedgerClosingService } from './services/ledger-closing.service';
 import { LedgerEntriesService } from './services/ledger-entries.service';
@@ -43,8 +46,9 @@ import { SatSyncService } from './services/sat-sync.service';
     ]),
     RBACModule,
     AccountingModule,
+    AiModule,
   ],
-  controllers: [ReceivedInvoicesController, GeneralLedgerController],
+  controllers: [LedgerAgentController, ReceivedInvoicesController, GeneralLedgerController],
   providers: [
     LedgerSetupService,
     LedgerSourceService,
@@ -53,6 +57,7 @@ import { SatSyncService } from './services/sat-sync.service';
     LedgerClosingService,
     LedgerExpensesService,
     LedgerAutomationService,
+    LedgerAgentService,
     ReceivedInvoicesService,
     SatClientService,
     SatSyncService,

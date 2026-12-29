@@ -1,31 +1,13 @@
-import { BadGatewayException, BadRequestException, ForbiddenException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import type Anthropic from '@anthropic-ai/sdk';
-import { AiClientService } from './ai-client.service';
+import type { AgentHistoryItem, AgentTurnResult } from '../agent.types';
+import { AgentLoopService, todayInTijuana } from './agent-loop.service';
 import { AssistantAction, AssistantCaller, AssistantToolsService } from './assistant-tools.service';
-import { isSubmoduleEnabled } from '../../rbac/utils/tenant-submodule.util';
 import { WhatsappMessageService } from '../../whatsapp/services/whatsapp-message.service';
 import { normalizeWhatsappPhone } from '../../whatsapp/utils/whatsapp.util';
 
-/** Submódulo «Asistente IA» (hijo de Configuración). */
-export const AI_ASSISTANT_SUBMODULE = 'ai_assistant';
-
-export interface CentralAssistantHistoryItem {
-  role: 'user' | 'assistant';
-  text: string;
-}
-
-export interface CentralAssistantTurnResult {
-  reply: string;
-  actions: AssistantAction[];
-  tools_used: string[];
-}
-
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] as const;
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const MAX_HISTORY = 20;
-const MAX_TOOL_ROUNDS = 8;
-const TIMEZONE = 'America/Tijuana';
+export type CentralAssistantHistoryItem = AgentHistoryItem;
+export type CentralAssistantTurnResult = AgentTurnResult<AssistantAction>;
 
 /**
  * Asistente IA central: un chat por usuario que consulta y prepara acciones del ERP con herramientas.
@@ -34,10 +16,8 @@ const TIMEZONE = 'America/Tijuana';
  */
 @Injectable()
 export class CentralAssistantService {
-  private readonly logger = new Logger(CentralAssistantService.name);
-
   constructor(
-    private readonly ai: AiClientService,
+    private readonly loop: AgentLoopService,
     private readonly tools: AssistantToolsService,
     private readonly dataSource: DataSource,
     private readonly whatsapp: WhatsappMessageService,
@@ -52,7 +32,7 @@ export class CentralAssistantService {
     input: { phone: string; customer_id?: string; save_phone?: string; message?: string },
     file?: Express.Multer.File,
   ): Promise<{ status: string; phone: string; phone_saved: boolean }> {
-    await this.ensureEnabled(caller.tenantId);
+    await this.loop.ensureEnabled(caller.tenantId);
     await this.ensureAdmin(caller);
     const phone = normalizeWhatsappPhone(input.phone);
     if (!phone) throw new BadRequestException('Número no válido: usa 10 dígitos o el número con lada de país.');
@@ -92,11 +72,6 @@ export class CentralAssistantService {
     return { status: String((queued as any)?.status ?? 'queued'), phone, phone_saved: phoneSaved };
   }
 
-  async ensureEnabled(tenantId: string): Promise<void> {
-    const enabled = await isSubmoduleEnabled((sql, params) => this.dataSource.query(sql, params), tenantId, AI_ASSISTANT_SUBMODULE);
-    if (!enabled) throw new ForbiddenException('El Asistente IA no está activo para tu empresa.');
-  }
-
   /** Por ahora solo administradores (rol Admin o rol marcado como administrador), revisado en la base. */
   private async ensureAdmin(caller: AssistantCaller): Promise<void> {
     const rows = await this.dataSource.query(
@@ -114,100 +89,18 @@ export class CentralAssistantService {
     input: { message: string; history: CentralAssistantHistoryItem[] },
     files: Express.Multer.File[] = [],
   ): Promise<CentralAssistantTurnResult> {
-    await this.ensureEnabled(caller.tenantId);
+    await this.loop.ensureEnabled(caller.tenantId);
     await this.ensureAdmin(caller);
-    const message = (input.message ?? '').trim().slice(0, 4000);
-    if (!message && !files.length) throw new BadRequestException('Escribe un mensaje');
-
-    const content: Anthropic.Beta.BetaContentBlockParam[] = [];
-    for (const file of files) {
-      const type = String(file.mimetype || '').toLowerCase();
-      if ((IMAGE_TYPES as readonly string[]).includes(type)) {
-        if (file.buffer.length > MAX_IMAGE_BYTES) throw new BadRequestException(`La imagen ${file.originalname} pesa más de 5 MB`);
-        content.push({
-          type: 'image',
-          source: { type: 'base64', media_type: type as (typeof IMAGE_TYPES)[number], data: file.buffer.toString('base64') },
-        });
-      } else if (type === 'application/pdf') {
-        content.push({
-          type: 'document',
-          source: { type: 'base64', media_type: 'application/pdf', data: file.buffer.toString('base64') },
-          title: file.originalname,
-        });
-      } else {
-        throw new BadRequestException('Solo fotos (JPG, PNG, WEBP) o PDF');
-      }
-    }
-    content.push({ type: 'text', text: message || 'Revisa el archivo adjunto.' });
-
-    const messages: Anthropic.Beta.BetaMessageParam[] = [];
-    for (const item of (input.history ?? []).slice(-MAX_HISTORY)) {
-      const text = String(item?.text ?? '').trim().slice(0, 4000);
-      if (!text) continue;
-      const role = item.role === 'assistant' ? 'assistant' : 'user';
-      // Turnos alternados: se juntan mensajes seguidos del mismo rol.
-      const last = messages[messages.length - 1];
-      if (last && last.role === role && typeof last.content === 'string') last.content += `\n\n${text}`;
-      else messages.push({ role, content: text });
-    }
-    if (messages.length && messages[0].role === 'assistant') messages.shift();
-    if (messages.length && messages[messages.length - 1].role === 'user') {
-      const prev = messages.pop()!;
-      content.unshift({ type: 'text', text: String(prev.content) });
-    }
-    messages.push({ role: 'user', content });
-
     const tools = await this.tools.available(caller);
-    const system = await this.systemPrompt(caller, tools.map((tool) => tool.name));
-    const { client, model, useFallback } = await this.ai.agentClient(caller.tenantId);
-
-    const actions: AssistantAction[] = [];
-    const used: string[] = [];
-    for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
-      let response: Anthropic.Beta.BetaMessage;
-      try {
-        response = await client.beta.messages.create({
-          model,
-          max_tokens: 6000,
-          ...(useFallback ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
-          system,
-          output_config: { effort: 'low' },
-          ...(tools.length && round < MAX_TOOL_ROUNDS ? { tools: tools as Anthropic.Beta.BetaToolUnion[] } : {}),
-          messages,
-        });
-      } catch (error) {
-        throw await this.ai.userError(error);
-      }
-
-      if (response.stop_reason === 'refusal') {
-        return { reply: 'No puedo ayudarte con eso.', actions, tools_used: used };
-      }
-      const toolUses = response.content.filter(
-        (block): block is Anthropic.Beta.BetaToolUseBlock => block.type === 'tool_use',
-      );
-      if (response.stop_reason !== 'tool_use' || !toolUses.length) {
-        const reply = response.content
-          .filter((block): block is Anthropic.Beta.BetaTextBlock => block.type === 'text')
-          .map((block) => block.text)
-          .join('')
-          .trim();
-        if (!reply && !actions.length) throw new BadGatewayException('La IA no respondió. Intenta otra vez.');
-        return { reply, actions, tools_used: used };
-      }
-
-      // La respuesta del modelo se regresa tal cual (incluye su razonamiento) y luego los resultados.
-      messages.push({ role: 'assistant', content: response.content as Anthropic.Beta.BetaContentBlockParam[] });
-      const results: Anthropic.Beta.BetaToolResultBlockParam[] = [];
-      for (const use of toolUses) {
-        used.push(use.name);
-        const result = await this.tools.run(caller, use.name, (use.input ?? {}) as Record<string, unknown>);
-        if (result.action) actions.push(result.action);
-        results.push({ type: 'tool_result', tool_use_id: use.id, content: JSON.stringify(result.content).slice(0, 30000) });
-      }
-      messages.push({ role: 'user', content: results });
-    }
-    this.logger.warn('El asistente llegó al límite de vueltas con herramientas');
-    return { reply: 'No terminé de revisar todo. Hazme la pregunta más concreta.', actions, tools_used: used };
+    return this.loop.run<AssistantAction>({
+      tenantId: caller.tenantId,
+      system: await this.systemPrompt(caller, tools.map((tool) => tool.name)),
+      tools,
+      message: input.message,
+      history: input.history,
+      files,
+      run: (name, args) => this.tools.run(caller, name, args),
+    });
   }
 
   private async systemPrompt(caller: AssistantCaller, toolNames: string[]): Promise<string> {
@@ -223,8 +116,7 @@ export class CentralAssistantService {
         ORDER BY m.sort_order, m.name`,
       [caller.tenantId],
     );
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-    const weekday = new Intl.DateTimeFormat('es-MX', { timeZone: TIMEZONE, weekday: 'long' }).format(new Date());
+    const { date: today, weekday } = todayInTijuana();
 
     return [
       `Eres el asistente del ERP de la empresa «${tenant?.name ?? 'la empresa'}». Hablas con ${userName || 'un usuario'}.`,

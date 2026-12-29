@@ -9305,6 +9305,26 @@
       "version": "0.0.501",
       "shippedAt": "2026-12-29T14:33:00-08:00",
       "module": "settings"
+    },
+    {
+      "id": "20261229-152903",
+      "at": "2026-12-29T15:29:03-08:00",
+      "scope": "both",
+      "message": "Agente de IA en Contabilidad: pregunta por cuentas, clientes, impuestos y qué falta para cerrar; prepara y cambia pólizas. No toca meses cerrados ni ya presentados.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "general-ledger"
+    },
+    {
+      "id": "20261229-152903-2",
+      "at": "2026-12-29T15:29:03-08:00",
+      "scope": "both",
+      "message": "Agente de IA en listas de precio: precio, últimas compras, costo y precio recomendado de un producto; cambia precios en el borrador y publica al confirmar.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "products"
     }
   ]
 }

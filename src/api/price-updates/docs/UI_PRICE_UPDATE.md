@@ -1,5 +1,17 @@
 # UI — Actualización de precio
 
+## 2026-12-29 — Agente de IA de precios
+
+Por qué: preguntar cómo está un producto, qué precio conviene y actualizarlo desde un chat.
+
+- `POST /tenant/price-updates/agent/turn` y `/agent/confirm`. Entra quien tenga `Read`, `ViewMenu` o `Costs`; cada herramienta y tarjeta revisa su permiso.
+- **Consulta:** ficha del producto, historial, cambios de costo, alertas (al costo, poca ganancia, sin precio, sin costo, por cambiar, costo en otra presentación) y estado de las listas.
+- **Tarjetas:** `save_prices`, `pull_costs` y `create_draft` (Update), `save_purchase_cost` (Costs) y `publish` (Publish). Los precios entran al borrador; si no hay, se crea al confirmar. Publicar se rechaza si el borrador cambió después de la tarjeta.
+- **Precio recomendado** (`utils/price-advice.util.ts`): costo de hoy por el margen del producto en esa lista o el de la lista. Sin margen guardado, conserva el que tenía el precio con el costo anterior. Se redondea como en mostrador.
+- Si el costo va al alza, agrega un precio que aguanta otra subida igual a la última, con tope de 15%.
+- El costo es el de Compras; si no hay, el de la última orden recibida.
+- Si el costo por unidad es más de 2.5 veces el precio, se entiende que está capturado por bulto: no recomienda y lo avisa.
+
 ## 2026-12-22 — Versiones del costo de compra
 
 - `GET costs/:productId/history` devuelve `version` y `previous_cost`, hasta 200 versiones. El número sale del orden en `price_update_purchase_cost_logs`; no hay migración.

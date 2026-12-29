@@ -22,6 +22,7 @@ import {
 import type { StatementSection, LedgerAccountType } from '../../../entities/general-ledger/ledger-account.entity';
 import type { LedgerEntryStatus, LedgerEntryType } from '../../../entities/general-ledger/ledger-entry.entity';
 import type { LedgerFilingKind } from '../../../entities/general-ledger/ledger-filing.entity';
+import { AgentConfirmDto, AgentTurnDto } from '../../ai/dto/agent.dto';
 import type { LedgerConcept, LedgerRule, LedgerRuleKey } from '../general-ledger.constants';
 
 const PERIOD = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -124,6 +125,29 @@ export class PostEntriesDto extends FiscalQueryDto {
   @ArrayMinSize(1)
   @IsUUID(undefined, { each: true })
   ids: string[];
+}
+
+/** Tarjetas del agente de IA: lo que llega al confirmar. */
+export class AgentEntryDto extends SaveEntryDto {
+  @IsOptional()
+  @IsUUID()
+  entry_id?: string;
+}
+
+export class AgentEntryIdDto extends FiscalQueryDto {
+  @IsUUID()
+  entry_id: string;
+}
+
+export class AgentCancelDto extends AgentEntryIdDto {
+  @IsString()
+  @Length(3, 200)
+  reason: string;
+}
+
+export class AgentPostDto extends PostEntriesDto {
+  @ArrayMaxSize(200)
+  declare ids: string[];
 }
 
 export class CancelEntryDto {
@@ -351,4 +375,18 @@ export class AccountMovementsDto extends StatementQueryDto {
   @Min(1)
   @Max(12)
   to_month: number;
+}
+
+/** Mensaje al agente de IA de Contabilidad, con lo que está abierto en pantalla. */
+export class LedgerAgentTurnDto extends AgentTurnDto {
+  @IsUUID()
+  fiscal_configuration_id: string;
+
+  @Matches(PERIOD, { message: 'El periodo debe tener el formato AAAA-MM' })
+  period: string;
+}
+
+export class LedgerAgentConfirmDto extends AgentConfirmDto {
+  @IsUUID()
+  fiscal_configuration_id: string;
 }

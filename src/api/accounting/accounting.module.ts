@@ -80,6 +80,6 @@ import { CustomerScheduleService } from './services/customer-schedule.service';
     PaymentComplementsService,
     CustomerScheduleService,
   ],
-  exports: [AccountingService, AverageCostReportService],
+  exports: [AccountingService, AverageCostReportService, ReceivablesService],
 })
 export class AccountingModule {}
