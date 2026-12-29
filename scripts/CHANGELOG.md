@@ -6,7 +6,9 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **29 dic** · Contabilidad · Cada cuenta, total y columna de Contabilidad tiene una «i» que explica qué es, en palabras sencillas. Pasa el mouse o tócala.
 
 ## Enviados
 

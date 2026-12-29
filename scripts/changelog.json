@@ -9285,6 +9285,16 @@
       "requires": [
         "product_freight"
       ]
+    },
+    {
+      "id": "20261229-134612",
+      "at": "2026-12-29T13:46:12-08:00",
+      "scope": "frontend",
+      "message": "Cada cuenta, total y columna de Contabilidad tiene una «i» que explica qué es, en palabras sencillas. Pasa el mouse o tócala.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "general-ledger"
     }
   ]
 }
