@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { companyFolioScope, folioPrefix } from '../../billing/utils/company-folio.util';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'crypto';
@@ -140,7 +141,7 @@ export class GlobalInvoiceAutoService {
       if (Number.isFinite(updated) && Date.now() - updated < STALE_RUN_MS) return null;
     }
 
-    const folio = existing?.folio || (await this.nextFolio(fiscal.tenant_id, dayStamp));
+    const folio = existing?.folio || (await this.nextFolio(fiscal, dayStamp));
     if (!existing) {
       const row = this.runRepo.create({
         id: randomUUID(),
@@ -170,11 +171,12 @@ export class GlobalInvoiceAutoService {
     return existing;
   }
 
-  private async nextFolio(tenantId: string, dayStamp: string): Promise<string> {
-    const prefix = `FAPG-${dayStamp}-`;
+  private async nextFolio(fiscal: FiscalConfiguration, dayStamp: string): Promise<string> {
+    const scope = await companyFolioScope(this.runRepo.manager, fiscal.tenant_id, fiscal.id);
+    const prefix = `${folioPrefix('FAPG', scope)}-${dayStamp}-`;
     const taken = await this.runRepo
       .createQueryBuilder('run')
-      .where('run.tenant_id = :tenantId', { tenantId })
+      .where('run.tenant_id = :tenantId', { tenantId: fiscal.tenant_id })
       .andWhere('run.folio LIKE :prefix', { prefix: `${prefix}%` })
       .getCount();
     return `${prefix}${String(taken + 1).padStart(2, '0')}`;

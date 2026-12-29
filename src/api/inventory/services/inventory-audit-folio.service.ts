@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { InventoryAudit } from '../../../entities/inventory/inventory-audit.entity';
+import { warehouseFolioScope, nextFolio } from '../../billing/utils/company-folio.util';
 
 @Injectable()
 export class InventoryAuditFolioService {
@@ -10,20 +11,9 @@ export class InventoryAuditFolioService {
     private readonly auditRepo: Repository<InventoryAudit>,
   ) {}
 
-  /** Formato: AUD-000001 — secuencial por organización */
-  async generateFolio(tenantId: string): Promise<string> {
-    const result = await this.auditRepo
-      .createQueryBuilder('audit')
-      .select(
-        "MAX(CAST(SUBSTRING_INDEX(audit.folio, '-', -1) AS UNSIGNED))",
-        'maxSeq',
-      )
-      .where('audit.tenant_id = :tenantId', { tenantId })
-      .andWhere("audit.folio LIKE 'AUD-%'")
-      .getRawOne<{ maxSeq: string | null }>();
-
-    const maxSeq = result?.maxSeq ? Number(result.maxSeq) : 0;
-    const next = maxSeq > 0 ? maxSeq + 1 : 1;
-    return `AUD-${String(next).padStart(6, '0')}`;
+  /** AUD-000001 por organización; AUD-VTI-000001 si los folios van por razón social (la del almacén). */
+  async generateFolio(tenantId: string, warehouseId?: string | null): Promise<string> {
+    const db = this.auditRepo.manager;
+    return nextFolio(db, 'inv_s_inventory_audits', tenantId, 'AUD', await warehouseFolioScope(db, tenantId, warehouseId));
   }
 }

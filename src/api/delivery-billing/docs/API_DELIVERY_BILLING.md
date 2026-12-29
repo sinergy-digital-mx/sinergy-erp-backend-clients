@@ -2,6 +2,9 @@
 
 Proceso y reglas: `PROCESS_DELIVERY_PIPELINE.md`. Con la regla `billing_before_departure` apagada no se usa.
 
+## 2026-12-29 — Series por razón social
+- Con folios por razón social (`api/billing/docs/API_FOLIO_SETTINGS.md`), `GET /series` agrega `companies` con los números de cada una y `PUT /series` pide `fiscal_configuration_id`. Las órdenes del envío traen `fiscal_configuration_id`.
+
 ## 2026-12-29 — N por reposición y candado por orden
 - Al abrirse una reposición se genera su N, ligada en `order_documents.redelivery_id`. La factura o remisión de la orden no cambia. Migración `1799560000000`.
 - `GET /orders/:id/pdf?shipping_id=` da el documento de esa entrega; la N solo lleva lo que se repone. `POST /orders/:id/document` con `notice` la crea si faltara.

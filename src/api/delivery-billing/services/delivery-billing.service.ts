@@ -32,7 +32,7 @@ const ORDERS_SQL = `
          COALESCE(NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), ''), u.email, sh.external_carrier_name) AS driver_name,
          (SELECT ps.name FROM planner_shipments ps WHERE ps.shipping_id = sh.id LIMIT 1) AS planner_name,
          st.stop_sequence, st.redelivery_id, st.redelivery_number, so.id, so.folio, so.general_status, so.corroborated_at, so.total, so.currency, so.is_credit,
-         so.delivery_document, so.delivery_payment, so.advance_invoice_id,
+         so.fiscal_configuration_id, so.delivery_document, so.delivery_payment, so.advance_invoice_id,
          c.id AS customer_id, c.name AS customer_first, c.lastname AS customer_last, c.company_name, c.fiscal_rfc,
          c.fiscal_razon_social, c.fiscal_postal_code, c.fiscal_regimen, c.credit_enabled, c.billing_class, c.uses_remissions, r.name AS route_name,
          EXISTS (SELECT 1 FROM inv_s_sales_order_details d WHERE d.sales_order_id = so.id AND d.quantity <= 0) AS to_weigh
@@ -96,6 +96,7 @@ export class DeliveryBillingService {
           /** Reposición: sale con N, no con otra factura. */
           is_redelivery: !!row.redelivery_id,
           sequence: Number(row.stop_sequence),
+          fiscal_configuration_id: row.fiscal_configuration_id as string | null,
           customer_name: row.company_name?.trim() || person || 'Cliente',
           fiscal_name: row.fiscal_razon_social?.trim() || null,
           status: row.general_status as string,
@@ -263,7 +264,7 @@ export class DeliveryBillingService {
 
   async updateSeries(tenantId: string, dto: UpdateDocumentSeriesDto) {
     await this.assertEnabled(tenantId);
-    await this.documents.setNext(tenantId, dto.kind, dto.next_number);
+    await this.documents.setNext(tenantId, dto.kind, dto.next_number, dto.fiscal_configuration_id);
     return this.documents.series(tenantId);
   }
 

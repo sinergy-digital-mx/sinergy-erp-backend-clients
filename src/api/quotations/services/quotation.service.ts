@@ -33,6 +33,7 @@ import {
   clampTaxPercentages,
   loadFiscalTaxPolicy,
 } from '../../billing/utils/fiscal-tax-policy.util';
+import { foliosPerCompany } from '../../billing/utils/company-folio.util';
 import { QuotationFolioService } from './quotation-folio.service';
 import { RealtimeGateway } from '../../realtime/realtime.gateway';
 import { QuotationPdfService } from './quotation-pdf.service';
@@ -172,7 +173,7 @@ export class QuotationService {
     let committed = false;
 
     try {
-      const folio = await this.folioService.generateFolio(tenantId);
+      const folio = await this.folioService.generateFolio(tenantId, location.fiscalConfigurationId);
       const quotation = qr.manager.create(Quotation, {
         id: uuidv4(),
         tenant_id: tenantId,
@@ -307,6 +308,10 @@ export class QuotationService {
         throw new NotFoundException(`Cotización no encontrada: ${id}`);
       }
 
+      // Cambió de razón social: toma el folio que sigue en la nueva.
+      if (quotation.fiscal_configuration_id !== dto.fiscal_configuration_id && (await foliosPerCompany(qr.manager, tenantId))) {
+        quotation.folio = await this.folioService.generateFolio(tenantId, dto.fiscal_configuration_id);
+      }
       quotation.fiscal_configuration_id = dto.fiscal_configuration_id;
       quotation.billing_branch_id = location.billingBranchId;
       quotation.warehouse_id = location.warehouseId;

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SalesOrder } from '../../../entities/sales-orders/sales-order.entity';
+import { companyFolioScope, nextFolio } from '../../billing/utils/company-folio.util';
 
 @Injectable()
 export class SalesOrderFolioService {
@@ -10,20 +11,9 @@ export class SalesOrderFolioService {
     private readonly salesOrderRepo: Repository<SalesOrder>,
   ) {}
 
-  /** Format: OSV-000001 — sequential per tenant */
-  async generateFolio(tenantId: string): Promise<string> {
-    const result = await this.salesOrderRepo
-      .createQueryBuilder('so')
-      .select(
-        "MAX(CAST(SUBSTRING_INDEX(so.folio, '-', -1) AS UNSIGNED))",
-        'maxSeq',
-      )
-      .where('so.tenant_id = :tenantId', { tenantId })
-      .andWhere("so.folio LIKE 'OSV-%'")
-      .getRawOne<{ maxSeq: string | null }>();
-
-    const maxSeq = result?.maxSeq ? Number(result.maxSeq) : 0;
-    const next = maxSeq > 0 ? maxSeq + 1 : 1;
-    return `OSV-${String(next).padStart(6, '0')}`;
+  /** OSV-000001 por organización; OSV-VTI-000001 si los folios van por razón social. */
+  async generateFolio(tenantId: string, companyId?: string | null): Promise<string> {
+    const db = this.salesOrderRepo.manager;
+    return nextFolio(db, 'inv_s_sales_orders', tenantId, 'OSV', await companyFolioScope(db, tenantId, companyId));
   }
 }

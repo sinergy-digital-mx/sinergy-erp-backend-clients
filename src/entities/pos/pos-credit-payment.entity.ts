@@ -9,7 +9,7 @@ export type PosCreditComplementStatus = 'none' | 'pending' | 'stamping' | 'stamp
 
 /** Un pago de caja para varias órdenes a crédito. Cada orden es un renglón de `pos_shift_abonos`. */
 @Entity('pos_credit_payments')
-@Index('UQ_pos_credit_payment_number', ['tenant_id', 'number'], { unique: true })
+@Index('UQ_pos_credit_payment_number', ['tenant_id', 'series', 'number'], { unique: true })
 @Index('UQ_pos_credit_payment_request', ['tenant_id', 'request_id'], { unique: true })
 export class PosCreditPayment {
   @PrimaryGeneratedColumn('uuid')
@@ -21,6 +21,10 @@ export class PosCreditPayment {
   /** Consecutivo de la organización: folio PC-000001. */
   @Column({ type: 'int' })
   number: number;
+
+  /** Clave de la razón social cuando los folios van por razón social; vacío = consecutivo de la organización. */
+  @Column({ type: 'varchar', length: 8, default: '' })
+  series: string;
 
   /** Id que genera la pantalla: evita cobrar dos veces si se repite el envío. */
   @Column({ type: 'varchar', length: 36 })

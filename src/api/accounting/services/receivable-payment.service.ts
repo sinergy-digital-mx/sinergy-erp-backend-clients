@@ -5,6 +5,7 @@ import { BankAccount } from '../../../entities/accounting/bank-account.entity';
 import { ReceivableComplementStatus, ReceivablePayment } from '../../../entities/accounting/receivable-payment.entity';
 import { PosSalePaymentMethod } from '../../../entities/pos/pos-sale-payment-method.enum';
 import { SalesOrderPayment } from '../../../entities/sales-orders/sales-order-payment.entity';
+import { companyFolioScope, nextFolio } from '../../billing/utils/company-folio.util';
 import { getTodayDateString } from '../../pos-shifts/utils/unclosed-shift-alert';
 import { ComplementPaymentLine, PaymentComplementService } from '../../sales-orders/services/payment-complement.service';
 import { OrderDocumentService } from '../../sales-orders/services/order-document.service';
@@ -104,7 +105,7 @@ export class ReceivablePaymentService {
       : distributePayment(documents, dto.amount);
     const account = await this.account(tenantId, dto, documents[0].fiscal_configuration_id);
 
-    const header = await this.createHeader(tenantId, userId, account?.id ?? null);
+    const header = await this.createHeader(tenantId, userId, account?.id ?? null, documents[0].fiscal_configuration_id);
     const lines: ComplementPaymentLine[] = [];
     const paid: Array<{ folio: string; amount: number; balance: number }> = [];
     let failure: string | null = null;
@@ -210,13 +211,10 @@ export class ReceivablePaymentService {
     return account;
   }
 
-  private async createHeader(tenantId: string, userId: string, bankAccountId: string | null): Promise<ReceivablePayment> {
+  private async createHeader(tenantId: string, userId: string, bankAccountId: string | null, companyId: string): Promise<ReceivablePayment> {
     const repo = this.dataSource.getRepository(ReceivablePayment);
-    const [row] = await this.dataSource.query(
-      `SELECT MAX(CAST(SUBSTRING(folio, 5) AS UNSIGNED)) AS last FROM acc_receivable_payments WHERE tenant_id = ?`,
-      [tenantId],
-    );
-    const folio = `PAG-${String(Number(row?.last ?? 0) + 1).padStart(5, '0')}`;
+    const scope = await companyFolioScope(this.dataSource, tenantId, companyId);
+    const folio = await nextFolio(this.dataSource, 'acc_receivable_payments', tenantId, 'PAG', scope, 5);
     return repo.save(repo.create({ id: uuidv4(), tenant_id: tenantId, folio, bank_account_id: bankAccountId, created_by: userId }));
   }
 

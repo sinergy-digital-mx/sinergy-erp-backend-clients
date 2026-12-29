@@ -259,7 +259,7 @@ export class InventoryTransferService {
       const headerProductId = productIds.size === 1 ? [...productIds][0] : null;
       const headerUomId = productIds.size === 1 && uomIds.size === 1 ? [...uomIds][0] : null;
 
-      const folio = await this.folioService.generateFolio(tenantId);
+      const folio = await this.folioService.generateFolio(tenantId, dto.source_warehouse_id);
       const transfer = qr.manager.create(InventoryTransfer, {
         id: uuidv4(),
         tenant_id: tenantId,

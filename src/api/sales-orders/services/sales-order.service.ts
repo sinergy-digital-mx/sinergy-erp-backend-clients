@@ -94,6 +94,7 @@ import {
 } from '../utils/quoted-pricing.util';
 import { applyRedelivery, openRedelivery } from '../utils/current-delivery.util';
 import { SalesOrderRedelivery } from '../../../entities/sales-orders/sales-order-redelivery.entity';
+import { foliosPerCompany } from '../../billing/utils/company-folio.util';
 import { SalesOrderFolioService } from './sales-order-folio.service';
 import { SalesOrderFulfillmentService } from './sales-order-fulfillment.service';
 import {
@@ -736,7 +737,7 @@ export class SalesOrderService {
     await qr.startTransaction();
 
     try {
-      const folio = await this.folioService.generateFolio(tenantId);
+      const folio = await this.folioService.generateFolio(tenantId, location.fiscalConfigurationId);
 
       const salesOrderType = dto.sales_order_type || 'MANUAL';
       const saleScope = resolveSaleScope(dto.sale_scope, isPosSale, hasFreightLines(dto.line_items));
@@ -2992,6 +2993,10 @@ export class SalesOrderService {
         throw new NotFoundException(`Sales order not found: ${id}`);
       }
 
+      // Cambió de razón social: toma el folio que sigue en la nueva.
+      if (so.fiscal_configuration_id !== dto.fiscal_configuration_id && (await foliosPerCompany(qr.manager, tenantId))) {
+        so.folio = await this.folioService.generateFolio(tenantId, dto.fiscal_configuration_id);
+      }
       so.fiscal_configuration_id = dto.fiscal_configuration_id;
       so.billing_branch_id = location.billingBranchId;
       so.warehouse_id = location.warehouseId;

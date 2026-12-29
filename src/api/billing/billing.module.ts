@@ -8,6 +8,8 @@ import { FiscalConfiguration } from '../../entities/billing/fiscal-configuration
 import { BillingBranch } from '../../entities/billing/billing-branch.entity';
 import { Warehouse } from '../../entities/warehouse/warehouse.entity';
 import { RBACModule } from '../rbac/rbac.module';
+import { FolioSettingsController } from './folio-settings.controller';
+import { FolioSettingsService } from './folio-settings.service';
 import { S3Service } from '../../common/services/s3.service';
 import { ElectronicInvoicingModule } from '../electronic-invoicing/electronic-invoicing.module';
 
@@ -17,8 +19,8 @@ import { ElectronicInvoicingModule } from '../electronic-invoicing/electronic-in
     RBACModule,
     forwardRef(() => ElectronicInvoicingModule),
   ],
-  providers: [FiscalConfigurationService, BillingBranchService, S3Service],
-  controllers: [FiscalConfigurationController, BillingBranchController, BillingBranchAllController],
+  providers: [FiscalConfigurationService, BillingBranchService, FolioSettingsService, S3Service],
+  controllers: [FiscalConfigurationController, BillingBranchController, BillingBranchAllController, FolioSettingsController],
   exports: [FiscalConfigurationService, BillingBranchService],
 })
 export class BillingModule {}

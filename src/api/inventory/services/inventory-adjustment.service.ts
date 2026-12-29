@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, DataSource, EntityManager, In, Repository } from 'typeorm';
+import { nextFolio, warehouseFolioScope } from '../../billing/utils/company-folio.util';
 import { v4 as uuidv4 } from 'uuid';
 import { InventoryAdjustment } from '../../../entities/inventory/inventory-adjustment.entity';
 import { InventoryAdjustmentLine } from '../../../entities/inventory/inventory-adjustment-line.entity';
@@ -361,7 +362,7 @@ export class InventoryAdjustmentService {
     await this.requireWarehouse(tenantId, dto.warehouse_id);
 
     for (let attempt = 0; attempt < 3; attempt++) {
-      const folio = await this.generateFolio(tenantId);
+      const folio = await this.generateFolio(tenantId, dto.warehouse_id);
       try {
         const saved = await this.adjustmentRepo.save(
           this.adjustmentRepo.create({
@@ -1019,15 +1020,9 @@ export class InventoryAdjustmentService {
     };
   }
 
-  private async generateFolio(tenantId: string): Promise<string> {
-    const result = await this.adjustmentRepo
-      .createQueryBuilder('adj')
-      .select("MAX(CAST(SUBSTRING_INDEX(adj.folio, '-', -1) AS UNSIGNED))", 'maxSeq')
-      .where('adj.tenant_id = :tenantId', { tenantId })
-      .andWhere("adj.folio LIKE 'AJI-%'")
-      .getRawOne<{ maxSeq: string | null }>();
-    const next = (result?.maxSeq ? Number(result.maxSeq) : 0) + 1;
-    return `AJI-${String(next).padStart(6, '0')}`;
+  private async generateFolio(tenantId: string, warehouseId: string): Promise<string> {
+    const db = this.adjustmentRepo.manager;
+    return nextFolio(db, 'inv_s_inventory_adjustments', tenantId, 'AJI', await warehouseFolioScope(db, tenantId, warehouseId));
   }
 
   private async requireWarehouse(tenantId: string, warehouseId: string): Promise<Warehouse> {

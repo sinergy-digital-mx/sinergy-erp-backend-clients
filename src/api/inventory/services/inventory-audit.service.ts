@@ -156,7 +156,7 @@ export class InventoryAuditService {
         );
       }
 
-      const folio = await this.folioService.generateFolio(tenantId);
+      const folio = await this.folioService.generateFolio(tenantId, dto.warehouse_id);
       const audit = qr.manager.create(InventoryAudit, {
         id: uuidv4(),
         tenant_id: tenantId,

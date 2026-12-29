@@ -13,6 +13,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { BillingBranch } from '../../../entities/billing/billing-branch.entity';
 import { Customer } from '../../../entities/customers/customer.entity';
 import { ElectronicInvoice } from '../../../entities/electronic-invoicing/electronic-invoice.entity';
+import { companyFolioScope } from '../../billing/utils/company-folio.util';
 import { PosCreditPayment } from '../../../entities/pos/pos-credit-payment.entity';
 import { PosSalePaymentMethod } from '../../../entities/pos/pos-sale-payment-method.enum';
 import { PosShiftAbono } from '../../../entities/pos/pos-shift-abono.entity';
@@ -288,7 +289,7 @@ export class PosCreditPaymentService {
   async listRecent(tenantId: string, userId: string, branchId?: string) {
     const { branch } = await this.context(tenantId, userId, branchId);
     const rows: Array<Record<string, unknown>> = await this.dataSource.query(
-      `SELECT cp.id, cp.number, cp.created_at, cp.payment_method, cp.currency, cp.amount, cp.amount_mxn,
+      `SELECT cp.id, cp.number, cp.series, cp.created_at, cp.payment_method, cp.currency, cp.amount, cp.amount_mxn,
               cp.complement_status, cp.complement_error, ${CUSTOMER_NAME_SQL} AS customer_name,
               (SELECT COUNT(*) FROM pos_shift_abonos a WHERE a.credit_payment_id = cp.id) AS orders_count
          FROM pos_credit_payments cp JOIN customers c ON c.id = cp.customer_id
@@ -298,7 +299,7 @@ export class PosCreditPaymentService {
     );
     return rows.map((row) => ({
       ...row,
-      folio: creditPaymentFolio(Number(row.number)),
+      folio: creditPaymentFolio(Number(row.number), row.series as string),
       method_label: METHOD_LABELS[String(row.payment_method)] ?? '',
       amount: Number(row.amount),
       amount_mxn: Number(row.amount_mxn),
@@ -387,9 +388,10 @@ export class PosCreditPaymentService {
       applied.push({ order, item, paid, notes, amountMxn, receivedMxn, usdDebt });
     }
 
+    const series = (await companyFolioScope(manager, tenantId, branch.fiscal_configuration_id))?.code ?? '';
     const [last] = await manager.query(
-      'SELECT COALESCE(MAX(number), 0) AS number FROM pos_credit_payments WHERE tenant_id = ? FOR UPDATE',
-      [tenantId],
+      `SELECT COALESCE(MAX(number), 0) AS number FROM pos_credit_payments WHERE tenant_id = ?${series ? ' AND series = ?' : ''} FOR UPDATE`,
+      series ? [tenantId, series] : [tenantId],
     );
     const number = Number(last?.number ?? 0) + 1;
     const total = (key: (row: (typeof applied)[number]) => number) =>
@@ -399,6 +401,7 @@ export class PosCreditPaymentService {
         id: uuidv4(),
         tenant_id: tenantId,
         number,
+        series,
         request_id: dto.request_id,
         customer_id: dto.customer_id,
         fiscal_configuration_id: branch.fiscal_configuration_id,
@@ -431,7 +434,7 @@ export class PosCreditPaymentService {
         payment_method: dto.payment_method,
         reference_number: input.reference,
         notes: [
-          `Cobro de créditos ${creditPaymentFolio(number)}`,
+          `Cobro de créditos ${creditPaymentFolio(number, series)}`,
           ...(usdDebt && dto.currency === 'MXN'
             ? [`Recibido $${receivedMxn.toFixed(2)} al tipo de cambio del día ${usdDebt.today} (orden a ${usdDebt.invoice})`]
             : []),
@@ -507,7 +510,7 @@ export class PosCreditPaymentService {
         ? await this.complements.stamp(
             credit.tenant_id,
             userId,
-            creditPaymentFolio(credit.number),
+            creditPaymentFolio(credit.number, credit.series),
             [
               {
                 paymentDate: paymentComplementFecha(new Date(credit.created_at)),
@@ -524,7 +527,7 @@ export class PosCreditPaymentService {
                 })),
               },
             ],
-            { credit_payment_id: credit.id, credit_payment_folio: creditPaymentFolio(credit.number) },
+            { credit_payment_id: credit.id, credit_payment_folio: creditPaymentFolio(credit.number, credit.series) },
           )
         : null;
       for (const { invoice, documents } of result?.stamped ?? []) {
@@ -541,7 +544,7 @@ export class PosCreditPaymentService {
       }
     } catch (error) {
       message = error instanceof Error ? error.message : 'No se pudo timbrar el complemento de pago';
-      this.logger.error(`Complemento del cobro ${creditPaymentFolio(credit.number)}: ${message}`);
+      this.logger.error(`Complemento del cobro ${creditPaymentFolio(credit.number, credit.series)}: ${message}`);
     }
     await this.creditPaymentRepo.update(
       { id: credit.id },
@@ -599,7 +602,7 @@ export class PosCreditPaymentService {
       .sort((a, b) => +new Date(a.order_date ?? 0) - +new Date(b.order_date ?? 0));
 
     const data = {
-      folio: creditPaymentFolio(credit.number),
+      folio: creditPaymentFolio(credit.number, credit.series),
       created_at: credit.created_at,
       customer_name: (customer && formatCustomerDisplayName(customer)) || '',
       cashier_name: [cashier?.first_name, cashier?.last_name].filter(Boolean).join(' '),

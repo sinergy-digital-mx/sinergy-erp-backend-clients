@@ -15,6 +15,10 @@ export class OrderDocument {
   @Column({ type: 'varchar', length: 36 })
   tenant_id: string;
 
+  /** Razón social de su consecutivo. null = el consecutivo de la organización. */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  fiscal_configuration_id: string | null;
+
   @Column({ type: 'varchar', length: 36 })
   sales_order_id: string;
 

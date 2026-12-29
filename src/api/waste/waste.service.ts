@@ -4,6 +4,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { folioPrefix, warehouseFolioScope } from '../billing/utils/company-folio.util';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 import { InventoryBatch } from '../../entities/purchase-orders/inventory-batch.entity';
@@ -165,14 +166,16 @@ export class WasteService {
       !!purchaseRow &&
       (params.source === WasteSource.PURCHASE_RECEIPT || params.claimVendor === true);
 
-    const number = await this.nextNumber(manager, params.tenantId);
-    const folio = `MER-${String(number).padStart(6, '0')}`;
+    const scope = await warehouseFolioScope(manager, params.tenantId, batch.warehouse_id);
+    const number = await this.nextNumber(manager, params.tenantId, scope?.code);
+    const folio = `${folioPrefix('MER', scope)}-${String(number).padStart(6, '0')}`;
     const unitCost = valuation.unitCostMxn != null ? Number(valuation.unitCostMxn) : null;
     const occurredAt = params.occurredAt ?? new Date();
 
     const record = manager.getRepository(WasteRecord).create({
       tenant_id: params.tenantId,
       number,
+      series: scope?.code ?? '',
       folio,
       source: params.source,
       product_id: batch.product_id,
@@ -577,10 +580,10 @@ export class WasteService {
     };
   }
 
-  private async nextNumber(manager: EntityManager, tenantId: string): Promise<number> {
+  private async nextNumber(manager: EntityManager, tenantId: string, series?: string): Promise<number> {
     const rows = await manager.query(
-      `SELECT COALESCE(MAX(number), 0) AS last_number FROM inv_s_waste_records WHERE tenant_id = ? FOR UPDATE`,
-      [tenantId],
+      `SELECT COALESCE(MAX(number), 0) AS last_number FROM inv_s_waste_records WHERE tenant_id = ?${series ? ' AND series = ?' : ''} FOR UPDATE`,
+      series ? [tenantId, series] : [tenantId],
     );
     return Number(rows[0]?.last_number ?? 0) + 1;
   }

@@ -24,7 +24,7 @@ import { WasteReason, WasteResolutionStatus, WasteSource } from './waste.enums';
 @Index('idx_waste_product', ['tenant_id', 'product_id'])
 @Index('idx_waste_batch', ['tenant_id', 'inventory_batch_id'])
 @Index('idx_waste_purchase_order', ['tenant_id', 'purchase_order_id'])
-@Index('uq_waste_number', ['tenant_id', 'number'], { unique: true })
+@Index('uq_waste_number', ['tenant_id', 'series', 'number'], { unique: true })
 export class WasteRecord {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -38,6 +38,10 @@ export class WasteRecord {
 
   @Column({ length: 20 })
   folio: string;
+
+  /** Clave de la razón social cuando los folios van por razón social; vacío = consecutivo de la organización. */
+  @Column({ type: 'varchar', length: 8, default: '' })
+  series: string;
 
   @Column({ type: 'enum', enum: WasteSource })
   source: WasteSource;

@@ -53,6 +53,11 @@ export class UpdateDocumentSeriesDto {
   @Min(1)
   @Max(99_999_999)
   next_number: number;
+
+  /** Con folios por razón social: de cuál son. */
+  @IsOptional()
+  @IsUUID()
+  fiscal_configuration_id?: string;
 }
 
 export class QueryDriverReturnsDto {

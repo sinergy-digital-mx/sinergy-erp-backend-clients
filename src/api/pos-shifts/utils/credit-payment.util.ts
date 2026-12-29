@@ -6,8 +6,8 @@ import { roundPosMoney } from './cash-drawer';
 
 const round = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 
-export function creditPaymentFolio(number: number): string {
-  return `PC-${String(number).padStart(6, '0')}`;
+export function creditPaymentFolio(number: number, series?: string | null): string {
+  return `PC-${series ? `${series}-` : ''}${String(number).padStart(6, '0')}`;
 }
 
 /** Pesos por dólar para abonar a una orden: el de la orden si es en dólares; si no, el del día. */

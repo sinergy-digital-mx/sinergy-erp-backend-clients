@@ -44,6 +44,7 @@ import {
 } from '../utils/purchase-order-vendor-invoice.util';
 import { UnitConversionService } from './unit-conversion.service';
 import { BatchNumberGeneratorService } from './batch-number-generator.service';
+import { foliosPerCompany } from '../../billing/utils/company-folio.util';
 import { FolioGeneratorService } from './folio-generator.service';
 import { PurchaseOrderPdfService } from './purchase-order-pdf.service';
 import { PurchaseOrderDocumentsService } from './purchase-order-documents.service';
@@ -388,7 +389,7 @@ export class PurchaseOrderService {
       const vendorInvoiceNumbers = resolveVendorInvoiceInput(dto) ?? [];
 
       // Generate folio
-      const folio = await this.folioGenerator.generateFolio(tenantId);
+      const folio = await this.folioGenerator.generateFolio(tenantId, dto.fiscal_configuration_id);
 
       // Create purchase order batch
       const purchaseOrder = this.purchaseOrderBatchRepository.create({
@@ -1740,6 +1741,10 @@ export class PurchaseOrderService {
         throw new NotFoundException(`Orden de compra no encontrada: ${id}`);
       }
 
+      // Cambió de razón social: toma el folio que sigue en la nueva.
+      if (batch.fiscal_configuration_id !== dto.fiscal_configuration_id && (await foliosPerCompany(queryRunner.manager, tenantId))) {
+        batch.folio = await this.folioGenerator.generateFolio(tenantId, dto.fiscal_configuration_id);
+      }
       batch.fiscal_configuration_id = dto.fiscal_configuration_id;
       batch.billing_branch_id = billingBranchId;
       batch.warehouse_id = dto.warehouse_id || null;
