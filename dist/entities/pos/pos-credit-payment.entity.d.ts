@@ -4,6 +4,7 @@ export declare class PosCreditPayment {
     id: string;
     tenant_id: string;
     number: number;
+    series: string;
     request_id: string;
     customer_id: number;
     fiscal_configuration_id: string;

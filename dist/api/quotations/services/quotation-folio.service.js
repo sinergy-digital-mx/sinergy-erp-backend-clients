@@ -17,21 +17,15 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const quotation_entity_1 = require("../../../entities/quotations/quotation.entity");
+const company_folio_util_1 = require("../../billing/utils/company-folio.util");
 let QuotationFolioService = class QuotationFolioService {
     quotationRepo;
     constructor(quotationRepo) {
         this.quotationRepo = quotationRepo;
     }
-    async generateFolio(tenantId) {
-        const result = await this.quotationRepo
-            .createQueryBuilder('qt')
-            .select("MAX(CAST(SUBSTRING_INDEX(qt.folio, '-', -1) AS UNSIGNED))", 'maxSeq')
-            .where('qt.tenant_id = :tenantId', { tenantId })
-            .andWhere("qt.folio LIKE 'COT-%'")
-            .getRawOne();
-        const maxSeq = result?.maxSeq ? Number(result.maxSeq) : 0;
-        const next = maxSeq > 0 ? maxSeq + 1 : 1;
-        return `COT-${String(next).padStart(6, '0')}`;
+    async generateFolio(tenantId, companyId) {
+        const db = this.quotationRepo.manager;
+        return (0, company_folio_util_1.nextFolio)(db, 'inv_s_quotations', tenantId, 'COT', await (0, company_folio_util_1.companyFolioScope)(db, tenantId, companyId));
     }
 };
 exports.QuotationFolioService = QuotationFolioService;

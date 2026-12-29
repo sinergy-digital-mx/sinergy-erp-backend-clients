@@ -58,6 +58,7 @@ const fiscal_tax_policy_util_1 = require("../../billing/utils/fiscal-tax-policy.
 const quoted_pricing_util_1 = require("../utils/quoted-pricing.util");
 const current_delivery_util_1 = require("../utils/current-delivery.util");
 const sales_order_redelivery_entity_1 = require("../../../entities/sales-orders/sales-order-redelivery.entity");
+const company_folio_util_1 = require("../../billing/utils/company-folio.util");
 const sales_order_folio_service_1 = require("./sales-order-folio.service");
 const sales_order_fulfillment_service_1 = require("./sales-order-fulfillment.service");
 const sales_order_pdf_service_1 = require("./sales-order-pdf.service");
@@ -454,7 +455,7 @@ let SalesOrderService = class SalesOrderService {
         await qr.connect();
         await qr.startTransaction();
         try {
-            const folio = await this.folioService.generateFolio(tenantId);
+            const folio = await this.folioService.generateFolio(tenantId, location.fiscalConfigurationId);
             const salesOrderType = dto.sales_order_type || 'MANUAL';
             const saleScope = (0, sale_scope_util_1.resolveSaleScope)(dto.sale_scope, isPosSale, (0, sale_scope_util_1.hasFreightLines)(dto.line_items));
             const lineKinds = await this.loadProductKinds(qr, dto.line_items.map((item) => item.product_id));
@@ -2041,6 +2042,9 @@ let SalesOrderService = class SalesOrderService {
             const so = await qr.manager.findOne(sales_order_entity_1.SalesOrder, { where: { id, tenant_id: tenantId } });
             if (!so) {
                 throw new common_1.NotFoundException(`Sales order not found: ${id}`);
+            }
+            if (so.fiscal_configuration_id !== dto.fiscal_configuration_id && (await (0, company_folio_util_1.foliosPerCompany)(qr.manager, tenantId))) {
+                so.folio = await this.folioService.generateFolio(tenantId, dto.fiscal_configuration_id);
             }
             so.fiscal_configuration_id = dto.fiscal_configuration_id;
             so.billing_branch_id = location.billingBranchId;

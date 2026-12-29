@@ -18,8 +18,8 @@ const credit_note_util_1 = require("../../sales-orders/utils/credit-note.util");
 const unclosed_shift_alert_1 = require("./unclosed-shift-alert");
 const cash_drawer_1 = require("./cash-drawer");
 const round = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
-function creditPaymentFolio(number) {
-    return `PC-${String(number).padStart(6, '0')}`;
+function creditPaymentFolio(number, series) {
+    return `PC-${series ? `${series}-` : ''}${String(number).padStart(6, '0')}`;
 }
 function orderPaymentRate(order, dailyRate) {
     const own = order.currency === 'USD' ? Number(order.exchange_rate) : 0;

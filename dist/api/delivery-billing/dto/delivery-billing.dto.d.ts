@@ -18,6 +18,7 @@ export declare class CreateOrderDocumentDto {
 export declare class UpdateDocumentSeriesDto {
     kind: OrderDocumentKind;
     next_number: number;
+    fiscal_configuration_id?: string;
 }
 export declare class QueryDriverReturnsDto {
     status?: 'pending' | 'closed' | 'all';

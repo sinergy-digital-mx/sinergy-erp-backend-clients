@@ -3,5 +3,5 @@ import { PurchaseOrderBatch } from '../../../entities/purchase-orders/purchase-o
 export declare class FolioGeneratorService {
     private readonly purchaseOrderBatchRepository;
     constructor(purchaseOrderBatchRepository: Repository<PurchaseOrderBatch>);
-    generateFolio(tenantId: string): Promise<string>;
+    generateFolio(tenantId: string, companyId?: string | null): Promise<string>;
 }

@@ -6,13 +6,15 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **29 dic** · Configuración · Folios por razón social: órdenes, compras, cotizaciones, inventario, remisiones y facturas llevan una cuenta por cada una. Se enciende en Razones sociales.
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.501 · 29 dic
+
+- Configuración · Folios por razón social: órdenes, compras, cotizaciones, inventario, remisiones y facturas llevan una cuenta por cada una. Se enciende en Razones sociales.
 
 #### Versión 0.0.499 · 29 dic
 

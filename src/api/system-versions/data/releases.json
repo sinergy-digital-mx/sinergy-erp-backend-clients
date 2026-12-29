@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.436:0.0.436-1797539576077",
-    "version": "0.0.436",
-    "buildId": "0.0.436-1797539576077",
-    "channel": "frontend",
-    "title": "Versión 0.0.436",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Asistente IA: respuestas con negritas y listas (sin asteriscos) y solo para administradores",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      }
-    ],
-    "releasedAt": "2026-12-17T20:32:56.077Z"
-  },
-  {
-    "releaseKey": "backend:0.0.402:0.0.402-backend-1797539612819",
-    "version": "0.0.402",
-    "buildId": "0.0.402-backend-1797539612819",
-    "channel": "backend",
-    "title": "Versión 0.0.402",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en ai"
-      }
-    ],
-    "releasedAt": "2026-12-17T20:33:32.819Z"
-  },
-  {
     "releaseKey": "frontend:0.0.437:0.0.437-1797540764628",
     "version": "0.0.437",
     "buildId": "0.0.437-1797540764628",
@@ -4020,5 +3990,35 @@
       }
     ],
     "releasedAt": "2026-12-29T21:49:19.130Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.542:0.0.542-1798583529628",
+    "version": "0.0.542",
+    "buildId": "0.0.542-1798583529628",
+    "channel": "frontend",
+    "title": "Versión 0.0.542",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Folios por razón social: órdenes, compras, cotizaciones, inventario, remisiones y facturas llevan una cuenta por cada una. Se enciende en Razones sociales.",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      }
+    ],
+    "releasedAt": "2026-12-29T22:32:09.628Z"
+  },
+  {
+    "releaseKey": "backend:0.0.501:0.0.501-backend-1798583559854",
+    "version": "0.0.501",
+    "buildId": "0.0.501-backend-1798583559854",
+    "channel": "backend",
+    "title": "Versión 0.0.501",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Folios por razón social: regla por organización, series RE/CN/CR/N y pantalla"
+      }
+    ],
+    "releasedAt": "2026-12-29T22:32:39.854Z"
   }
 ]

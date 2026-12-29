@@ -17,22 +17,15 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const purchase_order_batch_entity_1 = require("../../../entities/purchase-orders/purchase-order-batch.entity");
+const company_folio_util_1 = require("../../billing/utils/company-folio.util");
 let FolioGeneratorService = class FolioGeneratorService {
     purchaseOrderBatchRepository;
     constructor(purchaseOrderBatchRepository) {
         this.purchaseOrderBatchRepository = purchaseOrderBatchRepository;
     }
-    async generateFolio(tenantId) {
-        const result = await this.purchaseOrderBatchRepository
-            .createQueryBuilder('po')
-            .select("MAX(CAST(SUBSTRING_INDEX(po.folio, '-', -1) AS UNSIGNED))", 'maxSeq')
-            .where('po.tenant_id = :tenantId', { tenantId })
-            .andWhere("po.folio LIKE 'ODC-%'")
-            .getRawOne();
-        const maxSeq = result?.maxSeq ? Number(result.maxSeq) : 0;
-        const nextNumber = maxSeq > 0 ? maxSeq + 1 : 1;
-        const paddedNumber = String(nextNumber).padStart(6, '0');
-        return `ODC-${paddedNumber}`;
+    async generateFolio(tenantId, companyId) {
+        const db = this.purchaseOrderBatchRepository.manager;
+        return (0, company_folio_util_1.nextFolio)(db, 'inv_s_purchase_order_batch', tenantId, 'ODC', await (0, company_folio_util_1.companyFolioScope)(db, tenantId, companyId));
     }
 };
 exports.FolioGeneratorService = FolioGeneratorService;

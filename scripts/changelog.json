@@ -9301,9 +9301,9 @@
       "at": "2026-12-29T14:31:21-08:00",
       "scope": "both",
       "message": "Folios por razón social: órdenes, compras, cotizaciones, inventario, remisiones y facturas llevan una cuenta por cada una. Se enciende en Razones sociales.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.501",
+      "shippedAt": "2026-12-29T14:33:00-08:00",
       "module": "settings"
     }
   ]

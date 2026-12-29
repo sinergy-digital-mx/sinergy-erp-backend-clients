@@ -113,7 +113,7 @@ let InventoryAuditService = InventoryAuditService_1 = class InventoryAuditServic
             if (stillOpen) {
                 throw new common_1.BadRequestException(`Ya existe una auditoría abierta (${stillOpen.folio}) para este alcance`);
             }
-            const folio = await this.folioService.generateFolio(tenantId);
+            const folio = await this.folioService.generateFolio(tenantId, dto.warehouse_id);
             const audit = qr.manager.create(inventory_audit_entity_1.InventoryAudit, {
                 id: (0, uuid_1.v4)(),
                 tenant_id: tenantId,

@@ -17,6 +17,7 @@ exports.InventoryAdjustmentService = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
+const company_folio_util_1 = require("../../billing/utils/company-folio.util");
 const uuid_1 = require("uuid");
 const inventory_adjustment_entity_1 = require("../../../entities/inventory/inventory-adjustment.entity");
 const inventory_adjustment_line_entity_1 = require("../../../entities/inventory/inventory-adjustment-line.entity");
@@ -279,7 +280,7 @@ let InventoryAdjustmentService = InventoryAdjustmentService_1 = class InventoryA
     async create(dto, tenantId, userId) {
         await this.requireWarehouse(tenantId, dto.warehouse_id);
         for (let attempt = 0; attempt < 3; attempt++) {
-            const folio = await this.generateFolio(tenantId);
+            const folio = await this.generateFolio(tenantId, dto.warehouse_id);
             try {
                 const saved = await this.adjustmentRepo.save(this.adjustmentRepo.create({
                     id: (0, uuid_1.v4)(),
@@ -817,15 +818,9 @@ let InventoryAdjustmentService = InventoryAdjustmentService_1 = class InventoryA
             email: user?.email ?? '',
         };
     }
-    async generateFolio(tenantId) {
-        const result = await this.adjustmentRepo
-            .createQueryBuilder('adj')
-            .select("MAX(CAST(SUBSTRING_INDEX(adj.folio, '-', -1) AS UNSIGNED))", 'maxSeq')
-            .where('adj.tenant_id = :tenantId', { tenantId })
-            .andWhere("adj.folio LIKE 'AJI-%'")
-            .getRawOne();
-        const next = (result?.maxSeq ? Number(result.maxSeq) : 0) + 1;
-        return `AJI-${String(next).padStart(6, '0')}`;
+    async generateFolio(tenantId, warehouseId) {
+        const db = this.adjustmentRepo.manager;
+        return (0, company_folio_util_1.nextFolio)(db, 'inv_s_inventory_adjustments', tenantId, 'AJI', await (0, company_folio_util_1.warehouseFolioScope)(db, tenantId, warehouseId));
     }
     async requireWarehouse(tenantId, warehouseId) {
         const warehouse = await this.warehouseRepo.findOne({ where: { id: warehouseId, tenant_id: tenantId } });

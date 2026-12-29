@@ -20,6 +20,7 @@ export declare class DeliveryBillingController {
                 folio: string;
                 is_redelivery: boolean;
                 sequence: number;
+                fiscal_configuration_id: string | null;
                 customer_name: any;
                 fiscal_name: any;
                 status: string;
@@ -42,8 +43,8 @@ export declare class DeliveryBillingController {
             }[];
         }[];
     }>;
-    series(req: any): Promise<Record<"N" | "RE" | "CN" | "CR", number>>;
-    updateSeries(dto: UpdateDocumentSeriesDto, req: any): Promise<Record<"N" | "RE" | "CN" | "CR", number>>;
+    series(req: any): Promise<import("../../sales-orders/services/order-document.service").DocumentSeries>;
+    updateSeries(dto: UpdateDocumentSeriesDto, req: any): Promise<import("../../sales-orders/services/order-document.service").DocumentSeries>;
     create(id: string, dto: CreateOrderDocumentDto, req: any): Promise<{
         folio: string;
         invoice_id: null;

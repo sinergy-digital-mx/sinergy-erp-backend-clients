@@ -68,6 +68,7 @@ __decorate([
 class UpdateDocumentSeriesDto {
     kind;
     next_number;
+    fiscal_configuration_id;
 }
 exports.UpdateDocumentSeriesDto = UpdateDocumentSeriesDto;
 __decorate([
@@ -81,6 +82,11 @@ __decorate([
     (0, class_validator_1.Max)(99_999_999),
     __metadata("design:type", Number)
 ], UpdateDocumentSeriesDto.prototype, "next_number", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], UpdateDocumentSeriesDto.prototype, "fiscal_configuration_id", void 0);
 class QueryDriverReturnsDto {
     status;
     billing_branch_id;

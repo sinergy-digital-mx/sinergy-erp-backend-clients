@@ -15,6 +15,7 @@ var GlobalInvoiceAutoService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.GlobalInvoiceAutoService = void 0;
 const common_1 = require("@nestjs/common");
+const company_folio_util_1 = require("../../billing/utils/company-folio.util");
 const schedule_1 = require("@nestjs/schedule");
 const typeorm_1 = require("@nestjs/typeorm");
 const crypto_1 = require("crypto");
@@ -126,7 +127,7 @@ let GlobalInvoiceAutoService = GlobalInvoiceAutoService_1 = class GlobalInvoiceA
             if (Number.isFinite(updated) && Date.now() - updated < STALE_RUN_MS)
                 return null;
         }
-        const folio = existing?.folio || (await this.nextFolio(fiscal.tenant_id, dayStamp));
+        const folio = existing?.folio || (await this.nextFolio(fiscal, dayStamp));
         if (!existing) {
             const row = this.runRepo.create({
                 id: (0, crypto_1.randomUUID)(),
@@ -156,11 +157,12 @@ let GlobalInvoiceAutoService = GlobalInvoiceAutoService_1 = class GlobalInvoiceA
         await this.runRepo.save(existing);
         return existing;
     }
-    async nextFolio(tenantId, dayStamp) {
-        const prefix = `FAPG-${dayStamp}-`;
+    async nextFolio(fiscal, dayStamp) {
+        const scope = await (0, company_folio_util_1.companyFolioScope)(this.runRepo.manager, fiscal.tenant_id, fiscal.id);
+        const prefix = `${(0, company_folio_util_1.folioPrefix)('FAPG', scope)}-${dayStamp}-`;
         const taken = await this.runRepo
             .createQueryBuilder('run')
-            .where('run.tenant_id = :tenantId', { tenantId })
+            .where('run.tenant_id = :tenantId', { tenantId: fiscal.tenant_id })
             .andWhere('run.folio LIKE :prefix', { prefix: `${prefix}%` })
             .getCount();
         return `${prefix}${String(taken + 1).padStart(2, '0')}`;

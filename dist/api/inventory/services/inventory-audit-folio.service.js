@@ -17,21 +17,15 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const inventory_audit_entity_1 = require("../../../entities/inventory/inventory-audit.entity");
+const company_folio_util_1 = require("../../billing/utils/company-folio.util");
 let InventoryAuditFolioService = class InventoryAuditFolioService {
     auditRepo;
     constructor(auditRepo) {
         this.auditRepo = auditRepo;
     }
-    async generateFolio(tenantId) {
-        const result = await this.auditRepo
-            .createQueryBuilder('audit')
-            .select("MAX(CAST(SUBSTRING_INDEX(audit.folio, '-', -1) AS UNSIGNED))", 'maxSeq')
-            .where('audit.tenant_id = :tenantId', { tenantId })
-            .andWhere("audit.folio LIKE 'AUD-%'")
-            .getRawOne();
-        const maxSeq = result?.maxSeq ? Number(result.maxSeq) : 0;
-        const next = maxSeq > 0 ? maxSeq + 1 : 1;
-        return `AUD-${String(next).padStart(6, '0')}`;
+    async generateFolio(tenantId, warehouseId) {
+        const db = this.auditRepo.manager;
+        return (0, company_folio_util_1.nextFolio)(db, 'inv_s_inventory_audits', tenantId, 'AUD', await (0, company_folio_util_1.warehouseFolioScope)(db, tenantId, warehouseId));
     }
 };
 exports.InventoryAuditFolioService = InventoryAuditFolioService;

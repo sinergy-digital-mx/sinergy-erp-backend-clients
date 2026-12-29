@@ -15,6 +15,7 @@ exports.ORDER_DOCUMENT_KINDS = ['RE', 'CN', 'CR', 'N'];
 let OrderDocument = class OrderDocument {
     id;
     tenant_id;
+    fiscal_configuration_id;
     sales_order_id;
     kind;
     number;
@@ -35,6 +36,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 36 }),
     __metadata("design:type", String)
 ], OrderDocument.prototype, "tenant_id", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], OrderDocument.prototype, "fiscal_configuration_id", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 36 }),
     __metadata("design:type", String)

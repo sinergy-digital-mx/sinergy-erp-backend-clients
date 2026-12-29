@@ -193,7 +193,7 @@ let InventoryTransferService = InventoryTransferService_1 = class InventoryTrans
             const uomIds = new Set([...lockedBatches.values()].map((batch) => batch.uom_id));
             const headerProductId = productIds.size === 1 ? [...productIds][0] : null;
             const headerUomId = productIds.size === 1 && uomIds.size === 1 ? [...uomIds][0] : null;
-            const folio = await this.folioService.generateFolio(tenantId);
+            const folio = await this.folioService.generateFolio(tenantId, dto.source_warehouse_id);
             const transfer = qr.manager.create(inventory_transfer_entity_1.InventoryTransfer, {
                 id: (0, uuid_1.v4)(),
                 tenant_id: tenantId,

@@ -31,6 +31,7 @@ const warehouse_entity_1 = require("../../../entities/warehouse/warehouse.entity
 const unit_amount_util_1 = require("../../../common/utils/unit-amount.util");
 const resolve_product_uom_util_1 = require("../../products/utils/resolve-product-uom.util");
 const fiscal_tax_policy_util_1 = require("../../billing/utils/fiscal-tax-policy.util");
+const company_folio_util_1 = require("../../billing/utils/company-folio.util");
 const quotation_folio_service_1 = require("./quotation-folio.service");
 const realtime_gateway_1 = require("../../realtime/realtime.gateway");
 const quotation_pdf_service_1 = require("./quotation-pdf.service");
@@ -122,7 +123,7 @@ let QuotationService = class QuotationService {
         await qr.startTransaction();
         let committed = false;
         try {
-            const folio = await this.folioService.generateFolio(tenantId);
+            const folio = await this.folioService.generateFolio(tenantId, location.fiscalConfigurationId);
             const quotation = qr.manager.create(quotation_entity_1.Quotation, {
                 id: (0, uuid_1.v4)(),
                 tenant_id: tenantId,
@@ -216,6 +217,9 @@ let QuotationService = class QuotationService {
             });
             if (!quotation) {
                 throw new common_1.NotFoundException(`Cotización no encontrada: ${id}`);
+            }
+            if (quotation.fiscal_configuration_id !== dto.fiscal_configuration_id && (await (0, company_folio_util_1.foliosPerCompany)(qr.manager, tenantId))) {
+                quotation.folio = await this.folioService.generateFolio(tenantId, dto.fiscal_configuration_id);
             }
             quotation.fiscal_configuration_id = dto.fiscal_configuration_id;
             quotation.billing_branch_id = location.billingBranchId;

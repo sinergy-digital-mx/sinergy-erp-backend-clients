@@ -3,5 +3,5 @@ import { InventoryAudit } from '../../../entities/inventory/inventory-audit.enti
 export declare class InventoryAuditFolioService {
     private readonly auditRepo;
     constructor(auditRepo: Repository<InventoryAudit>);
-    generateFolio(tenantId: string): Promise<string>;
+    generateFolio(tenantId: string, warehouseId?: string | null): Promise<string>;
 }

@@ -1,4 +1,4 @@
-export declare function creditPaymentFolio(number: number): string;
+export declare function creditPaymentFolio(number: number, series?: string | null): string;
 export declare function orderPaymentRate(order: {
     currency?: string | null;
     exchange_rate?: number | string | null;

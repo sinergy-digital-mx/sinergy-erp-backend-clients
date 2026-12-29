@@ -33,6 +33,7 @@ const vendor_credit_ledger_util_1 = require("../../vendor/utils/vendor-credit-le
 const purchase_order_vendor_invoice_util_1 = require("../utils/purchase-order-vendor-invoice.util");
 const unit_conversion_service_1 = require("./unit-conversion.service");
 const batch_number_generator_service_1 = require("./batch-number-generator.service");
+const company_folio_util_1 = require("../../billing/utils/company-folio.util");
 const folio_generator_service_1 = require("./folio-generator.service");
 const purchase_order_pdf_service_1 = require("./purchase-order-pdf.service");
 const purchase_order_documents_service_1 = require("./purchase-order-documents.service");
@@ -227,7 +228,7 @@ let PurchaseOrderService = class PurchaseOrderService {
             const vendor = await this.getVendorOrFail(dto.vendor_id, tenantId);
             const pedimentoNumber = this.resolvePedimentoForVendor(vendor, dto.pedimento_number);
             const vendorInvoiceNumbers = (0, purchase_order_vendor_invoice_util_1.resolveVendorInvoiceInput)(dto) ?? [];
-            const folio = await this.folioGenerator.generateFolio(tenantId);
+            const folio = await this.folioGenerator.generateFolio(tenantId, dto.fiscal_configuration_id);
             const purchaseOrder = this.purchaseOrderBatchRepository.create({
                 id: (0, uuid_1.v4)(),
                 tenant_id: tenantId,
@@ -1084,6 +1085,9 @@ let PurchaseOrderService = class PurchaseOrderService {
             });
             if (!batch) {
                 throw new common_1.NotFoundException(`Orden de compra no encontrada: ${id}`);
+            }
+            if (batch.fiscal_configuration_id !== dto.fiscal_configuration_id && (await (0, company_folio_util_1.foliosPerCompany)(queryRunner.manager, tenantId))) {
+                batch.folio = await this.folioGenerator.generateFolio(tenantId, dto.fiscal_configuration_id);
             }
             batch.fiscal_configuration_id = dto.fiscal_configuration_id;
             batch.billing_branch_id = billingBranchId;

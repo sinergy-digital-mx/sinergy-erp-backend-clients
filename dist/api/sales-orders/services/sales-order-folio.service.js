@@ -17,21 +17,15 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const sales_order_entity_1 = require("../../../entities/sales-orders/sales-order.entity");
+const company_folio_util_1 = require("../../billing/utils/company-folio.util");
 let SalesOrderFolioService = class SalesOrderFolioService {
     salesOrderRepo;
     constructor(salesOrderRepo) {
         this.salesOrderRepo = salesOrderRepo;
     }
-    async generateFolio(tenantId) {
-        const result = await this.salesOrderRepo
-            .createQueryBuilder('so')
-            .select("MAX(CAST(SUBSTRING_INDEX(so.folio, '-', -1) AS UNSIGNED))", 'maxSeq')
-            .where('so.tenant_id = :tenantId', { tenantId })
-            .andWhere("so.folio LIKE 'OSV-%'")
-            .getRawOne();
-        const maxSeq = result?.maxSeq ? Number(result.maxSeq) : 0;
-        const next = maxSeq > 0 ? maxSeq + 1 : 1;
-        return `OSV-${String(next).padStart(6, '0')}`;
+    async generateFolio(tenantId, companyId) {
+        const db = this.salesOrderRepo.manager;
+        return (0, company_folio_util_1.nextFolio)(db, 'inv_s_sales_orders', tenantId, 'OSV', await (0, company_folio_util_1.companyFolioScope)(db, tenantId, companyId));
     }
 };
 exports.SalesOrderFolioService = SalesOrderFolioService;

@@ -20,6 +20,7 @@ const bank_account_entity_1 = require("../../../entities/accounting/bank-account
 const receivable_payment_entity_1 = require("../../../entities/accounting/receivable-payment.entity");
 const pos_sale_payment_method_enum_1 = require("../../../entities/pos/pos-sale-payment-method.enum");
 const sales_order_payment_entity_1 = require("../../../entities/sales-orders/sales-order-payment.entity");
+const company_folio_util_1 = require("../../billing/utils/company-folio.util");
 const unclosed_shift_alert_1 = require("../../pos-shifts/utils/unclosed-shift-alert");
 const payment_complement_service_1 = require("../../sales-orders/services/payment-complement.service");
 const order_document_service_1 = require("../../sales-orders/services/order-document.service");
@@ -109,7 +110,7 @@ let ReceivablePaymentService = ReceivablePaymentService_1 = class ReceivablePaym
             ? explicitParts(documents, dto.order_ids, dto.amounts, dto.amount)
             : distributePayment(documents, dto.amount);
         const account = await this.account(tenantId, dto, documents[0].fiscal_configuration_id);
-        const header = await this.createHeader(tenantId, userId, account?.id ?? null);
+        const header = await this.createHeader(tenantId, userId, account?.id ?? null, documents[0].fiscal_configuration_id);
         const lines = [];
         const paid = [];
         let failure = null;
@@ -198,10 +199,10 @@ let ReceivablePaymentService = ReceivablePaymentService_1 = class ReceivablePaym
         }
         return account;
     }
-    async createHeader(tenantId, userId, bankAccountId) {
+    async createHeader(tenantId, userId, bankAccountId, companyId) {
         const repo = this.dataSource.getRepository(receivable_payment_entity_1.ReceivablePayment);
-        const [row] = await this.dataSource.query(`SELECT MAX(CAST(SUBSTRING(folio, 5) AS UNSIGNED)) AS last FROM acc_receivable_payments WHERE tenant_id = ?`, [tenantId]);
-        const folio = `PAG-${String(Number(row?.last ?? 0) + 1).padStart(5, '0')}`;
+        const scope = await (0, company_folio_util_1.companyFolioScope)(this.dataSource, tenantId, companyId);
+        const folio = await (0, company_folio_util_1.nextFolio)(this.dataSource, 'acc_receivable_payments', tenantId, 'PAG', scope, 5);
         return repo.save(repo.create({ id: (0, uuid_1.v4)(), tenant_id: tenantId, folio, bank_account_id: bankAccountId, created_by: userId }));
     }
     async exclusive(tenantId, action) {

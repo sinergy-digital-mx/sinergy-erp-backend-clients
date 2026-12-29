@@ -34,6 +34,7 @@ export declare class DeliveryBillingService {
                 folio: string;
                 is_redelivery: boolean;
                 sequence: number;
+                fiscal_configuration_id: string | null;
                 customer_name: any;
                 fiscal_name: any;
                 status: string;
@@ -68,8 +69,8 @@ export declare class DeliveryBillingService {
     cancel(tenantId: string, userId: string, documentId: string): Promise<{
         cancelled: true;
     }>;
-    series(tenantId: string): Promise<Record<"N" | "RE" | "CN" | "CR", number>>;
-    updateSeries(tenantId: string, dto: UpdateDocumentSeriesDto): Promise<Record<"N" | "RE" | "CN" | "CR", number>>;
+    series(tenantId: string): Promise<import("../../sales-orders/services/order-document.service").DocumentSeries>;
+    updateSeries(tenantId: string, dto: UpdateDocumentSeriesDto): Promise<import("../../sales-orders/services/order-document.service").DocumentSeries>;
     documentPdf(tenantId: string, orderId: string, shippingId?: string): Promise<{
         buffer: Buffer;
         fileName: string;

@@ -17,6 +17,8 @@ const fiscal_configuration_entity_1 = require("../../entities/billing/fiscal-con
 const billing_branch_entity_1 = require("../../entities/billing/billing-branch.entity");
 const warehouse_entity_1 = require("../../entities/warehouse/warehouse.entity");
 const rbac_module_1 = require("../rbac/rbac.module");
+const folio_settings_controller_1 = require("./folio-settings.controller");
+const folio_settings_service_1 = require("./folio-settings.service");
 const s3_service_1 = require("../../common/services/s3.service");
 const electronic_invoicing_module_1 = require("../electronic-invoicing/electronic-invoicing.module");
 let BillingModule = class BillingModule {
@@ -29,8 +31,8 @@ exports.BillingModule = BillingModule = __decorate([
             rbac_module_1.RBACModule,
             (0, common_1.forwardRef)(() => electronic_invoicing_module_1.ElectronicInvoicingModule),
         ],
-        providers: [fiscal_configuration_service_1.FiscalConfigurationService, billing_branch_service_1.BillingBranchService, s3_service_1.S3Service],
-        controllers: [fiscal_configuration_controller_1.FiscalConfigurationController, billing_branch_controller_1.BillingBranchController, billing_branch_controller_1.BillingBranchAllController],
+        providers: [fiscal_configuration_service_1.FiscalConfigurationService, billing_branch_service_1.BillingBranchService, folio_settings_service_1.FolioSettingsService, s3_service_1.S3Service],
+        controllers: [fiscal_configuration_controller_1.FiscalConfigurationController, billing_branch_controller_1.BillingBranchController, billing_branch_controller_1.BillingBranchAllController, folio_settings_controller_1.FolioSettingsController],
         exports: [fiscal_configuration_service_1.FiscalConfigurationService, billing_branch_service_1.BillingBranchService],
     })
 ], BillingModule);

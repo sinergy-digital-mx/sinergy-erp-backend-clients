@@ -15,6 +15,7 @@ var WasteService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.WasteService = void 0;
 const common_1 = require("@nestjs/common");
+const company_folio_util_1 = require("../billing/utils/company-folio.util");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const inventory_batch_entity_1 = require("../../entities/purchase-orders/inventory-batch.entity");
@@ -80,13 +81,15 @@ let WasteService = WasteService_1 = class WasteService {
         const purchaseRow = purchase[0];
         const purchaseRelated = !!purchaseRow &&
             (params.source === waste_enums_1.WasteSource.PURCHASE_RECEIPT || params.claimVendor === true);
-        const number = await this.nextNumber(manager, params.tenantId);
-        const folio = `MER-${String(number).padStart(6, '0')}`;
+        const scope = await (0, company_folio_util_1.warehouseFolioScope)(manager, params.tenantId, batch.warehouse_id);
+        const number = await this.nextNumber(manager, params.tenantId, scope?.code);
+        const folio = `${(0, company_folio_util_1.folioPrefix)('MER', scope)}-${String(number).padStart(6, '0')}`;
         const unitCost = valuation.unitCostMxn != null ? Number(valuation.unitCostMxn) : null;
         const occurredAt = params.occurredAt ?? new Date();
         const record = manager.getRepository(waste_record_entity_1.WasteRecord).create({
             tenant_id: params.tenantId,
             number,
+            series: scope?.code ?? '',
             folio,
             source: params.source,
             product_id: batch.product_id,
@@ -427,8 +430,8 @@ let WasteService = WasteService_1 = class WasteService {
             created_by_name: row.created_by_name || null,
         };
     }
-    async nextNumber(manager, tenantId) {
-        const rows = await manager.query(`SELECT COALESCE(MAX(number), 0) AS last_number FROM inv_s_waste_records WHERE tenant_id = ? FOR UPDATE`, [tenantId]);
+    async nextNumber(manager, tenantId, series) {
+        const rows = await manager.query(`SELECT COALESCE(MAX(number), 0) AS last_number FROM inv_s_waste_records WHERE tenant_id = ?${series ? ' AND series = ?' : ''} FOR UPDATE`, series ? [tenantId, series] : [tenantId]);
         return Number(rows[0]?.last_number ?? 0) + 1;
     }
 };

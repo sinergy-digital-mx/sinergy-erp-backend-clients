@@ -16,6 +16,7 @@ let PosCreditPayment = class PosCreditPayment {
     id;
     tenant_id;
     number;
+    series;
     request_id;
     customer_id;
     fiscal_configuration_id;
@@ -46,6 +47,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'int' }),
     __metadata("design:type", Number)
 ], PosCreditPayment.prototype, "number", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 8, default: '' }),
+    __metadata("design:type", String)
+], PosCreditPayment.prototype, "series", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 36 }),
     __metadata("design:type", String)
@@ -112,7 +117,7 @@ __decorate([
 ], PosCreditPayment.prototype, "updated_at", void 0);
 exports.PosCreditPayment = PosCreditPayment = __decorate([
     (0, typeorm_1.Entity)('pos_credit_payments'),
-    (0, typeorm_1.Index)('UQ_pos_credit_payment_number', ['tenant_id', 'number'], { unique: true }),
+    (0, typeorm_1.Index)('UQ_pos_credit_payment_number', ['tenant_id', 'series', 'number'], { unique: true }),
     (0, typeorm_1.Index)('UQ_pos_credit_payment_request', ['tenant_id', 'request_id'], { unique: true })
 ], PosCreditPayment);
 //# sourceMappingURL=pos-credit-payment.entity.js.map

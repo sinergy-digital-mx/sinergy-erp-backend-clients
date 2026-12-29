@@ -14,6 +14,12 @@ export interface StampNumberedInput {
     terms?: BillingTerms;
     collectsCash?: boolean;
 }
+export type DocumentSeries = Record<OrderDocumentKind, number> & {
+    companies?: Array<Record<OrderDocumentKind, number> & {
+        id: string;
+        name: string;
+    }>;
+};
 export interface StampNumbered {
     xml: string;
     series: string | undefined;
@@ -31,9 +37,11 @@ export declare class OrderDocumentService {
     createForRedelivery(tenantId: string, userId: string, orderId: string, redeliveryId: string): Promise<void>;
     usesFolios(tenantId: string): Promise<boolean>;
     numberRemissions(tenantId: string, orderIds: string[]): Promise<number>;
-    series(tenantId: string): Promise<Record<OrderDocumentKind, number>>;
-    setNext(tenantId: string, kind: OrderDocumentKind, nextNumber: number): Promise<void>;
+    series(tenantId: string): Promise<DocumentSeries>;
+    private seriesOf;
+    setNext(tenantId: string, kind: OrderDocumentKind, nextNumber: number, companyId?: string): Promise<void>;
     private numbered;
+    private companyOf;
     private next;
     private lastUsed;
     private saveNext;

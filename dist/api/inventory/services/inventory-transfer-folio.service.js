@@ -17,21 +17,15 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const inventory_transfer_entity_1 = require("../../../entities/inventory/inventory-transfer.entity");
+const company_folio_util_1 = require("../../billing/utils/company-folio.util");
 let InventoryTransferFolioService = class InventoryTransferFolioService {
     transferRepo;
     constructor(transferRepo) {
         this.transferRepo = transferRepo;
     }
-    async generateFolio(tenantId) {
-        const result = await this.transferRepo
-            .createQueryBuilder('transfer')
-            .select("MAX(CAST(SUBSTRING_INDEX(transfer.folio, '-', -1) AS UNSIGNED))", 'maxSeq')
-            .where('transfer.tenant_id = :tenantId', { tenantId })
-            .andWhere("transfer.folio LIKE 'TRF-%'")
-            .getRawOne();
-        const maxSeq = result?.maxSeq ? Number(result.maxSeq) : 0;
-        const next = maxSeq > 0 ? maxSeq + 1 : 1;
-        return `TRF-${String(next).padStart(6, '0')}`;
+    async generateFolio(tenantId, warehouseId) {
+        const db = this.transferRepo.manager;
+        return (0, company_folio_util_1.nextFolio)(db, 'inv_s_inventory_transfers', tenantId, 'TRF', await (0, company_folio_util_1.warehouseFolioScope)(db, tenantId, warehouseId));
     }
 };
 exports.InventoryTransferFolioService = InventoryTransferFolioService;

@@ -9,6 +9,7 @@ export declare class WasteRecord {
     tenant_id: string;
     number: number;
     folio: string;
+    series: string;
     source: WasteSource;
     product: Product;
     product_id: string;

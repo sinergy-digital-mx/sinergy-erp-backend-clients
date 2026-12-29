@@ -21,6 +21,7 @@ const uuid_1 = require("uuid");
 const billing_branch_entity_1 = require("../../../entities/billing/billing-branch.entity");
 const customer_entity_1 = require("../../../entities/customers/customer.entity");
 const electronic_invoice_entity_1 = require("../../../entities/electronic-invoicing/electronic-invoice.entity");
+const company_folio_util_1 = require("../../billing/utils/company-folio.util");
 const pos_credit_payment_entity_1 = require("../../../entities/pos/pos-credit-payment.entity");
 const pos_sale_payment_method_enum_1 = require("../../../entities/pos/pos-sale-payment-method.enum");
 const pos_shift_abono_entity_1 = require("../../../entities/pos/pos-shift-abono.entity");
@@ -239,7 +240,7 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
     }
     async listRecent(tenantId, userId, branchId) {
         const { branch } = await this.context(tenantId, userId, branchId);
-        const rows = await this.dataSource.query(`SELECT cp.id, cp.number, cp.created_at, cp.payment_method, cp.currency, cp.amount, cp.amount_mxn,
+        const rows = await this.dataSource.query(`SELECT cp.id, cp.number, cp.series, cp.created_at, cp.payment_method, cp.currency, cp.amount, cp.amount_mxn,
               cp.complement_status, cp.complement_error, ${CUSTOMER_NAME_SQL} AS customer_name,
               (SELECT COUNT(*) FROM pos_shift_abonos a WHERE a.credit_payment_id = cp.id) AS orders_count
          FROM pos_credit_payments cp JOIN customers c ON c.id = cp.customer_id
@@ -247,7 +248,7 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
         ORDER BY cp.created_at DESC LIMIT 30`, [tenantId, branch.id]);
         return rows.map((row) => ({
             ...row,
-            folio: (0, credit_payment_util_1.creditPaymentFolio)(Number(row.number)),
+            folio: (0, credit_payment_util_1.creditPaymentFolio)(Number(row.number), row.series),
             method_label: METHOD_LABELS[String(row.payment_method)] ?? '',
             amount: Number(row.amount),
             amount_mxn: Number(row.amount_mxn),
@@ -307,13 +308,15 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
             const receivedMxn = dto.currency === 'MXN' ? (0, cash_drawer_1.roundPosMoney)(item.amount) : amountMxn;
             applied.push({ order, item, paid, notes, amountMxn, receivedMxn, usdDebt });
         }
-        const [last] = await manager.query('SELECT COALESCE(MAX(number), 0) AS number FROM pos_credit_payments WHERE tenant_id = ? FOR UPDATE', [tenantId]);
+        const series = (await (0, company_folio_util_1.companyFolioScope)(manager, tenantId, branch.fiscal_configuration_id))?.code ?? '';
+        const [last] = await manager.query(`SELECT COALESCE(MAX(number), 0) AS number FROM pos_credit_payments WHERE tenant_id = ?${series ? ' AND series = ?' : ''} FOR UPDATE`, series ? [tenantId, series] : [tenantId]);
         const number = Number(last?.number ?? 0) + 1;
         const total = (key) => (0, cash_drawer_1.roundPosMoney)(applied.reduce((sum, row) => sum + key(row), 0));
         const credit = await manager.getRepository(pos_credit_payment_entity_1.PosCreditPayment).save(manager.getRepository(pos_credit_payment_entity_1.PosCreditPayment).create({
             id: (0, uuid_1.v4)(),
             tenant_id: tenantId,
             number,
+            series,
             request_id: dto.request_id,
             customer_id: dto.customer_id,
             fiscal_configuration_id: branch.fiscal_configuration_id,
@@ -344,7 +347,7 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
                 payment_method: dto.payment_method,
                 reference_number: input.reference,
                 notes: [
-                    `Cobro de créditos ${(0, credit_payment_util_1.creditPaymentFolio)(number)}`,
+                    `Cobro de créditos ${(0, credit_payment_util_1.creditPaymentFolio)(number, series)}`,
                     ...(usdDebt && dto.currency === 'MXN'
                         ? [`Recibido $${receivedMxn.toFixed(2)} al tipo de cambio del día ${usdDebt.today} (orden a ${usdDebt.invoice})`]
                         : []),
@@ -403,7 +406,7 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
             });
             const appliedOf = new Map(payments.map((payment) => [payment.id, Number(payment.amount)]));
             const result = missing.length
-                ? await this.complements.stamp(credit.tenant_id, userId, (0, credit_payment_util_1.creditPaymentFolio)(credit.number), [
+                ? await this.complements.stamp(credit.tenant_id, userId, (0, credit_payment_util_1.creditPaymentFolio)(credit.number, credit.series), [
                     {
                         paymentDate: (0, payment_cfdi_util_1.paymentComplementFecha)(new Date(credit.created_at)),
                         paymentMethod: credit.payment_method,
@@ -418,7 +421,7 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
                             settles: Number(abono.balance_after_mxn) <= 0.009,
                         })),
                     },
-                ], { credit_payment_id: credit.id, credit_payment_folio: (0, credit_payment_util_1.creditPaymentFolio)(credit.number) })
+                ], { credit_payment_id: credit.id, credit_payment_folio: (0, credit_payment_util_1.creditPaymentFolio)(credit.number, credit.series) })
                 : null;
             for (const { invoice, documents } of result?.stamped ?? []) {
                 await this.abonoRepo.update({ sales_order_payment_id: (0, typeorm_2.In)(documents.map((document) => document.payment_id)) }, { complement_invoice_id: invoice.id });
@@ -433,7 +436,7 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
         }
         catch (error) {
             message = error instanceof Error ? error.message : 'No se pudo timbrar el complemento de pago';
-            this.logger.error(`Complemento del cobro ${(0, credit_payment_util_1.creditPaymentFolio)(credit.number)}: ${message}`);
+            this.logger.error(`Complemento del cobro ${(0, credit_payment_util_1.creditPaymentFolio)(credit.number, credit.series)}: ${message}`);
         }
         await this.creditPaymentRepo.update({ id: credit.id }, { complement_status: status, complement_error: message?.slice(0, 500) ?? null });
     }
@@ -485,7 +488,7 @@ let PosCreditPaymentService = PosCreditPaymentService_1 = class PosCreditPayment
         })
             .sort((a, b) => +new Date(a.order_date ?? 0) - +new Date(b.order_date ?? 0));
         const data = {
-            folio: (0, credit_payment_util_1.creditPaymentFolio)(credit.number),
+            folio: (0, credit_payment_util_1.creditPaymentFolio)(credit.number, credit.series),
             created_at: credit.created_at,
             customer_name: (customer && (0, pos_sale_collection_mapper_1.formatCustomerDisplayName)(customer)) || '',
             cashier_name: [cashier?.first_name, cashier?.last_name].filter(Boolean).join(' '),

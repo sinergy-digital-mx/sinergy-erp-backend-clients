@@ -15,10 +15,11 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("typeorm");
 const uuid_1 = require("uuid");
 const order_document_entity_1 = require("../../../entities/sales-orders/order-document.entity");
+const company_folio_util_1 = require("../../billing/utils/company-folio.util");
 const order_documents_util_1 = require("../../delivery-billing/utils/order-documents.util");
 const control_desk_settings_service_1 = require("../../realtime/control-desk-settings.service");
 const REMISSIONS_WITHOUT_FOLIO_SQL = `
-  SELECT so.id FROM inv_s_sales_orders so
+  SELECT so.id, so.fiscal_configuration_id AS company_id FROM inv_s_sales_orders so
    WHERE so.tenant_id = ? AND so.id IN (?)
      AND (so.general_status IN ('Surtida', 'Entregada') OR EXISTS (
        SELECT 1 FROM shipping_stops st JOIN shippings sh ON sh.id = st.shipping_id
@@ -41,7 +42,7 @@ let OrderDocumentService = OrderDocumentService_1 = class OrderDocumentService {
         }
         const terms = input.terms ?? (0, order_documents_util_1.orderTerms)(input.orders[0], !!input.customer?.credit_enabled);
         const kind = (0, order_documents_util_1.invoiceKind)(input.xml, terms);
-        return this.numbered(tenantId, kind, async (number) => {
+        return this.numbered(tenantId, kind, input.orders[0].id, async (number) => {
             const folio = String(number);
             const invoice = await stamp({ xml: (0, order_documents_util_1.withSeriesAndFolio)(input.xml, kind, folio), series: kind, folio });
             return {
@@ -56,7 +57,7 @@ let OrderDocumentService = OrderDocumentService_1 = class OrderDocumentService {
         });
     }
     async create(tenantId, userId, orderId, kind, collectsCash, redeliveryId = null) {
-        return this.numbered(tenantId, kind, async (number) => ({
+        return this.numbered(tenantId, kind, orderId, async (number) => ({
             result: { folio: (0, order_documents_util_1.documentFolio)(kind, number) },
             rows: [{ orderId, invoiceId: null, collectsCash, redeliveryId }],
             userId,
@@ -83,36 +84,60 @@ let OrderDocumentService = OrderDocumentService_1 = class OrderDocumentService {
             const orders = await pending(query);
             if (!orders.length)
                 return 0;
-            const first = await this.next(query, tenantId, 'RE');
-            await query.query(`INSERT INTO order_documents (id, tenant_id, sales_order_id, kind, number, collects_cash) VALUES ?`, [
-                orders.map((order, index) => [(0, uuid_1.v4)(), tenantId, order.id, 'RE', first + index, 0]),
-            ]);
-            await this.saveNext(query, tenantId, 'RE', first + orders.length);
+            const perCompany = await (0, company_folio_util_1.foliosPerCompany)(query, tenantId);
+            const groups = new Map();
+            for (const order of orders) {
+                const company = (perCompany && order.company_id) || '';
+                groups.set(company, [...(groups.get(company) ?? []), order.id]);
+            }
+            for (const [company, ids] of groups) {
+                const first = await this.next(query, tenantId, 'RE', company);
+                await query.query(`INSERT INTO order_documents (id, tenant_id, fiscal_configuration_id, sales_order_id, kind, number, collects_cash) VALUES ?`, [ids.map((id, index) => [(0, uuid_1.v4)(), tenantId, company || null, id, 'RE', first + index, 0])]);
+                await this.saveNext(query, tenantId, 'RE', company, first + ids.length);
+            }
             return orders.length;
         });
     }
     async series(tenantId) {
-        const entries = await Promise.all(order_document_entity_1.ORDER_DOCUMENT_KINDS.map(async (kind) => [kind, await this.next(this.dataSource, tenantId, kind)]));
+        if (!(await (0, company_folio_util_1.foliosPerCompany)(this.dataSource, tenantId)))
+            return this.seriesOf(tenantId, '');
+        const companies = await Promise.all((await (0, company_folio_util_1.folioCompanies)(this.dataSource, tenantId)).map(async ({ id, razon_social }) => ({
+            id,
+            name: razon_social,
+            ...(await this.seriesOf(tenantId, id)),
+        })));
+        return { ...(await this.seriesOf(tenantId, '')), companies };
+    }
+    async seriesOf(tenantId, company) {
+        const entries = await Promise.all(order_document_entity_1.ORDER_DOCUMENT_KINDS.map(async (kind) => [kind, await this.next(this.dataSource, tenantId, kind, company)]));
         return Object.fromEntries(entries);
     }
-    async setNext(tenantId, kind, nextNumber) {
+    async setNext(tenantId, kind, nextNumber, companyId) {
+        let company = '';
+        if (await (0, company_folio_util_1.foliosPerCompany)(this.dataSource, tenantId)) {
+            const own = (await (0, company_folio_util_1.folioCompanies)(this.dataSource, tenantId)).find((item) => item.id === companyId);
+            if (!own)
+                throw new common_1.BadRequestException('Elige la razón social de estos folios.');
+            company = own.id;
+        }
         await this.exclusive(tenantId, kind, async (query) => {
-            const used = await this.lastUsed(query, tenantId, kind);
+            const used = await this.lastUsed(query, tenantId, kind, company);
             if (nextNumber <= used) {
                 throw new common_1.BadRequestException(`Ya existe ${(0, order_documents_util_1.documentFolio)(kind, used)}. El siguiente debe ser mayor.`);
             }
-            await this.saveNext(query, tenantId, kind, nextNumber);
+            await this.saveNext(query, tenantId, kind, company, nextNumber);
         });
     }
-    numbered(tenantId, kind, action) {
+    numbered(tenantId, kind, orderId, action) {
         return this.exclusive(tenantId, kind, async (query) => {
-            const number = await this.next(query, tenantId, kind);
+            const company = await this.companyOf(query, tenantId, orderId);
+            const number = await this.next(query, tenantId, kind, company);
             const { result, rows, userId } = await action(number);
-            await this.saveNext(query, tenantId, kind, number + 1);
+            await this.saveNext(query, tenantId, kind, company, number + 1);
             try {
                 for (const row of rows) {
-                    await query.query(`INSERT INTO order_documents (id, tenant_id, sales_order_id, kind, number, electronic_invoice_id, collects_cash, redelivery_id, created_by)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, [(0, uuid_1.v4)(), tenantId, row.orderId, kind, number, row.invoiceId, row.collectsCash ? 1 : 0, row.redeliveryId ?? null, userId]);
+                    await query.query(`INSERT INTO order_documents (id, tenant_id, fiscal_configuration_id, sales_order_id, kind, number, electronic_invoice_id, collects_cash, redelivery_id, created_by)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [(0, uuid_1.v4)(), tenantId, company || null, row.orderId, kind, number, row.invoiceId, row.collectsCash ? 1 : 0, row.redeliveryId ?? null, userId]);
                 }
             }
             catch (error) {
@@ -123,20 +148,29 @@ let OrderDocumentService = OrderDocumentService_1 = class OrderDocumentService {
             return result;
         });
     }
-    async next(query, tenantId, kind) {
-        const [row] = await query.query(`SELECT next_number AS next FROM order_document_series WHERE tenant_id = ? AND kind = ?`, [
+    async companyOf(query, tenantId, orderId) {
+        if (!(await (0, company_folio_util_1.foliosPerCompany)(query, tenantId)))
+            return '';
+        const [order] = await query.query(`SELECT fiscal_configuration_id AS company_id FROM inv_s_sales_orders WHERE id = ? AND tenant_id = ?`, [
+            orderId,
             tenantId,
-            kind,
         ]);
-        return Math.max(Number(row?.next ?? 1), (await this.lastUsed(query, tenantId, kind)) + 1);
+        return order?.company_id ?? '';
     }
-    async lastUsed(query, tenantId, kind) {
-        const [row] = await query.query(`SELECT MAX(number) AS last FROM order_documents WHERE tenant_id = ? AND kind = ?`, [tenantId, kind]);
+    async next(query, tenantId, kind, company) {
+        const [row] = await query.query(`SELECT next_number AS next FROM order_document_series WHERE tenant_id = ? AND kind = ? AND scope = ?`, [tenantId, kind, company]);
+        return Math.max(Number(row?.next ?? 1), (await this.lastUsed(query, tenantId, kind, company)) + 1);
+    }
+    async lastUsed(query, tenantId, kind, company) {
+        const [row] = company
+            ? await query.query(`SELECT MAX(d.number) AS last FROM order_documents d JOIN inv_s_sales_orders so ON so.id = d.sales_order_id
+            WHERE d.tenant_id = ? AND d.kind = ? AND COALESCE(d.fiscal_configuration_id, so.fiscal_configuration_id) = ?`, [tenantId, kind, company])
+            : await query.query(`SELECT MAX(number) AS last FROM order_documents WHERE tenant_id = ? AND kind = ?`, [tenantId, kind]);
         return Number(row?.last ?? 0);
     }
-    saveNext(query, tenantId, kind, next) {
-        return query.query(`INSERT INTO order_document_series (tenant_id, kind, next_number) VALUES (?, ?, ?)
-       ON DUPLICATE KEY UPDATE next_number = VALUES(next_number)`, [tenantId, kind, next]);
+    saveNext(query, tenantId, kind, company, next) {
+        return query.query(`INSERT INTO order_document_series (tenant_id, kind, scope, next_number) VALUES (?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE next_number = VALUES(next_number)`, [tenantId, kind, company, next]);
     }
     async exclusive(tenantId, kind, action) {
         const runner = this.dataSource.createQueryRunner();

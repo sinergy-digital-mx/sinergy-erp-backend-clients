@@ -22,6 +22,7 @@ let WasteRecord = class WasteRecord {
     tenant_id;
     number;
     folio;
+    series;
     source;
     product;
     product_id;
@@ -68,6 +69,10 @@ __decorate([
     (0, typeorm_1.Column)({ length: 20 }),
     __metadata("design:type", String)
 ], WasteRecord.prototype, "folio", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 8, default: '' }),
+    __metadata("design:type", String)
+], WasteRecord.prototype, "series", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'enum', enum: waste_enums_1.WasteSource }),
     __metadata("design:type", String)
@@ -191,6 +196,6 @@ exports.WasteRecord = WasteRecord = __decorate([
     (0, typeorm_1.Index)('idx_waste_product', ['tenant_id', 'product_id']),
     (0, typeorm_1.Index)('idx_waste_batch', ['tenant_id', 'inventory_batch_id']),
     (0, typeorm_1.Index)('idx_waste_purchase_order', ['tenant_id', 'purchase_order_id']),
-    (0, typeorm_1.Index)('uq_waste_number', ['tenant_id', 'number'], { unique: true })
+    (0, typeorm_1.Index)('uq_waste_number', ['tenant_id', 'series', 'number'], { unique: true })
 ], WasteRecord);
 //# sourceMappingURL=waste-record.entity.js.map
