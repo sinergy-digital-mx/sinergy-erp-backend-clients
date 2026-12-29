@@ -1,43 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.435:0.0.435-1797538869985",
-    "version": "0.0.435",
-    "buildId": "0.0.435-1797538869985",
-    "channel": "frontend",
-    "title": "Versión 0.0.435",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Carta porte: el domicilio fiscal del receptor usa el código postal fiscal de la razón social (nuevo campo en Razones sociales); los viajes desde Rosarito ya no se rechazan (CFDI40147)",
-        "module": "logistics",
-        "moduleLabel": "Logística",
-        "requires": [
-          "shippings",
-          "trucks"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-17T20:21:09.985Z"
-  },
-  {
-    "releaseKey": "backend:0.0.401:0.0.401-backend-1797538907833",
-    "version": "0.0.401",
-    "buildId": "0.0.401-backend-1797538907833",
-    "channel": "backend",
-    "title": "Versión 0.0.401",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en facturación"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-17T20:21:47.833Z"
-  },
-  {
     "releaseKey": "frontend:0.0.436:0.0.436-1797539576077",
     "version": "0.0.436",
     "buildId": "0.0.436-1797539576077",
@@ -4030,5 +3992,33 @@
       }
     ],
     "releasedAt": "2026-12-29T21:47:12.455Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.541:0.0.541-1798580929015",
+    "version": "0.0.541",
+    "buildId": "0.0.541-1798580929015",
+    "channel": "frontend",
+    "title": "Versión 0.0.541",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-29T21:48:49.015Z"
+  },
+  {
+    "releaseKey": "backend:0.0.500:0.0.500-backend-1798580959130",
+    "version": "0.0.500",
+    "buildId": "0.0.500-backend-1798580959130",
+    "channel": "backend",
+    "title": "Versión 0.0.500",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-29T21:49:19.130Z"
   }
 ]
