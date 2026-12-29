@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.434:0.0.434-1797536364341",
-        "version": "0.0.434",
-        "buildId": "0.0.434-1797536364341",
-        "channel": "frontend",
-        "title": "Versión 0.0.434",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Asistente IA central (Maderería y Vexia): chat que consulta ventas, órdenes, clientes, productos y choferes según permisos; prepara alta de chofer desde la licencia y abre Crear orden con IA",
-                "module": "settings",
-                "moduleLabel": "Configuración"
-            }
-        ],
-        "releasedAt": "2026-12-17T19:39:24.341Z"
-    },
-    {
-        "releaseKey": "backend:0.0.400:0.0.400-backend-1797536402519",
-        "version": "0.0.400",
-        "buildId": "0.0.400-backend-1797536402519",
-        "channel": "backend",
-        "title": "Versión 0.0.400",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en ai"
-            }
-        ],
-        "releasedAt": "2026-12-17T19:40:02.519Z"
-    },
-    {
         "releaseKey": "frontend:0.0.435:0.0.435-1797538869985",
         "version": "0.0.435",
         "buildId": "0.0.435-1797538869985",
@@ -4021,6 +3991,48 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-29T20:02:10.211Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.540:0.0.540-1798580801545",
+        "version": "0.0.540",
+        "buildId": "0.0.540-1798580801545",
+        "channel": "frontend",
+        "title": "Versión 0.0.540",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Cada cuenta, total y columna de Contabilidad tiene una «i» que explica qué es, en palabras sencillas. Pasa el mouse o tócala.",
+                "module": "general-ledger",
+                "moduleLabel": "Contabilidad"
+            }
+        ],
+        "releasedAt": "2026-12-29T21:46:41.545Z"
+    },
+    {
+        "releaseKey": "backend:0.0.499:0.0.499-backend-1798580832455",
+        "version": "0.0.499",
+        "buildId": "0.0.499-backend-1798580832455",
+        "channel": "backend",
+        "title": "Versión 0.0.499",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Contabilidad: explicación de cada concepto con una «i»"
+            },
+            {
+                "scope": "backend",
+                "message": "Ajustes de inventario: módulo propio (UNIQUE module_id+action)"
+            },
+            {
+                "scope": "backend",
+                "message": "Inventario: ajustes AJI (entrada manual y reclasificación con autorización)"
+            },
+            {
+                "scope": "backend",
+                "message": "Productos: catálogo único de Verdulería documentado"
+            }
+        ],
+        "releasedAt": "2026-12-29T21:47:12.455Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
