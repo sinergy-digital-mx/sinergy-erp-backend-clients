@@ -9439,6 +9439,66 @@
       "version": "0.0.505",
       "shippedAt": "2026-12-29T17:43:15-08:00",
       "module": "platform"
+    },
+    {
+      "id": "20261229-180826",
+      "at": "2026-12-29T18:08:26-08:00",
+      "scope": "both",
+      "message": "El precio sale de la lista asignada al cliente y se ve el nombre de la lista. Nueva ventana con las últimas 10 compras del cliente de ese producto.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "pos"
+    },
+    {
+      "id": "20261229-180826-2",
+      "at": "2026-12-29T18:08:26-08:00",
+      "scope": "both",
+      "message": "La búsqueda encuentra productos aunque falte o cambie una letra, y ya no borra los espacios al escribir.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "products"
+    },
+    {
+      "id": "20261229-180826-3",
+      "at": "2026-12-29T18:08:26-08:00",
+      "scope": "both",
+      "message": "La IA propone clientes con nombre parecido cuando no encuentra el exacto. El chat es más angosto y sus líneas coinciden con la página.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "platform"
+    },
+    {
+      "id": "20261229-180832",
+      "at": "2026-12-29T18:08:32-08:00",
+      "scope": "frontend",
+      "message": "Cambia el producto de un renglón sin quitarlo y agregarlo de nuevo; conserva cantidad y nota.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261229-180832-2",
+      "at": "2026-12-29T18:08:32-08:00",
+      "scope": "frontend",
+      "message": "La barra para buscar productos se queda visible al crear o editar órdenes largas.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261229-180832-3",
+      "at": "2026-12-29T18:08:32-08:00",
+      "scope": "both",
+      "message": "Nueva columna con la fecha de entrega en la lista de órdenes.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders"
     }
   ]
 }

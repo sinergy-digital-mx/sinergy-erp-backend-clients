@@ -4,6 +4,8 @@ import { randomUUID } from 'crypto';
 import { DataSource } from 'typeorm';
 import * as XLSX from 'xlsx';
 import { AiClientService, AiContentBlock, AiImageMediaType } from './ai-client.service';
+import { ProductVocabulary, correctProductSearch, loadProductVocabulary } from '../../products/utils/product-search-correction.util';
+import { similarCustomers } from '../utils/customer-match.util';
 import { matchScore, obviousMatch, refKey, searchTokens } from '../utils/order-match.util';
 import {
   ASSISTANT_EXTRACT_SCHEMA,
@@ -269,7 +271,15 @@ export class SalesOrderAssistantService {
       .slice(0, MAX_OPTIONS);
     const decision = obviousMatch(scored.map((item) => item.score));
     if (decision === 'found') return { status: 'found', hint: text, selected: scored[0].customer, options: [] };
-    if (!scored.length) return { status: 'not_found', hint: text, selected: null, options: [] };
+    if (!scored.length) {
+      // Nombre mal escrito o pegado: se proponen los parecidos y elige el usuario.
+      const all = await this.dataSource.query(
+        `SELECT id, name, lastname, company_name, fiscal_razon_social FROM customers WHERE tenant_id = ?`,
+        [tenantId],
+      );
+      const options = similarCustomers(text, all, MAX_OPTIONS).map(toCustomer);
+      return { status: options.length ? 'ambiguous' : 'not_found', hint: text, selected: null, options };
+    }
     return { status: 'ambiguous', hint: text, selected: null, options: scored.map((item) => item.customer) };
   }
 
@@ -292,6 +302,7 @@ export class SalesOrderAssistantService {
 
     const lines: AssistantLine[] = [];
     const pending: { index: number; candidates: AssistantProduct[] }[] = [];
+    let vocabulary: ProductVocabulary | null = null;
 
     for (const [index, raw] of rawLines.entries()) {
       const base = {
@@ -310,9 +321,12 @@ export class SalesOrderAssistantService {
         continue;
       }
 
-      const rows = await this.findProductRows(tenantId, base.ref, 80);
+      vocabulary ??= await loadProductVocabulary((sql, params) => this.dataSource.query(sql, params), tenantId);
+      // «papa ruset» se busca como «papa russet»; al usuario se le sigue mostrando lo que escribió.
+      const text = correctProductSearch(base.ref, vocabulary) ?? base.ref;
+      const rows = await this.findProductRows(tenantId, text, 80);
       const candidates = rows
-        .map((row) => ({ id: row.id, name: row.name, sku: row.sku, score: matchScore(base.ref, row) }))
+        .map((row) => ({ id: row.id, name: row.name, sku: row.sku, score: matchScore(text, row) }))
         .filter((item) => item.score >= 0.34)
         .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'es'))
         .slice(0, MAX_OPTIONS);
@@ -380,12 +394,14 @@ export class SalesOrderAssistantService {
       .map((token) => (token.length > 4 && token.endsWith('s') ? token.slice(0, -1) : token))
       .slice(0, 5);
     const conditions = ['sku = ?', 'external_sku = ?', ...tokens.map(() => 'name LIKE ?')];
-    const params = [raw, raw, ...tokens.map((token) => `%${token}%`)];
+    const likes = tokens.map((token) => `%${token}%`);
+    // Los que tienen más palabras del pedido van primero: hay muchas «papa» y el límite las cortaba.
+    const matched = tokens.length ? `(${tokens.map(() => '(name LIKE ?)').join(' + ')}) DESC, ` : '';
     return this.dataSource.query(
       `SELECT id, name, sku, external_sku FROM products
        WHERE tenant_id = ? AND is_active = 1 AND (${conditions.join(' OR ')})
-       ORDER BY name LIMIT ${Number(limit) || 40}`,
-      [tenantId, ...params],
+       ORDER BY ${matched}name LIMIT ${Number(limit) || 40}`,
+      [tenantId, raw, raw, ...likes, ...likes],
     );
   }
 

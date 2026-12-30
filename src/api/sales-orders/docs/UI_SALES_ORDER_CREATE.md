@@ -10,6 +10,9 @@ Contrato para Pollux. Igual que OC en la cascada **razón social → sucursal**.
 
 ---
 
+## 2026-12-29 — Compras del cliente por producto
+- `GET sales-orders/product-movements/:productId/customers/:customerId` regresa sus últimas 10 compras: fecha y precio sin IVA, con descuento del renglón.
+
 ## 2026-12-28 — Documento y cobro de la entrega
 - Crear y modificar aceptan `delivery_document` y `delivery_payment`. `creation-settings` manda `delivery_billing`.
 

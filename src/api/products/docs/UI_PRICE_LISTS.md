@@ -1,5 +1,10 @@
 # UI — Listas de precio
 
+## 2026-12-29 — Orden de las listas y búsqueda con errores
+
+- Todas las rutas entregan las listas en el mismo orden (`utils/price-list-order.util.ts`) y el punto de venta ya no recibe listas inactivas.
+- Si una búsqueda de productos no da resultados, se corrigen las palabras de 4 letras o más que no existen en el catálogo («ruset» → «russet») y se busca otra vez.
+
 ## 2026-12-29 — Verdulería: un solo catálogo
 
 - Las dos razones sociales comparten productos. Caja, docena, mazo y saco del mismo producto son unidades del mismo registro; los empacados chicos y los preparados quedan aparte.

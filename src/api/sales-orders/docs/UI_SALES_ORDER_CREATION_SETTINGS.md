@@ -1,5 +1,9 @@
 # UI — Configuración del alta de órdenes de venta
 
+## 2026-12-29 — Fecha de entrega en la lista
+
+Regla `list_delivery_date`, inicial `false`: columna Entrega en la lista de órdenes. Sin columnas nuevas en la base.
+
 ## 2026-12-23 — Reglas nuevas
 
 Apagadas de inicio en todas las organizaciones: `list_ai`, `row_colors`, `customer_products`, `confirm_to_customer`, `remissions`.

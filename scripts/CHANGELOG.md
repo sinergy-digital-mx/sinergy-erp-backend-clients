@@ -6,7 +6,14 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **29 dic** · Órdenes de venta · Nueva columna con la fecha de entrega en la lista de órdenes.
+- **29 dic** · Órdenes de venta · La barra para buscar productos se queda visible al crear o editar órdenes largas.
+- **29 dic** · Órdenes de venta · Cambia el producto de un renglón sin quitarlo y agregarlo de nuevo; conserva cantidad y nota.
+- **29 dic** · Plataforma · La IA propone clientes con nombre parecido cuando no encuentra el exacto. El chat es más angosto y sus líneas coinciden con la página.
+- **29 dic** · Productos · La búsqueda encuentra productos aunque falte o cambie una letra, y ya no borra los espacios al escribir.
+- **29 dic** · POS Ventas · El precio sale de la lista asignada al cliente y se ve el nombre de la lista. Nueva ventana con las últimas 10 compras del cliente de ese producto.
 
 ## Enviados
 

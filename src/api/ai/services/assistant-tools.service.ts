@@ -2,6 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { PermissionService } from '../../rbac/services/permission.service';
 import { S3Service } from '../../../common/services/s3.service';
+import { findCorrectedProductSearch } from '../../products/utils/product-search-correction.util';
+import { similarCustomers } from '../utils/customer-match.util';
 
 /** Usuario que conversa con el asistente (sale del JWT, nunca de la IA). */
 export interface AssistantCaller {
@@ -130,7 +132,7 @@ export class AssistantToolsService {
     },
     {
       name: 'find_customers',
-      description: 'Busca clientes por nombre, razón social, RFC, correo o teléfono. Hasta 15.',
+      description: 'Busca clientes por nombre, razón social, RFC, correo o teléfono. Hasta 15. Si no hay exacto regresa los de nombre parecido en similar_customers.',
       permission: { entity: 'customers', action: 'Read' },
       input_schema: {
         type: 'object',
@@ -333,6 +335,9 @@ export class AssistantToolsService {
         LIMIT ${limit}`,
       params,
     );
+    if (!rows.length && customer) {
+      return { count: 0, orders: [], ...(await this.similarCustomersHint(tenantId, customer)) };
+    }
     return { count: rows.length, orders: rows.map(numbers('total')) };
   }
 
@@ -381,12 +386,45 @@ export class AssistantToolsService {
         LIMIT 15`,
       [tenantId, like, like, like, like, like, like],
     );
+    if (!rows.length) return { count: 0, customers: [], ...(await this.similarCustomersHint(tenantId, search)) };
     return { count: rows.length, customers: rows };
+  }
+
+  /** Clientes de nombre parecido cuando la búsqueda exacta no encontró nada. */
+  private async similarCustomersHint(tenantId: string, search: string) {
+    const rows: Array<{ name: string; lastname: string | null; company_name: string | null; fiscal_razon_social: string | null }> =
+      await this.dataSource.query(
+        `SELECT name, lastname, company_name, fiscal_razon_social FROM customers WHERE tenant_id = ?`,
+        [tenantId],
+      );
+    const similar = similarCustomers(search, rows);
+    if (!similar.length) return {};
+    return {
+      similar_customers: similar.map((row) => ({
+        name: [row.name, row.lastname].filter(Boolean).join(' '),
+        business_name: row.fiscal_razon_social || row.company_name || null,
+      })),
+      note: 'No hubo resultados con ese texto. Pregunta si se refiere a alguno de estos clientes y, cuando confirme, repite con su nombre exacto.',
+    };
   }
 
   private async findProducts(tenantId: string, input: Record<string, unknown>) {
     const search = textArg(input.search);
     if (!search) return { error: 'Falta qué buscar' };
+    const rows = await this.productRows(tenantId, search);
+    if (rows.length) return { count: rows.length, products: rows };
+    const fixed = await this.correctSearch(tenantId, search);
+    const similar = fixed ? await this.productRows(tenantId, fixed) : [];
+    return similar.length
+      ? { count: similar.length, products: similar, note: `No hay «${search}»; estos salieron buscando «${fixed}». Acláralo al responder.` }
+      : { count: 0, products: [] };
+  }
+
+  private correctSearch(tenantId: string, search: string): Promise<string | null> {
+    return findCorrectedProductSearch((sql, params) => this.dataSource.query(sql, params), tenantId, search);
+  }
+
+  private async productRows(tenantId: string, search: string): Promise<Record<string, unknown>[]> {
     const like = `%${search}%`;
     const rows = await this.dataSource.query(
       `SELECT p.sku, p.name, p.is_active, p.item_kind, u.name AS base_uom
@@ -398,7 +436,7 @@ export class AssistantToolsService {
         LIMIT 15`,
       [tenantId, like, like, like],
     );
-    return { count: rows.length, products: rows.map((row: Record<string, unknown>) => ({ ...row, is_active: !!Number(row.is_active) })) };
+    return rows.map((row: Record<string, unknown>) => ({ ...row, is_active: !!Number(row.is_active) }));
   }
 
   /** Destinatarios para WhatsApp: clientes que coinciden (con sus teléfonos) y/o el número que dieron. */
@@ -453,10 +491,15 @@ export class AssistantToolsService {
     if (directPhone && directPhone.replace(/\D/g, '').length >= 10) {
       recipients.unshift({ customer_id: null, name: 'Número capturado', detail: '', phones: [{ label: 'Número', number: directPhone.replace(/\D/g, '') }], search: directPhone });
     }
+    const missing = searches.filter((search) => !recipients.some((item) => item.search === search));
+    const similar = await Promise.all(
+      missing.map(async (search) => ({ search, ...(await this.similarCustomersHint(tenantId, search)) })),
+    );
     const summary = recipients.map((item) => ({ name: item.name, has_phone: item.phones.length > 0 }));
     return {
       content: {
         found: summary,
+        ...(similar.some((item) => 'similar_customers' in item) ? { not_found: similar } : {}),
         note: recipients.length
           ? 'La pantalla muestra la tarjeta para elegir destinatario y número, escribir el mensaje y enviar. Aún no se envía nada.'
           : 'No se encontró ningún cliente. La tarjeta permite capturar un número.',
@@ -478,15 +521,19 @@ export class AssistantToolsService {
     const products: Extract<AssistantAction, { type: 'assign_product_photo' }>['products'] = [];
     const summary: Array<{ search: string; matches: Array<{ sku: string; name: string }> }> = [];
     for (const search of searches) {
-      const like = `%${search}%`;
-      const rows: Array<{ id: string; sku: string; name: string; photo: string | null }> = await this.dataSource.query(
+      const findRows = (text: string): Promise<Array<{ id: string; sku: string; name: string; photo: string | null }>> => this.dataSource.query(
         `SELECT p.id, p.sku, p.name, p.photo
            FROM products p
           WHERE p.tenant_id = ? AND p.is_active = 1 AND (p.name LIKE ? OR p.sku LIKE ? OR p.external_sku LIKE ?)
           ORDER BY (p.sku = ?) DESC, (p.name = ?) DESC, p.name
           LIMIT 8`,
-        [tenantId, like, like, like, search, search],
+        [tenantId, `%${text}%`, `%${text}%`, `%${text}%`, text, text],
       );
+      let rows = await findRows(search);
+      if (!rows.length) {
+        const fixed = await this.correctSearch(tenantId, search);
+        if (fixed) rows = await findRows(fixed);
+      }
       const exact = rows.find((row) => row.sku?.toLowerCase() === search.toLowerCase() || row.name?.toLowerCase() === search.toLowerCase());
       summary.push({ search, matches: rows.map((row) => ({ sku: row.sku, name: row.name })) });
       for (const row of rows) {

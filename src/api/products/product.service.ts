@@ -1,3 +1,4 @@
+import { comparePriceLists } from './utils/price-list-order.util';
 import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
 import { PRODUCT_SIZES_SUBMODULE, isSubmoduleEnabled } from '../rbac/utils/tenant-submodule.util';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -17,6 +18,7 @@ import {
   applyProductSearchFilter,
   applyProductSearchOrder,
 } from '../inventory/utils/product-search-rank.util';
+import { findCorrectedProductSearch } from './utils/product-search-correction.util';
 import { ProductUsageService } from './services/product-usage.service';
 import {
   isProductDiscountApplicable,
@@ -218,7 +220,13 @@ export class ProductService {
     }
   }
 
-  async findAll(query: QueryProductDto, tenantId: string): Promise<PaginatedProductDto> {
+  /** Lo escrito con las palabras mal escritas corregidas según el catálogo; null si no hay qué corregir. */
+  correctSearch(tenantId: string, search: string | null | undefined): Promise<string | null> {
+    return findCorrectedProductSearch((sql, params) => this.dataSource.query(sql, params), tenantId, search);
+  }
+
+  /** `corrected`: la búsqueda ya se corrigió una vez (evita repetir). */
+  async findAll(query: QueryProductDto, tenantId: string, corrected = false): Promise<PaginatedProductDto> {
     let page = Number(query.page) || 1;
     let limit = Number(query.limit) || 10;
 
@@ -236,13 +244,7 @@ export class ProductService {
       .where('product.tenant_id = :tenantId', { tenantId });
 
     if (search?.trim()) {
-      const term = `%${search.trim()}%`;
-      queryBuilder.andWhere(
-        `(LOWER(product.name) LIKE LOWER(:search)
-          OR LOWER(product.sku) LIKE LOWER(:search)
-          OR LOWER(product.external_sku) LIKE LOWER(:search))`,
-        { search: term },
-      );
+      applyProductSearchFilter(queryBuilder, search);
     }
 
     if (sku) {
@@ -288,6 +290,10 @@ export class ProductService {
       .skip(skip)
       .take(limit)
       .getManyAndCount();
+    if (!total && search?.trim() && !corrected) {
+      const fixed = await this.correctSearch(tenantId, search);
+      if (fixed) return this.findAll({ ...query, search: fixed }, tenantId, true);
+    }
     const dataWithPhotoUrls = await Promise.all(
       data.map((product) => this.toResponseWithPhotoUrl(product)),
     );
@@ -584,6 +590,7 @@ export class ProductService {
       .orderBy('price_list.created_at', 'ASC')
       .addOrderBy('pp.created_at', 'ASC')
       .getMany();
+    prices.sort((a, b) => comparePriceLists(a.price_list, b.price_list));
 
     // Precio en USD: se vende en pesos con el T.C. del día. Sin T.C. no se ofrece.
     const usdRate = hasUsdSalePrice(prices)

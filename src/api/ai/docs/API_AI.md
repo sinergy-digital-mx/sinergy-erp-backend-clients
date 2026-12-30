@@ -1,5 +1,10 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-29 — Clientes y productos parecidos
+
+- `utils/customer-match.util.ts` compara nombres sin importar espacios ni errores de escritura. Las herramientas de clientes regresan los parecidos cuando no hay coincidencia; el usuario confirma cuál es.
+- Las búsquedas de productos usan `products/utils/product-search-correction.util.ts` cuando no hay resultados.
+
 ## 2026-12-29 — Tiempo límite por llamada
 
 - `AiClientService` acepta `timeoutMs` por llamada; sin él se conserva el de siempre. Lo usa el formato de listas de precio, que puede traer cientos de productos y un archivo de ejemplo.

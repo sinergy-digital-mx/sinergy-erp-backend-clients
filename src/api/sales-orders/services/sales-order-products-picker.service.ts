@@ -29,6 +29,18 @@ export class SalesOrderProductsPickerService {
       if (!productIds.length) return this.emptySummary(query, query.limit ?? 40);
       query = { ...query, product_ids: productIds };
     }
+    const summary = await this.findSummary(tenantId, query, options);
+    if (summary.data?.length || !query.search?.trim() || (query.page ?? 1) > 1) return summary;
+    // Sin resultados: se intenta con las palabras corregidas («ruset» → «russet»).
+    const fixed = await this.productService.correctSearch(tenantId, query.search);
+    return fixed ? this.findSummary(tenantId, { ...query, search: fixed }, options) : summary;
+  }
+
+  private async findSummary(
+    tenantId: string,
+    query: QuerySalesOrderProductsSummaryDto,
+    options?: { includeOutOfStock?: boolean },
+  ): Promise<PosSessionInventorySummaryResponseDto> {
     const summary = await this.getStockSummary(tenantId, query, options);
     if (!options?.includeOutOfStock) return summary;
     const saleScope = query.sale_scope ?? SalesOrderSaleScope.Inventory;

@@ -6,6 +6,8 @@ import { ProductUoM } from '../../../entities/products/product-uom.entity';
 import { PriceList } from '../../../entities/products/price-list.entity';
 import { ProductPrice } from '../../../entities/products/product-price.entity';
 import { ProductVendorCost } from '../../../entities/products/product-vendor-cost.entity';
+import { applyProductSearchFilter } from '../../inventory/utils/product-search-rank.util';
+import { findCorrectedProductSearch } from '../utils/product-search-correction.util';
 import { QueryProductExportDto } from '../dto/query-product-export.dto';
 import {
   buildExportSubtitle,
@@ -185,6 +187,7 @@ export class ProductsExportService {
   private async fetchProducts(
     orgId: string,
     query: QueryProductExportDto,
+    corrected = false,
   ): Promise<Product[]> {
     const { search, sku, external_sku, name, category_id, subcategory_id, is_active, item_kind } =
       query;
@@ -195,13 +198,8 @@ export class ProductsExportService {
       .where('product.tenant_id = :orgId', { orgId });
 
     if (search?.trim()) {
-      const term = `%${search.trim()}%`;
-      queryBuilder.andWhere(
-        `(LOWER(product.name) LIKE LOWER(:search)
-          OR LOWER(product.sku) LIKE LOWER(:search)
-          OR LOWER(product.external_sku) LIKE LOWER(:search))`,
-        { search: term },
-      );
+      // Misma búsqueda que la pantalla: el Excel trae lo que se ve.
+      applyProductSearchFilter(queryBuilder, search);
     }
 
     if (sku) {
@@ -236,7 +234,10 @@ export class ProductsExportService {
       queryBuilder.andWhere('product.item_kind = :itemKind', { itemKind: item_kind });
     }
 
-    return queryBuilder.orderBy('product.name', 'ASC').getMany();
+    const products = await queryBuilder.orderBy('product.name', 'ASC').getMany();
+    if (products.length || !search?.trim() || corrected) return products;
+    const fixed = await findCorrectedProductSearch((sql, params) => this.productRepo.query(sql, params), orgId, search);
+    return fixed ? this.fetchProducts(orgId, { ...query, search: fixed }, true) : products;
   }
 
   private groupNumbers(items: { key: string; value: number }[]): Map<string, number[]> {

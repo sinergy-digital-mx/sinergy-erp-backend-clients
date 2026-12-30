@@ -1,3 +1,4 @@
+import { comparePriceLists } from '../products/utils/price-list-order.util';
 import { Injectable, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder, Brackets, In } from 'typeorm';
@@ -55,6 +56,7 @@ import {
   applyProductSearchOrder,
   parseProductSearchTokens,
 } from './utils/product-search-rank.util';
+import { findCorrectedProductSearch } from '../products/utils/product-search-correction.util';
 import { PosBranchStockResponseDto } from './dto/pos-branch-stock-response.dto';
 import {
   buildPosBranchStockProducts,
@@ -512,13 +514,21 @@ export class InventoryService {
       }
     }
 
-    return this.getBranchInventorySummary(tenantId, branchId, filters, {
+    const summaryFor = (current: InventorySummaryFilterDto) => this.getBranchInventorySummary(tenantId, branchId, current, {
       unstockedProducts,
       emptyWarehousesMessage: 'No se encontraron almacenes para la sucursal de la terminal',
       warehouseMismatchMessage:
         'El almacén seleccionado no pertenece a la sucursal de esta terminal POS. Omita warehouse_id o use un almacén de la lista.',
       pageMax: 40,
     });
+    const summary = await summaryFor(filters);
+    if (summary.data?.length || !filters.search?.trim() || (filters.page ?? 1) > 1) return summary;
+    const fixed = await findCorrectedProductSearch(
+      (sql, params) => this.productRepo.query(sql, params),
+      tenantId,
+      filters.search,
+    );
+    return fixed ? summaryFor({ ...filters, search: fixed }) : summary;
   }
 
   /**
@@ -1240,6 +1250,7 @@ export class InventoryService {
       .orderBy('price_list.created_at', 'ASC')
       .addOrderBy('pp.created_at', 'ASC')
       .getMany();
+    prices.sort((a, b) => comparePriceLists(a.price_list, b.price_list));
     // Listas por sucursal: la de la sucursal va primero (precio por default del punto de venta).
     if (billingBranchId) {
       prices.sort(

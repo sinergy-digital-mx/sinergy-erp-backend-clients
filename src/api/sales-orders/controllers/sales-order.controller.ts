@@ -1,7 +1,7 @@
 import {
   Controller, Post, Get, Put, Patch, Delete, Body, Param, Query,
   UseGuards, Req, HttpCode, HttpStatus, Res, UseInterceptors, UploadedFile,
-  UploadedFiles, BadRequestException, ForbiddenException,
+  UploadedFiles, BadRequestException, ForbiddenException, ParseIntPipe,
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { assertAdvanceActionOutsidePos } from '../../billing/utils/advances-pos-only.util';
@@ -138,6 +138,16 @@ export class SalesOrderController {
   @ApiOperation({ summary: 'Mandar la confirmación al cliente por WhatsApp, correo o ambos' })
   sendConfirmation(@Param('id') id: string, @Body() dto: SendOrderConfirmationDto, @Req() req: any) {
     return this.confirmations.send(id, dto, req.user.tenant_id, req.user.id);
+  }
+
+  @Get('product-movements/:productId/customers/:customerId')
+  @ApiOperation({ summary: 'Últimas 10 compras de un producto hechas por un cliente, con su precio' })
+  getCustomerPurchases(
+    @Param('productId') productId: string,
+    @Param('customerId', ParseIntPipe) customerId: number,
+    @Req() req: any,
+  ) {
+    return this.productMovements.customerPurchases(req.user.tenant_id, productId, customerId);
   }
 
   @Get('product-movements/:productId')

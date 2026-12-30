@@ -1,3 +1,4 @@
+import { comparePriceLists } from './utils/price-list-order.util';
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -84,7 +85,7 @@ export class ProductPriceService {
     return result!;
   }
 
-  /** `billingBranchId`: solo listas sin sucursal o de esa sucursal, y esa va primero (punto de venta). */
+  /** `billingBranchId`: solo listas activas sin sucursal o de esa sucursal, y esa va primero (punto de venta). */
   async findAll(productId: string, tenantId: string, billingBranchId?: string | null): Promise<ProductPrice[]> {
     const product = await this.productRepository.findOne({
       where: { id: productId, tenant_id: tenantId },
@@ -101,7 +102,8 @@ export class ProductPriceService {
     });
     if (!billingBranchId) return prices;
     return prices
-      .filter((price) => !price.price_list?.billing_branch_id || price.price_list.billing_branch_id === billingBranchId)
+      .filter(({ price_list: list }) => list?.is_active !== false && (!list?.billing_branch_id || list.billing_branch_id === billingBranchId))
+      .sort((a, b) => comparePriceLists(a.price_list, b.price_list))
       .sort(
         (a, b) =>
           Number(a.price_list?.billing_branch_id !== billingBranchId) -
