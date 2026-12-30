@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.442:0.0.442-1797543953424",
-    "version": "0.0.442",
-    "buildId": "0.0.442-1797543953424",
-    "channel": "frontend",
-    "title": "Versión 0.0.442",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "POS: al agregar un precio desde la info del producto, el carrito muestra el nuevo precio al cerrar",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-17T21:45:53.424Z"
-  },
-  {
-    "releaseKey": "backend:0.0.408:0.0.408-backend-1797543989745",
-    "version": "0.0.408",
-    "buildId": "0.0.408-backend-1797543989745",
-    "channel": "backend",
-    "title": "Versión 0.0.408",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-17T21:46:29.745Z"
-  },
-  {
     "releaseKey": "frontend:0.0.443:0.0.443-1797544628480",
     "version": "0.0.443",
     "buildId": "0.0.443-1797544628480",
@@ -4113,5 +4083,62 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-30T02:12:28.445Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.548:0.0.548-1798647056658",
+    "version": "0.0.548",
+    "buildId": "0.0.548-1798647056658",
+    "channel": "frontend",
+    "title": "Versión 0.0.548",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "La orden de venta o cotización que estás capturando se puede sacar a su propia ventana para moverla y ver el sistema al mismo tiempo.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "Crear orden con IA se adapta a pantallas chicas y con zoom: chat y orden lado a lado, o en pestañas cuando no caben.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "Corte sin contar el fondo; ticket con pesos, dólares y total global; ventas y anticipos separados; y solicitudes de cancelación que autoriza el gerente en Caja",
+        "module": "pos",
+        "moduleLabel": "POS Ventas",
+        "requires": [
+          "advance_payments"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "En la venta, «Solicitar cancelación» cuando la organización pide autorización para cancelar",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "Punto de venta: nueva opción «Autorizar cancelaciones», apagada de inicio",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      }
+    ],
+    "releasedAt": "2026-12-30T16:10:56.658Z"
+  },
+  {
+    "releaseKey": "backend:0.0.507:0.0.507-backend-1798647100218",
+    "version": "0.0.507",
+    "buildId": "0.0.507-backend-1798647100218",
+    "channel": "backend",
+    "title": "Versión 0.0.507",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Corte sin fondo, ticket con total global y cancelaciones con autorización"
+      }
+    ],
+    "releasedAt": "2026-12-30T16:11:40.218Z"
   }
 ];

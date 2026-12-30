@@ -7,6 +7,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PosShiftsModule = void 0;
+const pos_cancellations_module_1 = require("../pos-cancellations/pos-cancellations.module");
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const pos_daily_shift_entity_1 = require("../../entities/pos/pos-daily-shift.entity");
@@ -61,6 +62,7 @@ exports.PosShiftsModule = PosShiftsModule = __decorate([
             ]),
             rbac_module_1.RBACModule,
             (0, common_1.forwardRef)(() => sales_orders_module_1.SalesOrdersModule),
+            pos_cancellations_module_1.PosCancellationsModule,
             (0, common_1.forwardRef)(() => quotations_module_1.QuotationsModule),
             customers_module_1.CustomersModule,
             exchange_rate_module_1.ExchangeRateModule,

@@ -7,6 +7,7 @@ import { QuotationAdvanceInvoiceService } from '../services/quotation-advance-in
 import { RegenerateDocumentDto } from '../../../common/dto/regenerate-document.dto';
 import { CreateQuotationDto, QueryQuotationDto, ConvertQuotationDto, CloseAdvanceQuotationDto, StartAdvanceQuotationDto, UpdateQuotationNotesDto, QueryQuotationProductsSummaryDto, SendQuotationEmailDto, CreateQuotationLineItemDto, UpdateQuotationLineItemDto } from '../dto';
 import { StampAdvanceInvoiceDto } from '../../electronic-invoicing/dto/stamp-advance-invoice.dto';
+import { PosCancellationsService } from '../../pos-cancellations/pos-cancellations.service';
 import { CancelElectronicInvoiceDto } from '../../electronic-invoicing/dto/cancel-electronic-invoice.dto';
 export declare class QuotationController {
     private readonly quotationService;
@@ -15,7 +16,8 @@ export declare class QuotationController {
     private readonly productsPicker;
     private readonly advanceInvoices;
     private readonly dataSource;
-    constructor(quotationService: QuotationService, documentsService: QuotationDocumentsService, emailService: QuotationEmailService, productsPicker: SalesOrderProductsPickerService, advanceInvoices: QuotationAdvanceInvoiceService, dataSource: DataSource);
+    private readonly cancellations;
+    constructor(quotationService: QuotationService, documentsService: QuotationDocumentsService, emailService: QuotationEmailService, productsPicker: SalesOrderProductsPickerService, advanceInvoices: QuotationAdvanceInvoiceService, dataSource: DataSource, cancellations: PosCancellationsService);
     create(dto: CreateQuotationDto, req: any): Promise<import("../../../entities/quotations").Quotation>;
     replace(id: string, dto: CreateQuotationDto, req: any): Promise<import("../../../entities/quotations").Quotation>;
     updateNotes(id: string, dto: UpdateQuotationNotesDto, req: any): Promise<{

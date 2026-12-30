@@ -14,6 +14,7 @@ const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class UpdatePosSettingsDto {
     weigh_enabled;
+    cancel_needs_approval;
 }
 exports.UpdatePosSettingsDto = UpdatePosSettingsDto;
 __decorate([
@@ -22,4 +23,10 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], UpdatePosSettingsDto.prototype, "weigh_enabled", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ example: false, description: 'Solo un gerente cancela ventas y anticipos; los demás lo solicitan.' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], UpdatePosSettingsDto.prototype, "cancel_needs_approval", void 0);
 //# sourceMappingURL=update-pos-settings.dto.js.map

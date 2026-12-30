@@ -28,6 +28,7 @@ const quotation_advance_invoice_service_1 = require("../services/quotation-advan
 const regenerate_document_dto_1 = require("../../../common/dto/regenerate-document.dto");
 const dto_1 = require("../dto");
 const stamp_advance_invoice_dto_1 = require("../../electronic-invoicing/dto/stamp-advance-invoice.dto");
+const pos_cancellations_service_1 = require("../../pos-cancellations/pos-cancellations.service");
 const cancel_electronic_invoice_dto_1 = require("../../electronic-invoicing/dto/cancel-electronic-invoice.dto");
 const request_user_util_1 = require("../../../common/utils/request-user.util");
 const pos_price_discount_util_1 = require("../../pos-shifts/utils/pos-price-discount.util");
@@ -39,13 +40,15 @@ let QuotationController = class QuotationController {
     productsPicker;
     advanceInvoices;
     dataSource;
-    constructor(quotationService, documentsService, emailService, productsPicker, advanceInvoices, dataSource) {
+    cancellations;
+    constructor(quotationService, documentsService, emailService, productsPicker, advanceInvoices, dataSource, cancellations) {
         this.quotationService = quotationService;
         this.documentsService = documentsService;
         this.emailService = emailService;
         this.productsPicker = productsPicker;
         this.advanceInvoices = advanceInvoices;
         this.dataSource = dataSource;
+        this.cancellations = cancellations;
     }
     create(dto, req) {
         if (dto.quotation_type === 'POS') {
@@ -152,8 +155,11 @@ let QuotationController = class QuotationController {
     }
     async cancelWholeAdvance(id, body, req) {
         await (0, advances_pos_only_util_1.assertAdvanceActionOutsidePos)(this.dataSource, 'quotation', id, req.user.tenant_id);
+        await this.cancellations.assertCanCancel(req.user);
         const motivo = body?.motivo === '02' ? '02' : '03';
-        return this.quotationService.cancelAdvance(id, req.user.tenant_id, (0, request_user_util_1.resolveRequestUserId)(req.user), motivo, this.sellerAccess(req));
+        const quotation = await this.quotationService.cancelAdvance(id, req.user.tenant_id, (0, request_user_util_1.resolveRequestUserId)(req.user), motivo, this.sellerAccess(req));
+        await this.cancellations.recordCancelled(req.user, { quotation_id: id });
+        return quotation;
     }
     async cancel(id, req) {
         await this.quotationService.assertNoAdvanceOutsidePos(id, req.user.tenant_id);
@@ -464,6 +470,7 @@ exports.QuotationController = QuotationController = __decorate([
         quotation_email_service_1.QuotationEmailService,
         sales_order_products_picker_service_1.SalesOrderProductsPickerService,
         quotation_advance_invoice_service_1.QuotationAdvanceInvoiceService,
-        typeorm_1.DataSource])
+        typeorm_1.DataSource,
+        pos_cancellations_service_1.PosCancellationsService])
 ], QuotationController);
 //# sourceMappingURL=quotation.controller.js.map

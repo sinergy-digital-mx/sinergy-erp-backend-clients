@@ -18,6 +18,7 @@ class CloseDailyShiftDto {
     closing_cash_mxn;
     closing_cash_usd;
     denominations;
+    count_excludes_fund;
     notes;
 }
 exports.CloseDailyShiftDto = CloseDailyShiftDto;
@@ -49,6 +50,15 @@ __decorate([
     (0, class_transformer_1.Type)(() => create_partial_shift_dto_1.PartialShiftDenominationDto),
     __metadata("design:type", Array)
 ], CloseDailyShiftDto.prototype, "denominations", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        required: false,
+        description: 'Contaron solo lo que entregan: el fondo se queda en la caja y no viene en el conteo',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], CloseDailyShiftDto.prototype, "count_excludes_fund", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ required: false }),
     (0, class_validator_1.IsOptional)(),

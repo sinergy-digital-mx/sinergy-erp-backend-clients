@@ -290,6 +290,7 @@ export declare class PosShiftsService {
                 total_mxn: number;
             };
             outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+            cancellations: import("./services/pos-shift-ledger.service").PosLedgerCancellation[];
             movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
             advance_payments: {
                 id: string;
@@ -470,6 +471,7 @@ export declare class PosShiftsService {
                 total_mxn: number;
             };
             outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+            cancellations: import("./services/pos-shift-ledger.service").PosLedgerCancellation[];
             movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
             advance_payments: {
                 id: string;
@@ -636,6 +638,7 @@ export declare class PosShiftsService {
             total_mxn: number;
         };
         outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+        cancellations: import("./services/pos-shift-ledger.service").PosLedgerCancellation[];
         movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
         advance_payments: {
             id: string;
@@ -804,6 +807,7 @@ export declare class PosShiftsService {
             total_mxn: number;
         };
         outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+        cancellations: import("./services/pos-shift-ledger.service").PosLedgerCancellation[];
         movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
         advance_payments: {
             id: string;
@@ -996,6 +1000,7 @@ export declare class PosShiftsService {
             total_mxn: number;
         };
         outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+        cancellations: import("./services/pos-shift-ledger.service").PosLedgerCancellation[];
         movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
         advance_payments: {
             id: string;
@@ -1798,6 +1803,7 @@ export declare class PosShiftsService {
     releaseQuotationCajaPresence(tenantId: string, terminalUserId: string, quotationId: string): Promise<{
         released: boolean;
     }>;
+    resolveUserBranchId(tenantId: string, userId: string, requested?: string): Promise<string>;
     cancelPendingQuotation(tenantId: string, userId: string, quotationId: string): Promise<{
         cancelled: boolean;
         folio: string;

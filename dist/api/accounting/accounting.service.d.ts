@@ -402,6 +402,7 @@ export declare class AccountingService {
             total_mxn: number;
         };
         outflows: import("../pos-shifts/services/pos-shift-ledger.service").PosLedgerOutflow[];
+        cancellations: import("../pos-shifts/services/pos-shift-ledger.service").PosLedgerCancellation[];
         movements: import("../pos-shifts/services/pos-shift-ledger.service").PosCashMovement[];
         advance_payments: {
             id: string;

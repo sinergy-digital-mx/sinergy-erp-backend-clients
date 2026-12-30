@@ -44,11 +44,12 @@ let PosShiftLedgerService = class PosShiftLedgerService {
             const match = ordered.find((partial) => +new Date(partial.created_at) >= time);
             return match ? match.partial_number : null;
         };
-        const [sales, abonos, advances, outflowRows] = await Promise.all([
+        const [sales, abonos, advances, outflowRows, cancellations] = await Promise.all([
             this.loadSales(shift.id),
             this.loadAbonos(shift.id),
             this.loadAdvances(shift.id),
             this.outflowRepo.find({ where: { pos_daily_shift_id: shift.id }, order: { created_at: 'ASC' } }),
+            this.loadCancellations(shift.id),
         ]);
         const outflows = outflowRows.map((row) => ({
             id: row.id,
@@ -138,17 +139,37 @@ let PosShiftLedgerService = class PosShiftLedgerService {
                 partial_number: partial.partial_number,
             });
         }
+        for (const item of cancellations) {
+            movements.push({
+                kind: 'cancellation',
+                at: item.at,
+                title: 'Cancelación',
+                detail: [
+                    `Autorizó ${item.resolved_by_name ?? '—'}`,
+                    item.requested_by_name && item.requested_by_name !== item.resolved_by_name ? `pidió ${item.requested_by_name}` : null,
+                    item.reason,
+                ].filter(Boolean).join(' · '),
+                folio: item.folio,
+                sales_order_id: item.sales_order_id,
+                customer_name: null,
+                cash_mxn: 0,
+                cash_usd: 0,
+                other_mxn: 0,
+                method_label: null,
+                partial_number: partialFor(item.at),
+            });
+        }
         if (shift.closed_at) {
             movements.push({
                 kind: 'closing',
                 at: shift.closed_at,
-                title: 'Cierre · contado en caja',
-                detail: null,
+                title: 'Cierre · efectivo entregado',
+                detail: 'Sin el fondo, que se queda en caja',
                 folio: null,
                 sales_order_id: null,
                 customer_name: null,
-                cash_mxn: (0, cash_drawer_1.roundPosMoney)(Number(shift.closing_cash_mxn ?? 0)),
-                cash_usd: (0, cash_drawer_1.roundPosMoney)(Number(shift.closing_cash_usd ?? 0)),
+                cash_mxn: (0, cash_drawer_1.roundPosMoney)(Number(shift.closing_cash_mxn ?? 0) - Number(shift.opening_cash_mxn)),
+                cash_usd: (0, cash_drawer_1.roundPosMoney)(Number(shift.closing_cash_usd ?? 0) - Number(shift.opening_cash_usd)),
                 other_mxn: 0,
                 method_label: null,
                 partial_number: null,
@@ -161,9 +182,29 @@ let PosShiftLedgerService = class PosShiftLedgerService {
             segments,
             abonos: abonos,
             outflows,
+            cancellations,
             outflow_total_mxn: outflowTotal('MXN'),
             outflow_total_usd: outflowTotal('USD'),
         };
+    }
+    async loadCancellations(dailyShiftId) {
+        const rows = await this.dataSource.query(`SELECT r.resolved_at, r.folio, r.sales_order_id, r.amount, r.reason,
+              NULLIF(TRIM(CONCAT_WS(' ', a.first_name, a.last_name)), '') AS requested_by_name,
+              NULLIF(TRIM(CONCAT_WS(' ', b.first_name, b.last_name)), '') AS resolved_by_name
+         FROM pos_cancellation_requests r
+         LEFT JOIN users a ON a.id = r.requested_by
+         LEFT JOIN users b ON b.id = r.resolved_by
+        WHERE r.pos_daily_shift_id = ? AND r.status = 'approved'
+        ORDER BY r.resolved_at ASC`, [dailyShiftId]);
+        return rows.map((row) => ({
+            at: row.resolved_at,
+            folio: row.folio ?? null,
+            sales_order_id: row.sales_order_id ?? null,
+            amount_mxn: (0, cash_drawer_1.roundPosMoney)(Number(row.amount ?? 0)),
+            reason: row.reason ?? null,
+            requested_by_name: row.requested_by_name ?? null,
+            resolved_by_name: row.resolved_by_name ?? null,
+        }));
     }
     async loadSales(dailyShiftId) {
         const rows = await this.dataSource.query(`SELECT pc.created_at, so.id AS sales_order_id, so.folio, ${CUSTOMER_NAME_SQL} AS customer_name,

@@ -1,3 +1,5 @@
+import { PosCancellationsService } from '../pos-cancellations/pos-cancellations.service';
+import { CancellationTargetDto, CreateCancellationRequestDto, RejectCancellationRequestDto } from '../pos-cancellations/dto/cancellation-request.dto';
 import { MessageEvent } from '@nestjs/common';
 import { PosShiftsService } from './pos-shifts.service';
 import { QuotationAdvanceInvoiceService } from '../quotations/services/quotation-advance-invoice.service';
@@ -25,7 +27,8 @@ export declare class PosShiftsController {
     private readonly quotationAdvances;
     private readonly cajaRecallHub;
     private readonly creditPayments;
-    constructor(posShiftsService: PosShiftsService, quotationAdvances: QuotationAdvanceInvoiceService, cajaRecallHub: PosCajaRecallHub, creditPayments: PosCreditPaymentService);
+    private readonly cancellations;
+    constructor(posShiftsService: PosShiftsService, quotationAdvances: QuotationAdvanceInvoiceService, cajaRecallHub: PosCajaRecallHub, creditPayments: PosCreditPaymentService, cancellations: PosCancellationsService);
     validateSellerCode(dto: ValidateSellerCodeDto, req: any): Promise<{
         seller: {
             id: string;
@@ -247,6 +250,7 @@ export declare class PosShiftsController {
                 total_mxn: number;
             };
             outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+            cancellations: import("./services/pos-shift-ledger.service").PosLedgerCancellation[];
             movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
             advance_payments: {
                 id: string;
@@ -418,6 +422,7 @@ export declare class PosShiftsController {
                 total_mxn: number;
             };
             outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+            cancellations: import("./services/pos-shift-ledger.service").PosLedgerCancellation[];
             movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
             advance_payments: {
                 id: string;
@@ -585,6 +590,7 @@ export declare class PosShiftsController {
                 total_mxn: number;
             };
             outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+            cancellations: import("./services/pos-shift-ledger.service").PosLedgerCancellation[];
             movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
             advance_payments: {
                 id: string;
@@ -751,6 +757,7 @@ export declare class PosShiftsController {
                 total_mxn: number;
             };
             outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+            cancellations: import("./services/pos-shift-ledger.service").PosLedgerCancellation[];
             movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
             advance_payments: {
                 id: string;
@@ -967,6 +974,7 @@ export declare class PosShiftsController {
                 total_mxn: number;
             };
             outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
+            cancellations: import("./services/pos-shift-ledger.service").PosLedgerCancellation[];
             movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
             advance_payments: {
                 id: string;
@@ -1870,6 +1878,39 @@ export declare class PosShiftsController {
         folio: string;
         advance: boolean;
     }>;
+    listCancellationRequests(query: QueryPosBranchDto, req: any): Promise<{
+        can_authorize: boolean;
+        requests: {
+            kind: "advance" | "sale";
+            amount: number;
+            collected: boolean;
+        }[];
+    }>;
+    cancellationPolicy(query: CancellationTargetDto, req: any): Promise<{
+        approval_required: boolean;
+        can_cancel: boolean;
+        pending: {
+            kind: "advance" | "sale";
+            amount: number;
+            collected: boolean;
+        };
+    }>;
+    requestCancellation(dto: CreateCancellationRequestDto, req: any): Promise<{
+        kind: "advance" | "sale";
+        amount: number;
+        collected: boolean;
+    }>;
+    approveCancellation(id: string, req: any): Promise<{
+        cancelled: boolean;
+        folio: string;
+        advance: boolean;
+    }>;
+    rejectCancellation(id: string, dto: RejectCancellationRequestDto, req: any): Promise<{
+        id: string;
+        folio: string | null;
+        status: "rejected";
+    }>;
+    private cancelTarget;
     returnSaleToVentas(salesOrderId: string, req: any): Promise<{
         message: string;
         sales_order: {

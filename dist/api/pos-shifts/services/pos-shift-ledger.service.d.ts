@@ -1,6 +1,6 @@
 import { DataSource, Repository } from 'typeorm';
 import { PosCashOutflow } from '../../../entities/pos/pos-cash-outflow.entity';
-export type PosCashMovementKind = 'opening' | 'sale' | 'abono' | 'advance' | 'outflow' | 'partial' | 'closing';
+export type PosCashMovementKind = 'opening' | 'sale' | 'abono' | 'advance' | 'outflow' | 'partial' | 'closing' | 'cancellation';
 export interface PosCashMovement {
     kind: PosCashMovementKind;
     at: Date;
@@ -45,11 +45,21 @@ export interface PosLedgerSegment {
     cash_in_mxn: number;
     cash_in_usd: number;
 }
+export interface PosLedgerCancellation {
+    at: Date;
+    folio: string | null;
+    sales_order_id: string | null;
+    amount_mxn: number;
+    reason: string | null;
+    requested_by_name: string | null;
+    resolved_by_name: string | null;
+}
 export interface PosShiftLedger {
     movements: PosCashMovement[];
     segments: PosLedgerSegment[];
     abonos: PosLedgerEntry[];
     outflows: PosLedgerOutflow[];
+    cancellations: PosLedgerCancellation[];
     outflow_total_mxn: number;
     outflow_total_usd: number;
 }
@@ -79,6 +89,7 @@ export declare class PosShiftLedgerService {
         usd: number;
     }>;
     build(shift: LedgerShift, partials: LedgerPartial[]): Promise<PosShiftLedger>;
+    private loadCancellations;
     private loadSales;
     private loadAbonos;
     private loadAdvances;

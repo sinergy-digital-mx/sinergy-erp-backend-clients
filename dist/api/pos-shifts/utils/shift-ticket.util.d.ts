@@ -14,6 +14,18 @@ interface ShiftTicketOutflow {
     reason_label: string;
     comment: string | null;
 }
+interface ShiftTicketDenomination {
+    currency: string;
+    denomination: number;
+    bill_count: number;
+    amount: number;
+}
+interface ShiftTicketCancellation {
+    at: Date | string;
+    folio: string | null;
+    amount_mxn: number;
+    resolved_by_name: string | null;
+}
 interface TicketUser {
     first_name?: string | null;
     last_name?: string | null;
@@ -27,12 +39,7 @@ export interface ShiftTicketPartial {
     total_in_mxn: number | null;
     notes?: string | null;
     performed_by_user?: TicketUser | null;
-    denominations?: Array<{
-        currency: string;
-        denomination: number;
-        bill_count: number;
-        amount: number;
-    }>;
+    denominations?: ShiftTicketDenomination[];
 }
 export interface ShiftTicketDetail {
     shift_date: string | null;
@@ -74,6 +81,7 @@ export interface ShiftTicketDetail {
         cash_difference_usd: Numeric;
         expected_cash_mxn: Numeric;
         expected_cash_usd: Numeric;
+        closing_denominations?: ShiftTicketDenomination[] | null;
     };
     partial_shifts: ShiftTicketPartial[];
     segments: Array<{
@@ -82,6 +90,7 @@ export interface ShiftTicketDetail {
         outflows: ShiftTicketOutflow[];
     }>;
     outflows: ShiftTicketOutflow[];
+    cancellations?: ShiftTicketCancellation[];
     abonos: ShiftTicketEntry[];
     abonos_totals: {
         total_mxn: number;

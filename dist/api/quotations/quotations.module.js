@@ -7,6 +7,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.QuotationsModule = void 0;
+const pos_cancellations_module_1 = require("../pos-cancellations/pos-cancellations.module");
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const quotations_1 = require("../../entities/quotations");
@@ -60,6 +61,7 @@ exports.QuotationsModule = QuotationsModule = __decorate([
             products_module_1.ProductsModule,
             global_discounts_module_1.GlobalDiscountsModule,
             (0, common_1.forwardRef)(() => pos_shifts_module_1.PosShiftsModule),
+            pos_cancellations_module_1.PosCancellationsModule,
             (0, common_1.forwardRef)(() => sales_orders_module_1.SalesOrdersModule),
             electronic_invoicing_module_1.ElectronicInvoicingModule,
             mailer_configuration_module_1.MailerConfigurationModule,

@@ -47,6 +47,7 @@ const sales_order_redelivery_service_1 = require("../services/sales-order-redeli
 const sales_order_stock_wait_service_1 = require("../services/sales-order-stock-wait.service");
 const update_sales_order_stock_policy_dto_1 = require("../dto/update-sales-order-stock-policy.dto");
 const customer_options_service_1 = require("../services/customer-options.service");
+const pos_cancellations_service_1 = require("../../pos-cancellations/pos-cancellations.service");
 const update_manual_caja_settings_dto_1 = require("../dto/update-manual-caja-settings.dto");
 let SalesOrderController = class SalesOrderController {
     salesOrderService;
@@ -66,7 +67,8 @@ let SalesOrderController = class SalesOrderController {
     productMovements;
     dataSource;
     customerOptions;
-    constructor(salesOrderService, documentsService, posReceiptService, inventoryService, productsPicker, exportService, invoicingService, invoiceEmailService, shippingsService, creationSettings, stockWait, redeliveries, changeNotice, confirmations, productMovements, dataSource, customerOptions) {
+    cancellations;
+    constructor(salesOrderService, documentsService, posReceiptService, inventoryService, productsPicker, exportService, invoicingService, invoiceEmailService, shippingsService, creationSettings, stockWait, redeliveries, changeNotice, confirmations, productMovements, dataSource, customerOptions, cancellations) {
         this.salesOrderService = salesOrderService;
         this.documentsService = documentsService;
         this.posReceiptService = posReceiptService;
@@ -84,6 +86,7 @@ let SalesOrderController = class SalesOrderController {
         this.productMovements = productMovements;
         this.dataSource = dataSource;
         this.customerOptions = customerOptions;
+        this.cancellations = cancellations;
     }
     async getSalesTrend(filters, req) {
         this.assertCanViewSalesStats(req.user);
@@ -454,6 +457,7 @@ let SalesOrderController = class SalesOrderController {
     }
     async cancelAndOfferStock(id, req) {
         const tenantId = req.user.tenant_id;
+        await this.cancellations.assertCanCancel(req.user);
         const before = await this.salesOrderService.findOne(id, tenantId);
         const released = (before.line_items ?? []).map((line) => ({
             product_id: line.product_id,
@@ -461,6 +465,7 @@ let SalesOrderController = class SalesOrderController {
             quantity: (line.batch_allocations ?? []).reduce((sum, row) => sum + Number(row.quantity_allocated || 0), 0),
         }));
         const result = await this.salesOrderService.cancel(id, tenantId, req.user.id);
+        await this.cancellations.recordCancelled(req.user, { sales_order_id: id });
         void this.stockWait
             .afterRelease(tenantId, req.user.id, { id: before.id, folio: before.folio }, released)
             .catch(() => undefined);
@@ -1401,6 +1406,7 @@ exports.SalesOrderController = SalesOrderController = __decorate([
         sales_order_confirmation_service_1.SalesOrderConfirmationService,
         product_movement_history_service_1.ProductMovementHistoryService,
         typeorm_1.DataSource,
-        customer_options_service_1.CustomerOptionsService])
+        customer_options_service_1.CustomerOptionsService,
+        pos_cancellations_service_1.PosCancellationsService])
 ], SalesOrderController);
 //# sourceMappingURL=sales-order.controller.js.map

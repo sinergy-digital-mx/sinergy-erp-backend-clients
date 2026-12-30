@@ -13,6 +13,8 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PosShiftsController = void 0;
+const pos_cancellations_service_1 = require("../pos-cancellations/pos-cancellations.service");
+const cancellation_request_dto_1 = require("../pos-cancellations/dto/cancellation-request.dto");
 const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
 const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
@@ -45,11 +47,13 @@ let PosShiftsController = class PosShiftsController {
     quotationAdvances;
     cajaRecallHub;
     creditPayments;
-    constructor(posShiftsService, quotationAdvances, cajaRecallHub, creditPayments) {
+    cancellations;
+    constructor(posShiftsService, quotationAdvances, cajaRecallHub, creditPayments, cancellations) {
         this.posShiftsService = posShiftsService;
         this.quotationAdvances = quotationAdvances;
         this.cajaRecallHub = cajaRecallHub;
         this.creditPayments = creditPayments;
+        this.cancellations = cancellations;
     }
     async validateSellerCode(dto, req) {
         return this.posShiftsService.validateSellerCode(req.user.tenant_id, req.user.id, dto.code, dto.billing_branch_id);
@@ -160,10 +164,41 @@ let PosShiftsController = class PosShiftsController {
         return this.quotationAdvances.collectFromPos(quotationId, req.user.tenant_id, req.user.id, dto);
     }
     async cancelPendingSale(salesOrderId, req) {
-        return this.posShiftsService.cancelPendingSale(req.user.tenant_id, req.user.id, salesOrderId);
+        return this.cancelTarget(req.user, { sales_order_id: salesOrderId });
     }
     async cancelPendingQuotation(quotationId, req) {
-        return this.posShiftsService.cancelPendingQuotation(req.user.tenant_id, req.user.id, quotationId);
+        return this.cancelTarget(req.user, { quotation_id: quotationId });
+    }
+    async listCancellationRequests(query, req) {
+        const branchId = await this.posShiftsService.resolveUserBranchId(req.user.tenant_id, req.user.id, query.billing_branch_id);
+        return {
+            can_authorize: this.cancellations.canAuthorize(req.user),
+            requests: await this.cancellations.list(req.user.tenant_id, { branchId }),
+        };
+    }
+    async cancellationPolicy(query, req) {
+        return this.cancellations.policy(req.user, query);
+    }
+    async requestCancellation(dto, req) {
+        return this.cancellations.request(req.user, dto, dto.reason);
+    }
+    async approveCancellation(id, req) {
+        await this.cancellations.assertCanCancel(req.user);
+        return this.cancelTarget(req.user, await this.cancellations.findPending(req.user.tenant_id, id));
+    }
+    async rejectCancellation(id, dto, req) {
+        return this.cancellations.reject(req.user, id, dto.note);
+    }
+    async cancelTarget(user, target) {
+        await this.cancellations.assertCanCancel(user);
+        const result = target.sales_order_id
+            ? await this.posShiftsService.cancelPendingSale(user.tenant_id, user.id, target.sales_order_id)
+            : await this.posShiftsService.cancelPendingQuotation(user.tenant_id, user.id, target.quotation_id);
+        await this.cancellations.recordCancelled(user, {
+            sales_order_id: target.sales_order_id,
+            quotation_id: target.quotation_id,
+        });
+        return result;
     }
     async returnSaleToVentas(salesOrderId, req) {
         return this.posShiftsService.returnSaleToVentas(req.user.tenant_id, req.user.id, salesOrderId);
@@ -612,6 +647,57 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], PosShiftsController.prototype, "cancelPendingQuotation", null);
 __decorate([
+    (0, common_1.Get)('cancellation-requests'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'pos', action: 'Read' }, { entityType: 'PosShift', action: 'Read' }, { entityType: 'sales_orders', action: 'Read' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Cancelaciones por autorizar de la sucursal' }),
+    __param(0, (0, common_1.Query)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [query_pos_branch_dto_1.QueryPosBranchDto, Object]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "listCancellationRequests", null);
+__decorate([
+    (0, common_1.Get)('cancellation-requests/policy'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'pos', action: 'Read' }, { entityType: 'PosShift', action: 'Read' }, { entityType: 'sales_orders', action: 'Read' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Si el usuario puede cancelar o debe solicitarlo, y su solicitud pendiente' }),
+    __param(0, (0, common_1.Query)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [cancellation_request_dto_1.CancellationTargetDto, Object]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "cancellationPolicy", null);
+__decorate([
+    (0, common_1.Post)('cancellation-requests'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'pos', action: 'Read' }, { entityType: 'PosShift', action: 'Read' }, { entityType: 'sales_orders', action: 'Read' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Solicitar la cancelación de una venta o un anticipo' }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [cancellation_request_dto_1.CreateCancellationRequestDto, Object]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "requestCancellation", null);
+__decorate([
+    (0, common_1.Post)('cancellation-requests/:id/approve'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'pos', action: 'Read' }, { entityType: 'PosShift', action: 'Read' }, { entityType: 'sales_orders', action: 'Read' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Autorizar: cancela la venta o el anticipo (solo gerentes)' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "approveCancellation", null);
+__decorate([
+    (0, common_1.Post)('cancellation-requests/:id/reject'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'pos', action: 'Read' }, { entityType: 'PosShift', action: 'Read' }, { entityType: 'sales_orders', action: 'Read' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Rechazar la solicitud: la venta sigue igual (solo gerentes)' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, cancellation_request_dto_1.RejectCancellationRequestDto, Object]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "rejectCancellation", null);
+__decorate([
     (0, common_1.Post)('sales/:salesOrderId/return-to-sales'),
     (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'pos', action: 'Read' }, { entityType: 'pos', action: 'Create' }, { entityType: 'pos', action: 'Update' }, { entityType: 'pos', action: 'CreateSale' }, { entityType: 'pos', action: 'ReturnToSales' }, { entityType: 'PosShift', action: 'Read' }, { entityType: 'PosShift', action: 'Update' }),
     (0, swagger_1.ApiOperation)({
@@ -841,6 +927,7 @@ exports.PosShiftsController = PosShiftsController = __decorate([
     __metadata("design:paramtypes", [pos_shifts_service_1.PosShiftsService,
         quotation_advance_invoice_service_1.QuotationAdvanceInvoiceService,
         pos_caja_recall_hub_1.PosCajaRecallHub,
-        pos_credit_payment_service_1.PosCreditPaymentService])
+        pos_credit_payment_service_1.PosCreditPaymentService,
+        pos_cancellations_service_1.PosCancellationsService])
 ], PosShiftsController);
 //# sourceMappingURL=pos-shifts.controller.js.map

@@ -381,10 +381,11 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
         const countedFromDenoms = dto.denominations?.length
             ? this.computeDenominations(dto.denominations)
             : null;
-        const closingCashMxn = (0, cash_drawer_1.roundPosMoney)(countedFromDenoms ? countedFromDenoms.removedTotalMxn : dto.closing_cash_mxn);
-        const closingCashUsd = (0, cash_drawer_1.roundPosMoney)(countedFromDenoms
-            ? countedFromDenoms.removedTotalUsd
-            : dto.closing_cash_usd ?? 0);
+        const fundLeft = dto.count_excludes_fund
+            ? { mxn: Number(shift.opening_cash_mxn), usd: Number(shift.opening_cash_usd) }
+            : { mxn: 0, usd: 0 };
+        const closingCashMxn = (0, cash_drawer_1.roundPosMoney)((countedFromDenoms ? countedFromDenoms.removedTotalMxn : dto.closing_cash_mxn) + fundLeft.mxn);
+        const closingCashUsd = (0, cash_drawer_1.roundPosMoney)((countedFromDenoms ? countedFromDenoms.removedTotalUsd : dto.closing_cash_usd ?? 0) + fundLeft.usd);
         const expectedMxn = (0, cash_drawer_1.expectedCashInDrawer)({
             opening: Number(shift.opening_cash_mxn),
             collectedCash: cashTotals.cash_mxn,
@@ -1824,6 +1825,9 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
         }
         return { released: true };
     }
+    async resolveUserBranchId(tenantId, userId, requested) {
+        return this.resolveAccessibleBranchId(await this.requirePosTerminal(tenantId, userId), requested);
+    }
     async cancelPendingQuotation(tenantId, userId, quotationId) {
         const quotation = await this.quotationService.cancelAdvance(quotationId, tenantId, userId, '03');
         return { cancelled: true, folio: quotation.folio, advance: true };
@@ -2994,6 +2998,7 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
                 total_mxn: cashTotals.abonos_total_mxn,
             },
             outflows: ledger.outflows,
+            cancellations: ledger.cancellations,
             movements: ledger.movements,
             advance_payments: await this.advanceShiftPayments.listActive(shift.id),
         };

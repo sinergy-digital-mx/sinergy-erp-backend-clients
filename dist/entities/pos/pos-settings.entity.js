@@ -15,6 +15,7 @@ let PosSettings = class PosSettings {
     id;
     tenant_id;
     weigh_enabled;
+    cancel_needs_approval;
     updated_by;
     created_at;
     updated_at;
@@ -32,6 +33,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'boolean', default: false }),
     __metadata("design:type", Boolean)
 ], PosSettings.prototype, "weigh_enabled", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'boolean', default: false }),
+    __metadata("design:type", Boolean)
+], PosSettings.prototype, "cancel_needs_approval", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
     __metadata("design:type", Object)

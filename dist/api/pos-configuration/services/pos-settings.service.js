@@ -17,7 +17,7 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const pos_settings_entity_1 = require("../../../entities/pos/pos-settings.entity");
-const DEFAULTS = { weigh_enabled: false };
+const DEFAULTS = { weigh_enabled: false, cancel_needs_approval: false };
 let PosSettingsService = class PosSettingsService {
     repo;
     constructor(repo) {
@@ -26,7 +26,7 @@ let PosSettingsService = class PosSettingsService {
     async get(tenantId) {
         try {
             const row = await this.repo.findOne({ where: { tenant_id: tenantId } });
-            return row ? { weigh_enabled: !!row.weigh_enabled } : { ...DEFAULTS };
+            return row ? this.view(row) : { ...DEFAULTS };
         }
         catch (error) {
             if (this.isMissingTable(error))
@@ -37,12 +37,14 @@ let PosSettingsService = class PosSettingsService {
     async update(tenantId, userId, patch) {
         try {
             const existing = await this.repo.findOne({ where: { tenant_id: tenantId } });
-            const row = existing ?? this.repo.create({ tenant_id: tenantId, weigh_enabled: false });
+            const row = existing ?? this.repo.create({ tenant_id: tenantId, ...DEFAULTS });
             if (patch.weigh_enabled !== undefined)
                 row.weigh_enabled = !!patch.weigh_enabled;
+            if (patch.cancel_needs_approval !== undefined)
+                row.cancel_needs_approval = !!patch.cancel_needs_approval;
             row.updated_by = userId;
             await this.repo.save(row);
-            return { weigh_enabled: !!row.weigh_enabled };
+            return this.view(row);
         }
         catch (error) {
             if (this.isMissingTable(error)) {
@@ -50,6 +52,9 @@ let PosSettingsService = class PosSettingsService {
             }
             throw error;
         }
+    }
+    view(row) {
+        return { weigh_enabled: !!row.weigh_enabled, cancel_needs_approval: !!row.cancel_needs_approval };
     }
     isMissingTable(error) {
         if (!(error instanceof typeorm_2.QueryFailedError))

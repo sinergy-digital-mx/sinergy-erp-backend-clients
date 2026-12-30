@@ -24,6 +24,7 @@ import { SalesOrderRedeliveryService } from '../services/sales-order-redelivery.
 import { SalesOrderStockWaitService } from '../services/sales-order-stock-wait.service';
 import { UpdateSalesOrderStockPolicyDto } from '../dto/update-sales-order-stock-policy.dto';
 import { CustomerOptionsService } from '../services/customer-options.service';
+import { PosCancellationsService } from '../../pos-cancellations/pos-cancellations.service';
 import { UpdateManualCajaSettingsDto } from '../dto/update-manual-caja-settings.dto';
 export declare class SalesOrderController {
     private readonly salesOrderService;
@@ -43,7 +44,8 @@ export declare class SalesOrderController {
     private readonly productMovements;
     private readonly dataSource;
     private readonly customerOptions;
-    constructor(salesOrderService: SalesOrderService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, inventoryService: InventoryService, productsPicker: SalesOrderProductsPickerService, exportService: SalesOrderExportService, invoicingService: SalesOrderInvoicingService, invoiceEmailService: SalesOrderInvoiceEmailService, shippingsService: ShippingsService, creationSettings: SalesOrderCreationSettingsService, stockWait: SalesOrderStockWaitService, redeliveries: SalesOrderRedeliveryService, changeNotice: SalesOrderChangeNoticeService, confirmations: SalesOrderConfirmationService, productMovements: ProductMovementHistoryService, dataSource: DataSource, customerOptions: CustomerOptionsService);
+    private readonly cancellations;
+    constructor(salesOrderService: SalesOrderService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, inventoryService: InventoryService, productsPicker: SalesOrderProductsPickerService, exportService: SalesOrderExportService, invoicingService: SalesOrderInvoicingService, invoiceEmailService: SalesOrderInvoiceEmailService, shippingsService: ShippingsService, creationSettings: SalesOrderCreationSettingsService, stockWait: SalesOrderStockWaitService, redeliveries: SalesOrderRedeliveryService, changeNotice: SalesOrderChangeNoticeService, confirmations: SalesOrderConfirmationService, productMovements: ProductMovementHistoryService, dataSource: DataSource, customerOptions: CustomerOptionsService, cancellations: PosCancellationsService);
     getSalesTrend(filters: QuerySalesOrderDto, req: any): Promise<{
         from: string;
         to: string;
