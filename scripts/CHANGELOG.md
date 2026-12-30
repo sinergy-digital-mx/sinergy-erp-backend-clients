@@ -6,13 +6,15 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **30 dic** · Órdenes de venta · Órdenes, pagos y facturas respetan los permisos de cada rol: sin permiso no aparece el botón y el servidor no deja hacerlo.
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.510 · 30 dic
+
+- Órdenes de venta · Órdenes, pagos y facturas respetan los permisos de cada rol: sin permiso no aparece el botón y el servidor no deja hacerlo.
 
 #### Versión 0.0.509 · 30 dic
 

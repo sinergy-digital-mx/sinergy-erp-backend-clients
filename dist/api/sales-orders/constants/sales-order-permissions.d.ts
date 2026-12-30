@@ -1,0 +1,21 @@
+import { RequiredPermission } from '../../rbac/decorators/require-permissions.decorator';
+export declare const ORDER_ACCESS: {
+    read: RequiredPermission[];
+    sell: RequiredPermission[];
+    delivery: RequiredPermission[];
+    operate: RequiredPermission[];
+    shipping: RequiredPermission[];
+    notes: RequiredPermission[];
+    collection: RequiredPermission[];
+    specialOrder: RequiredPermission[];
+    cancel: RequiredPermission[];
+    registerPayment: RequiredPermission[];
+    deletePayment: RequiredPermission[];
+    stamp: RequiredPermission[];
+    stampAdvance: RequiredPermission[];
+    cancelInvoice: RequiredPermission[];
+    syncInvoice: RequiredPermission[];
+    sendInvoice: RequiredPermission[];
+    invoiceTemplate: RequiredPermission[];
+};
+export declare const QUOTATION_CONVERT_ACCESS: RequiredPermission[];

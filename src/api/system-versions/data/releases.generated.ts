@@ -9,40 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.445:0.0.445-1797545368415",
-    "version": "0.0.445",
-    "buildId": "0.0.445-1797545368415",
-    "channel": "frontend",
-    "title": "Versión 0.0.445",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Carta porte: PDF completo con logo, ruta con domicilios y km, mercancías, autotransporte, operador, QR y sellos del SAT",
-        "module": "logistics",
-        "moduleLabel": "Logística",
-        "requires": [
-          "shippings",
-          "trucks"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-17T22:09:28.415Z"
-  },
-  {
-    "releaseKey": "backend:0.0.411:0.0.411-backend-1797545404458",
-    "version": "0.0.411",
-    "buildId": "0.0.411-backend-1797545404458",
-    "channel": "backend",
-    "title": "Versión 0.0.411",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-17T22:10:04.458Z"
-  },
-  {
     "releaseKey": "frontend:0.0.446:0.0.446-1797546627266",
     "version": "0.0.446",
     "buildId": "0.0.446-1797546627266",
@@ -4155,5 +4121,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-30T20:29:26.369Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.551:0.0.551-1798663630946",
+    "version": "0.0.551",
+    "buildId": "0.0.551-1798663630946",
+    "channel": "frontend",
+    "title": "Versión 0.0.551",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Órdenes, pagos y facturas respetan los permisos de cada rol: sin permiso no aparece el botón y el servidor no deja hacerlo.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-30T20:47:10.946Z"
+  },
+  {
+    "releaseKey": "backend:0.0.510:0.0.510-backend-1798663671107",
+    "version": "0.0.510",
+    "buildId": "0.0.510-backend-1798663671107",
+    "channel": "backend",
+    "title": "Versión 0.0.510",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Permisos por rol en órdenes de venta, pagos y facturas"
+      }
+    ],
+    "releasedAt": "2026-12-30T20:47:51.107Z"
   }
 ];

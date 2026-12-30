@@ -19,6 +19,9 @@ const advances_pos_only_util_1 = require("../../billing/utils/advances-pos-only.
 const swagger_1 = require("@nestjs/swagger");
 const jwt_auth_guard_1 = require("../../auth/jwt-auth.guard");
 const jwt_permission_util_1 = require("../../rbac/utils/jwt-permission.util");
+const require_permissions_decorator_1 = require("../../rbac/decorators/require-permissions.decorator");
+const jwt_permission_guard_1 = require("../../rbac/guards/jwt-permission.guard");
+const sales_order_permissions_1 = require("../../sales-orders/constants/sales-order-permissions");
 const tenant_module_validation_guard_1 = require("../../auth/tenant-module-validation.guard");
 const sales_order_products_picker_service_1 = require("../../sales-orders/services/sales-order-products-picker.service");
 const quotation_service_1 = require("../services/quotation.service");
@@ -313,6 +316,7 @@ __decorate([
 ], QuotationController.prototype, "requestAdvance", null);
 __decorate([
     (0, common_1.Post)(':id/close-advance'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.QUOTATION_CONVERT_ACCESS),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     (0, swagger_1.ApiOperation)({
         summary: 'Generar la venta de un anticipo ya cobrado',
@@ -327,6 +331,7 @@ __decorate([
 ], QuotationController.prototype, "closeAdvance", null);
 __decorate([
     (0, common_1.Post)(':id/convert'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.QUOTATION_CONVERT_ACCESS),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     (0, swagger_1.ApiOperation)({
         summary: 'Convertir cotización a orden de venta',
@@ -361,6 +366,7 @@ __decorate([
 ], QuotationController.prototype, "listInvoices", null);
 __decorate([
     (0, common_1.Post)(':id/invoices/stamp-advance'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.QUOTATION_CONVERT_ACCESS, ...sales_order_permissions_1.ORDER_ACCESS.stamp),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     (0, swagger_1.ApiOperation)({ summary: 'Timbrar CFDI de anticipo de la cotización' }),
     __param(0, (0, common_1.Param)('id')),
@@ -395,6 +401,7 @@ __decorate([
 ], QuotationController.prototype, "getAdvanceXml", null);
 __decorate([
     (0, common_1.Post)(':id/invoices/:invoiceId/cancel'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.cancelInvoice),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, swagger_1.ApiOperation)({ summary: 'Cancelar CFDI de anticipo de la cotización' }),
     __param(0, (0, common_1.Param)('id')),
@@ -431,6 +438,7 @@ __decorate([
 ], QuotationController.prototype, "sendEmail", null);
 __decorate([
     (0, common_1.Post)(':id/cancel-advance'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.QUOTATION_CONVERT_ACCESS),
     (0, swagger_1.ApiOperation)({
         summary: 'Cancelar un anticipo completo',
         description: 'Cancela nota de crédito, factura de mercancía y factura del anticipo, anula el cobro del corte, cancela la venta ligada (libera existencia) y la cotización.',
@@ -463,7 +471,7 @@ __decorate([
 exports.QuotationController = QuotationController = __decorate([
     (0, swagger_1.ApiTags)('Quotations'),
     (0, common_1.Controller)('tenant/quotations'),
-    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, tenant_module_validation_guard_1.TenantModuleValidationGuard),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, tenant_module_validation_guard_1.TenantModuleValidationGuard, jwt_permission_guard_1.JwtPermissionGuard),
     (0, swagger_1.ApiBearerAuth)(),
     __metadata("design:paramtypes", [quotation_service_1.QuotationService,
         quotation_documents_service_1.QuotationDocumentsService,

@@ -20,6 +20,9 @@ const platform_express_1 = require("@nestjs/platform-express");
 const swagger_1 = require("@nestjs/swagger");
 const jwt_auth_guard_1 = require("../../auth/jwt-auth.guard");
 const tenant_module_validation_guard_1 = require("../../auth/tenant-module-validation.guard");
+const require_permissions_decorator_1 = require("../../rbac/decorators/require-permissions.decorator");
+const jwt_permission_guard_1 = require("../../rbac/guards/jwt-permission.guard");
+const sales_order_permissions_1 = require("../constants/sales-order-permissions");
 const sales_order_service_1 = require("../services/sales-order.service");
 const sales_order_documents_service_1 = require("../services/sales-order-documents.service");
 const sales_order_pos_receipt_service_1 = require("../services/sales-order-pos-receipt.service");
@@ -538,6 +541,7 @@ __decorate([
 ], SalesOrderController.prototype, "getConfirmation", null);
 __decorate([
     (0, common_1.Post)(':id/confirmation'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.sell),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, swagger_1.ApiOperation)({ summary: 'Mandar la confirmación al cliente por WhatsApp, correo o ambos' }),
     __param(0, (0, common_1.Param)('id')),
@@ -573,6 +577,7 @@ __decorate([
 ], SalesOrderController.prototype, "getProductMovements", null);
 __decorate([
     (0, common_1.Get)('creation-settings'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(),
     (0, swagger_1.ApiOperation)({
         summary: 'Configuración del alta de órdenes de venta',
         description: 'Visibilidad, obligatoriedad y valores por defecto. Sin fila guardada responde el comportamiento actual.',
@@ -632,6 +637,7 @@ __decorate([
 ], SalesOrderController.prototype, "updateManualCajaSettings", null);
 __decorate([
     (0, common_1.Post)(),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.sell),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     (0, swagger_1.ApiOperation)({
         summary: 'Create a new sales order',
@@ -653,6 +659,7 @@ __decorate([
 ], SalesOrderController.prototype, "pendingSpecialOrderSales", null);
 __decorate([
     (0, common_1.Post)(':id/special-order-purchased'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.specialOrder),
     (0, swagger_1.ApiOperation)({ summary: 'Sobre pedido: Compras ya compró la mercancía' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Req)()),
@@ -662,6 +669,7 @@ __decorate([
 ], SalesOrderController.prototype, "markSpecialOrderPurchased", null);
 __decorate([
     (0, common_1.Post)(':id/clone'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.sell),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     (0, swagger_1.ApiOperation)({
         summary: 'Clonar una orden manual',
@@ -676,6 +684,7 @@ __decorate([
 ], SalesOrderController.prototype, "clone", null);
 __decorate([
     (0, common_1.Put)(':id'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.sell),
     (0, swagger_1.ApiOperation)({ summary: 'Replace/edit a sales order while it is Creada' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
@@ -686,6 +695,7 @@ __decorate([
 ], SalesOrderController.prototype, "replace", null);
 __decorate([
     (0, common_1.Post)(':id/line-items'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.sell),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     (0, swagger_1.ApiOperation)({
         summary: 'Agregar una línea a la orden de venta',
@@ -700,6 +710,7 @@ __decorate([
 ], SalesOrderController.prototype, "addLineItem", null);
 __decorate([
     (0, common_1.Post)(':id/changes'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.sell),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, swagger_1.ApiOperation)({
         summary: 'Modificar la orden en una sola operación',
@@ -714,6 +725,7 @@ __decorate([
 ], SalesOrderController.prototype, "applyChanges", null);
 __decorate([
     (0, common_1.Patch)(':orderId/line-items/:lineItemId'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.sell),
     (0, swagger_1.ApiOperation)({
         summary: 'Editar una línea de la orden de venta',
         description: 'Cantidad, precio, IVA e IEPS. Recalcula totales. Solo Creada o En Selección.',
@@ -728,6 +740,7 @@ __decorate([
 ], SalesOrderController.prototype, "updateLineItem", null);
 __decorate([
     (0, common_1.Delete)(':orderId/line-items/:lineItemId'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.sell),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, swagger_1.ApiOperation)({
         summary: 'Eliminar una línea de la orden de venta',
@@ -742,6 +755,7 @@ __decorate([
 ], SalesOrderController.prototype, "removeLineItem", null);
 __decorate([
     (0, common_1.Patch)(':id/notes'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.notes),
     (0, swagger_1.ApiOperation)({
         summary: 'Actualizar notas de la orden',
         description: 'Permite editar solo el campo notes sin reemplazar líneas. Disponible en cualquier estado excepto Cancelada.',
@@ -755,6 +769,7 @@ __decorate([
 ], SalesOrderController.prototype, "updateNotes", null);
 __decorate([
     (0, common_1.Patch)(':id/for-shipping'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.shipping),
     (0, swagger_1.ApiOperation)({
         summary: 'Marcar o quitar la orden como para envío',
         description: 'Solo cambia la bandera for_shipping. No crea ni asigna un envío. Disponible en cualquier estado excepto Cancelada.',
@@ -768,6 +783,7 @@ __decorate([
 ], SalesOrderController.prototype, "updateForShipping", null);
 __decorate([
     (0, common_1.Patch)(':id/seller'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.sell),
     (0, swagger_1.ApiOperation)({
         summary: 'Cambiar vendedor de la orden',
         description: 'Actualiza seller_user_id. Debe ser un usuario no-POS (quien usa código de vendedor).',
@@ -781,6 +797,7 @@ __decorate([
 ], SalesOrderController.prototype, "updateSeller", null);
 __decorate([
     (0, common_1.Patch)(':id/assigned-seller'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.sell),
     (0, swagger_1.ApiOperation)({
         summary: 'Cambiar comisionado de la orden',
         description: 'Actualiza assigned_seller_user_id (quien cobra comisión). Independiente del vendedor que vendió.',
@@ -813,6 +830,7 @@ __decorate([
 ], SalesOrderController.prototype, "getPaymentQuote", null);
 __decorate([
     (0, common_1.Post)(':id/payments'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.registerPayment),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     (0, swagger_1.ApiOperation)({
         summary: 'Registrar pago en la orden de venta',
@@ -827,6 +845,7 @@ __decorate([
 ], SalesOrderController.prototype, "createPayment", null);
 __decorate([
     (0, common_1.Delete)(':id/payments/:paymentId'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.deletePayment),
     (0, swagger_1.ApiOperation)({ summary: 'Eliminar un pago manual de la orden' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Param)('paymentId')),
@@ -847,6 +866,7 @@ __decorate([
 ], SalesOrderController.prototype, "getPaymentDocuments", null);
 __decorate([
     (0, common_1.Post)(':id/payments/:paymentId/documents'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.registerPayment),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     (0, swagger_1.ApiConsumes)('multipart/form-data'),
     (0, swagger_1.ApiOperation)({ summary: 'Subir comprobante de pago (PDF/imagen)' }),
@@ -862,6 +882,7 @@ __decorate([
 ], SalesOrderController.prototype, "uploadPaymentDocument", null);
 __decorate([
     (0, common_1.Delete)(':id/payments/:paymentId/documents/:documentId'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.deletePayment),
     (0, swagger_1.ApiOperation)({ summary: 'Eliminar comprobante de un pago' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Param)('paymentId')),
@@ -873,6 +894,7 @@ __decorate([
 ], SalesOrderController.prototype, "deletePaymentDocument", null);
 __decorate([
     (0, common_1.Post)(':id/invoices/:invoiceId/files'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.stamp),
     (0, swagger_1.ApiConsumes)('multipart/form-data'),
     (0, swagger_1.ApiOperation)({ summary: 'Agregar XML o PDF a una factura registrada a mano' }),
     (0, common_1.UseInterceptors)((0, platform_express_1.FileFieldsInterceptor)([
@@ -889,6 +911,7 @@ __decorate([
 ], SalesOrderController.prototype, "attachManualInvoiceFiles", null);
 __decorate([
     (0, common_1.Delete)(':id/invoices/:invoiceId/manual'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.stamp),
     (0, common_1.HttpCode)(common_1.HttpStatus.NO_CONTENT),
     (0, swagger_1.ApiOperation)({ summary: 'Quitar una factura registrada a mano. No cancela el CFDI en el SAT.' }),
     __param(0, (0, common_1.Param)('id')),
@@ -900,6 +923,7 @@ __decorate([
 ], SalesOrderController.prototype, "unlinkManualInvoice", null);
 __decorate([
     (0, common_1.Post)(':id/invoices/register'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.stamp),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     (0, swagger_1.ApiConsumes)('multipart/form-data', 'application/json'),
     (0, swagger_1.ApiOperation)({ summary: 'Registrar un CFDI ya emitido (XML, PDF o UUID)' }),
@@ -935,6 +959,7 @@ __decorate([
 ], SalesOrderController.prototype, "getPaymentComplement", null);
 __decorate([
     (0, common_1.Post)(':id/invoices/payment-complement'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.stamp),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     (0, swagger_1.ApiOperation)({
         summary: 'Timbrar el comprobante electrónico de pago de la orden',
@@ -949,6 +974,7 @@ __decorate([
 ], SalesOrderController.prototype, "stampPaymentComplement", null);
 __decorate([
     (0, common_1.Post)(':id/invoices/stamp'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.stamp),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     (0, swagger_1.ApiOperation)({
         summary: 'Timbrar factura de la orden de venta',
@@ -963,6 +989,7 @@ __decorate([
 ], SalesOrderController.prototype, "stampInvoice", null);
 __decorate([
     (0, common_1.Post)(':id/invoices/stamp-advance'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.stampAdvance),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     (0, swagger_1.ApiOperation)({ summary: 'Timbrar CFDI de anticipo de la orden' }),
     __param(0, (0, common_1.Param)('id')),
@@ -974,6 +1001,7 @@ __decorate([
 ], SalesOrderController.prototype, "stampAdvance", null);
 __decorate([
     (0, common_1.Post)(':id/invoices/apply-advance'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.stampAdvance),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     (0, swagger_1.ApiOperation)({
         summary: 'Facturar la mercancía y aplicar el anticipo con nota de crédito',
@@ -987,6 +1015,7 @@ __decorate([
 ], SalesOrderController.prototype, "applyAdvance", null);
 __decorate([
     (0, common_1.Post)(':id/invoices/:invoiceId/credit-note'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.stamp),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     (0, swagger_1.ApiOperation)({
         summary: 'Timbrar nota de crédito sobre una factura de la orden',
@@ -1002,6 +1031,7 @@ __decorate([
 ], SalesOrderController.prototype, "stampCreditNote", null);
 __decorate([
     (0, common_1.Post)(':id/invoices/:invoiceId/cancel'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.cancelInvoice),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, swagger_1.ApiOperation)({ summary: 'Cancelar factura electrónica de la orden' }),
     __param(0, (0, common_1.Param)('id')),
@@ -1014,6 +1044,7 @@ __decorate([
 ], SalesOrderController.prototype, "cancelInvoice", null);
 __decorate([
     (0, common_1.Post)(':id/invoices/:invoiceId/sync-sat'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.syncInvoice),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, swagger_1.ApiOperation)({ summary: 'Sincronizar estatus SAT de una factura de la orden' }),
     __param(0, (0, common_1.Param)('id')),
@@ -1058,6 +1089,7 @@ __decorate([
 ], SalesOrderController.prototype, "getInvoiceEmailCompose", null);
 __decorate([
     (0, common_1.Post)(':id/invoices/:invoiceId/send-email'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.sendInvoice),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, swagger_1.ApiOperation)({ summary: 'Enviar factura por correo (PDF y XML)' }),
     __param(0, (0, common_1.Param)('id')),
@@ -1080,6 +1112,7 @@ __decorate([
 ], SalesOrderController.prototype, "getInvoiceWhatsappCompose", null);
 __decorate([
     (0, common_1.Post)(':id/invoices/:invoiceId/send-whatsapp'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.sendInvoice),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, swagger_1.ApiOperation)({ summary: 'Enviar factura por WhatsApp (PDF y XML) a un teléfono o grupo' }),
     __param(0, (0, common_1.Param)('id')),
@@ -1153,6 +1186,7 @@ __decorate([
 ], SalesOrderController.prototype, "getInvoiceEmailTemplate", null);
 __decorate([
     (0, common_1.Patch)('invoice-email-template'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.invoiceTemplate),
     (0, swagger_1.ApiOperation)({ summary: 'Actualizar plantilla de correo de facturas' }),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Req)()),
@@ -1263,6 +1297,7 @@ __decorate([
 ], SalesOrderController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Patch)(':id/delivery-date'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.delivery),
     (0, swagger_1.ApiOperation)({
         summary: 'Poner la fecha de entrega',
         description: 'Ventas define la fecha y, si quiere, la hora. Body { expected_delivery_date: AAAA-MM-DD, expected_delivery_time?: HH:mm | null }.',
@@ -1276,6 +1311,7 @@ __decorate([
 ], SalesOrderController.prototype, "setDeliveryDate", null);
 __decorate([
     (0, common_1.Post)(':id/redelivery/cancel'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.delivery),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, swagger_1.ApiOperation)({
         summary: 'Cancelar la entrega pendiente',
@@ -1289,6 +1325,7 @@ __decorate([
 ], SalesOrderController.prototype, "cancelRedelivery", null);
 __decorate([
     (0, common_1.Post)(':id/delivery-drops/apply'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.delivery),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, swagger_1.ApiOperation)({
         summary: 'Bajar del total lo que el cliente ya no quiso',
@@ -1302,6 +1339,7 @@ __decorate([
 ], SalesOrderController.prototype, "applyDeliveryDrops", null);
 __decorate([
     (0, common_1.Post)(':id/hold-stock'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.operate),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, swagger_1.ApiOperation)({
         summary: 'Reservar ahora (OV en Creada)',
@@ -1315,6 +1353,7 @@ __decorate([
 ], SalesOrderController.prototype, "holdStock", null);
 __decorate([
     (0, common_1.Post)(':id/fulfill'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.operate),
     (0, swagger_1.ApiOperation)({ summary: 'Fulfill (surtir) a sales order — runs FIFO batch allocation' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
@@ -1325,6 +1364,7 @@ __decorate([
 ], SalesOrderController.prototype, "fulfill", null);
 __decorate([
     (0, common_1.Post)(':id/cancel'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.cancel),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, swagger_1.ApiOperation)({
         summary: 'Cancelar orden de venta',
@@ -1338,6 +1378,7 @@ __decorate([
 ], SalesOrderController.prototype, "cancelPost", null);
 __decorate([
     (0, common_1.Post)(':id/control-desk'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.operate),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, swagger_1.ApiOperation)({
         summary: 'Enviar o sacar la orden de la cola de Mesa de Control',
@@ -1351,6 +1392,7 @@ __decorate([
 ], SalesOrderController.prototype, "setControlDesk", null);
 __decorate([
     (0, common_1.Post)(':id/send-to-collection'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.collection),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, swagger_1.ApiOperation)({
         summary: 'Enviar a cobranza del corte abierto la orden que vino de una cotización',
@@ -1363,6 +1405,7 @@ __decorate([
 ], SalesOrderController.prototype, "sendToCollection", null);
 __decorate([
     (0, common_1.Post)(':id/withdraw-from-collection'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.collection),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, swagger_1.ApiOperation)({
         summary: 'Quitar de cobranza una orden de cotización que aún no se cobra',
@@ -1375,6 +1418,7 @@ __decorate([
 ], SalesOrderController.prototype, "withdrawFromCollection", null);
 __decorate([
     (0, common_1.Delete)(':id'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.cancel),
     (0, swagger_1.ApiOperation)({
         summary: 'Cancelar orden de venta (alias de POST :id/cancel)',
         description: 'Pasa a Cancelada y libera lotes asignados. Bloqueado si hay factura CFDI vigente.',
@@ -1388,7 +1432,8 @@ __decorate([
 exports.SalesOrderController = SalesOrderController = __decorate([
     (0, swagger_1.ApiTags)('Sales Orders'),
     (0, common_1.Controller)('tenant/sales-orders'),
-    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, tenant_module_validation_guard_1.TenantModuleValidationGuard),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, tenant_module_validation_guard_1.TenantModuleValidationGuard, jwt_permission_guard_1.JwtPermissionGuard),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)(...sales_order_permissions_1.ORDER_ACCESS.read),
     (0, swagger_1.ApiBearerAuth)(),
     __metadata("design:paramtypes", [sales_order_service_1.SalesOrderService,
         sales_order_documents_service_1.SalesOrderDocumentsService,
