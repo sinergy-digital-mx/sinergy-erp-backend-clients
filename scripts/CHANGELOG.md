@@ -6,7 +6,13 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **30 dic** · Configuración · Punto de venta: nueva opción «Autorizar cancelaciones», apagada de inicio
+- **30 dic** · Órdenes de venta · En la venta, «Solicitar cancelación» cuando la organización pide autorización para cancelar
+- **30 dic** · POS Ventas · Corte sin contar el fondo; ticket con pesos, dólares y total global; ventas y anticipos separados; y solicitudes de cancelación que autoriza el gerente en Caja
+- **29 dic** · Órdenes de venta · Crear orden con IA se adapta a pantallas chicas y con zoom: chat y orden lado a lado, o en pestañas cuando no caben.
+- **29 dic** · Órdenes de venta · La orden de venta o cotización que estás capturando se puede sacar a su propia ventana para moverla y ver el sistema al mismo tiempo.
 
 ## Enviados
 

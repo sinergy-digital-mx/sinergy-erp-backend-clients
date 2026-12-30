@@ -64,8 +64,12 @@ describe('ticket del corte de caja', () => {
 
   it('global: saldo sin fondo, entrega y diferencia', () => {
     const text = flat(buildDailyShiftTicketLines(detail));
-    expect(text).toContain('= Saldo: $9,800.00 + USD 50.00');
-    expect(text).toContain('Se entrega en pesos: $10,708.00');
+    expect(text).toContain('= Saldo: $9,800.00');
+    expect(text).toContain('= Saldo: USD 50.00');
+    expect(text).toContain('SALDO GLOBAL (TC 18): $10,700.00');
+    expect(text).toContain('TOTAL PESOS: $9,790.00');
+    expect(text).toContain('TOTAL DOLARES: USD 51.00');
+    expect(text).toContain('TOTAL GLOBAL (TC 18): $10,708.00');
     expect(text).toContain('DIFERENCIA: Sobra $8.00');
     expect(text).toContain('#1 12:00 pm $5,000.00');
   });
@@ -85,17 +89,18 @@ describe('ticket del corte de caja', () => {
   it('parcial: solo lo retirado, la nota y las firmas', () => {
     const text = flat(buildPartialShiftTicketLines(detail, 1)!);
     expect(text).toContain('10 x $500.00 $5,000.00');
-    expect(text).toContain('RETIRADO: $5,000.00');
+    expect(text).toContain('TOTAL PESOS: $5,000.00');
+    expect(text).toContain('TOTAL GLOBAL (TC 18): $5,000.00');
     expect(text).toContain('Nota: Retiro');
     expect(text).toContain('Entrega');
     expect(text).toContain('Recibe');
-    expect(text).not.toMatch(/OV-|VENTAS|TOTAL|SALIDAS|Gasolina/);
+    expect(text).not.toMatch(/OV-|VENTAS|SALIDAS|Gasolina/);
     expect(buildPartialShiftTicketLines(detail, 9)).toBeNull();
   });
 
   it('global: lista todas las ventas por parcial y su total cuadra', () => {
     const text = flat(buildDailyShiftTicketLines(detail));
-    expect(text).toContain('Ventas cobradas: 3');
+    expect(text).toContain('Ventas cobradas (3): $7,600.00');
     expect(text).toContain('-- Parcial 1');
     expect(text).toContain('-- Despues del ultimo parcial');
     expect(text).toContain('OV-3 3:00 pm Transf. $900.00');
@@ -103,6 +108,51 @@ describe('ticket del corte de caja', () => {
     expect(text).toContain('en efectivo $500.00');
     expect(text).toContain('TOTAL (3): $7,600.00');
     expect(text).toContain('En efectivo: $5,700.00');
+  });
+
+  it('parcial con dólares: cada moneda con su total y el global al final', () => {
+    const partial = {
+      ...detail.partial_shifts[0], total_mxn: 17090, total_usd: 73, usd_exchange_rate: 19.1, total_in_mxn: 18484.3,
+      denominations: [
+        { currency: 'USD', denomination: 20, bill_count: 3, amount: 60 },
+        { currency: 'USD', denomination: 1, bill_count: 13, amount: 13 },
+        { currency: 'MXN', denomination: 90, bill_count: 1, amount: 90 },
+        { currency: 'MXN', denomination: 1000, bill_count: 17, amount: 17000 },
+      ],
+    };
+    const text = flat(buildPartialShiftTicketLines({ ...detail, partial_shifts: [partial] }, 1)!);
+    expect(text).toMatch(/PESOS[\s\S]*17 x \$1,000\.00[\s\S]*1 x \$90[\s\S]*TOTAL PESOS: \$17,090\.00[\s\S]*3 x USD 20[\s\S]*TOTAL DOLARES: USD 73\.00[\s\S]*TOTAL GLOBAL \(TC 19\.1\): \$18,484\.30/);
+    expect(text).not.toContain(' + USD');
+  });
+
+  it('global: los billetes salen solo si suman lo que se entrega', () => {
+    const drawer = (amount: number) => ({
+      ...detail.cash_drawer,
+      closing_denominations: [{ currency: 'MXN', denomination: 10, bill_count: amount / 10, amount }],
+    });
+    expect(flat(buildDailyShiftTicketLines({ ...detail, cash_drawer: drawer(9790) }))).toContain('979 x $10.00');
+    expect(flat(buildDailyShiftTicketLines({ ...detail, cash_drawer: drawer(10790) }))).not.toContain('1079 x');
+  });
+
+  it('global: el anticipo suma en lo cobrado y el crédito no', () => {
+    const base = { at: '2026-12-22 17:14:00', cash_mxn: 0, cash_usd: 0, method_label: 'Transferencia' };
+    const entries = [
+      { ...base, kind: 'sale', folio: 'OV-9', total_mxn: 1000 },
+      { ...base, kind: 'advance', folio: 'COT-1', total_mxn: 500 },
+    ];
+    const cash_drawer = { ...detail.cash_drawer, collected_credit_mxn: 200 };
+    const text = flat(buildDailyShiftTicketLines({ ...detail, cash_drawer, segments: [{ partial_number: null, entries, outflows: [] }] }));
+    expect(text).toContain('Ventas cobradas (1): $1,000.00');
+    expect(text).toContain('Anticipos (1): $500.00');
+    expect(text).toContain('- Vendido a credito: $200.00');
+    expect(text).toContain('TOTAL COBRADO: $1,300.00');
+  });
+
+  it('global: lista las cancelaciones con quien autorizó', () => {
+    const cancellations = [{ at: '2026-12-22 17:14:00', folio: 'OV-7', amount_mxn: 300, resolved_by_name: 'Eva Ruiz' }];
+    const text = flat(buildDailyShiftTicketLines({ ...detail, cancellations }));
+    expect(text).toContain('OV-7 9:14 am $300.00');
+    expect(text).toContain('Autorizo: Eva Ruiz');
   });
 
   it('un cobro como los del papel cabe en un renglón', () => {

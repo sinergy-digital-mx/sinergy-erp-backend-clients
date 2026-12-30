@@ -21,6 +21,20 @@ interface ShiftTicketOutflow {
   comment: string | null;
 }
 
+interface ShiftTicketDenomination {
+  currency: string;
+  denomination: number;
+  bill_count: number;
+  amount: number;
+}
+
+interface ShiftTicketCancellation {
+  at: Date | string;
+  folio: string | null;
+  amount_mxn: number;
+  resolved_by_name: string | null;
+}
+
 interface TicketUser {
   first_name?: string | null;
   last_name?: string | null;
@@ -35,7 +49,7 @@ export interface ShiftTicketPartial {
   total_in_mxn: number | null;
   notes?: string | null;
   performed_by_user?: TicketUser | null;
-  denominations?: Array<{ currency: string; denomination: number; bill_count: number; amount: number }>;
+  denominations?: ShiftTicketDenomination[];
 }
 
 /** Lo que usa el ticket del detalle del corte (`mapDailyShiftDetail`). */
@@ -62,6 +76,7 @@ export interface ShiftTicketDetail {
     collected_check_mxn: Numeric; collected_check_usd: Numeric; collected_credit_mxn: Numeric;
     cash_difference_mxn: Numeric; cash_difference_usd: Numeric;
     expected_cash_mxn: Numeric; expected_cash_usd: Numeric;
+    closing_denominations?: ShiftTicketDenomination[] | null;
   };
   partial_shifts: ShiftTicketPartial[];
   segments: Array<{
@@ -70,6 +85,7 @@ export interface ShiftTicketDetail {
     outflows: ShiftTicketOutflow[];
   }>;
   outflows: ShiftTicketOutflow[];
+  cancellations?: ShiftTicketCancellation[];
   abonos: ShiftTicketEntry[];
   abonos_totals: { total_mxn: number; cash_mxn?: number; cash_usd?: number };
 }
@@ -172,27 +188,90 @@ function dailySalesLines(detail: ShiftTicketDetail): string[] {
 
 const SIGNATURES = ['', '', '!C!______________________', '!C!Entrega', '', '', '!C!______________________', '!C!Recibe'];
 
-/** Corte global: la cuenta de la caja sin el fondo, lo cobrado por método, parciales y salidas. */
+/**
+ * Efectivo separado por moneda, como el retiro de papel: billetes en pesos y su total, dólares y su
+ * total, y al final los dos juntos en pesos. Sin billetes capturados salen solo los totales.
+ */
+function cashByCurrencyLines(
+  denominations: ShiftTicketDenomination[],
+  total: { mxn: number; usd: number; in_mxn: number | null },
+  rate: number | null,
+): string[] {
+  const group = (currency: 'MXN' | 'USD', title: string, amount: number) => {
+    const format = currency === 'USD' ? usd : money;
+    const rows = denominations
+      .filter((item) => (item.currency === 'USD' ? 'USD' : 'MXN') === currency)
+      .sort((a, b) => b.denomination - a.denomination);
+    // Un conteo que no suma lo mismo (cortes viejos, contados con el fondo) confundiría: solo va el total.
+    const matches = Math.abs(rows.reduce((sumOf, item) => sumOf + Number(item.amount), 0) - amount) < 0.01;
+    return [
+      `!N!EFECTIVO EN ${title}`,
+      ...(matches ? rows.map((item) => row(`  ${item.bill_count} x ${format(item.denomination)}`, format(item.amount))) : []),
+      row(`TOTAL ${title}:`, format(amount)),
+    ];
+  };
+  const lines = [...group('MXN', 'PESOS', total.mxn), '', ...group('USD', 'DOLARES', total.usd)];
+  if (total.in_mxn != null && (rate || Math.abs(total.usd) < 0.005)) {
+    lines.push('', row(rate ? `TOTAL GLOBAL (TC ${rate}):` : 'TOTAL GLOBAL:', money(total.in_mxn)));
+  }
+  return lines;
+}
+
+/** La cuenta de una moneda, sin el fondo: entró − parciales − salidas = saldo. */
+function balanceLines(
+  title: string,
+  format: (value: Numeric) => string,
+  cash: { collected: number; removed: number; outflow: number; balance: number },
+): string[] {
+  const moved = [cash.collected, cash.removed, cash.outflow].some((value) => Math.abs(value) > 0.004);
+  return [
+    `!N!${title}`,
+    ...(moved
+      ? [
+          row('Entro:', format(cash.collected)),
+          row('- Parciales:', format(cash.removed)),
+          row('- Salidas:', format(cash.outflow)),
+        ]
+      : []),
+    row('= Saldo:', format(cash.balance)),
+  ];
+}
+
+/** Ventas y anticipos por separado y lo que de verdad se cobró (sin lo vendido a crédito). */
+function collectedLines(detail: ShiftTicketDetail): string[] {
+  // Se cuentan los mismos cobros que se listan abajo: así el total siempre cuadra con la lista.
+  const entries = detail.segments.flatMap((segment) => segment.entries);
+  const sales = entries.filter((entry) => entry.kind === 'sale');
+  const advances = entries.filter((entry) => entry.kind === 'advance');
+  const credit = Number(detail.cash_drawer.collected_credit_mxn) || 0;
+  return [
+    row(`Ventas cobradas (${sales.length}):`, money(sum(sales, 'total_mxn'))),
+    row(`Anticipos (${advances.length}):`, money(sum(advances, 'total_mxn'))),
+    ...(credit > 0.004 ? [row('- Vendido a credito:', money(credit))] : []),
+    row('TOTAL COBRADO:', money(sum(sales, 'total_mxn') + sum(advances, 'total_mxn') - credit)),
+  ];
+}
+
+/** Corte global: lo cobrado, la caja por moneda sin el fondo, lo que se entrega, parciales y salidas. */
 export function buildDailyShiftTicketLines(detail: ShiftTicketDetail): string[] {
   const { cash_balance: cash, cash_drawer: drawer, closing_summary: closing, usd_exchange_rate: rate } = detail;
   const cashier = userName(detail.terminal_user);
-  // Se cuentan las mismas ventas que se listan abajo: así el total siempre cuadra con la lista.
-  const sales = detail.segments.flatMap((segment) => segment.entries).filter((entry) => entry.kind === 'sale');
   const lines = [
     ...heading(closing ? 'CORTE DEL DIA' : 'CORTE DEL DIA (ABIERTO)', detail),
     `!C!${formatCorteTime(detail.created_at)} a ${detail.closed_at ? formatCorteTime(detail.closed_at) : 'abierto'}`,
     ...(cashier ? wrapLines(`Caja: ${cashier}`).map((line) => `!C!${line}`) : []),
     '',
-    row('Ventas cobradas:', String(sales.length)),
-    row('Total vendido:', money(sum(sales, 'total_mxn'))),
+    ...collectedLines(detail),
     '',
-    '!N!EFECTIVO (SIN FONDO)',
-    row('Entro:', mixed(cash.collected_mxn, cash.collected_usd)),
-    row('- Parciales:', mixed(cash.removed_mxn, cash.removed_usd)),
-    row('- Salidas:', mixed(cash.outflow_mxn, cash.outflow_usd)),
-    row('= Saldo:', mixed(cash.mxn, cash.usd)),
+    ...balanceLines('CAJA EN PESOS (SIN FONDO)', money, {
+      collected: cash.collected_mxn, removed: cash.removed_mxn, outflow: cash.outflow_mxn, balance: cash.mxn,
+    }),
+    '',
+    ...balanceLines('CAJA EN DOLARES (SIN FONDO)', usd, {
+      collected: cash.collected_usd, removed: cash.removed_usd, outflow: cash.outflow_usd, balance: cash.usd,
+    }),
   ];
-  if (rate) lines.push(row(`Saldo en pesos (TC ${rate}):`, money(cash.total_in_mxn)));
+  if (rate) lines.push('', row(`SALDO GLOBAL (TC ${rate}):`, money(cash.total_in_mxn)));
   if (closing) {
     // La diferencia es la del cierre. Hay cortes cuyo saldo de hoy ya no es el que se guardó al cerrar.
     const closedMxn = (Number(drawer.expected_cash_mxn) || 0) - detail.opening_fund.mxn;
@@ -200,14 +279,20 @@ export function buildDailyShiftTicketLines(detail: ShiftTicketDetail): string[] 
     if (Math.abs(closedMxn - cash.mxn) > 0.02 || Math.abs(closedUsd - cash.usd) > 0.02) {
       lines.push(row('Saldo al cerrar:', mixed(closedMxn, closedUsd)), '!N!(hoy el sistema calcula otro saldo)');
     }
-    lines.push('', row('Se entrega:', mixed(closing.delivered_mxn, closing.delivered_usd)));
-    if (rate && Math.abs(closing.delivered_usd) > 0.004) {
-      lines.push(row('Se entrega en pesos:', money(closing.delivered_in_mxn)));
-    }
-    lines.push(row('DIFERENCIA:', shiftDifferenceLabel(drawer.cash_difference_mxn, drawer.cash_difference_usd, rate)));
+    lines.push(
+      '',
+      '!CB!SE ENTREGA',
+      ...cashByCurrencyLines(
+        drawer.closing_denominations ?? [],
+        { mxn: closing.delivered_mxn, usd: closing.delivered_usd, in_mxn: closing.delivered_in_mxn },
+        rate,
+      ),
+      row('DIFERENCIA:', shiftDifferenceLabel(drawer.cash_difference_mxn, drawer.cash_difference_usd, rate)),
+    );
   }
   lines.push(
-    row('Fondo en caja:', mixed(detail.opening_fund.mxn, detail.opening_fund.usd)),
+    '',
+    row('Fondo (se queda):', mixed(detail.opening_fund.mxn, detail.opening_fund.usd)),
     '',
     '!N!OTROS COBROS',
     row('Transferencia:', money(drawer.collected_transfer_mxn)),
@@ -229,6 +314,13 @@ export function buildDailyShiftTicketLines(detail: ShiftTicketDetail): string[] 
   if (detail.outflows.length) {
     lines.push('', '!N!SALIDAS DE DINERO', ...outflowLines(detail.outflows));
   }
+  if (detail.cancellations?.length) {
+    lines.push('', '!N!CANCELACIONES');
+    for (const item of detail.cancellations) {
+      lines.push(row(`${item.folio || '-'} ${formatCorteTime(item.at)}`, money(item.amount_mxn)));
+      if (item.resolved_by_name) lines.push(...wrapLines(`  Autorizo: ${item.resolved_by_name}`).map((line) => `!N!${line}`));
+    }
+  }
   lines.push(...dailySalesLines(detail));
   if (detail.abonos.length) {
     lines.push('', '!N!ABONOS A CREDITO (APARTE)', ...entryLines(detail.abonos));
@@ -246,21 +338,12 @@ export function buildPartialShiftTicketLines(detail: ShiftTicketDetail, partialN
     `!C!${formatCorteTime(partial.created_at)}`,
     ...(cashier ? wrapLines(`Caja: ${cashier}`).map((line) => `!C!${line}`) : []),
     '',
-    '!N!EFECTIVO RETIRADO',
+    ...cashByCurrencyLines(
+      partial.denominations ?? [],
+      { mxn: partial.total_mxn, usd: partial.total_usd, in_mxn: partial.total_in_mxn },
+      partial.usd_exchange_rate,
+    ),
   ];
-  for (const item of partial.denominations ?? []) {
-    const isUsd = item.currency === 'USD';
-    lines.push(
-      row(
-        `${item.bill_count} x ${isUsd ? usd(item.denomination) : money(item.denomination)}`,
-        isUsd ? usd(item.amount) : money(item.amount),
-      ),
-    );
-  }
-  lines.push(row('RETIRADO:', mixed(partial.total_mxn, partial.total_usd)));
-  if (partial.total_in_mxn != null && partial.total_usd > 0) {
-    lines.push(row(`En pesos (TC ${partial.usd_exchange_rate}):`, money(partial.total_in_mxn)));
-  }
   if (partial.notes?.trim()) {
     lines.push('', ...wrapLines(`Nota: ${partial.notes.trim()}`).map((line) => `!N!${line}`));
   }

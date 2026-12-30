@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsArray,
+  IsBoolean,
   IsNumber,
   IsOptional,
   IsString,
@@ -35,6 +36,14 @@ export class CloseDailyShiftDto {
   @ValidateNested({ each: true })
   @Type(() => PartialShiftDenominationDto)
   denominations?: PartialShiftDenominationDto[];
+
+  @ApiProperty({
+    required: false,
+    description: 'Contaron solo lo que entregan: el fondo se queda en la caja y no viene en el conteo',
+  })
+  @IsOptional()
+  @IsBoolean()
+  count_excludes_fund?: boolean;
 
   @ApiProperty({ required: false })
   @IsOptional()

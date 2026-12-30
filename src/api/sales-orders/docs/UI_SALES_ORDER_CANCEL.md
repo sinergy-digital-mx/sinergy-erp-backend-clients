@@ -121,3 +121,7 @@ Facturas `pending_stamp`, `stamp_error` o ya `cancelled` / SAT `Cancelado` **no*
 - [ ] `POST /api/tenant/sales-orders/:id/cancel`
 - [ ] Refrescar detalle al 200
 - [ ] Toast 400 de CFDI vigente con hint a Facturación
+
+## 2026-12-29 — Cancelar con autorización
+- Con `cancel_needs_approval`, cancelar sin `sales_orders:delete` responde 403. Ver `../../pos-cancellations/docs/API_POS_CANCELLATIONS.md`.
+

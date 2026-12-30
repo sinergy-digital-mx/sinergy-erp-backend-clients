@@ -1,3 +1,4 @@
+import { PosCancellationsModule } from '../pos-cancellations/pos-cancellations.module';
 import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PosDailyShift } from '../../entities/pos/pos-daily-shift.entity';
@@ -49,6 +50,7 @@ import { PosCajaRecallHub } from './pos-caja-recall.hub';
     ]),
     RBACModule,
     forwardRef(() => SalesOrdersModule),
+    PosCancellationsModule,
     forwardRef(() => QuotationsModule),
     CustomersModule,
     ExchangeRateModule,

@@ -1,4 +1,14 @@
 import {
+  CancellationTarget,
+  CancellationUser,
+  PosCancellationsService,
+} from '../pos-cancellations/pos-cancellations.service';
+import {
+  CancellationTargetDto,
+  CreateCancellationRequestDto,
+  RejectCancellationRequestDto,
+} from '../pos-cancellations/dto/cancellation-request.dto';
+import {
   Controller,
   Get,
   Inject,
@@ -62,6 +72,7 @@ export class PosShiftsController {
     private readonly quotationAdvances: QuotationAdvanceInvoiceService,
     private readonly cajaRecallHub: PosCajaRecallHub,
     private readonly creditPayments: PosCreditPaymentService,
+    private readonly cancellations: PosCancellationsService,
   ) {}
 
   @Post('validate-seller-code')
@@ -598,11 +609,7 @@ export class PosShiftsController {
     @Param('salesOrderId') salesOrderId: string,
     @Req() req: any,
   ) {
-    return this.posShiftsService.cancelPendingSale(
-      req.user.tenant_id,
-      req.user.id,
-      salesOrderId,
-    );
+    return this.cancelTarget(req.user, { sales_order_id: salesOrderId });
   }
 
   @Post('quotations/:quotationId/cancel')
@@ -621,11 +628,87 @@ export class PosShiftsController {
     @Param('quotationId') quotationId: string,
     @Req() req: any,
   ) {
-    return this.posShiftsService.cancelPendingQuotation(
+    return this.cancelTarget(req.user, { quotation_id: quotationId });
+  }
+
+  @Get('cancellation-requests')
+  @RequireAnyPermissions(
+    { entityType: 'pos', action: 'Read' },
+    { entityType: 'PosShift', action: 'Read' },
+    { entityType: 'sales_orders', action: 'Read' },
+  )
+  @ApiOperation({ summary: 'Cancelaciones por autorizar de la sucursal' })
+  async listCancellationRequests(@Query() query: QueryPosBranchDto, @Req() req: any) {
+    const branchId = await this.posShiftsService.resolveUserBranchId(
       req.user.tenant_id,
       req.user.id,
-      quotationId,
+      query.billing_branch_id,
     );
+    return {
+      can_authorize: this.cancellations.canAuthorize(req.user),
+      requests: await this.cancellations.list(req.user.tenant_id, { branchId }),
+    };
+  }
+
+  @Get('cancellation-requests/policy')
+  @RequireAnyPermissions(
+    { entityType: 'pos', action: 'Read' },
+    { entityType: 'PosShift', action: 'Read' },
+    { entityType: 'sales_orders', action: 'Read' },
+  )
+  @ApiOperation({ summary: 'Si el usuario puede cancelar o debe solicitarlo, y su solicitud pendiente' })
+  async cancellationPolicy(@Query() query: CancellationTargetDto, @Req() req: any) {
+    return this.cancellations.policy(req.user, query);
+  }
+
+  @Post('cancellation-requests')
+  @RequireAnyPermissions(
+    { entityType: 'pos', action: 'Read' },
+    { entityType: 'PosShift', action: 'Read' },
+    { entityType: 'sales_orders', action: 'Read' },
+  )
+  @ApiOperation({ summary: 'Solicitar la cancelación de una venta o un anticipo' })
+  async requestCancellation(@Body() dto: CreateCancellationRequestDto, @Req() req: any) {
+    return this.cancellations.request(req.user, dto, dto.reason);
+  }
+
+  @Post('cancellation-requests/:id/approve')
+  @RequireAnyPermissions(
+    { entityType: 'pos', action: 'Read' },
+    { entityType: 'PosShift', action: 'Read' },
+    { entityType: 'sales_orders', action: 'Read' },
+  )
+  @ApiOperation({ summary: 'Autorizar: cancela la venta o el anticipo (solo gerentes)' })
+  async approveCancellation(@Param('id') id: string, @Req() req: any) {
+    await this.cancellations.assertCanCancel(req.user);
+    return this.cancelTarget(req.user, await this.cancellations.findPending(req.user.tenant_id, id));
+  }
+
+  @Post('cancellation-requests/:id/reject')
+  @RequireAnyPermissions(
+    { entityType: 'pos', action: 'Read' },
+    { entityType: 'PosShift', action: 'Read' },
+    { entityType: 'sales_orders', action: 'Read' },
+  )
+  @ApiOperation({ summary: 'Rechazar la solicitud: la venta sigue igual (solo gerentes)' })
+  async rejectCancellation(
+    @Param('id') id: string,
+    @Body() dto: RejectCancellationRequestDto,
+    @Req() req: any,
+  ) {
+    return this.cancellations.reject(req.user, id, dto.note);
+  }
+
+  private async cancelTarget(user: CancellationUser, target: CancellationTarget) {
+    await this.cancellations.assertCanCancel(user);
+    const result = target.sales_order_id
+      ? await this.posShiftsService.cancelPendingSale(user.tenant_id, user.id, target.sales_order_id)
+      : await this.posShiftsService.cancelPendingQuotation(user.tenant_id, user.id, target.quotation_id!);
+    await this.cancellations.recordCancelled(user, {
+      sales_order_id: target.sales_order_id,
+      quotation_id: target.quotation_id,
+    });
+    return result;
   }
 
   @Post('sales/:salesOrderId/return-to-sales')

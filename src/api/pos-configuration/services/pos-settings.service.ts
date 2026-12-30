@@ -5,9 +5,10 @@ import { PosSettings as PosSettingsRow } from '../../../entities/pos/pos-setting
 
 export interface PosSettingsView {
   weigh_enabled: boolean;
+  cancel_needs_approval: boolean;
 }
 
-const DEFAULTS: PosSettingsView = { weigh_enabled: false };
+const DEFAULTS: PosSettingsView = { weigh_enabled: false, cancel_needs_approval: false };
 
 /** Configuración del punto de venta de la organización (una fila por organización). */
 @Injectable()
@@ -17,7 +18,7 @@ export class PosSettingsService {
   async get(tenantId: string): Promise<PosSettingsView> {
     try {
       const row = await this.repo.findOne({ where: { tenant_id: tenantId } });
-      return row ? { weigh_enabled: !!row.weigh_enabled } : { ...DEFAULTS };
+      return row ? this.view(row) : { ...DEFAULTS };
     } catch (error) {
       if (this.isMissingTable(error)) return { ...DEFAULTS };
       throw error;
@@ -27,17 +28,22 @@ export class PosSettingsService {
   async update(tenantId: string, userId: string, patch: Partial<PosSettingsView>): Promise<PosSettingsView> {
     try {
       const existing = await this.repo.findOne({ where: { tenant_id: tenantId } });
-      const row = existing ?? this.repo.create({ tenant_id: tenantId, weigh_enabled: false });
+      const row = existing ?? this.repo.create({ tenant_id: tenantId, ...DEFAULTS });
       if (patch.weigh_enabled !== undefined) row.weigh_enabled = !!patch.weigh_enabled;
+      if (patch.cancel_needs_approval !== undefined) row.cancel_needs_approval = !!patch.cancel_needs_approval;
       row.updated_by = userId;
       await this.repo.save(row);
-      return { weigh_enabled: !!row.weigh_enabled };
+      return this.view(row);
     } catch (error) {
       if (this.isMissingTable(error)) {
         throw new BadRequestException('Falta aplicar la actualización de base de datos del punto de venta.');
       }
       throw error;
     }
+  }
+
+  private view(row: PosSettingsRow): PosSettingsView {
+    return { weigh_enabled: !!row.weigh_enabled, cancel_needs_approval: !!row.cancel_needs_approval };
   }
 
   private isMissingTable(error: unknown): boolean {

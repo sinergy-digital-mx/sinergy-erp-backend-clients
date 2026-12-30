@@ -1,5 +1,11 @@
 # Flujo POS — Guía para UI
 
+## 2026-12-29 — Ticket por moneda, corte sin fondo y cancelaciones con autorización
+- Ticket parcial y global: billetes en pesos con su total, dólares con su total y al final **TOTAL GLOBAL**. El global abre con ventas, anticipos y total cobrado, y lista las cancelaciones con quién autorizó.
+- Los billetes del cierre salen solo si suman lo entregado; en cortes viejos (contados con el fondo) sale solo el total.
+- `PATCH daily-shift/:id/close` acepta `count_excludes_fund`: el servidor suma el fondo a lo contado. Sin el campo funciona como antes.
+- El detalle del corte devuelve `cancellations` y movimientos `cancellation` (efectivo 0). Reglas en `../../pos-cancellations/docs/API_POS_CANCELLATIONS.md`.
+
 ## 2026-12-23 — Ticket de retiro sin ventas y montos completos
 - Corte parcial (retiro): solo encabezado, efectivo retirado, nota y firmas. Se quitan «Ventas que cubre» y «Salidas de dinero»; siguen en el corte del día.
 - Montos: el ticket se arma a 42 caracteres (ver `UI_SALES_ORDER_POS_TICKET.md`). En la lista de ventas, «Anticipo Efectivo» sale como «Ant. Efec.» y «Transferencia» como «Transf.» para que cada cobro quepa en un renglón.

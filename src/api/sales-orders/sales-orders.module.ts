@@ -1,3 +1,4 @@
+import { PosCancellationsModule } from '../pos-cancellations/pos-cancellations.module';
 import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import {
@@ -94,6 +95,7 @@ import { OrderDocumentService } from './services/order-document.service';
     GlobalDiscountsModule,
     ElectronicInvoicingModule,
     forwardRef(() => PosShiftsModule),
+    PosCancellationsModule,
     ShippingsModule,
     WarehouseControlModule,
     MailerConfigurationModule,

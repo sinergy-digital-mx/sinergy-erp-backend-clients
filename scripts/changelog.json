@@ -9499,6 +9499,59 @@
       "version": "0.0.506",
       "shippedAt": "2026-12-29T18:12:49-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261229-182602",
+      "at": "2026-12-29T18:26:02-08:00",
+      "scope": "frontend",
+      "message": "La orden de venta o cotización que estás capturando se puede sacar a su propia ventana para moverla y ver el sistema al mismo tiempo.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261229-192257",
+      "at": "2026-12-29T19:22:57-08:00",
+      "scope": "frontend",
+      "message": "Crear orden con IA se adapta a pantallas chicas y con zoom: chat y orden lado a lado, o en pestañas cuando no caben.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261230-081003",
+      "at": "2026-12-30T08:10:03-08:00",
+      "scope": "both",
+      "message": "Corte sin contar el fondo; ticket con pesos, dólares y total global; ventas y anticipos separados; y solicitudes de cancelación que autoriza el gerente en Caja",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "pos",
+      "requires": [
+        "advance_payments"
+      ]
+    },
+    {
+      "id": "20261230-081003-2",
+      "at": "2026-12-30T08:10:03-08:00",
+      "scope": "both",
+      "message": "En la venta, «Solicitar cancelación» cuando la organización pide autorización para cancelar",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261230-081003-3",
+      "at": "2026-12-30T08:10:03-08:00",
+      "scope": "both",
+      "message": "Punto de venta: nueva opción «Autorizar cancelaciones», apagada de inicio",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "settings"
     }
   ]
 }

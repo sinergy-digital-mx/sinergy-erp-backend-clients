@@ -6,4 +6,9 @@ export class UpdatePosSettingsDto {
   @IsOptional()
   @IsBoolean()
   weigh_enabled?: boolean;
+
+  @ApiPropertyOptional({ example: false, description: 'Solo un gerente cancela ventas y anticipos; los demás lo solicitan.' })
+  @IsOptional()
+  @IsBoolean()
+  cancel_needs_approval?: boolean;
 }

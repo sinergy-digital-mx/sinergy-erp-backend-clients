@@ -60,6 +60,7 @@ import { SalesOrderRedeliveryService } from '../services/sales-order-redelivery.
 import { SalesOrderStockWaitService } from '../services/sales-order-stock-wait.service';
 import { UpdateSalesOrderStockPolicyDto } from '../dto/update-sales-order-stock-policy.dto';
 import { CustomerOptionsService } from '../services/customer-options.service';
+import { PosCancellationsService } from '../../pos-cancellations/pos-cancellations.service';
 import { UpdateManualCajaSettingsDto } from '../dto/update-manual-caja-settings.dto';
 
 @ApiTags('Sales Orders')
@@ -85,6 +86,7 @@ export class SalesOrderController {
     private readonly productMovements: ProductMovementHistoryService,
     private readonly dataSource: DataSource,
     private readonly customerOptions: CustomerOptionsService,
+    private readonly cancellations: PosCancellationsService,
   ) {}
 
   @Get('sales-trend')
@@ -1255,6 +1257,7 @@ export class SalesOrderController {
    */
   private async cancelAndOfferStock(id: string, req: any) {
     const tenantId = req.user.tenant_id;
+    await this.cancellations.assertCanCancel(req.user);
     const before = await this.salesOrderService.findOne(id, tenantId);
     const released = (before.line_items ?? []).map((line) => ({
       product_id: line.product_id,
@@ -1262,6 +1265,7 @@ export class SalesOrderController {
       quantity: (line.batch_allocations ?? []).reduce((sum, row) => sum + Number(row.quantity_allocated || 0), 0),
     }));
     const result = await this.salesOrderService.cancel(id, tenantId, req.user.id);
+    await this.cancellations.recordCancelled(req.user, { sales_order_id: id });
     void this.stockWait
       .afterRelease(tenantId, req.user.id, { id: before.id, folio: before.folio }, released)
       .catch(() => undefined);

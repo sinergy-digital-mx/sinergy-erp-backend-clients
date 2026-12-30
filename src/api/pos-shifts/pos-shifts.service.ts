@@ -602,13 +602,15 @@ export class PosShiftsService {
     const countedFromDenoms = dto.denominations?.length
       ? this.computeDenominations(dto.denominations)
       : null;
+    // Se guarda lo que hay en la caja. Si solo contaron lo que entregan, el fondo se quedó adentro y se suma.
+    const fundLeft = dto.count_excludes_fund
+      ? { mxn: Number(shift.opening_cash_mxn), usd: Number(shift.opening_cash_usd) }
+      : { mxn: 0, usd: 0 };
     const closingCashMxn = roundPosMoney(
-      countedFromDenoms ? countedFromDenoms.removedTotalMxn : dto.closing_cash_mxn,
+      (countedFromDenoms ? countedFromDenoms.removedTotalMxn : dto.closing_cash_mxn) + fundLeft.mxn,
     );
     const closingCashUsd = roundPosMoney(
-      countedFromDenoms
-        ? countedFromDenoms.removedTotalUsd
-        : dto.closing_cash_usd ?? 0,
+      (countedFromDenoms ? countedFromDenoms.removedTotalUsd : dto.closing_cash_usd ?? 0) + fundLeft.usd,
     );
 
     const expectedMxn = expectedCashInDrawer({
@@ -2314,6 +2316,11 @@ export class PosShiftsService {
     return { released: true };
   }
 
+  /** Sucursal en la que trabaja el usuario; si pide otra, debe tenerla asignada. */
+  async resolveUserBranchId(tenantId: string, userId: string, requested?: string): Promise<string> {
+    return this.resolveAccessibleBranchId(await this.requirePosTerminal(tenantId, userId), requested);
+  }
+
   /**
    * Cancela un ticket que está esperando en caja. Si es la venta de un anticipo (con su factura),
    * cancela todo el anticipo: nota de crédito, mercancía, anticipo, cobro y cotización.
@@ -3788,6 +3795,7 @@ export class PosShiftsService {
         total_mxn: cashTotals.abonos_total_mxn,
       },
       outflows: ledger.outflows,
+      cancellations: ledger.cancellations,
       movements: ledger.movements,
       advance_payments: await this.advanceShiftPayments.listActive(shift.id),
     };

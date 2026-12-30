@@ -14,6 +14,10 @@ export class PosSettings {
   @Column({ type: 'boolean', default: false })
   weigh_enabled: boolean;
 
+  /** Solo un gerente cancela ventas y anticipos; los demás lo solicitan y se autoriza en Caja. */
+  @Column({ type: 'boolean', default: false })
+  cancel_needs_approval: boolean;
+
   @Column({ type: 'varchar', length: 36, nullable: true })
   updated_by: string | null;
 

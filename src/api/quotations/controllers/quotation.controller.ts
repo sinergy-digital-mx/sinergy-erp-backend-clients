@@ -39,6 +39,7 @@ import {
   UpdateQuotationLineItemDto,
 } from '../dto';
 import { StampAdvanceInvoiceDto } from '../../electronic-invoicing/dto/stamp-advance-invoice.dto';
+import { PosCancellationsService } from '../../pos-cancellations/pos-cancellations.service';
 import { CancelElectronicInvoiceDto } from '../../electronic-invoicing/dto/cancel-electronic-invoice.dto';
 import { resolveRequestUserId } from '../../../common/utils/request-user.util';
 import { assertPosPriceDiscountAllowed } from '../../pos-shifts/utils/pos-price-discount.util';
@@ -60,6 +61,7 @@ export class QuotationController {
     private readonly productsPicker: SalesOrderProductsPickerService,
     private readonly advanceInvoices: QuotationAdvanceInvoiceService,
     private readonly dataSource: DataSource,
+    private readonly cancellations: PosCancellationsService,
   ) {}
 
   @Post()
@@ -454,14 +456,17 @@ export class QuotationController {
     @Req() req: any,
   ) {
     await assertAdvanceActionOutsidePos(this.dataSource, 'quotation', id, req.user.tenant_id);
+    await this.cancellations.assertCanCancel(req.user);
     const motivo = body?.motivo === '02' ? '02' : '03';
-    return this.quotationService.cancelAdvance(
+    const quotation = await this.quotationService.cancelAdvance(
       id,
       req.user.tenant_id,
       resolveRequestUserId(req.user),
       motivo,
       this.sellerAccess(req),
     );
+    await this.cancellations.recordCancelled(req.user, { quotation_id: id });
+    return quotation;
   }
 
   @Post(':id/cancel')
