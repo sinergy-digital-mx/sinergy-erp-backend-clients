@@ -6,7 +6,9 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **30 dic** · Proveedores · Proveedores y órdenes de compra abren rápido aunque el catálogo tenga miles de proveedores. En las listas se busca por nombre o RFC.
 
 ## Enviados
 

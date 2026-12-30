@@ -464,4 +464,22 @@ describe('VendorService', () => {
       expect(mockRepository.remove).not.toHaveBeenCalled();
     });
   });
+
+  it('findAll basic: no carga el catálogo ni compara parecidos', async () => {
+    const qb: Record<string, jest.Mock> = {};
+    for (const key of ['where', 'andWhere', 'orderBy', 'addOrderBy', 'skip', 'take']) {
+      qb[key] = jest.fn().mockReturnValue(qb);
+    }
+    qb.getCount = jest.fn().mockResolvedValue(1);
+    qb.getMany = jest.fn().mockResolvedValue([{ id: 'v1', name: 'Uno' }]);
+    const find = jest.fn();
+    const basicService = new VendorService({ createQueryBuilder: () => qb, find } as never);
+
+    const result = await basicService.findAll('t1', { basic: true, limit: 900 });
+
+    expect(find).not.toHaveBeenCalled();
+    expect(result.limit).toBe(500);
+    expect(result.data[0]).not.toHaveProperty('similar_vendors');
+    expect(qb.addOrderBy).toHaveBeenCalledWith('vendor.id', 'ASC');
+  });
 });

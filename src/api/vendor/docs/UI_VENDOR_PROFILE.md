@@ -4,6 +4,13 @@ Contrato para Pollux. Listado y ficha de proveedores: **% de ficha completa**, *
 
 No usar la palabra "tenant" en copy.
 
+## 2026-12-30 — Catálogos de miles de proveedores
+
+- `GET /tenant/vendors?basic=true`: para listas de selección. No calcula completitud ni parecidos y acepta `limit` hasta 500 (sin `basic` sigue en 100).
+- El catálogo se normaliza una sola vez por consulta (`indexVendors`). Los parecidos que devuelve son los mismos.
+- El listado desempata por `id`: los proveedores cargados juntos tienen la misma fecha y se repetían entre páginas.
+- Por qué: con 2,400 proveedores, llenar la lista de una compra tomaba cerca de 50 segundos de servidor.
+
 ## 2026-12-11 — Cuentas: pagos al proveedor
 
 - `GET /tenant/vendors/:id/accounts` agrega `payments` (pagos de `inv_s_purchase_order_payments` de sus OC no canceladas: fecha, monto, moneda, método, referencia, folio) y `paid_total` en cada moneda.

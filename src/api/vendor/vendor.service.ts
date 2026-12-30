@@ -18,7 +18,10 @@ import { CheckVendorDuplicatesDto } from './dto/check-vendor-duplicates.dto';
 import { DeleteVendorResultDto, VendorView } from './dto/vendor-view.dto';
 import {
   computeVendorCompleteness,
+  findSimilarInIndex,
   findSimilarVendors,
+  IndexedVendor,
+  indexVendors,
   pickBestSimilarVendor,
   vendorCompanyName,
   VendorSimilarMatch,
@@ -76,7 +79,8 @@ export class VendorService {
 
     if (page < 1) page = 1;
     if (limit < 1) limit = 1;
-    if (limit > 100) limit = 100;
+    const maxLimit = query?.basic ? 500 : 100;
+    if (limit > maxLimit) limit = maxLimit;
 
     const skip = (page - 1) * limit;
 
@@ -113,14 +117,15 @@ export class VendorService {
       });
     }
 
-    queryBuilder.orderBy('vendor.created_at', 'DESC');
+    // El id desempata: los que se cargan juntos tienen la misma fecha y se repetirían entre páginas.
+    queryBuilder.orderBy('vendor.created_at', 'DESC').addOrderBy('vendor.id', 'ASC');
 
-    const catalog = await this.loadCatalog(tenantId);
+    const index = query?.basic ? null : indexVendors(await this.loadCatalog(tenantId));
 
-    if (query?.similar_only) {
+    if (index && query?.similar_only) {
       const rows = await queryBuilder.getMany();
       const similar = rows
-        .map((vendor) => this.toVendorView(vendor, catalog))
+        .map((vendor) => this.toVendorView(vendor, index))
         .filter((vendor) => vendor.looks_similar);
       const total = similar.length;
       const totalPages = Math.ceil(total / limit) || 0;
@@ -141,7 +146,7 @@ export class VendorService {
     const totalPages = Math.ceil(total / limit);
 
     return {
-      data: data.map((vendor) => this.toVendorView(vendor, catalog)),
+      data: index ? data.map((vendor) => this.toVendorView(vendor, index)) : data,
       total,
       page,
       limit,
@@ -154,7 +159,7 @@ export class VendorService {
   async findOne(id: string, tenantId: string): Promise<VendorView> {
     const vendor = await this.findEntity(id, tenantId);
     const catalog = await this.loadCatalog(tenantId);
-    return this.toVendorView(vendor, catalog);
+    return this.toVendorView(vendor, indexVendors(catalog));
   }
 
   async readSatConstancia(file: {
@@ -248,8 +253,8 @@ export class VendorService {
     return this.repo.find({ where: { tenant_id: tenantId } });
   }
 
-  private toVendorView(vendor: Vendor, catalog: Vendor[]): VendorView {
-    const similar_vendors = findSimilarVendors(vendor, catalog);
+  private toVendorView(vendor: Vendor, index: IndexedVendor[]): VendorView {
+    const similar_vendors = findSimilarInIndex(vendor, index);
     return Object.assign(vendor, {
       profile_completeness: computeVendorCompleteness(vendor),
       looks_similar: similar_vendors.length > 0,
