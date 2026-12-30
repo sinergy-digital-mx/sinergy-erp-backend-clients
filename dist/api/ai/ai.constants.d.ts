@@ -28,6 +28,10 @@ export declare const AI_FEATURES: readonly [{
     readonly code: "sales_order_assistant";
     readonly label: "Crear orden con IA";
     readonly description: "En Órdenes de venta › Crear orden con IA: chat con voz y capturas; arma los renglones, los busca en el catálogo y pregunta cuando hay dudas.";
+}, {
+    readonly code: "price_list_format";
+    readonly label: "Formato de listas de precio";
+    readonly description: "En Actualización de precio › Envío de listas: describe cómo quiere la lista tu cliente o adjunta un ejemplo y arma el PDF o Excel.";
 }];
 export declare const AI_CONFIG_CATEGORY = "ai";
 export declare function findAiProvider(code: string | null | undefined): AiProviderDefinition | undefined;

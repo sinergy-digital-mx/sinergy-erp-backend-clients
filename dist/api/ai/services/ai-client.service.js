@@ -78,7 +78,7 @@ let AiClientService = AiClientService_1 = class AiClientService {
                     format: { type: 'json_schema', schema: request.schema },
                 },
                 messages: [{ role: 'user', content }],
-            });
+            }, request.timeoutMs ? { timeout: request.timeoutMs } : undefined);
         }
         catch (error) {
             throw await this.toUserError(error);

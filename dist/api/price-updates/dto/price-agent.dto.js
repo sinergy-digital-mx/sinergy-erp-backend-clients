@@ -30,15 +30,9 @@ __decorate([
     __metadata("design:type", Number)
 ], AgentPriceDto.prototype, "price", void 0);
 class AgentPricesDto {
-    version_id;
     prices;
 }
 exports.AgentPricesDto = AgentPricesDto;
-__decorate([
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsUUID)(),
-    __metadata("design:type", String)
-], AgentPricesDto.prototype, "version_id", void 0);
 __decorate([
     (0, class_validator_1.IsArray)(),
     (0, class_validator_1.ArrayMinSize)(1),

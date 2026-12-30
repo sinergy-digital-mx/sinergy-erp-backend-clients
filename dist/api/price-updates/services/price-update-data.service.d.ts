@@ -30,6 +30,7 @@ export declare class PriceUpdateDataService {
         ids?: string[] | null;
         activeOnly?: boolean;
     }, db?: Queryable): Promise<PriceListView[]>;
+    countPricedProducts(tenantId: string): Promise<Map<string, number>>;
     loadPurchaseCosts(tenantId: string, db?: Queryable): Promise<Map<string, {
         cost: number;
         at: Date;

@@ -1,8 +1,26 @@
 import { DataSource } from 'typeorm';
 import { MailerConfigurationService } from '../../mailer-configuration/services/mailer-configuration.service';
 import { QueryRecipientsDto, SendPriceListDto } from '../dto/price-list-version.dto';
-import { PriceListExportService } from './price-list-export.service';
-import { PriceListVersionsService } from './price-list-versions.service';
+import { PriceListExportService, PriceListFile } from './price-list-export.service';
+import { PriceListFormatService } from './price-list-format.service';
+import type { PriceListLayout } from '../utils/price-list-layout.util';
+import { CurrentVersion, PriceListVersionsService, VersionRef } from './price-list-versions.service';
+import { PriceListView, PriceUpdateDataService } from './price-update-data.service';
+type FormatFile = PriceListLayout['file'];
+export interface PriceListCard extends PriceListView {
+    product_count: number;
+    customer_count: number;
+    missing_email: number;
+    version: (CurrentVersion & {
+        expired: boolean;
+    }) | null;
+    draft: VersionRef | null;
+    last_sent_at: string | null;
+    sent_count: number;
+    has_format: boolean;
+    format_file: FormatFile | null;
+    customer_formats: number;
+}
 export interface RecipientView {
     customer_id: string;
     name: string;
@@ -10,11 +28,14 @@ export interface RecipientView {
     additional_email: string | null;
     assigned: boolean;
     last_sent_at: string | null;
+    is_current: boolean;
+    format_file: FormatFile | null;
 }
 export interface SendLogView {
     id: string;
     price_list_id: string;
     price_list_name: string | null;
+    version_name: string | null;
     customer_id: string | null;
     customer_name: string | null;
     channel: 'email' | 'download';
@@ -39,16 +60,21 @@ export interface SendResult {
 export declare class PriceListSendService {
     private readonly dataSource;
     private readonly versions;
+    private readonly data;
     private readonly exporter;
+    private readonly formats;
     private readonly mailer;
-    constructor(dataSource: DataSource, versions: PriceListVersionsService, exporter: PriceListExportService, mailer: MailerConfigurationService);
-    recipients(tenantId: string, versionId: string, query: QueryRecipientsDto): Promise<{
+    constructor(dataSource: DataSource, versions: PriceListVersionsService, data: PriceUpdateDataService, exporter: PriceListExportService, formats: PriceListFormatService, mailer: MailerConfigurationService);
+    overview(tenantId: string): Promise<PriceListCard[]>;
+    recipients(tenantId: string, listId: string, query: QueryRecipientsDto): Promise<{
         assigned: RecipientView[];
         results: RecipientView[];
     }>;
-    logs(tenantId: string, versionId: string): Promise<SendLogView[]>;
-    logDownload(tenantId: string, versionId: string, listId: string, format: string, userId: string | null): Promise<void>;
-    send(tenantId: string, versionId: string, userId: string | null, dto: SendPriceListDto): Promise<SendResult>;
+    logs(tenantId: string): Promise<SendLogView[]>;
+    download(tenantId: string, listId: string, format: 'pdf' | 'xlsx', customerId: string | null, userId: string | null): Promise<PriceListFile>;
+    logDownload(tenantId: string, versionId: string | null, listId: string, format: string, userId: string | null): Promise<void>;
+    send(tenantId: string, listId: string, userId: string | null, dto: SendPriceListDto): Promise<SendResult>;
     private resolveTransport;
     private customerNames;
 }
+export {};

@@ -34,7 +34,6 @@ export interface AgentVersion {
     id: string;
     name: string;
     status: string;
-    editable_list_ids: string[];
     price_list_ids: string[];
 }
 export declare class PriceAgentDataService {
@@ -48,8 +47,8 @@ export declare class PriceAgentDataService {
         name: string;
     }>>;
     versions(tenantId: string): Promise<{
-        draft: AgentVersion | null;
-        published: AgentVersion | null;
+        drafts: AgentVersion[];
+        published: AgentVersion[];
     }>;
     publishPreview(versionId: string): Promise<{
         signature: string;

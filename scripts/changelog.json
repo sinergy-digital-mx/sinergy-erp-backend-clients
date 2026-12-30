@@ -9344,9 +9344,9 @@
       "at": "2026-12-29T17:18:29-08:00",
       "scope": "both",
       "message": "Actualización de precios: puede haber varios borradores a la vez, sin repetir lista, y cada uno muestra solo los productos con precio en sus listas.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.504",
+      "shippedAt": "2026-12-29T17:20:30-08:00",
       "module": "products",
       "requires": [
         "price_updates"
@@ -9357,9 +9357,9 @@
       "at": "2026-12-29T17:18:29-08:00",
       "scope": "both",
       "message": "Envío de listas: ya no depende de un borrador. Todas las listas activas salen siempre con los precios en uso para descargar o enviar por correo.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.504",
+      "shippedAt": "2026-12-29T17:20:30-08:00",
       "module": "products",
       "requires": [
         "price_updates"
@@ -9370,9 +9370,9 @@
       "at": "2026-12-29T17:18:29-08:00",
       "scope": "both",
       "message": "Envío de listas: con IA indicas cómo quieres el PDF o Excel de una lista o de un cliente, y puedes adjuntar un archivo de ejemplo.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.504",
+      "shippedAt": "2026-12-29T17:20:30-08:00",
       "module": "products",
       "requires": [
         "price_updates"
@@ -9383,9 +9383,9 @@
       "at": "2026-12-29T17:18:29-08:00",
       "scope": "backend",
       "message": "Envío de listas: corregido el correo a clientes registrados, que se rechazaba.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.504",
+      "shippedAt": "2026-12-29T17:20:30-08:00",
       "module": "products",
       "requires": [
         "price_updates"

@@ -1,4 +1,4 @@
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 import { PriceListService } from '../../products/price-list.service';
 import { AddVersionListDto, ApplyMarginsDto, CreatePriceListVersionDto, PublishPriceListVersionDto, QueryPriceListVersionsDto, QueryVersionSheetDto, UpdatePriceListVersionDto, UpdateVersionListDto, UpdateVersionRowDto } from '../dto/price-list-version.dto';
 import { PriceRuleService, ProductPriceRule } from './price-rule.service';
@@ -34,6 +34,10 @@ export interface VersionSummary {
     published_by_name: string | null;
     superseded_at: string | null;
 }
+export interface VersionRef {
+    id: string;
+    name: string;
+}
 export interface VersionListView extends PriceListView {
     editable: boolean;
     price_count: number;
@@ -43,7 +47,9 @@ export interface VersionListView extends PriceListView {
 export interface VersionDetail {
     version: VersionSummary;
     lists: VersionListView[];
-    available_lists: PriceListView[];
+    available_lists: Array<PriceListView & {
+        draft: VersionRef | null;
+    }>;
     stats: {
         products: number;
         cost_changed: number;
@@ -144,6 +150,18 @@ export interface PublishedPrices {
         price: number;
     }>;
 }
+export interface CurrentVersion extends VersionRef {
+    number: number;
+    status: VersionStatus;
+    valid_from: string | null;
+    valid_to: string | null;
+    published_at: string | null;
+}
+export interface VersionProductOption {
+    id: string;
+    code: string;
+    name: string;
+}
 export declare class PriceListVersionsService {
     private readonly dataSource;
     private readonly data;
@@ -153,14 +171,18 @@ export declare class PriceListVersionsService {
     constructor(dataSource: DataSource, data: PriceUpdateDataService, priceLists: PriceListService, rules: PriceRuleService, purchaseCosts: PurchaseCostService);
     list(tenantId: string, query: QueryPriceListVersionsDto): Promise<{
         data: VersionSummary[];
-        current_id: string | null;
-        draft_id: string | null;
-        price_lists: PriceListView[];
+        price_lists: Array<PriceListView & {
+            product_count: number;
+        }>;
     }>;
     detail(tenantId: string, versionId: string): Promise<VersionDetail>;
     createDraft(tenantId: string, userId: string | null, dto: CreatePriceListVersionDto): Promise<VersionDetail>;
     update(tenantId: string, versionId: string, dto: UpdatePriceListVersionDto): Promise<VersionDetail>;
     addList(tenantId: string, versionId: string, dto: AddVersionListDto): Promise<VersionDetail>;
+    removeList(tenantId: string, versionId: string, listId: string): Promise<VersionDetail>;
+    productOptions(tenantId: string, versionId: string, search: string): Promise<VersionProductOption[]>;
+    addProduct(tenantId: string, versionId: string, productId: string): Promise<VersionRowView>;
+    ensureProduct(tenantId: string, versionId: string, productId: string): Promise<void>;
     updateList(tenantId: string, versionId: string, listId: string, dto: UpdateVersionListDto): Promise<VersionDetail>;
     discard(tenantId: string, versionId: string): Promise<{
         deleted: true;
@@ -187,6 +209,15 @@ export declare class PriceListVersionsService {
     }>;
     publish(tenantId: string, versionId: string, userId: string | null, dto: PublishPriceListVersionDto): Promise<VersionDetail>;
     findVersion(tenantId: string, versionId: string): Promise<VersionRecord>;
+    private lockLists;
+    draftsByList(tenantId: string, db?: DataSource | EntityManager, lock?: boolean): Promise<Map<string, VersionRef>>;
+    private assertListsFree;
+    private versionListIds;
+    private saveVersionLists;
+    private publishedVersionByList;
+    currentByList(tenantId: string): Promise<Map<string, CurrentVersion>>;
+    private publishedCosts;
+    private supersedeCovered;
     editableIds(record: VersionRecord): string[];
     private lockDraft;
     private assertDraft;
@@ -204,13 +235,19 @@ export declare class PriceListVersionsService {
     private pendingCosts;
     private sourceCosts;
     private seedProducts;
+    private includeProducts;
+    private syncReferences;
+    private insertCostRows;
     private seedItems;
     private snapshotCosts;
+    private priceAddedList;
     private recalculate;
+    private onlyPriced;
     private sourceWrites;
     private saveLinkedCosts;
     private upsertItems;
 }
+export declare function outdatedLists(productId: string, cost: number, listIds: string[], published: ReadonlyMap<string, ReadonlyMap<string, number>>): string[];
 export declare function jsonIds(value: unknown): string[];
 export declare function dateOnly(value: string): string;
 export declare function todayText(): string;

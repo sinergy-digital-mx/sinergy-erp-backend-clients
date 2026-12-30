@@ -19,36 +19,81 @@ const crypto_1 = require("crypto");
 const typeorm_1 = require("typeorm");
 const mailer_configuration_service_1 = require("../../mailer-configuration/services/mailer-configuration.service");
 const price_list_export_service_1 = require("./price-list-export.service");
+const price_list_format_service_1 = require("./price-list-format.service");
 const price_list_versions_service_1 = require("./price-list-versions.service");
+const price_update_data_service_1 = require("./price-update-data.service");
 let PriceListSendService = class PriceListSendService {
     dataSource;
     versions;
+    data;
     exporter;
+    formats;
     mailer;
-    constructor(dataSource, versions, exporter, mailer) {
+    constructor(dataSource, versions, data, exporter, formats, mailer) {
         this.dataSource = dataSource;
         this.versions = versions;
+        this.data = data;
         this.exporter = exporter;
+        this.formats = formats;
         this.mailer = mailer;
     }
-    async recipients(tenantId, versionId, query) {
-        await this.versions.findVersion(tenantId, versionId);
-        const assignedRows = (await this.dataSource.query(`SELECT c.id, c.name, c.lastname, c.email, c.additional_email,
-              (SELECT MAX(s.sent_at) FROM price_list_version_sends s
-                WHERE s.version_id = ? AND s.price_list_id = ? AND s.customer_id = c.id
-                  AND s.channel = 'email' AND s.status = 'sent') AS last_sent_at
+    async overview(tenantId) {
+        const [lists, products, versions, drafts, customers, sends, formats] = await Promise.all([
+            this.data.loadLists(tenantId, { activeOnly: true }),
+            this.data.countPricedProducts(tenantId),
+            this.versions.currentByList(tenantId),
+            this.versions.draftsByList(tenantId),
+            this.dataSource.query(`SELECT cpl.price_list_id AS id, COUNT(*) AS total,
+                SUM(NULLIF(TRIM(c.email), '') IS NULL AND NULLIF(TRIM(c.additional_email), '') IS NULL) AS missing
+         FROM customer_price_lists cpl
+         INNER JOIN customers c ON c.id = cpl.customer_id
+         WHERE cpl.tenant_id = ? GROUP BY cpl.price_list_id`, [tenantId]),
+            this.dataSource.query(`SELECT price_list_id AS id, COALESCE(customer_id, to_email) AS target, MAX(sent_at) AS last_sent_at
+         FROM price_list_version_sends
+         WHERE tenant_id = ? AND channel = 'email' AND status = 'sent'
+         GROUP BY price_list_id, COALESCE(customer_id, to_email)`, [tenantId]),
+            this.dataSource.query(`SELECT price_list_id AS id, SUM(customer_id = '') AS general, SUM(customer_id <> '') AS own,
+                MAX(IF(customer_id = '', JSON_UNQUOTE(JSON_EXTRACT(layout, '$.file')), NULL)) AS file
+         FROM price_list_formats WHERE tenant_id = ? GROUP BY price_list_id`, [tenantId]),
+        ]);
+        const customersByList = new Map(customers.map((row) => [row.id, row]));
+        const formatsByList = new Map(formats.map((row) => [row.id, row]));
+        const today = (0, price_list_versions_service_1.todayText)();
+        return lists.map((list) => {
+            const version = versions.get(list.id) ?? null;
+            const sent = sends.filter((row) => row.id === list.id);
+            const last = sent.reduce((max, row) => (!max || row.last_sent_at > max ? row.last_sent_at : max), null);
+            return {
+                ...list,
+                product_count: products.get(list.id) ?? 0,
+                customer_count: Number(customersByList.get(list.id)?.total ?? 0),
+                missing_email: Number(customersByList.get(list.id)?.missing ?? 0),
+                version: version && { ...version, expired: !!version.valid_to && version.valid_to < today },
+                draft: drafts.get(list.id) ?? null,
+                last_sent_at: last,
+                sent_count: sent.filter((row) => isCurrent(row.last_sent_at, version)).length,
+                has_format: Number(formatsByList.get(list.id)?.general ?? 0) > 0,
+                format_file: formatsByList.get(list.id)?.file ?? null,
+                customer_formats: Number(formatsByList.get(list.id)?.own ?? 0),
+            };
+        });
+    }
+    async recipients(tenantId, listId, query) {
+        await this.exporter.requireList(tenantId, listId);
+        const version = (await this.versions.currentByList(tenantId)).get(listId) ?? null;
+        const assignedRows = (await this.dataSource.query(`SELECT ${RECIPIENT_SQL}
        FROM customer_price_lists cpl
        INNER JOIN customers c ON c.id = cpl.customer_id
        WHERE cpl.tenant_id = ? AND cpl.price_list_id = ?
        ORDER BY c.name ASC
-       LIMIT 500`, [versionId, query.list_id, tenantId, query.list_id]));
-        const assigned = assignedRows.map((row) => toRecipient(row, true));
+       LIMIT 500`, [tenantId, listId, listId, tenantId, listId]));
+        const assigned = assignedRows.map((row) => toRecipient(row, true, version));
         let results = [];
         const search = query.search?.trim();
         if (search && search.length >= 2) {
             const words = search.split(/\s+/).filter(Boolean).slice(0, 5);
             const where = ['c.tenant_id = ?'];
-            const params = [versionId, query.list_id, tenantId];
+            const params = [tenantId, listId, listId, tenantId];
             for (const word of words) {
                 const term = `%${word.replace(/[\\%_]/g, '\\$&')}%`;
                 where.push(`(CONCAT(IFNULL(c.name, ''), ' ', IFNULL(c.lastname, '')) LIKE ? ESCAPE '\\\\'
@@ -56,36 +101,34 @@ let PriceListSendService = class PriceListSendService {
             OR IFNULL(c.additional_email, '') LIKE ? ESCAPE '\\\\')`);
                 params.push(term, term, term);
             }
-            const rows = (await this.dataSource.query(`SELECT c.id, c.name, c.lastname, c.email, c.additional_email,
-                (SELECT MAX(s.sent_at) FROM price_list_version_sends s
-                  WHERE s.version_id = ? AND s.price_list_id = ? AND s.customer_id = c.id
-                    AND s.channel = 'email' AND s.status = 'sent') AS last_sent_at
+            const rows = (await this.dataSource.query(`SELECT ${RECIPIENT_SQL}
          FROM customers c
          WHERE ${where.join(' AND ')}
          ORDER BY c.name ASC
          LIMIT 20`, params));
             const assignedIds = new Set(assigned.map((row) => row.customer_id));
-            results = rows.map((row) => toRecipient(row, assignedIds.has(row.id)));
+            results = rows.map((row) => toRecipient(row, assignedIds.has(String(row.id)), version));
         }
         return { assigned, results };
     }
-    async logs(tenantId, versionId) {
-        await this.versions.findVersion(tenantId, versionId);
-        const rows = (await this.dataSource.query(`SELECT s.id, s.price_list_id, pl.name AS price_list_name, s.customer_id,
+    async logs(tenantId) {
+        const rows = (await this.dataSource.query(`SELECT s.id, s.price_list_id, pl.name AS price_list_name, v.name AS version_name, s.customer_id,
               TRIM(CONCAT(IFNULL(c.name, ''), ' ', IFNULL(c.lastname, ''))) AS customer_name,
               s.channel, s.formats, s.to_email, s.subject, s.status, s.error_message, s.sent_at,
               TRIM(CONCAT(IFNULL(u.first_name, ''), ' ', IFNULL(u.last_name, ''))) AS sent_by_name
        FROM price_list_version_sends s
        LEFT JOIN product_price_lists pl ON pl.id = s.price_list_id
+       LEFT JOIN price_list_versions v ON v.id = s.version_id
        LEFT JOIN customers c ON c.id = s.customer_id
        LEFT JOIN users u ON u.id = s.sent_by
-       WHERE s.version_id = ? AND s.tenant_id = ?
+       WHERE s.tenant_id = ?
        ORDER BY s.sent_at DESC
-       LIMIT 500`, [versionId, tenantId]));
+       LIMIT 200`, [tenantId]));
         return rows.map((row) => ({
             id: String(row.id),
             price_list_id: String(row.price_list_id),
             price_list_name: row.price_list_name ?? null,
+            version_name: row.version_name ?? null,
             customer_id: row.customer_id ?? null,
             customer_name: row.customer_name || null,
             channel: row.channel,
@@ -98,17 +141,23 @@ let PriceListSendService = class PriceListSendService {
             sent_at: String(row.sent_at),
         }));
     }
+    async download(tenantId, listId, format, customerId, userId) {
+        const customer = await this.formats.customerName(tenantId, customerId);
+        const [exportData, layoutFor] = await Promise.all([
+            this.exporter.loadCurrent(tenantId, listId),
+            this.formats.resolver(tenantId, listId),
+        ]);
+        const file = await this.exporter.render(exportData, format, layoutFor(customerId).layout, customer);
+        await this.logDownload(tenantId, exportData.version?.id ?? null, listId, format, userId);
+        return file;
+    }
     async logDownload(tenantId, versionId, listId, format, userId) {
         await this.dataSource.query(`INSERT INTO price_list_version_sends (
          id, tenant_id, version_id, price_list_id, customer_id, channel, formats,
          to_email, subject, status, sent_by, sent_at
        ) VALUES (?, ?, ?, ?, NULL, 'download', ?, NULL, NULL, 'sent', ?, NOW())`, [(0, crypto_1.randomUUID)(), tenantId, versionId, listId, format, userId]);
     }
-    async send(tenantId, versionId, userId, dto) {
-        const record = await this.versions.findVersion(tenantId, versionId);
-        if (record.status !== 'published') {
-            throw new common_1.BadRequestException('Solo se envía la versión vigente. Publícala primero.');
-        }
+    async send(tenantId, listId, userId, dto) {
         const formats = [...new Set(dto.formats)];
         if (!formats.length)
             throw new common_1.BadRequestException('Elige PDF, Excel o ambos.');
@@ -116,14 +165,32 @@ let PriceListSendService = class PriceListSendService {
         if (!recipients.length)
             throw new common_1.BadRequestException('Agrega al menos un destinatario.');
         const transport = await this.resolveTransport(tenantId);
-        const exportData = await this.exporter.loadData(tenantId, versionId, dto.list_id, formats.includes('pdf'));
-        const files = [];
-        for (const format of formats) {
-            files.push(await this.exporter.render(exportData, format));
-        }
-        const validity = (0, price_list_export_service_1.validityText)(exportData.version.valid_from, exportData.version.valid_to);
-        const subject = dto.subject?.trim() || `Lista de precios ${exportData.list.name} · vigente ${validity}`;
+        const [exportData, layoutFor] = await Promise.all([
+            this.exporter.loadCurrent(tenantId, listId),
+            this.formats.resolver(tenantId, listId),
+        ]);
+        if (!exportData.rows.length)
+            throw new common_1.BadRequestException('Esta lista no tiene productos activos con precio.');
+        const versionId = exportData.version?.id ?? null;
+        const validity = (0, price_list_export_service_1.versionValidity)(exportData.version);
+        const subject = dto.subject?.trim() || `Lista de precios ${exportData.list.name} · ${validity}`;
         const customerNames = await this.customerNames(tenantId, recipients);
+        let standard = null;
+        const kindsFor = (customerId) => {
+            const { layout, own } = layoutFor(customerId);
+            return own && layout && layout.file !== 'both' ? [layout.file] : formats;
+        };
+        const filesFor = async (customerId, name) => {
+            const { layout } = layoutFor(customerId);
+            if (!layout && standard)
+                return standard;
+            const files = [];
+            for (const format of kindsFor(customerId))
+                files.push(await this.exporter.render(exportData, format, layout, name));
+            if (!layout)
+                standard = files;
+            return files;
+        };
         const results = [];
         for (const recipient of recipients) {
             const name = recipient.customer_id ? customerNames.get(recipient.customer_id) ?? '' : '';
@@ -131,13 +198,14 @@ let PriceListSendService = class PriceListSendService {
                 name,
                 company: exportData.company.name,
                 listName: exportData.list.name,
-                versionName: exportData.version.name,
+                versionName: exportData.version ? (0, price_list_export_service_1.versionTitle)(exportData.version) : '',
                 validity,
                 message: dto.message,
             });
             let status = 'sent';
             let error = null;
             try {
+                const files = await filesFor(recipient.customer_id ?? null, name);
                 await axios_1.default.post('https://api.resend.com/emails', {
                     from: transport.from,
                     to: [recipient.email],
@@ -167,9 +235,9 @@ let PriceListSendService = class PriceListSendService {
                 (0, crypto_1.randomUUID)(),
                 tenantId,
                 versionId,
-                dto.list_id,
+                listId,
                 recipient.customer_id ?? null,
-                formats.join(','),
+                kindsFor(recipient.customer_id ?? null).join(','),
                 recipient.email,
                 subject.slice(0, 255),
                 status,
@@ -213,7 +281,7 @@ let PriceListSendService = class PriceListSendService {
         if (!ids.length)
             return new Map();
         const rows = await this.dataSource.query(`SELECT id, name, lastname FROM customers WHERE tenant_id = ? AND id IN (?)`, [tenantId, ids]);
-        return new Map(rows.map((row) => [row.id, [row.name, row.lastname].filter(Boolean).join(' ').trim()]));
+        return new Map(rows.map((row) => [String(row.id), [row.name, row.lastname].filter(Boolean).join(' ').trim()]));
     }
 };
 exports.PriceListSendService = PriceListSendService;
@@ -221,17 +289,30 @@ exports.PriceListSendService = PriceListSendService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [typeorm_1.DataSource,
         price_list_versions_service_1.PriceListVersionsService,
+        price_update_data_service_1.PriceUpdateDataService,
         price_list_export_service_1.PriceListExportService,
+        price_list_format_service_1.PriceListFormatService,
         mailer_configuration_service_1.MailerConfigurationService])
 ], PriceListSendService);
-function toRecipient(row, assigned) {
+const RECIPIENT_SQL = `c.id, c.name, c.lastname, c.email, c.additional_email,
+              (SELECT MAX(s.sent_at) FROM price_list_version_sends s
+                WHERE s.tenant_id = ? AND s.price_list_id = ? AND s.customer_id = c.id
+                  AND s.channel = 'email' AND s.status = 'sent') AS last_sent_at,
+              (SELECT JSON_UNQUOTE(JSON_EXTRACT(f.layout, '$.file')) FROM price_list_formats f
+                WHERE f.tenant_id = c.tenant_id AND f.price_list_id = ? AND f.customer_id = c.id) AS format_file`;
+function isCurrent(sentAt, version) {
+    return !!sentAt && !!version?.published_at && String(sentAt) >= String(version.published_at);
+}
+function toRecipient(row, assigned, version) {
     return {
-        customer_id: row.id,
+        customer_id: String(row.id),
         name: [row.name, row.lastname].filter(Boolean).join(' ').trim() || 'Sin nombre',
         email: row.email?.trim() || null,
         additional_email: row.additional_email?.trim() || null,
         assigned,
         last_sent_at: row.last_sent_at ? String(row.last_sent_at) : null,
+        is_current: isCurrent(row.last_sent_at, version),
+        format_file: row.format_file ?? null,
     };
 }
 function dedupeRecipients(recipients) {
@@ -274,10 +355,12 @@ function buildEmailHtml(input) {
           <p style="margin:0 0 12px;">${greeting}</p>
           <p style="margin:0 0 16px;">${body}</p>
           <table style="width:100%;border-collapse:collapse;background:#f8fafc;border-radius:8px;">
-            <tr>
+            ${input.versionName
+        ? `<tr>
               <td style="padding:10px 14px;font-size:12px;color:#64748b;">Versión</td>
               <td style="padding:10px 14px;font-size:13px;color:#0f172a;font-weight:bold;text-align:right;">${escapeHtml(input.versionName)}</td>
-            </tr>
+            </tr>`
+        : ''}
             <tr>
               <td style="padding:10px 14px;font-size:12px;color:#64748b;border-top:1px solid #e2e8f0;">Vigencia</td>
               <td style="padding:10px 14px;font-size:13px;color:#0f766e;font-weight:bold;text-align:right;border-top:1px solid #e2e8f0;">${escapeHtml(input.validity)}</td>

@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SendPriceListDto = exports.SendRecipientDto = exports.QueryRecipientsDto = exports.ExportPriceListDto = exports.PublishPriceListVersionDto = exports.ApplyMarginsDto = exports.UpdateVersionRowDto = exports.VersionMarginDto = exports.VersionPriceDto = exports.QueryVersionSheetDto = exports.UpdateVersionListDto = exports.AddVersionListDto = exports.UpdatePriceListVersionDto = exports.CreatePriceListVersionDto = exports.QueryPriceListVersionsDto = exports.VERSION_SHEET_FILTERS = void 0;
+exports.SendPriceListDto = exports.SendRecipientDto = exports.QueryRecipientsDto = exports.RenderFormatDto = exports.PreviewFormatDto = exports.SaveFormatDto = exports.FormatTurnDto = exports.QueryFormatDto = exports.ExportCurrentListDto = exports.ExportPriceListDto = exports.PublishPriceListVersionDto = exports.ApplyMarginsDto = exports.UpdateVersionRowDto = exports.VersionMarginDto = exports.VersionPriceDto = exports.AddVersionProductDto = exports.QueryVersionProductsDto = exports.QueryVersionSheetDto = exports.UpdateVersionListDto = exports.AddVersionListDto = exports.UpdatePriceListVersionDto = exports.CreatePriceListVersionDto = exports.QueryPriceListVersionsDto = exports.VERSION_SHEET_FILTERS = void 0;
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 exports.VERSION_SHEET_FILTERS = [
@@ -56,8 +56,8 @@ __decorate([
     __metadata("design:type", String)
 ], CreatePriceListVersionDto.prototype, "valid_to", void 0);
 __decorate([
-    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMinSize)(1, { message: 'Elige al menos una lista.' }),
     (0, class_validator_1.ArrayMaxSize)(200),
     (0, class_validator_1.IsUUID)('all', { each: true }),
     __metadata("design:type", Array)
@@ -72,7 +72,6 @@ class UpdatePriceListVersionDto {
     name;
     valid_from;
     valid_to;
-    editable_list_ids;
     notes;
 }
 exports.UpdatePriceListVersionDto = UpdatePriceListVersionDto;
@@ -93,13 +92,6 @@ __decorate([
     (0, class_validator_1.IsDateString)(),
     __metadata("design:type", Object)
 ], UpdatePriceListVersionDto.prototype, "valid_to", void 0);
-__decorate([
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsArray)(),
-    (0, class_validator_1.ArrayMaxSize)(200),
-    (0, class_validator_1.IsUUID)('all', { each: true }),
-    __metadata("design:type", Array)
-], UpdatePriceListVersionDto.prototype, "editable_list_ids", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
@@ -185,6 +177,23 @@ __decorate([
     (0, class_validator_1.IsIn)(exports.VERSION_SHEET_FILTERS),
     __metadata("design:type", String)
 ], QueryVersionSheetDto.prototype, "filter", void 0);
+class QueryVersionProductsDto {
+    search;
+}
+exports.QueryVersionProductsDto = QueryVersionProductsDto;
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(120),
+    __metadata("design:type", String)
+], QueryVersionProductsDto.prototype, "search", void 0);
+class AddVersionProductDto {
+    product_id;
+}
+exports.AddVersionProductDto = AddVersionProductDto;
+__decorate([
+    (0, class_validator_1.IsUUID)('all'),
+    __metadata("design:type", String)
+], AddVersionProductDto.prototype, "product_id", void 0);
 class VersionPriceDto {
     price_list_id;
     product_uom_id;
@@ -342,15 +351,90 @@ __decorate([
     (0, class_validator_1.IsIn)(['pdf', 'xlsx']),
     __metadata("design:type", String)
 ], ExportPriceListDto.prototype, "format", void 0);
+class ExportCurrentListDto {
+    format;
+    customer_id;
+}
+exports.ExportCurrentListDto = ExportCurrentListDto;
+__decorate([
+    (0, class_validator_1.IsIn)(['pdf', 'xlsx']),
+    __metadata("design:type", String)
+], ExportCurrentListDto.prototype, "format", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumberString)({ no_symbols: true }),
+    __metadata("design:type", String)
+], ExportCurrentListDto.prototype, "customer_id", void 0);
+class QueryFormatDto {
+    customer_id;
+}
+exports.QueryFormatDto = QueryFormatDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumberString)({ no_symbols: true }),
+    __metadata("design:type", String)
+], QueryFormatDto.prototype, "customer_id", void 0);
+class FormatTurnDto extends QueryFormatDto {
+    message;
+    history;
+    layout;
+}
+exports.FormatTurnDto = FormatTurnDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(4000),
+    __metadata("design:type", String)
+], FormatTurnDto.prototype, "message", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(100000),
+    __metadata("design:type", String)
+], FormatTurnDto.prototype, "history", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(600000),
+    __metadata("design:type", String)
+], FormatTurnDto.prototype, "layout", void 0);
+class SaveFormatDto extends QueryFormatDto {
+    layout;
+    instructions;
+}
+exports.SaveFormatDto = SaveFormatDto;
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(600000),
+    __metadata("design:type", String)
+], SaveFormatDto.prototype, "layout", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(20000),
+    __metadata("design:type", String)
+], SaveFormatDto.prototype, "instructions", void 0);
+class PreviewFormatDto extends QueryFormatDto {
+    layout;
+}
+exports.PreviewFormatDto = PreviewFormatDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsObject)(),
+    __metadata("design:type", Object)
+], PreviewFormatDto.prototype, "layout", void 0);
+class RenderFormatDto extends PreviewFormatDto {
+    format;
+}
+exports.RenderFormatDto = RenderFormatDto;
+__decorate([
+    (0, class_validator_1.IsIn)(['pdf', 'xlsx']),
+    __metadata("design:type", String)
+], RenderFormatDto.prototype, "format", void 0);
 class QueryRecipientsDto {
-    list_id;
     search;
 }
 exports.QueryRecipientsDto = QueryRecipientsDto;
-__decorate([
-    (0, class_validator_1.IsUUID)(),
-    __metadata("design:type", String)
-], QueryRecipientsDto.prototype, "list_id", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
@@ -364,7 +448,7 @@ class SendRecipientDto {
 exports.SendRecipientDto = SendRecipientDto;
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsUUID)(),
+    (0, class_validator_1.IsNumberString)({ no_symbols: true }),
     __metadata("design:type", String)
 ], SendRecipientDto.prototype, "customer_id", void 0);
 __decorate([
@@ -373,17 +457,12 @@ __decorate([
     __metadata("design:type", String)
 ], SendRecipientDto.prototype, "email", void 0);
 class SendPriceListDto {
-    list_id;
     formats;
     recipients;
     subject;
     message;
 }
 exports.SendPriceListDto = SendPriceListDto;
-__decorate([
-    (0, class_validator_1.IsUUID)(),
-    __metadata("design:type", String)
-], SendPriceListDto.prototype, "list_id", void 0);
 __decorate([
     (0, class_validator_1.IsArray)(),
     (0, class_validator_1.ArrayMaxSize)(4),

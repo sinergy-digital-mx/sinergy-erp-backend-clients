@@ -36,8 +36,8 @@ __decorate([
     __metadata("design:type", String)
 ], PriceListVersionSend.prototype, "tenant_id", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ type: 'varchar', length: 36 }),
-    __metadata("design:type", String)
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
 ], PriceListVersionSend.prototype, "version_id", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 36 }),
@@ -81,6 +81,7 @@ __decorate([
 ], PriceListVersionSend.prototype, "sent_at", void 0);
 exports.PriceListVersionSend = PriceListVersionSend = __decorate([
     (0, typeorm_1.Entity)('price_list_version_sends'),
-    (0, typeorm_1.Index)('price_list_version_send_version_index', ['version_id', 'sent_at'])
+    (0, typeorm_1.Index)('price_list_version_send_version_index', ['version_id', 'sent_at']),
+    (0, typeorm_1.Index)('price_list_version_send_list_index', ['tenant_id', 'price_list_id', 'sent_at'])
 ], PriceListVersionSend);
 //# sourceMappingURL=price-list-version-send.entity.js.map

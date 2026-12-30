@@ -29,7 +29,8 @@ export declare class PriceAgentService {
     private prepareDraft;
     private preparePublish;
     private findProduct;
-    private openDraft;
+    private pickDraft;
+    private draftsFor;
 }
 export declare function matchesList(list: Pick<PriceListView, 'name' | 'list_number'>, search: string): boolean;
 export declare function pickCells(product: Pick<AgentProduct, 'cells' | 'uoms'>, list: string, unit: string, fixedPrice: boolean): {

@@ -69,6 +69,15 @@ let PriceListVersionsController = class PriceListVersionsController {
     updateList(id, listId, dto, req) {
         return this.versions.updateList(req.user.tenant_id, id, listId, dto);
     }
+    removeList(id, listId, req) {
+        return this.versions.removeList(req.user.tenant_id, id, listId);
+    }
+    productOptions(id, query, req) {
+        return this.versions.productOptions(req.user.tenant_id, id, query.search);
+    }
+    addProduct(id, dto, req) {
+        return this.versions.addProduct(req.user.tenant_id, id, dto.product_id);
+    }
     applyMargins(id, dto, req) {
         return this.versions.applyMargins(req.user.tenant_id, id, dto);
     }
@@ -90,21 +99,12 @@ let PriceListVersionsController = class PriceListVersionsController {
         res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
         res.end(file.buffer);
     }
-    recipients(id, query, req) {
-        return this.sender.recipients(req.user.tenant_id, id, query);
-    }
-    send(id, dto, req) {
-        return this.sender.send(req.user.tenant_id, id, req.user.id ?? null, dto);
-    }
-    sends(id, req) {
-        return this.sender.logs(req.user.tenant_id, id);
-    }
 };
 exports.PriceListVersionsController = PriceListVersionsController;
 __decorate([
     (0, common_1.Get)(),
     (0, require_permissions_decorator_1.RequireAnyPermissions)(...READ),
-    (0, swagger_1.ApiOperation)({ summary: 'Versiones de listas de precio (la vigente y el borrador marcados)' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Versiones de listas de precio y listas activas' }),
     __param(0, (0, common_1.Query)()),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
@@ -116,7 +116,7 @@ __decorate([
     (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
     (0, swagger_1.ApiOperation)({
         summary: 'Crear borrador',
-        description: 'Copia los precios en uso de todas las listas activas y toma la foto de costos (C1, C2, PC).',
+        description: 'Trae solo los productos con precio en las listas elegidas. Una lista no puede estar en dos borradores.',
     }),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Req)()),
@@ -137,7 +137,7 @@ __decorate([
 __decorate([
     (0, common_1.Patch)(':id'),
     (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
-    (0, swagger_1.ApiOperation)({ summary: 'Nombre, notas, vigencia y listas que se modifican (borrador)' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Nombre, notas y vigencia (borrador)' }),
     __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
     __param(1, (0, common_1.Body)()),
     __param(2, (0, common_1.Req)()),
@@ -211,7 +211,7 @@ __decorate([
     (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
     (0, swagger_1.ApiOperation)({
         summary: 'Agregar lista al borrador',
-        description: 'Agrega una lista activa que no esté en la versión, o crea una nueva con nombre y margen.',
+        description: 'Agrega una lista activa que no esté en otro borrador, o crea una nueva con nombre y margen.',
     }),
     __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
     __param(1, (0, common_1.Body)()),
@@ -232,6 +232,39 @@ __decorate([
     __metadata("design:paramtypes", [String, String, price_list_version_dto_1.UpdateVersionListDto, Object]),
     __metadata("design:returntype", void 0)
 ], PriceListVersionsController.prototype, "updateList", null);
+__decorate([
+    (0, common_1.Delete)(':id/lists/:listId'),
+    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
+    (0, swagger_1.ApiOperation)({ summary: 'Quitar una lista del borrador (se pierde lo capturado en ella)' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Param)('listId', common_1.ParseUUIDPipe)),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "removeList", null);
+__decorate([
+    (0, common_1.Get)(':id/product-options'),
+    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
+    (0, swagger_1.ApiOperation)({ summary: 'Buscar productos que no están en el borrador' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Query)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, price_list_version_dto_1.QueryVersionProductsDto, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "productOptions", null);
+__decorate([
+    (0, common_1.Post)(':id/products'),
+    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
+    (0, swagger_1.ApiOperation)({ summary: 'Agregar al borrador un producto sin precio en sus listas' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, price_list_version_dto_1.AddVersionProductDto, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "addProduct", null);
 __decorate([
     (0, common_1.Post)(':id/apply-margins'),
     (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Update'),
@@ -258,7 +291,7 @@ __decorate([
     (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Publish'),
     (0, swagger_1.ApiOperation)({
         summary: 'Publicar',
-        description: 'Escribe los precios cambiados en las listas en uso y reemplaza a la versión vigente.',
+        description: 'Escribe los precios cambiados en las listas en uso. Reemplaza a las versiones con todas sus listas ya cubiertas.',
     }),
     __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
     __param(1, (0, common_1.Body)()),
@@ -279,38 +312,6 @@ __decorate([
     __metadata("design:paramtypes", [String, price_list_version_dto_1.ExportPriceListDto, Object, Object]),
     __metadata("design:returntype", Promise)
 ], PriceListVersionsController.prototype, "export", null);
-__decorate([
-    (0, common_1.Get)(':id/recipients'),
-    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Send'),
-    (0, swagger_1.ApiOperation)({ summary: 'Clientes con la lista asignada y búsqueda de otros clientes' }),
-    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
-    __param(1, (0, common_1.Query)()),
-    __param(2, (0, common_1.Req)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, price_list_version_dto_1.QueryRecipientsDto, Object]),
-    __metadata("design:returntype", void 0)
-], PriceListVersionsController.prototype, "recipients", null);
-__decorate([
-    (0, common_1.Post)(':id/send'),
-    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Send'),
-    (0, swagger_1.ApiOperation)({ summary: 'Enviar una lista por correo (un correo por destinatario)' }),
-    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
-    __param(1, (0, common_1.Body)()),
-    __param(2, (0, common_1.Req)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, price_list_version_dto_1.SendPriceListDto, Object]),
-    __metadata("design:returntype", void 0)
-], PriceListVersionsController.prototype, "send", null);
-__decorate([
-    (0, common_1.Get)(':id/sends'),
-    (0, require_permissions_decorator_1.RequireAnyPermissions)(...READ),
-    (0, swagger_1.ApiOperation)({ summary: 'Bitácora de descargas y envíos' }),
-    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
-    __param(1, (0, common_1.Req)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
-    __metadata("design:returntype", void 0)
-], PriceListVersionsController.prototype, "sends", null);
 exports.PriceListVersionsController = PriceListVersionsController = __decorate([
     (0, swagger_1.ApiTags)('Actualización de precio · versiones'),
     (0, swagger_1.ApiBearerAuth)(),

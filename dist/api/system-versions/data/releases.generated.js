@@ -3,40 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.439:0.0.439-1797543366233",
-        "version": "0.0.439",
-        "buildId": "0.0.439-1797543366233",
-        "channel": "frontend",
-        "title": "Versión 0.0.439",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Viajes: las transferencias muestran si ya se recibieron (fecha, notas y cantidades recibidas); avisos claros si no abre el detalle o falla el PDF de carta porte",
-                "module": "logistics",
-                "moduleLabel": "Logística",
-                "requires": [
-                    "shippings",
-                    "trucks"
-                ]
-            }
-        ],
-        "releasedAt": "2026-12-17T21:36:06.233Z"
-    },
-    {
-        "releaseKey": "backend:0.0.405:0.0.405-backend-1797543403532",
-        "version": "0.0.405",
-        "buildId": "0.0.405-backend-1797543403532",
-        "channel": "backend",
-        "title": "Versión 0.0.405",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-17T21:36:43.532Z"
-    },
-    {
         "releaseKey": "frontend:0.0.440:0.0.440-1797543547019",
         "version": "0.0.440",
         "buildId": "0.0.440-1797543547019",
@@ -4032,6 +3998,66 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-29T23:39:22.151Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.545:0.0.545-1798593573526",
+        "version": "0.0.545",
+        "buildId": "0.0.545-1798593573526",
+        "channel": "frontend",
+        "title": "Versión 0.0.545",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de precios: puede haber varios borradores a la vez, sin repetir lista, y cada uno muestra solo los productos con precio en sus listas.",
+                "module": "products",
+                "moduleLabel": "Productos",
+                "requires": [
+                    "price_updates"
+                ]
+            },
+            {
+                "scope": "frontend",
+                "message": "Envío de listas: ya no depende de un borrador. Todas las listas activas salen siempre con los precios en uso para descargar o enviar por correo.",
+                "module": "products",
+                "moduleLabel": "Productos",
+                "requires": [
+                    "price_updates"
+                ]
+            },
+            {
+                "scope": "frontend",
+                "message": "Envío de listas: con IA indicas cómo quieres el PDF o Excel de una lista o de un cliente, y puedes adjuntar un archivo de ejemplo.",
+                "module": "products",
+                "moduleLabel": "Productos",
+                "requires": [
+                    "price_updates"
+                ]
+            },
+            {
+                "scope": "backend",
+                "message": "Envío de listas: corregido el correo a clientes registrados, que se rechazaba.",
+                "module": "products",
+                "moduleLabel": "Productos",
+                "requires": [
+                    "price_updates"
+                ]
+            }
+        ],
+        "releasedAt": "2026-12-30T01:19:33.526Z"
+    },
+    {
+        "releaseKey": "backend:0.0.504:0.0.504-backend-1798593608770",
+        "version": "0.0.504",
+        "buildId": "0.0.504-backend-1798593608770",
+        "channel": "backend",
+        "title": "Versión 0.0.504",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Listas de precio: varios borradores, envío fijo y formato con IA"
+            }
+        ],
+        "releasedAt": "2026-12-30T01:20:08.770Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

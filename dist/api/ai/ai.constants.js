@@ -36,6 +36,11 @@ exports.AI_FEATURES = [
         label: 'Crear orden con IA',
         description: 'En Órdenes de venta › Crear orden con IA: chat con voz y capturas; arma los renglones, los busca en el catálogo y pregunta cuando hay dudas.',
     },
+    {
+        code: 'price_list_format',
+        label: 'Formato de listas de precio',
+        description: 'En Actualización de precio › Envío de listas: describe cómo quiere la lista tu cliente o adjunta un ejemplo y arma el PDF o Excel.',
+    },
 ];
 exports.AI_CONFIG_CATEGORY = 'ai';
 function findAiProvider(code) {

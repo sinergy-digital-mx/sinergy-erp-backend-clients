@@ -2,7 +2,7 @@ export type PriceListSendChannel = 'email' | 'download';
 export declare class PriceListVersionSend {
     id: string;
     tenant_id: string;
-    version_id: string;
+    version_id: string | null;
     price_list_id: string;
     customer_id: string | null;
     channel: PriceListSendChannel;

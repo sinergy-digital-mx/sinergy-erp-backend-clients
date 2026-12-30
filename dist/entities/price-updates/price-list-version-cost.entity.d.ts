@@ -14,5 +14,6 @@ export declare class PriceListVersionCost {
     note: string | null;
     purchase_cost: string | null;
     purchase_cost_at: Date | null;
+    is_reference: boolean;
     updated_at: Date;
 }

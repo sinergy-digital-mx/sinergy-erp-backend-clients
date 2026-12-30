@@ -42,16 +42,15 @@ let PriceAgentDataService = class PriceAgentDataService {
        ORDER BY (name LIKE ?) DESC, CHAR_LENGTH(name), name LIMIT ?`, [tenantId, ...likes, `${search.replace(/[\\%_]/g, '\\$&')}%`, limit]);
     }
     async versions(tenantId) {
-        const rows = await this.dataSource.query(`SELECT id, name, status, editable_list_ids, price_list_ids FROM price_list_versions
+        const rows = await this.dataSource.query(`SELECT id, name, status, price_list_ids FROM price_list_versions
        WHERE tenant_id = ? AND status IN ('draft', 'published') ORDER BY published_at DESC, number DESC`, [tenantId]);
         const versions = rows.map((row) => ({
             ...row,
             price_list_ids: (0, price_list_versions_service_1.jsonIds)(row.price_list_ids),
-            editable_list_ids: (0, price_list_versions_service_1.jsonIds)(row.editable_list_ids),
         }));
         return {
-            draft: versions.find((row) => row.status === 'draft') ?? null,
-            published: versions.find((row) => row.status === 'published') ?? null,
+            drafts: versions.filter((row) => row.status === 'draft'),
+            published: versions.filter((row) => row.status === 'published'),
         };
     }
     async publishPreview(versionId) {
@@ -65,7 +64,7 @@ let PriceAgentDataService = class PriceAgentDataService {
             return [];
         const filter = productIds ? 'AND p.id IN (?)' : '';
         const scope = productIds ? [tenantId, productIds] : [tenantId];
-        const { draft, published } = await this.versions(tenantId);
+        const { drafts, published } = await this.versions(tenantId);
         const [products, prices, lists, live, rules, purchases, drafted, bases, logs, replaced] = await Promise.all([
             this.dataSource.query(`SELECT p.id, COALESCE(NULLIF(TRIM(p.external_sku), ''), p.sku) AS code, p.name, p.target_margin_percent
          FROM products p WHERE p.tenant_id = ? AND p.is_active = 1 ${filter} ORDER BY p.name, p.id`, scope),
@@ -75,12 +74,14 @@ let PriceAgentDataService = class PriceAgentDataService {
             this.data.loadPurchaseCosts(tenantId),
             this.rules.load(tenantId),
             this.data.loadPurchases(tenantId, productIds),
-            draft
+            drafts.length
                 ? this.dataSource.query(`SELECT product_id, price_list_id, product_uom_id, price FROM price_list_version_items
-             WHERE version_id = ? ${productIds ? 'AND product_id IN (?)' : ''}`, productIds ? [draft.id, productIds] : [draft.id])
+             WHERE version_id IN (?) ${productIds ? 'AND product_id IN (?)' : ''}`, productIds ? [drafts.map((draft) => draft.id), productIds] : [drafts.map((draft) => draft.id)])
                 : Promise.resolve([]),
-            published
-                ? this.dataSource.query(`SELECT product_id, average_cost FROM price_list_version_costs WHERE version_id = ? AND average_cost > 0`, [published.id])
+            published.length
+                ? this.dataSource.query(`SELECT c.product_id, c.average_cost FROM price_list_version_costs c
+             INNER JOIN price_list_versions v ON v.id = c.version_id
+             WHERE c.version_id IN (?) AND c.average_cost > 0 ORDER BY v.published_at, v.number`, [published.map((version) => version.id)])
                 : Promise.resolve([]),
             this.dataSource.query(`SELECT product_id, cost FROM (
            SELECT product_id, cost, ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY created_at DESC, id DESC) AS position

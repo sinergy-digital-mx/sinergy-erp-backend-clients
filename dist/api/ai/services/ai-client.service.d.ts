@@ -26,6 +26,7 @@ export interface AiStructuredRequest {
     maxTokens?: number;
     effort?: 'low' | 'medium' | 'high';
     refusalMessage?: string;
+    timeoutMs?: number;
 }
 export declare class AiClientService {
     private readonly settings;

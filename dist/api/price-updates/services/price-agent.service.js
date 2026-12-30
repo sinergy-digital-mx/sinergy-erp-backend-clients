@@ -35,6 +35,7 @@ const CARD_ROWS = 60;
 const object = (properties, required = []) => ({ type: 'object', properties, required });
 const PRODUCT = { type: 'string', description: 'Código o nombre del producto' };
 const LIST = { type: 'string', description: 'Nombre o número de la lista ("Lista4", "L4", "Cabanna")' };
+const DRAFT = { type: 'string', description: 'Nombre del borrador; obligatorio si hay varios abiertos' };
 const BASIS_LABELS = {
     requested: 'margen que pidió el usuario',
     product: 'margen guardado del producto en esa lista',
@@ -52,7 +53,7 @@ const ALERTS = {
     cost_unit: 'el costo parece capturado por bulto y el precio por kilo: hay que corregir «Se compra por»',
 };
 const SUSPECT_COST = 'El costo parece capturado por bulto y el precio por unidad: no se puede calcular hasta corregir en el borrador cuántas unidades trae la presentación';
-const NEW_DRAFT = 'Se crea un borrador: también recalcula con los últimos costos los productos que tienen margen guardado.';
+const NEW_DRAFT = 'También recalcula con los últimos costos los productos que tienen margen guardado.';
 const money = (value) => `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
 const percent = (value) => (value == null ? '—' : `${value}%`);
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
@@ -79,16 +80,21 @@ let PriceAgentService = class PriceAgentService {
             case 'save_prices': {
                 await this.loop.assertCan(caller, can('Update'));
                 const dto = await (0, agent_input_util_1.parsePayload)(price_agent_dto_1.AgentPricesDto, payload);
-                const { id: versionId, recalculated } = dto.version_id
-                    ? { id: dto.version_id, recalculated: 0 }
-                    : await this.openDraft(caller);
+                const { drafts, recalculated } = await this.draftsFor(caller, [...new Set(dto.prices.map((price) => price.price_list_id))]);
                 const byProduct = new Map();
-                for (const price of dto.prices)
-                    byProduct.set(price.product_id, [...(byProduct.get(price.product_id) ?? []), price]);
+                for (const price of dto.prices) {
+                    const versionId = drafts.get(price.price_list_id);
+                    const key = `${versionId}:${price.product_id}`;
+                    const entry = byProduct.get(key) ?? { versionId, productId: price.product_id, prices: [] };
+                    entry.prices.push(price);
+                    byProduct.set(key, entry);
+                }
+                const versionIds = [...new Set(drafts.values())];
                 const failed = [];
                 let saved = 0;
-                for (const [productId, prices] of byProduct) {
+                for (const { versionId, productId, prices } of byProduct.values()) {
                     try {
+                        await this.versions.ensureProduct(tenantId, versionId, productId);
                         await this.versions.updateRow(tenantId, versionId, productId, {
                             prices: prices.map(({ price_list_id, product_uom_id, price }) => ({ price_list_id, product_uom_id, price })),
                         });
@@ -104,19 +110,36 @@ let PriceAgentService = class PriceAgentService {
                     throw new common_1.BadRequestException(failed[0]);
                 return {
                     message: [
-                        `${plural(saved, 'precio guardado', 'precios guardados')} en el borrador. Falta publicar para que ventas los use.`,
+                        `${plural(saved, 'precio guardado', 'precios guardados')} en ${versionIds.length > 1 ? 'sus borradores' : 'el borrador'}. Falta publicar para que ventas los use.`,
                         ...recalculatedNote(recalculated),
                         ...(failed.length ? [`${plural(failed.length, 'producto no se guardó', 'productos no se guardaron')}: ${failed[0]}`] : []),
                     ].join(' '),
-                    link: draftLink(versionId),
+                    link: versionIds.length > 1 ? DRAFTS_LINK : draftLink(versionIds[0]),
                 };
             }
             case 'pull_costs': {
                 await this.loop.assertCan(caller, can('Update'));
                 const { version_id, product_ids } = await (0, agent_input_util_1.parsePayload)(price_agent_dto_1.AgentPullCostsDto, payload);
-                for (const productId of product_ids)
-                    await this.versions.pullCost(tenantId, version_id, productId);
-                return { message: 'Costos traídos al borrador; los precios con margen se recalcularon.', link: draftLink(version_id) };
+                const failed = [];
+                for (const productId of product_ids) {
+                    try {
+                        await this.versions.pullCost(tenantId, version_id, productId);
+                    }
+                    catch (error) {
+                        if (!(error instanceof common_1.HttpException) || error.getStatus() >= 500)
+                            throw error;
+                        failed.push(error.message);
+                    }
+                }
+                if (failed.length === product_ids.length)
+                    throw new common_1.BadRequestException(failed[0]);
+                return {
+                    message: [
+                        'Costos traídos al borrador; los precios con margen se recalcularon.',
+                        ...(failed.length ? [`${plural(failed.length, 'producto no se trajo', 'productos no se trajeron')}: ${failed[0]}`] : []),
+                    ].join(' '),
+                    link: draftLink(version_id),
+                };
             }
             case 'save_purchase_cost': {
                 await this.loop.assertCan(caller, can('Costs'));
@@ -180,14 +203,14 @@ let PriceAgentService = class PriceAgentService {
         },
         {
             name: 'price_status',
-            description: 'Cómo van las listas de precio: la vigente, el borrador abierto con sus cambios pendientes, y las listas con su margen.',
+            description: 'Cómo van las listas de precio: las vigentes, los borradores abiertos con sus cambios pendientes, y las listas con su margen.',
             permissions: READ,
             input_schema: object({}),
             run: (context) => this.priceStatus(context),
         },
         {
             name: 'prepare_prices',
-            description: 'Prepara cambios de precio para el borrador (si no hay, se crea al confirmar). En cada cambio usa UNO: price (precio nuevo), margin_percent (ganancia sobre el costo), change_percent (subir o bajar %) o recommended=true. No guarda: muestra una tarjeta con antes y después.',
+            description: 'Prepara cambios de precio. Cada lista se guarda en el borrador que la tiene; si no está en ninguno, se crea uno al confirmar. En cada cambio usa UNO: price (precio nuevo), margin_percent (ganancia sobre el costo), change_percent (subir o bajar %) o recommended=true. No guarda: muestra una tarjeta con antes y después.',
             permissions: UPDATE,
             input_schema: object({
                 changes: {
@@ -207,9 +230,9 @@ let PriceAgentService = class PriceAgentService {
         },
         {
             name: 'prepare_pull_costs',
-            description: 'Prepara traer al borrador abierto el último costo de Compras de estos productos; sus precios con margen se recalculan. Muestra una tarjeta.',
+            description: 'Prepara traer a un borrador el último costo de Compras de estos productos; sus precios con margen se recalculan. Muestra una tarjeta.',
             permissions: UPDATE,
-            input_schema: object({ products: { type: 'array', items: PRODUCT } }, ['products']),
+            input_schema: object({ products: { type: 'array', items: PRODUCT }, draft: DRAFT }, ['products']),
             run: (context, args) => this.preparePullCosts(context, args),
         },
         {
@@ -221,17 +244,17 @@ let PriceAgentService = class PriceAgentService {
         },
         {
             name: 'prepare_draft',
-            description: 'Prepara abrir un borrador nuevo con los precios de hoy y los últimos costos. Solo puede haber uno abierto.',
+            description: 'Prepara abrir un borrador con las listas que pida el usuario, sus precios de hoy y los últimos costos. Puede haber varios, pero una lista solo está en uno a la vez.',
             permissions: UPDATE,
-            input_schema: object({ name: { type: 'string' } }),
+            input_schema: object({ name: { type: 'string' }, lists: { type: 'array', items: LIST } }, ['lists']),
             run: (context, args) => this.prepareDraft(context, args),
         },
         {
             name: 'prepare_publish',
-            description: 'Prepara publicar TODO el borrador abierto: ventas empieza a usar esos precios. Solo si el usuario lo pide. Muestra una tarjeta.',
+            description: 'Prepara publicar TODO un borrador: ventas empieza a usar esos precios. Solo si el usuario lo pide. Muestra una tarjeta.',
             permissions: PUBLISH,
-            input_schema: object({}),
-            run: (context) => this.preparePublish(context),
+            input_schema: object({ draft: DRAFT }),
+            run: (context, args) => this.preparePublish(context, args),
         },
     ];
     async productPrices({ caller }, args) {
@@ -282,8 +305,8 @@ let PriceAgentService = class PriceAgentService {
         const { product, options } = await this.findProduct(caller.tenantId, args.product);
         if (!product)
             return { content: notFound(options) };
-        const { draft, published } = await this.agentData.versions(caller.tenantId);
-        const version = draft ?? published;
+        const { drafts, published } = await this.agentData.versions(caller.tenantId);
+        const version = drafts[0] ?? published[0];
         const names = new Map(product.cells.map((cell) => [`${cell.list.id}:${cell.uom.id}`, `${cell.list.name} · ${cell.uom.name}`]));
         const [costs, history] = await Promise.all([
             this.purchaseCosts.history(caller.tenantId, product.cost_product_id),
@@ -378,13 +401,15 @@ let PriceAgentService = class PriceAgentService {
         };
     }
     async priceStatus({ caller }) {
-        const { data, price_lists, draft_id } = await this.versions.list(caller.tenantId, {});
-        const detail = draft_id ? await this.versions.detail(caller.tenantId, draft_id) : null;
+        const { data, price_lists } = await this.versions.list(caller.tenantId, {});
+        const details = await Promise.all(data.filter((row) => row.status === 'draft').map((row) => this.versions.detail(caller.tenantId, row.id)));
+        const listName = new Map(price_lists.map((item) => [item.id, item.name]));
         const summary = (status) => data
             .filter((row) => row.status === status)
-            .slice(0, 5)
-            .map(({ name, display_status, valid_from, valid_to, published_at, published_by_name, changed_prices }) => ({
+            .slice(0, status === 'published' ? 20 : 5)
+            .map(({ price_list_ids, name, display_status, valid_from, valid_to, published_at, published_by_name, changed_prices }) => ({
             name,
+            lists: price_list_ids.map((id) => listName.get(id)).filter(Boolean),
             display_status,
             valid_from,
             valid_to,
@@ -392,20 +417,21 @@ let PriceAgentService = class PriceAgentService {
             published_by_name,
             changed_prices,
         }));
+        const current = summary('published');
         return {
             content: {
-                current: summary('published')[0] ?? 'Todavía no se publica ninguna lista desde esta pantalla; ventas usa los precios de cada producto',
+                current: current.length ? current : 'Todavía no se publica ninguna lista desde esta pantalla; ventas usa los precios de cada producto',
                 previous: summary('superseded'),
-                draft: detail
-                    ? {
+                drafts: details.length
+                    ? details.map((detail) => ({
                         name: detail.version.name,
                         created_by: detail.version.created_by_name,
                         created_at: detail.version.created_at,
                         ...detail.stats,
                         changed_prices: detail.version.changed_prices,
-                        editable_lists: detail.lists.filter((item) => item.editable).map((item) => item.name),
-                    }
-                    : 'No hay borrador abierto',
+                        lists: detail.lists.map((item) => item.name),
+                    }))
+                    : 'No hay borradores abiertos',
                 lists: price_lists.map(({ name, list_number, margin_percent, razon_social }) => ({ name, list_number, margin_percent, razon_social })),
             },
         };
@@ -416,7 +442,7 @@ let PriceAgentService = class PriceAgentService {
             return { content: { error: 'Indica al menos un cambio' } };
         if (changes.length > 100)
             return { content: { error: 'Máximo 100 productos por tarjeta: divídelos' } };
-        const { draft } = await this.agentData.versions(caller.tenantId);
+        const { drafts } = await this.agentData.versions(caller.tenantId);
         const picked = new Map();
         const problems = [];
         for (const change of changes) {
@@ -450,10 +476,6 @@ let PriceAgentService = class PriceAgentService {
                 continue;
             }
             for (const cell of cells) {
-                if (draft && !draft.editable_list_ids.includes(cell.list.id)) {
-                    fail(`La lista ${cell.list.name} no se modifica en el borrador «${draft.name}». Se activa en el engrane «Listas».`);
-                    continue;
-                }
                 const from = cell.price ?? cell.draft_price;
                 const price = fixed ?? (percentage != null ? (from == null ? null : (0, price_rule_util_1.commercialRound)(from * (1 + percentage / 100))) : (cell.advice?.price ?? null));
                 if (price == null || price <= 0) {
@@ -476,6 +498,9 @@ let PriceAgentService = class PriceAgentService {
         const replaced = rows.some(({ cell }) => cell.draft_price != null && Math.abs(cell.draft_price - (cell.price ?? 0)) > 0.0001);
         const losing = rows.filter(({ cell, price }) => !cell.cost_suspect && cell.unit_cost != null && price <= cell.unit_cost).length;
         const products = new Set(rows.map(({ product }) => product.id)).size;
+        const lists = [...new Map(rows.map(({ cell }) => [cell.list.id, cell.list.name]))];
+        const used = drafts.filter((draft) => lists.some(([id]) => draft.price_list_ids.includes(id)));
+        const free = lists.filter(([id]) => !drafts.some((draft) => draft.price_list_ids.includes(id))).map(([, name]) => name);
         return card({
             type: 'confirm',
             kind: 'save_prices',
@@ -498,13 +523,13 @@ let PriceAgentService = class PriceAgentService {
             notes: [
                 ...(rows.length > CARD_ROWS ? [`Y ${rows.length - CARD_ROWS} más.`] : []),
                 ...(losing ? [`Ojo: ${plural(losing, 'precio queda', 'precios quedan')} al costo o abajo.`] : []),
-                draft ? `Entra al borrador «${draft.name}».` : NEW_DRAFT,
+                ...(used.length ? [`Entra a: ${used.map((draft) => `«${draft.name}»`).join(', ')}.`] : []),
+                ...(free.length ? [`Se crea un borrador con ${free.join(', ')}. ${NEW_DRAFT}`] : []),
                 ...(replaced ? ['En el borrador ya tenían otro precio: se reemplaza.'] : []),
                 'Ventas lo usa hasta que publiques.',
             ],
             confirm_label: 'Guardar en borrador',
             payload: {
-                ...(draft ? { version_id: draft.id } : {}),
                 prices: rows.map(({ product, cell, price }) => ({
                     product_id: product.id,
                     price_list_id: cell.list.id,
@@ -515,9 +540,9 @@ let PriceAgentService = class PriceAgentService {
         }, { problems });
     }
     async preparePullCosts({ caller }, args) {
-        const { draft } = await this.agentData.versions(caller.tenantId);
+        const { draft, error } = await this.pickDraft(caller.tenantId, args.draft);
         if (!draft)
-            return { content: { error: 'No hay borrador abierto. Uno nuevo ya empieza con los últimos costos: usa prepare_draft.' } };
+            return { content: { error, hint: 'Un borrador nuevo ya empieza con los últimos costos: usa prepare_draft.' } };
         const names = (Array.isArray(args.products) ? args.products : []).slice(0, 60);
         const targets = new Map();
         const problems = [];
@@ -577,24 +602,43 @@ let PriceAgentService = class PriceAgentService {
         });
     }
     async prepareDraft({ caller }, args) {
-        const { draft } = await this.agentData.versions(caller.tenantId);
-        if (draft)
-            return { content: { error: `Ya hay un borrador abierto: «${draft.name}»` }, action: draftLink(draft.id) };
+        const asked = (Array.isArray(args.lists) ? args.lists : []).map((item) => (0, agent_input_util_1.textInput)(item)).filter(Boolean);
+        if (!asked.length)
+            return { content: { error: 'Falta decir qué listas: pregúntalo' } };
+        const [available, { drafts }] = await Promise.all([
+            this.data.loadLists(caller.tenantId, { activeOnly: true }),
+            this.agentData.versions(caller.tenantId),
+        ]);
+        const chosen = new Map();
+        for (const search of asked) {
+            const found = available.filter((list) => matchesList(list, search));
+            if (found.length !== 1) {
+                return { content: { error: found.length ? `Hay varias listas parecidas a «${search}»` : `No existe la lista «${search}»`, lists: (found.length ? found : available).map((list) => list.name) } };
+            }
+            const busy = drafts.find((draft) => draft.price_list_ids.includes(found[0].id));
+            if (busy) {
+                return {
+                    content: { error: `${found[0].name} ya está en el borrador «${busy.name}». Hay que quitarla de ahí o publicar ese borrador.` },
+                    action: draftLink(busy.id),
+                };
+            }
+            chosen.set(found[0].id, found[0].name);
+        }
         const name = (0, agent_input_util_1.textInput)(args.name, 120);
         return card({
             type: 'confirm',
             kind: 'create_draft',
             title: 'Crear borrador de precios',
             subtitle: name || undefined,
-            notes: [NEW_DRAFT, 'Ventas sigue con los precios de hoy hasta que publiques.'],
+            notes: [`Listas: ${[...chosen.values()].join(', ')}.`, 'Trae solo los productos con precio en ellas.', NEW_DRAFT, 'Ventas sigue con los precios de hoy hasta que publiques.'],
             confirm_label: 'Crear borrador',
-            payload: name ? { name } : {},
+            payload: { editable_list_ids: [...chosen.keys()], ...(name ? { name } : {}) },
         });
     }
-    async preparePublish({ caller }) {
-        const { draft } = await this.agentData.versions(caller.tenantId);
+    async preparePublish({ caller }, args) {
+        const { draft, error } = await this.pickDraft(caller.tenantId, args.draft);
         if (!draft)
-            return { content: { error: 'No hay borrador para publicar' } };
+            return { content: { error } };
         const { version, stats } = await this.versions.detail(caller.tenantId, draft.id);
         if (!version.changed_prices)
             return { content: { error: 'El borrador no tiene precios cambiados' } };
@@ -638,12 +682,31 @@ let PriceAgentService = class PriceAgentService {
         const [product] = await this.agentData.load(tenantId, [found[0].id], { margin });
         return { product: product ?? null, options: [] };
     }
-    async openDraft({ tenantId, userId }) {
-        const { draft } = await this.agentData.versions(tenantId);
-        if (draft)
-            return { id: draft.id, recalculated: 0 };
-        const { version } = await this.versions.createDraft(tenantId, userId, {});
-        return { id: version.id, recalculated: version.changed_prices };
+    async pickDraft(tenantId, value) {
+        const { drafts } = await this.agentData.versions(tenantId);
+        if (!drafts.length)
+            return { draft: null, error: 'No hay borradores abiertos' };
+        const search = (0, agent_input_util_1.textInput)(value, 120);
+        const found = search ? drafts.filter((draft) => (0, agent_input_util_1.matchesWords)(draft.name, search)) : drafts;
+        const exact = found.filter((draft) => (0, agent_input_util_1.normalizeText)(draft.name) === (0, agent_input_util_1.normalizeText)(search));
+        const [draft] = exact.length === 1 ? exact : found.length === 1 ? found : [];
+        return { draft: draft ?? null, error: `Pregunta cuál borrador: ${(found.length ? found : drafts).map((item) => `«${item.name}»`).join(', ')}` };
+    }
+    async draftsFor({ tenantId, userId }, listIds) {
+        const { drafts } = await this.agentData.versions(tenantId);
+        const result = new Map();
+        for (const id of listIds) {
+            const draft = drafts.find((item) => item.price_list_ids.includes(id));
+            if (draft)
+                result.set(id, draft.id);
+        }
+        const free = listIds.filter((id) => !result.has(id));
+        if (!free.length)
+            return { drafts: result, recalculated: 0 };
+        const { version } = await this.versions.createDraft(tenantId, userId, { editable_list_ids: free });
+        for (const id of free)
+            result.set(id, version.id);
+        return { drafts: result, recalculated: version.changed_prices };
     }
 };
 exports.PriceAgentService = PriceAgentService;
@@ -660,6 +723,7 @@ function card(card, extra = {}) {
     return { content: { ok: true, status: 'Tarjeta en pantalla; aún NO se guarda, falta que el usuario confirme', card: shown, ...extra }, action: card };
 }
 const recalculatedNote = (count) => count ? [`Ojo: trae ${plural(count, 'precio recalculado', 'precios recalculados')} con los últimos costos; revísalos antes de publicar.`] : [];
+const DRAFTS_LINK = { type: 'navigate', label: 'Ver borradores', url: '/price-updates' };
 const draftLink = (id) => ({ type: 'navigate', label: 'Ver borrador', url: `/price-updates/${id}` });
 const notFound = (options) => options.length
     ? { error: 'Hay varios productos: pregunta cuál, o usa el código si es claro', options }
@@ -702,6 +766,7 @@ function systemPrompt(tools) {
         '',
         'Cómo se manejan los precios:',
         '- Compras captura el último costo. Los precios nuevos entran a un borrador, y ventas los usa hasta que se publica.',
+        '- Puede haber varios borradores, cada uno con sus listas. Una lista solo está en un borrador a la vez.',
         '- «Ganancia» es sobre el costo: costo 100 y precio 130 = 30%.',
         '- Los precios son sin impuestos.',
         '',

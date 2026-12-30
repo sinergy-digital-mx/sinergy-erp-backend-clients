@@ -5,7 +5,6 @@ export declare class AgentPriceDto extends VersionPriceDto {
     price: number;
 }
 export declare class AgentPricesDto {
-    version_id?: string;
     prices: AgentPriceDto[];
 }
 export declare class AgentVersionDto {

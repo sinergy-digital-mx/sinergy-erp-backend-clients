@@ -55,6 +55,14 @@ let PriceUpdateDataService = class PriceUpdateDataService {
         })
             .sort(compareLists);
     }
+    async countPricedProducts(tenantId) {
+        const rows = await this.dataSource.query(`SELECT pp.price_list_id, COUNT(DISTINCT pp.product_id) AS total
+       FROM product_prices pp
+       INNER JOIN products p ON p.id = pp.product_id AND p.is_active = 1
+       WHERE p.tenant_id = ? AND pp.price > 0
+       GROUP BY pp.price_list_id`, [tenantId]);
+        return new Map(rows.map((row) => [row.price_list_id, Number(row.total)]));
+    }
     async loadPurchaseCosts(tenantId, db = this.dataSource) {
         const rows = await db.query(`SELECT product_id, cost, updated_at, note FROM price_update_purchase_costs WHERE tenant_id = ?`, [tenantId]);
         return new Map(rows.map((row) => [row.product_id, { cost: Number(row.cost), at: row.updated_at, note: row.note }]));

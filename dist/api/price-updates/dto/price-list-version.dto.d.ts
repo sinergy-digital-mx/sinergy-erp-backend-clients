@@ -7,14 +7,13 @@ export declare class CreatePriceListVersionDto {
     name?: string;
     valid_from?: string;
     valid_to?: string;
-    editable_list_ids?: string[];
+    editable_list_ids: string[];
     notes?: string;
 }
 export declare class UpdatePriceListVersionDto {
     name?: string;
     valid_from?: string | null;
     valid_to?: string | null;
-    editable_list_ids?: string[];
     notes?: string | null;
 }
 export declare class AddVersionListDto {
@@ -31,6 +30,12 @@ export declare class QueryVersionSheetDto {
     limit?: number;
     search?: string;
     filter?: VersionSheetFilter;
+}
+export declare class QueryVersionProductsDto {
+    search: string;
+}
+export declare class AddVersionProductDto {
+    product_id: string;
 }
 export declare class VersionPriceDto {
     price_list_id: string;
@@ -64,8 +69,29 @@ export declare class ExportPriceListDto {
     list_id: string;
     format: 'pdf' | 'xlsx';
 }
+export declare class ExportCurrentListDto {
+    format: 'pdf' | 'xlsx';
+    customer_id?: string;
+}
+export declare class QueryFormatDto {
+    customer_id?: string;
+}
+export declare class FormatTurnDto extends QueryFormatDto {
+    message?: string;
+    history?: string;
+    layout?: string;
+}
+export declare class SaveFormatDto extends QueryFormatDto {
+    layout: string;
+    instructions?: string;
+}
+export declare class PreviewFormatDto extends QueryFormatDto {
+    layout?: Record<string, unknown>;
+}
+export declare class RenderFormatDto extends PreviewFormatDto {
+    format: 'pdf' | 'xlsx';
+}
 export declare class QueryRecipientsDto {
-    list_id: string;
     search?: string;
 }
 export declare class SendRecipientDto {
@@ -73,7 +99,6 @@ export declare class SendRecipientDto {
     email: string;
 }
 export declare class SendPriceListDto {
-    list_id: string;
     formats: Array<'pdf' | 'xlsx'>;
     recipients: SendRecipientDto[];
     subject?: string;
