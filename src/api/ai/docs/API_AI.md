@@ -1,5 +1,9 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-30 — Herramientas sin permiso propio
+
+Una `AgentTool` con la lista de permisos vacía siempre se ofrece a la IA. Es para agentes que revisan el acceso por su cuenta antes de cada vuelta, como `access-assistant`.
+
 ## 2026-12-29 — Clientes y productos parecidos
 
 - `utils/customer-match.util.ts` compara nombres sin importar espacios ni errores de escritura. Las herramientas de clientes regresan los parecidos cuando no hay coincidencia; el usuario confirma cuál es.

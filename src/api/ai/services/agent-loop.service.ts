@@ -77,7 +77,8 @@ export class AgentLoopService {
   ): Promise<AgentTurnResult> {
     await this.ensureEnabled(caller.tenantId);
     const tools: Array<AgentTool<Context>> = [];
-    for (const tool of agent.tools) if (await this.can(caller, tool.permissions)) tools.push(tool);
+    // Sin permisos en la lista: el agente ya revisó el acceso completo antes de llegar aquí.
+    for (const tool of agent.tools) if (!tool.permissions.length || (await this.can(caller, tool.permissions))) tools.push(tool);
     return this.run<AgentCard>({
       ...input,
       tenantId: caller.tenantId,

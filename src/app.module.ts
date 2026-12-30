@@ -64,6 +64,7 @@ import { NotificationsModule } from './api/notifications/notifications.module';
 import { SystemVersionsModule } from './api/system-versions/system-versions.module';
 import { ErrorLogsModule } from './api/error-logs/error-logs.module';
 import { QzModule } from './api/qz/qz.module';
+import { AccessAssistantModule } from './api/access-assistant/access-assistant.module';
 import { PriceUpdatesModule } from './api/price-updates/price-updates.module';
 import { PermissionVersionGuard } from './api/auth/guards/permission-version.guard';
 
@@ -132,6 +133,7 @@ import { PermissionVersionGuard } from './api/auth/guards/permission-version.gua
     SystemVersionsModule,
     ErrorLogsModule,
     QzModule,
+    AccessAssistantModule,
     PriceUpdatesModule,
   ],
   providers: [],
