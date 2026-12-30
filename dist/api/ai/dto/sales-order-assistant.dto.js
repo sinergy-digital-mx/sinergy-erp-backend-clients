@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SalesOrderAssistantLearnDto = exports.AssistantLearnItemDto = exports.SalesOrderAssistantTurnDto = void 0;
+exports.SalesOrderAssistantLearnDto = exports.AssistantLearnItemDto = exports.SalesOrderAssistantUnitsDto = exports.SalesOrderAssistantTurnDto = void 0;
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 class SalesOrderAssistantTurnDto {
@@ -57,6 +57,23 @@ __decorate([
     (0, class_validator_1.MaxLength)(500),
     __metadata("design:type", String)
 ], SalesOrderAssistantTurnDto.prototype, "notes", void 0);
+class SalesOrderAssistantUnitsDto {
+    customer_id;
+    product_ids;
+}
+exports.SalesOrderAssistantUnitsDto = SalesOrderAssistantUnitsDto;
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(64),
+    __metadata("design:type", String)
+], SalesOrderAssistantUnitsDto.prototype, "customer_id", void 0);
+__decorate([
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMaxSize)(200),
+    (0, class_validator_1.IsString)({ each: true }),
+    (0, class_validator_1.MaxLength)(36, { each: true }),
+    __metadata("design:type", Array)
+], SalesOrderAssistantUnitsDto.prototype, "product_ids", void 0);
 class AssistantLearnItemDto {
     ref;
     product_id;

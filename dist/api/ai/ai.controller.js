@@ -86,6 +86,9 @@ let AiController = class AiController {
     salesOrderProducts(search, branchId, req) {
         return this.orderAssistant.searchProducts(this.tenantId(req), search, branchId?.trim() || null);
     }
+    salesOrderUnits(dto, req) {
+        return this.orderAssistant.customerUnits(this.tenantId(req), dto.customer_id, dto.product_ids);
+    }
     salesOrderLearn(dto, req) {
         return this.orderAssistant.learn(this.tenantId(req), dto.customer_id?.trim() || null, dto.items ?? []);
     }
@@ -217,6 +220,17 @@ __decorate([
     __metadata("design:paramtypes", [String, String, Object]),
     __metadata("design:returntype", void 0)
 ], AiController.prototype, "salesOrderProducts", null);
+__decorate([
+    (0, common_1.Post)('sales-order/units'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'sales_orders', action: 'Create' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Crear orden con IA: unidades de cada producto y cuáles tienen precio en la lista del cliente' }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [sales_order_assistant_dto_1.SalesOrderAssistantUnitsDto, Object]),
+    __metadata("design:returntype", void 0)
+], AiController.prototype, "salesOrderUnits", null);
 __decorate([
     (0, common_1.Post)('sales-order/learn'),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),

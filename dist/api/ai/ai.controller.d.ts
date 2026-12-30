@@ -3,7 +3,7 @@ import { AiClientService } from './services/ai-client.service';
 import { DriverLicenseReaderService } from './services/driver-license-reader.service';
 import { BankCoverReaderService } from './services/bank-cover-reader.service';
 import { UpdateAiSettingsDto } from './dto/update-ai-settings.dto';
-import { SalesOrderAssistantLearnDto, SalesOrderAssistantTurnDto } from './dto/sales-order-assistant.dto';
+import { SalesOrderAssistantLearnDto, SalesOrderAssistantTurnDto, SalesOrderAssistantUnitsDto } from './dto/sales-order-assistant.dto';
 import { SalesOrderAssistantService } from './services/sales-order-assistant.service';
 import { CentralAssistantService } from './services/central-assistant.service';
 import { AssistantWhatsappSendDto, CentralAssistantTurnDto } from './dto/central-assistant.dto';
@@ -101,6 +101,7 @@ export declare class AiController {
     readDriverLicense(file: Express.Multer.File, req: any): Promise<import("./utils/driver-license.util").DriverLicenseReading>;
     salesOrderTurn(dto: SalesOrderAssistantTurnDto, files: Express.Multer.File[], req: any): Promise<import("./services/sales-order-assistant.service").AssistantTurnResult>;
     salesOrderProducts(search: string, branchId: string, req: any): Promise<import("./services/sales-order-assistant.service").AssistantProduct[]>;
+    salesOrderUnits(dto: SalesOrderAssistantUnitsDto, req: any): Promise<import("./services/sales-order-assistant.service").AssistantProductUnit[]>;
     salesOrderLearn(dto: SalesOrderAssistantLearnDto, req: any): Promise<{
         saved: number;
     }>;

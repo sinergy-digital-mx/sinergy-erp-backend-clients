@@ -6,6 +6,10 @@ export declare class SalesOrderAssistantTurnDto {
     billing_branch_id?: string;
     notes?: string;
 }
+export declare class SalesOrderAssistantUnitsDto {
+    customer_id: string;
+    product_ids: string[];
+}
 export declare class AssistantLearnItemDto {
     ref: string;
     product_id: string;

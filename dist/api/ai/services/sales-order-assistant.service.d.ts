@@ -27,6 +27,11 @@ export interface AssistantProduct {
     stock?: number;
     stock_uom?: string | null;
 }
+export interface AssistantProductUnit {
+    product_id: string;
+    name: string;
+    in_list: boolean;
+}
 export interface AssistantCustomer {
     id: string;
     name: string;
@@ -67,6 +72,7 @@ export declare class SalesOrderAssistantService {
         saved: number;
     }>;
     searchProducts(tenantId: string, search: string, branchId?: string | null): Promise<AssistantProduct[]>;
+    customerUnits(tenantId: string, customerId: string, productIds: string[]): Promise<AssistantProductUnit[]>;
     private attachStock;
     private loadCustomer;
     private resolveCustomer;
