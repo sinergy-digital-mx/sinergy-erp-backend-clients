@@ -6,13 +6,15 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **30 dic** · Órdenes de venta · Al bajar por los productos de una orden, los títulos de las columnas se quedan fijos arriba.
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.509 · 30 dic
+
+- Órdenes de venta · Al bajar por los productos de una orden, los títulos de las columnas se quedan fijos arriba.
 
 #### Versión 0.0.508 · 30 dic
 

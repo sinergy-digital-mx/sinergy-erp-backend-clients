@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.444:0.0.444-1797544996696",
-        "version": "0.0.444",
-        "buildId": "0.0.444-1797544996696",
-        "channel": "frontend",
-        "title": "Versión 0.0.444",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Transferencias: los productos se agregan desde una ventana con «Agregar producto»; el modal solo muestra lo agregado",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            }
-        ],
-        "releasedAt": "2026-12-17T22:03:16.696Z"
-    },
-    {
-        "releaseKey": "backend:0.0.410:0.0.410-backend-1797545033617",
-        "version": "0.0.410",
-        "buildId": "0.0.410-backend-1797545033617",
-        "channel": "backend",
-        "title": "Versión 0.0.410",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-17T22:03:53.617Z"
-    },
-    {
         "releaseKey": "frontend:0.0.445:0.0.445-1797545368415",
         "version": "0.0.445",
         "buildId": "0.0.445-1797545368415",
@@ -4149,6 +4119,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-30T19:10:43.180Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.550:0.0.550-1798662529224",
+        "version": "0.0.550",
+        "buildId": "0.0.550-1798662529224",
+        "channel": "frontend",
+        "title": "Versión 0.0.550",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Al bajar por los productos de una orden, los títulos de las columnas se quedan fijos arriba.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            }
+        ],
+        "releasedAt": "2026-12-30T20:28:49.224Z"
+    },
+    {
+        "releaseKey": "backend:0.0.509:0.0.509-backend-1798662566369",
+        "version": "0.0.509",
+        "buildId": "0.0.509-backend-1798662566369",
+        "channel": "backend",
+        "title": "Versión 0.0.509",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cabeceras fijas en los productos de la orden de venta"
+            }
+        ],
+        "releasedAt": "2026-12-30T20:29:26.369Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
