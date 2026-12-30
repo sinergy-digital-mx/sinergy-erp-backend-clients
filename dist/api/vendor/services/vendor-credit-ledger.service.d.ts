@@ -72,7 +72,7 @@ export declare class VendorCreditLedgerService {
             created_at: Date;
             entry_type: VendorCreditLedgerEntryType;
             amount: number;
-            currency: "USD" | "MXN";
+            currency: "MXN" | "USD";
             folio: string | null;
             notes: string | null;
             balance_after: number;

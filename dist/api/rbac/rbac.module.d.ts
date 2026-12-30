@@ -32,10 +32,10 @@ export declare class RBACModule {
                 customRoleTemplates: any[];
             };
         }[];
-        exports: (string | typeof PermissionVersionService | typeof TenantContextService | typeof PermissionCacheService | typeof QueryCacheService | typeof PermissionService | typeof PermissionGuard | typeof RoleService | typeof RoleTemplateService | typeof AuditLogService | typeof TenantService | typeof MigrationService | typeof DataCleanupService | typeof RBACErrorHandlerService | typeof RBACExceptionFilter | typeof TenantContextMiddleware)[];
+        exports: (string | typeof PermissionVersionService | typeof TenantContextService | typeof PermissionCacheService | typeof QueryCacheService | typeof PermissionService | typeof RoleService | typeof RoleTemplateService | typeof AuditLogService | typeof TenantService | typeof MigrationService | typeof DataCleanupService | typeof PermissionGuard | typeof RBACErrorHandlerService | typeof RBACExceptionFilter | typeof TenantContextMiddleware)[];
     };
     static forFeature(): {
         module: typeof RBACModule;
-        exports: (typeof TenantContextService | typeof PermissionService | typeof PermissionGuard | typeof RoleService | typeof RBACErrorHandlerService)[];
+        exports: (typeof TenantContextService | typeof PermissionService | typeof RoleService | typeof PermissionGuard | typeof RBACErrorHandlerService)[];
     };
 }

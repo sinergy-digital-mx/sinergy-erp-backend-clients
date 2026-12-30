@@ -221,7 +221,7 @@ export declare class ShippingsService {
         status: "Cancelado" | "En Ruta" | "Creado" | "Completado";
         delivery: {
             reported_status: "delivered" | "partial" | "not_delivered" | null;
-            reason: "missing" | "customer_rejected_good" | "damaged" | "customer_absent" | "other" | null;
+            reason: "missing" | "other" | "customer_rejected_good" | "damaged" | "customer_absent" | null;
             notes: string | null;
             reported_at: Date | null;
             approved_status: "delivered" | "partial" | "not_delivered" | null;

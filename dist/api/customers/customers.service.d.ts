@@ -125,13 +125,13 @@ export declare class CustomersService {
         allow_credit_exceed: boolean;
         credit_days: number | null;
         credit_amount: number;
-        credit_currency: "USD" | "MXN";
+        credit_currency: "MXN" | "USD";
         credit_used: number;
         credit_available: number;
         credit_usage_percent: number;
         auto_generate_invoice: boolean;
         fiscal_ready_for_invoice: boolean;
-        fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_rfc" | "fiscal_razon_social")[];
+        fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_razon_social" | "fiscal_rfc")[];
     }>;
     applySatConstancia(id: number, file: {
         buffer?: Buffer;
@@ -145,13 +145,13 @@ export declare class CustomersService {
         allow_credit_exceed: boolean;
         credit_days: number | null;
         credit_amount: number;
-        credit_currency: "USD" | "MXN";
+        credit_currency: "MXN" | "USD";
         credit_used: number;
         credit_available: number;
         credit_usage_percent: number;
         auto_generate_invoice: boolean;
         fiscal_ready_for_invoice: boolean;
-        fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_rfc" | "fiscal_razon_social")[];
+        fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_razon_social" | "fiscal_rfc")[];
     }>;
     readSatConstancia(file: {
         buffer?: Buffer;
@@ -168,13 +168,13 @@ export declare class CustomersService {
         allow_credit_exceed: boolean;
         credit_days: number | null;
         credit_amount: number;
-        credit_currency: "USD" | "MXN";
+        credit_currency: "MXN" | "USD";
         credit_used: number;
         credit_available: number;
         credit_usage_percent: number;
         auto_generate_invoice: boolean;
         fiscal_ready_for_invoice: boolean;
-        fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_rfc" | "fiscal_razon_social")[];
+        fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_razon_social" | "fiscal_rfc")[];
     } | null>;
     listCredits(id: number, tenantId: string): Promise<import("./utils/customer-credit.util").CustomerCreditFiscalSnapshot[]>;
     upsertCredits(id: number, dto: UpsertCustomerCreditsDto, tenantId: string): Promise<import("./utils/customer-credit.util").CustomerCreditFiscalSnapshot[]>;

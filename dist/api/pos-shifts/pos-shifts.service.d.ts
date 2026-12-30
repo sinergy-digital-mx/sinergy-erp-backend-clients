@@ -205,7 +205,7 @@ export declare class PosShiftsService {
                 } | null;
                 denominations: {
                     id: string;
-                    currency: "USD" | "MXN";
+                    currency: "MXN" | "USD";
                     denomination: number;
                     bill_count: number;
                     amount: number;
@@ -386,7 +386,7 @@ export declare class PosShiftsService {
                 } | null;
                 denominations: {
                     id: string;
-                    currency: "USD" | "MXN";
+                    currency: "MXN" | "USD";
                     denomination: number;
                     bill_count: number;
                     amount: number;
@@ -553,7 +553,7 @@ export declare class PosShiftsService {
             } | null;
             denominations: {
                 id: string;
-                currency: "USD" | "MXN";
+                currency: "MXN" | "USD";
                 denomination: number;
                 bill_count: number;
                 amount: number;
@@ -722,7 +722,7 @@ export declare class PosShiftsService {
             } | null;
             denominations: {
                 id: string;
-                currency: "USD" | "MXN";
+                currency: "MXN" | "USD";
                 denomination: number;
                 bill_count: number;
                 amount: number;
@@ -842,7 +842,7 @@ export declare class PosShiftsService {
         } | null;
         denominations: {
             id: string;
-            currency: "USD" | "MXN";
+            currency: "MXN" | "USD";
             denomination: number;
             bill_count: number;
             amount: number;
@@ -915,7 +915,7 @@ export declare class PosShiftsService {
             } | null;
             denominations: {
                 id: string;
-                currency: "USD" | "MXN";
+                currency: "MXN" | "USD";
                 denomination: number;
                 bill_count: number;
                 amount: number;
@@ -1419,7 +1419,7 @@ export declare class PosShiftsService {
         invoice: {
             requested: boolean;
             fiscal_ready: boolean;
-            fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_rfc" | "fiscal_razon_social")[];
+            fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_razon_social" | "fiscal_rfc")[];
             stamp_path: string | null;
         };
         sales_order: {
@@ -1441,7 +1441,7 @@ export declare class PosShiftsService {
             } | null;
             pos_daily_shift_id: string;
             total: number;
-            currency: "USD" | "MXN";
+            currency: "MXN" | "USD";
             exchange_rate: number | null;
             amount_collected: number;
             amount_on_credit: number;
@@ -1508,7 +1508,7 @@ export declare class PosShiftsService {
         invoice: {
             requested: boolean;
             fiscal_ready: boolean;
-            fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_rfc" | "fiscal_razon_social")[];
+            fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_razon_social" | "fiscal_rfc")[];
             stamp_path: string | null;
         };
         sales_order: {
@@ -1530,7 +1530,7 @@ export declare class PosShiftsService {
             } | null;
             pos_daily_shift_id: string;
             total: number;
-            currency: "USD" | "MXN";
+            currency: "MXN" | "USD";
             exchange_rate: number | null;
             amount_collected: number;
             amount_on_credit: number;
@@ -1936,7 +1936,7 @@ export declare class PosShiftsService {
         quotation_id?: string | undefined;
         quotation_folio?: string | undefined;
         amount_pending?: number | undefined;
-        advance_stamp_environment?: "demo" | "production" | null | undefined;
+        advance_stamp_environment?: "production" | "demo" | null | undefined;
         customer_id: number;
         global_discount_id: string | null;
         global_discount: {
@@ -2250,7 +2250,7 @@ export declare class PosShiftsService {
     private mapDailyShiftDetail;
     createCashOutflow(tenantId: string, terminalUserId: string, dailyShiftId: string, dto: CreateCashOutflowDto, userId: string): Promise<{
         id: string;
-        currency: "USD" | "MXN";
+        currency: "MXN" | "USD";
         amount: number;
         reason: import("../../entities/pos/pos-cash-outflow.entity").PosCashOutflowReason;
         reason_label: string;

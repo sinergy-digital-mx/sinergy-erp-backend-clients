@@ -119,7 +119,7 @@ export declare class WarehouseControlController {
                 };
                 tasks: {
                     id: string;
-                    status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+                    status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
                     warehouse: {
                         id: string;
                         name: string;
@@ -164,12 +164,12 @@ export declare class WarehouseControlController {
                         quantity_base_requested: number;
                         quantity_base_picked: number;
                         quantity_base_missing: number;
-                        status: "pending" | "cancelled" | "short" | "picked";
+                        status: "pending" | "short" | "cancelled" | "picked";
                     }[];
                 }[];
                 pick_tasks: {
                     id: string;
-                    status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+                    status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
                     warehouse: {
                         id: string;
                         name: string;
@@ -214,7 +214,7 @@ export declare class WarehouseControlController {
                         quantity_base_requested: number;
                         quantity_base_picked: number;
                         quantity_base_missing: number;
-                        status: "pending" | "cancelled" | "short" | "picked";
+                        status: "pending" | "short" | "cancelled" | "picked";
                     }[];
                 }[];
                 missing: {
@@ -277,7 +277,7 @@ export declare class WarehouseControlController {
             };
             tasks: {
                 id: string;
-                status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
                 warehouse: {
                     id: string;
                     name: string;
@@ -322,12 +322,12 @@ export declare class WarehouseControlController {
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
-                    status: "pending" | "cancelled" | "short" | "picked";
+                    status: "pending" | "short" | "cancelled" | "picked";
                 }[];
             }[];
             pick_tasks: {
                 id: string;
-                status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
                 warehouse: {
                     id: string;
                     name: string;
@@ -372,7 +372,7 @@ export declare class WarehouseControlController {
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
-                    status: "pending" | "cancelled" | "short" | "picked";
+                    status: "pending" | "short" | "cancelled" | "picked";
                 }[];
             }[];
             missing: {
@@ -434,7 +434,7 @@ export declare class WarehouseControlController {
             };
             tasks: {
                 id: string;
-                status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
                 warehouse: {
                     id: string;
                     name: string;
@@ -479,12 +479,12 @@ export declare class WarehouseControlController {
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
-                    status: "pending" | "cancelled" | "short" | "picked";
+                    status: "pending" | "short" | "cancelled" | "picked";
                 }[];
             }[];
             pick_tasks: {
                 id: string;
-                status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
                 warehouse: {
                     id: string;
                     name: string;
@@ -529,7 +529,7 @@ export declare class WarehouseControlController {
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
-                    status: "pending" | "cancelled" | "short" | "picked";
+                    status: "pending" | "short" | "cancelled" | "picked";
                 }[];
             }[];
             missing: {
@@ -650,7 +650,7 @@ export declare class WarehouseControlController {
             };
             tasks: {
                 id: string;
-                status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
                 warehouse: {
                     id: string;
                     name: string;
@@ -695,12 +695,12 @@ export declare class WarehouseControlController {
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
-                    status: "pending" | "cancelled" | "short" | "picked";
+                    status: "pending" | "short" | "cancelled" | "picked";
                 }[];
             }[];
             pick_tasks: {
                 id: string;
-                status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
                 warehouse: {
                     id: string;
                     name: string;
@@ -745,7 +745,7 @@ export declare class WarehouseControlController {
                     quantity_base_requested: number;
                     quantity_base_picked: number;
                     quantity_base_missing: number;
-                    status: "pending" | "cancelled" | "short" | "picked";
+                    status: "pending" | "short" | "cancelled" | "picked";
                 }[];
             }[];
             missing: {
@@ -831,7 +831,7 @@ export declare class WarehouseControlController {
         };
         tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -876,12 +876,12 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         pick_tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -926,7 +926,7 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         missing: {
@@ -988,7 +988,7 @@ export declare class WarehouseControlController {
         };
         tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -1033,12 +1033,12 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         pick_tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -1083,7 +1083,7 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         missing: {
@@ -1145,7 +1145,7 @@ export declare class WarehouseControlController {
         };
         tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -1190,12 +1190,12 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         pick_tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -1240,7 +1240,7 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         missing: {
@@ -1302,7 +1302,7 @@ export declare class WarehouseControlController {
         };
         tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -1347,12 +1347,12 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         pick_tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -1397,7 +1397,7 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         missing: {
@@ -1459,7 +1459,7 @@ export declare class WarehouseControlController {
         };
         tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -1504,12 +1504,12 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         pick_tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -1554,7 +1554,7 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         missing: {
@@ -1616,7 +1616,7 @@ export declare class WarehouseControlController {
         };
         tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -1661,12 +1661,12 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         pick_tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -1711,7 +1711,7 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         missing: {
@@ -1773,7 +1773,7 @@ export declare class WarehouseControlController {
         };
         tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -1818,12 +1818,12 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         pick_tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -1868,7 +1868,7 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         missing: {
@@ -1930,7 +1930,7 @@ export declare class WarehouseControlController {
         };
         tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -1975,12 +1975,12 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         pick_tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -2025,7 +2025,7 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         missing: {
@@ -2091,7 +2091,7 @@ export declare class WarehouseControlController {
         } | undefined;
         tasks?: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -2136,12 +2136,12 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[] | undefined;
         pick_tasks?: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -2186,7 +2186,7 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[] | undefined;
         missing?: {
@@ -2248,7 +2248,7 @@ export declare class WarehouseControlController {
         };
         tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -2293,12 +2293,12 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         pick_tasks: {
             id: string;
-            status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+            status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
             warehouse: {
                 id: string;
                 name: string;
@@ -2343,7 +2343,7 @@ export declare class WarehouseControlController {
                 quantity_base_requested: number;
                 quantity_base_picked: number;
                 quantity_base_missing: number;
-                status: "pending" | "cancelled" | "short" | "picked";
+                status: "pending" | "short" | "cancelled" | "picked";
             }[];
         }[];
         missing: {

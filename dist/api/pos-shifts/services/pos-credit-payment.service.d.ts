@@ -91,7 +91,7 @@ export declare class PosCreditPaymentService {
         branch_name: string;
         method_label: string;
         reference: string | null;
-        currency: "USD" | "MXN";
+        currency: "MXN" | "USD";
         amount: number;
         exchange_rate: number | null;
         amount_mxn: number;
@@ -136,7 +136,7 @@ export declare class PosCreditPaymentService {
         branch_name: string;
         method_label: string;
         reference: string | null;
-        currency: "USD" | "MXN";
+        currency: "MXN" | "USD";
         amount: number;
         exchange_rate: number | null;
         amount_mxn: number;
@@ -174,7 +174,7 @@ export declare class PosCreditPaymentService {
         branch_name: string;
         method_label: string;
         reference: string | null;
-        currency: "USD" | "MXN";
+        currency: "MXN" | "USD";
         amount: number;
         exchange_rate: number | null;
         amount_mxn: number;

@@ -48,7 +48,7 @@ export interface AgentToolResult<Action = AgentCard> {
   action?: Action;
 }
 
-/** Herramienta de un agente de pantalla. Basta uno de los permisos para verla y usarla. */
+/** Herramienta de un agente de pantalla. Basta uno de los permisos para verla y usarla; lista vacía = el agente revisa el acceso por su cuenta. */
 export interface AgentTool<Context> {
   name: string;
   description: string;

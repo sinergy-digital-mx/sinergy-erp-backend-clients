@@ -3,66 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.443:0.0.443-1797544628480",
-        "version": "0.0.443",
-        "buildId": "0.0.443-1797544628480",
-        "channel": "frontend",
-        "title": "Versión 0.0.443",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "POS: al refrescar se conserva la búsqueda y la vista del catálogo (cuadrícula o lista)",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-17T21:57:08.480Z"
-    },
-    {
-        "releaseKey": "backend:0.0.409:0.0.409-backend-1797544665534",
-        "version": "0.0.409",
-        "buildId": "0.0.409-backend-1797544665534",
-        "channel": "backend",
-        "title": "Versión 0.0.409",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-17T21:57:45.534Z"
-    },
-    {
-        "releaseKey": "frontend:0.0.444:0.0.444-1797544996696",
-        "version": "0.0.444",
-        "buildId": "0.0.444-1797544996696",
-        "channel": "frontend",
-        "title": "Versión 0.0.444",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Transferencias: los productos se agregan desde una ventana con «Agregar producto»; el modal solo muestra lo agregado",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            }
-        ],
-        "releasedAt": "2026-12-17T22:03:16.696Z"
-    },
-    {
-        "releaseKey": "backend:0.0.410:0.0.410-backend-1797545033617",
-        "version": "0.0.410",
-        "buildId": "0.0.410-backend-1797545033617",
-        "channel": "backend",
-        "title": "Versión 0.0.410",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-17T22:03:53.617Z"
-    },
-    {
         "releaseKey": "frontend:0.0.445:0.0.445-1797545368415",
         "version": "0.0.445",
         "buildId": "0.0.445-1797545368415",
@@ -4134,6 +4074,81 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-30T16:11:40.218Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.549:0.0.549-1798657805545",
+        "version": "0.0.549",
+        "buildId": "0.0.549-1798657805545",
+        "channel": "frontend",
+        "title": "Versión 0.0.549",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Roles y permisos: asistente de accesos para Dirección: pregunta qué puede hacer cada persona y pide cambios con tus palabras. Se abre con tu contraseña, se cierra solo y nada se guarda sin confirmarlo.",
+                "module": "settings",
+                "moduleLabel": "Configuración",
+                "requires": [
+                    "access_assistant"
+                ]
+            },
+            {
+                "scope": "frontend",
+                "message": "Roles y permisos: pantalla renovada como Usuarios: botón de regreso y una sola barra con búsqueda, filtros y Guardar.",
+                "module": "settings",
+                "moduleLabel": "Configuración"
+            },
+            {
+                "scope": "frontend",
+                "message": "Roles y permisos: cambiar el nombre de un rol ya no le quita sus permisos.",
+                "module": "settings",
+                "moduleLabel": "Configuración"
+            }
+        ],
+        "releasedAt": "2026-12-30T19:10:05.545Z"
+    },
+    {
+        "releaseKey": "backend:0.0.508:0.0.508-backend-1798657843180",
+        "version": "0.0.508",
+        "buildId": "0.0.508-backend-1798657843180",
+        "channel": "backend",
+        "title": "Versión 0.0.508",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Asistente de accesos para Dirección y pantalla de roles con una sola barra"
+            }
+        ],
+        "releasedAt": "2026-12-30T19:10:43.180Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.550:0.0.550-1798662529224",
+        "version": "0.0.550",
+        "buildId": "0.0.550-1798662529224",
+        "channel": "frontend",
+        "title": "Versión 0.0.550",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Al bajar por los productos de una orden, los títulos de las columnas se quedan fijos arriba.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            }
+        ],
+        "releasedAt": "2026-12-30T20:28:49.224Z"
+    },
+    {
+        "releaseKey": "backend:0.0.509:0.0.509-backend-1798662566369",
+        "version": "0.0.509",
+        "buildId": "0.0.509-backend-1798662566369",
+        "channel": "backend",
+        "title": "Versión 0.0.509",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cabeceras fijas en los productos de la orden de venta"
+            }
+        ],
+        "releasedAt": "2026-12-30T20:29:26.369Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
