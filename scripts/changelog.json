@@ -9746,6 +9746,32 @@
       "requires": [
         "vendors"
       ]
+    },
+    {
+      "id": "20261230-155602",
+      "at": "2026-12-30T15:56:02-08:00",
+      "scope": "both",
+      "message": "Crear orden con IA usa la unidad de la lista de precios del cliente, no la del documento. Si pidió en otra, el renglón lo avisa para revisar la cantidad",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders",
+      "requires": [
+        "sales-orders"
+      ]
+    },
+    {
+      "id": "20261230-155602-2",
+      "at": "2026-12-30T15:56:02-08:00",
+      "scope": "frontend",
+      "message": "Al volver de un cliente, la lista conserva tu búsqueda, filtros, orden y página",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "customers",
+      "requires": [
+        "customers"
+      ]
     }
   ]
 }

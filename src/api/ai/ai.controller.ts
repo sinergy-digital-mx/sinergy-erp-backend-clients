@@ -24,7 +24,7 @@ import { AiClientService } from './services/ai-client.service';
 import { DriverLicenseReaderService } from './services/driver-license-reader.service';
 import { BankCoverReaderService } from './services/bank-cover-reader.service';
 import { UpdateAiSettingsDto } from './dto/update-ai-settings.dto';
-import { SalesOrderAssistantLearnDto, SalesOrderAssistantTurnDto } from './dto/sales-order-assistant.dto';
+import { SalesOrderAssistantLearnDto, SalesOrderAssistantTurnDto, SalesOrderAssistantUnitsDto } from './dto/sales-order-assistant.dto';
 import { AssistantDraftLine, AssistantHistoryItem, SalesOrderAssistantService } from './services/sales-order-assistant.service';
 import { CentralAssistantHistoryItem, CentralAssistantService } from './services/central-assistant.service';
 import { AssistantWhatsappSendDto, CentralAssistantTurnDto } from './dto/central-assistant.dto';
@@ -160,6 +160,14 @@ export class AiController {
   @ApiOperation({ summary: 'Crear orden con IA: buscar un producto a mano' })
   salesOrderProducts(@Query('search') search: string, @Query('billing_branch_id') branchId: string, @Req() req) {
     return this.orderAssistant.searchProducts(this.tenantId(req), search, branchId?.trim() || null);
+  }
+
+  @Post('sales-order/units')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions({ entityType: 'sales_orders', action: 'Create' })
+  @ApiOperation({ summary: 'Crear orden con IA: unidades de cada producto y cuáles tienen precio en la lista del cliente' })
+  salesOrderUnits(@Body() dto: SalesOrderAssistantUnitsDto, @Req() req) {
+    return this.orderAssistant.customerUnits(this.tenantId(req), dto.customer_id, dto.product_ids);
   }
 
   @Post('sales-order/learn')

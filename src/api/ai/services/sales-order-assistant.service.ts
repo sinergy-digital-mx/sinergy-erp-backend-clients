@@ -63,6 +63,13 @@ export interface AssistantProduct {
   stock_uom?: string | null;
 }
 
+export interface AssistantProductUnit {
+  product_id: string;
+  name: string;
+  /** Tiene precio en la lista asignada al cliente. */
+  in_list: boolean;
+}
+
 export interface AssistantCustomer {
   id: string;
   /** Nombre del cliente (nombre y apellido); si no tiene, la empresa. */
@@ -214,6 +221,28 @@ export class SalesOrderAssistantService {
       .map(({ row, score }) => ({ id: row.id, name: row.name, sku: row.sku, score }));
     await this.attachStock(tenantId, branchId, products);
     return products;
+  }
+
+  /** Unidades de cada producto, la base primero, y cuáles tienen precio en la lista asignada al cliente. */
+  async customerUnits(tenantId: string, customerId: string, productIds: string[]): Promise<AssistantProductUnit[]> {
+    const ids = Array.from(new Set(productIds));
+    if (!ids.length) return [];
+    const rows: { product_id: string; name: string; in_list: number | string }[] = await this.dataSource.query(
+      `SELECT pu.product_id, u.name,
+              EXISTS (
+                SELECT 1 FROM product_prices pp
+                JOIN product_price_lists pl ON pl.id = pp.price_list_id AND pl.tenant_id = p.tenant_id AND pl.is_active = 1
+                JOIN customer_price_lists cpl ON cpl.price_list_id = pl.id AND cpl.tenant_id = p.tenant_id AND cpl.customer_id = ?
+                WHERE pp.product_uom_id = pu.id AND pp.price > 0
+              ) AS in_list
+       FROM product_uoms pu
+       JOIN products p ON p.id = pu.product_id
+       JOIN uom_catalog u ON u.id = pu.uom_catalog_id
+       WHERE p.tenant_id = ? AND pu.product_id IN (?)
+       ORDER BY pu.is_base DESC, pu.factor`,
+      [customerId, tenantId, ids],
+    );
+    return rows.map((row) => ({ product_id: row.product_id, name: row.name, in_list: Number(row.in_list) === 1 }));
   }
 
   /** Pone la existencia disponible a cada producto (suma de lotes; por sucursal si se indica). */
