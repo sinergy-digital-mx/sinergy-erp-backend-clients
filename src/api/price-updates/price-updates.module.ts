@@ -13,6 +13,7 @@ import { PriceAgentDataService } from './services/price-agent-data.service';
 import { PriceAgentService } from './services/price-agent.service';
 import { PriceListExportService } from './services/price-list-export.service';
 import { PriceListFormatService } from './services/price-list-format.service';
+import { PriceListScheduleService } from './services/price-list-schedule.service';
 import { PriceListSendService } from './services/price-list-send.service';
 import { PriceListVersionsService } from './services/price-list-versions.service';
 import { PriceRuleService } from './services/price-rule.service';
@@ -30,6 +31,7 @@ import { PurchaseCostService } from './services/purchase-cost.service';
     PriceListExportService,
     PriceListFormatService,
     PriceListSendService,
+    PriceListScheduleService,
     PriceAgentDataService,
     PriceAgentService,
     S3Service,

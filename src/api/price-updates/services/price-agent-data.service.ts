@@ -10,7 +10,7 @@ import {
   marginOver,
   unitCost,
 } from '../utils/price-advice.util';
-import { jsonIds } from './price-list-versions.service';
+import { jsonIds, scheduledStamp } from './price-list-versions.service';
 import { PriceRuleService, ProductPriceRule } from './price-rule.service';
 import { PriceListView, PriceUpdateDataService, ProductUomView, PurchaseCost } from './price-update-data.service';
 
@@ -51,6 +51,8 @@ export interface AgentVersion {
   name: string;
   status: string;
   price_list_ids: string[];
+  /** Fecha y hora de Tijuana en que se publica solo; null = no está programado. */
+  scheduled_for: string | null;
 }
 
 /** Junta precios, costos, compras y margen de los productos para el agente de precios. */
@@ -84,13 +86,14 @@ export class PriceAgentDataService {
 
   /** Borradores abiertos y versiones vigentes, de la más nueva a la más vieja. */
   async versions(tenantId: string): Promise<{ drafts: AgentVersion[]; published: AgentVersion[] }> {
-    const rows: Array<AgentVersion & { price_list_ids: unknown }> = await this.dataSource.query(
-      `SELECT id, name, status, price_list_ids FROM price_list_versions
+    const rows: Array<Omit<AgentVersion, 'scheduled_for'> & { price_list_ids: unknown; scheduled_at: string | null }> = await this.dataSource.query(
+      `SELECT id, name, status, price_list_ids, scheduled_at FROM price_list_versions
        WHERE tenant_id = ? AND status IN ('draft', 'published') ORDER BY published_at DESC, number DESC`,
       [tenantId],
     );
-    const versions = rows.map((row) => ({
+    const versions = rows.map(({ scheduled_at, ...row }) => ({
       ...row,
+      scheduled_for: row.status === 'draft' ? scheduledStamp(scheduled_at) : null,
       price_list_ids: jsonIds(row.price_list_ids),
     }));
     return {

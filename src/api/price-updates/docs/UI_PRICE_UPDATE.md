@@ -1,5 +1,17 @@
 # UI — Actualización de precio
 
+## 2026-12-29 — Fecha y hora de entrada en vigor
+
+Por qué: publicar siempre cambiaba los precios al momento, aunque la vigencia empezara después.
+
+- `valid_from_time` (HH:mm, hora de Tijuana) en crear, editar y publicar. Sin hora, cuenta desde que empieza el día.
+- `POST /versions/:id/publish`: si la fecha y hora ya llegaron, publica; si son futuras, guarda `scheduled_at` (UTC) y el borrador queda **programado** (`display_status: 'scheduled'`, `scheduled_for`). Volver a llamarlo cambia la fecha.
+- `DELETE /versions/:id/schedule` (Publish) quita la programación. Mientras está programado no se puede modificar ni descartar, y sus listas siguen apartadas.
+- `PriceListScheduleService` revisa cada minuto y publica con la misma transacción de siempre. El renglón se bloquea, así dos procesos no lo publican dos veces. Si el servidor estuvo apagado, publica al volver; si falla, reintenta y `schedule_late` avisa.
+- El agente de IA acepta fecha y hora al publicar.
+- «Hoy» se calcula en Tijuana: el servidor corre en UTC y por la tarde marcaba vigencias vencidas un día antes.
+- **Migración** `1799630000000-schedule-price-list-versions`: `valid_from_time`, `scheduled_at` y `scheduled_by` en `price_list_versions`. No cambia datos.
+
 ## 2026-12-29 — Varios borradores, solo productos de sus listas, envío fijo y formato con IA
 
 Por qué: se trabaja una lista de 70 precios sin ver los 1300, varias personas avanzan a la vez y cada cliente pide su archivo distinto.

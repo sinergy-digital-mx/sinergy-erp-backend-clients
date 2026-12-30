@@ -13,12 +13,14 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   Max,
   MaxLength,
   Min,
   MinLength,
   ValidateNested,
 } from 'class-validator';
+import { TIME_PATTERN } from '../utils/effective-date.util';
 
 export const VERSION_SHEET_FILTERS = [
   'all',
@@ -48,6 +50,11 @@ export class CreatePriceListVersionDto {
   @IsDateString()
   valid_from?: string;
 
+  /** Hora de Tijuana (HH:mm) en que entra en vigor. */
+  @IsOptional()
+  @Matches(TIME_PATTERN, { message: 'La hora debe ser HH:mm.' })
+  valid_from_time?: string | null;
+
   @IsOptional()
   @IsDateString()
   valid_to?: string;
@@ -75,6 +82,11 @@ export class UpdatePriceListVersionDto {
   @IsOptional()
   @IsDateString()
   valid_from?: string | null;
+
+  /** Hora de Tijuana (HH:mm) en que entra en vigor. */
+  @IsOptional()
+  @Matches(TIME_PATTERN, { message: 'La hora debe ser HH:mm.' })
+  valid_from_time?: string | null;
 
   @IsOptional()
   @IsDateString()
@@ -261,6 +273,11 @@ export class ApplyMarginsDto {
 export class PublishPriceListVersionDto {
   @IsDateString()
   valid_from: string;
+
+  /** Hora de Tijuana (HH:mm) en que entra en vigor. */
+  @IsOptional()
+  @Matches(TIME_PATTERN, { message: 'La hora debe ser HH:mm.' })
+  valid_from_time?: string | null;
 
   @IsOptional()
   @IsDateString()

@@ -14,6 +14,7 @@ import { AgentPricesDto, AgentPublishDto, AgentPullCostsDto, AgentPurchaseCostDt
 import { CreatePriceListVersionDto } from '../dto/price-list-version.dto';
 import { PURCHASE_COST_FILTERS } from '../dto/purchase-cost.dto';
 import { PRICE_UPDATE_ENTITY_CODE as ENTITY } from '../price-updates.constants';
+import { TIME_PATTERN, effectiveInstant, effectiveText } from '../utils/effective-date.util';
 import { MarginBasis, marginOver } from '../utils/price-advice.util';
 import { commercialRound } from '../utils/price-rule.util';
 import { AgentPriceCell, AgentProduct, AgentVersion, PriceAgentDataService } from './price-agent-data.service';
@@ -38,6 +39,12 @@ const CARD_ROWS = 60;
 const object = (properties: Args, required: string[] = []) => ({ type: 'object', properties, required });
 const PRODUCT = { type: 'string', description: 'Código o nombre del producto' };
 const LIST = { type: 'string', description: 'Nombre o número de la lista ("Lista4", "L4", "Cabanna")' };
+
+/** Un borrador programado ya no se cambia. */
+const lockedNote = (draft: AgentVersion): string => {
+  const [date, time] = draft.scheduled_for!.split('T');
+  return `«${draft.name}» está programado para ${effectiveText(date, time)}: hay que quitarle la programación en su pantalla para cambiarlo`;
+};
 
 const DRAFT = { type: 'string', description: 'Nombre del borrador; obligatorio si hay varios abiertos' };
 
@@ -176,7 +183,15 @@ export class PriceAgentService {
         if (signature !== dto.signature) {
           throw new BadRequestException('El borrador cambió después de esta tarjeta. Pídeme publicar otra vez para revisarlo.');
         }
-        await this.versions.publish(tenantId, dto.version_id, userId, { valid_from: dto.valid_from, valid_to: dto.valid_to });
+        const { version: saved } = await this.versions.publish(tenantId, dto.version_id, userId, {
+          valid_from: dto.valid_from,
+          valid_from_time: dto.valid_from_time,
+          valid_to: dto.valid_to,
+        });
+        if (saved.scheduled_for) {
+          const [date, time] = saved.scheduled_for.split('T');
+          return { message: `«${version.name}» programada: ventas usa sus precios desde ${effectiveText(date, time)}.`, link: draftLink(dto.version_id) };
+        }
         return { message: `«${version.name}» publicada. Ventas ya usa los precios nuevos.`, link: { ...draftLink(dto.version_id), label: 'Ver la lista' } };
       }
       default:
@@ -281,9 +296,13 @@ export class PriceAgentService {
     },
     {
       name: 'prepare_publish',
-      description: 'Prepara publicar TODO un borrador: ventas empieza a usar esos precios. Solo si el usuario lo pide. Muestra una tarjeta.',
+      description: 'Prepara publicar TODO un borrador: ventas empieza a usar esos precios. Con fecha y hora futuras queda programado y se publica solo. Solo si el usuario lo pide. Muestra una tarjeta.',
       permissions: PUBLISH,
-      input_schema: object({ draft: DRAFT }),
+      input_schema: object({
+        draft: DRAFT,
+        date: { type: 'string', description: 'AAAA-MM-DD en que entra en vigor, si el usuario la dijo; sin esto se usa la del borrador' },
+        time: { type: 'string', description: 'Hora de Tijuana HH:mm (24 h) en que entra en vigor, si el usuario la dijo' },
+      }),
       run: (context, args) => this.preparePublish(context, args),
     },
   ];
@@ -468,6 +487,7 @@ export class PriceAgentService {
         drafts: details.length
           ? details.map((detail) => ({
               name: detail.version.name,
+              scheduled_for: detail.version.scheduled_for ?? undefined,
               created_by: detail.version.created_by_name,
               created_at: detail.version.created_at,
               ...detail.stats,
@@ -547,6 +567,8 @@ export class PriceAgentService {
     const products = new Set(rows.map(({ product }) => product.id)).size;
     const lists = [...new Map(rows.map(({ cell }) => [cell.list.id, cell.list.name]))];
     const used = drafts.filter((draft) => lists.some(([id]) => draft.price_list_ids.includes(id)));
+    const locked = used.find((draft) => draft.scheduled_for);
+    if (locked) return { content: { error: lockedNote(locked) }, action: draftLink(locked.id) };
     const free = lists.filter(([id]) => !drafts.some((draft) => draft.price_list_ids.includes(id))).map(([, name]) => name);
     return card(
       {
@@ -593,6 +615,7 @@ export class PriceAgentService {
   private async preparePullCosts({ caller }: PriceAgentContext, args: Args): Promise<AgentToolResult> {
     const { draft, error } = await this.pickDraft(caller.tenantId, args.draft);
     if (!draft) return { content: { error, hint: 'Un borrador nuevo ya empieza con los últimos costos: usa prepare_draft.' } };
+    if (draft.scheduled_for) return { content: { error: lockedNote(draft) }, action: draftLink(draft.id) };
     const names = (Array.isArray(args.products) ? args.products : []).slice(0, 60);
     const targets = new Map<string, string[]>();
     const problems: Array<{ product: string; error: string }> = [];
@@ -705,12 +728,22 @@ export class PriceAgentService {
         ]),
     );
     const { date: today } = todayInTijuana();
-    const validFrom = version.valid_from ? String(version.valid_from).slice(0, 10) : today;
-    const validTo = version.valid_to ? String(version.valid_to).slice(0, 10) : null;
+    const [askedDate, askedTime] = [textInput(args.date), textInput(args.time)];
+    if (askedDate && !/^\d{4}-\d{2}-\d{2}$/.test(askedDate)) return { content: { error: 'La fecha va como AAAA-MM-DD' } };
+    if (askedTime && !TIME_PATTERN.test(askedTime)) return { content: { error: 'La hora va como HH:mm de 24 horas' } };
+    const validFrom = askedDate || (askedTime ? today : version.valid_from) || today;
+    const time = askedTime || (askedDate ? null : version.valid_from_time);
+    const future = effectiveInstant(validFrom, time).getTime() > Date.now();
+    if (askedTime && !future) {
+      return { content: { error: 'Esa hora ya pasó hoy: pregunta si es para mañana o si se publica ahora' } };
+    }
+    // Si la fecha nueva pasa del final que tenía, queda sin fecha final.
+    const validTo = version.valid_to && version.valid_to >= validFrom ? version.valid_to : null;
+    const starts = effectiveText(validFrom, time);
     return card({
       type: 'confirm',
       kind: 'publish',
-      title: `Publicar «${version.name}»`,
+      title: `${future ? 'Programar' : 'Publicar'} «${version.name}»`,
       subtitle: `${plural(version.changed_prices, 'precio cambia', 'precios cambian')} en ${plural(meta.total, 'producto', 'productos')}`,
       table: {
         columns: [{ label: 'Producto' }, { label: 'Antes', align: 'right' }, { label: 'Nuevo', align: 'right' }],
@@ -720,10 +753,12 @@ export class PriceAgentService {
         ...(version.changed_prices > Math.min(rows.length, CARD_ROWS) ? ['Aquí se ve una parte; revisa todo en el borrador.'] : []),
         ...(big_changes ? [`Ojo: ${plural(big_changes, 'precio cambia', 'precios cambian')} más de 20%.`] : []),
         ...(stats.cost_pending ? [`Faltan por traer ${plural(stats.cost_pending, 'costo nuevo', 'costos nuevos')} de Compras.`] : []),
-        'Publica todo el borrador, no solo lo que cambiaste aquí. Ventas y cotizaciones usan estos precios de inmediato.',
+        future
+          ? `Publica todo el borrador, no solo lo que cambiaste aquí. Ventas y cotizaciones usan estos precios desde ${starts}; hasta entonces siguen los de hoy.`
+          : 'Publica todo el borrador, no solo lo que cambiaste aquí. Ventas y cotizaciones usan estos precios de inmediato.',
       ],
-      confirm_label: 'Publicar precios',
-      payload: { version_id: draft.id, valid_from: validFrom, valid_to: validTo, signature },
+      confirm_label: future ? 'Programar precios' : 'Publicar precios',
+      payload: { version_id: draft.id, valid_from: validFrom, valid_from_time: time, valid_to: validTo, signature },
     });
   }
 

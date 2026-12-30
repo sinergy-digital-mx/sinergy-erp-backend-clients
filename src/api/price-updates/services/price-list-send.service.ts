@@ -7,7 +7,7 @@ import { QueryRecipientsDto, SendPriceListDto } from '../dto/price-list-version.
 import { PriceListExportService, PriceListFile, versionTitle, versionValidity } from './price-list-export.service';
 import { PriceListFormatService } from './price-list-format.service';
 import type { PriceListLayout } from '../utils/price-list-layout.util';
-import { CurrentVersion, PriceListVersionsService, VersionRef, todayText } from './price-list-versions.service';
+import { CurrentVersion, DraftRef, PriceListVersionsService, todayText } from './price-list-versions.service';
 import { PriceListView, PriceUpdateDataService } from './price-update-data.service';
 
 type FormatFile = PriceListLayout['file'];
@@ -21,7 +21,7 @@ export interface PriceListCard extends PriceListView {
   /** Versión de la que salen los precios en uso; null = no han salido de ninguna. */
   version: (CurrentVersion & { expired: boolean }) | null;
   /** Borrador que está cambiando esta lista. */
-  draft: VersionRef | null;
+  draft: DraftRef | null;
   last_sent_at: string | null;
   /** Clientes que ya recibieron los precios en uso. */
   sent_count: number;

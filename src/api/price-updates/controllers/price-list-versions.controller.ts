@@ -226,7 +226,8 @@ export class PriceListVersionsController {
   @RequirePermission(ENTITY, 'Publish')
   @ApiOperation({
     summary: 'Publicar',
-    description: 'Escribe los precios cambiados en las listas en uso. Reemplaza a las versiones con todas sus listas ya cubiertas.',
+    description:
+      'Escribe los precios cambiados en las listas en uso. Reemplaza a las versiones con todas sus listas ya cubiertas. Con fecha y hora futuras queda programado y se publica solo.',
   })
   publish(
     @Param('id', ParseUUIDPipe) id: string,
@@ -234,6 +235,13 @@ export class PriceListVersionsController {
     @Req() req: AuthRequest,
   ) {
     return this.versions.publish(req.user.tenant_id, id, req.user.id ?? null, dto);
+  }
+
+  @Delete(':id/schedule')
+  @RequirePermission(ENTITY, 'Publish')
+  @ApiOperation({ summary: 'Quitar la programación: vuelve a ser un borrador editable' })
+  unschedule(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthRequest) {
+    return this.versions.unschedule(req.user.tenant_id, id);
   }
 
   @Get(':id/export')

@@ -6,7 +6,12 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **29 dic** · Plataforma · Encabezados más limpios: se quitó el texto gris junto al título en todas las pantallas.
+- **29 dic** · Productos · Preguntar a la IA abre a un lado sin tapar la pantalla y la lista se actualiza sola al aplicar un cambio.
+- **29 dic** · Productos · Listas de precio: la hoja ya no se estira y la unidad (kilo, caja) queda junto al precio.
+- **29 dic** · Productos · Listas de precio: al publicar un borrador puedes elegir fecha y hora y los precios cambian solos en ese momento.
 
 ## Enviados
 

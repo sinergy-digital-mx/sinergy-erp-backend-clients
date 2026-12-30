@@ -8,12 +8,14 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   Max,
   MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
 import { VersionPriceDto } from './price-list-version.dto';
+import { TIME_PATTERN } from '../utils/effective-date.util';
 import { SavePurchaseCostDto } from './purchase-cost.dto';
 
 /** Lo que llega al confirmar las tarjetas del agente de precios. */
@@ -58,6 +60,10 @@ export class AgentPurchaseCostDto extends SavePurchaseCostDto {
 export class AgentPublishDto extends AgentVersionDto {
   @IsDateString()
   valid_from: string;
+
+  @IsOptional()
+  @Matches(TIME_PATTERN)
+  valid_from_time?: string | null;
 
   @IsOptional()
   @IsDateString()

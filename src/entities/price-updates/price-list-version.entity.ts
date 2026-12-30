@@ -25,8 +25,19 @@ export class PriceListVersion {
   @Column({ type: 'date', nullable: true })
   valid_from: string | null;
 
+  /** Hora local (HH:mm) en que entra en vigor; vacía = al empezar el día. */
+  @Column({ type: 'char', length: 5, nullable: true })
+  valid_from_time: string | null;
+
   @Column({ type: 'date', nullable: true })
   valid_to: string | null;
+
+  /** Momento en UTC en que se publica solo. Con valor, el borrador está programado y no se edita. */
+  @Column({ type: 'datetime', nullable: true })
+  scheduled_at: string | null;
+
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  scheduled_by: string | null;
 
   @Column({ type: 'text', nullable: true })
   notes: string | null;
