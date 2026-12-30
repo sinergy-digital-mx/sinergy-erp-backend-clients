@@ -20,6 +20,10 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ### Diciembre 2026
 
+#### Versión 0.0.512 · 30 dic
+
+- Proveedores · Proveedores y órdenes de compra abren rápido aunque el catálogo tenga miles de proveedores. En las listas se busca por nombre o RFC.
+
 #### Versión 0.0.511 · 30 dic
 
 - Órdenes de venta · Órdenes y cotizaciones: cada producto se puede vender en todas sus unidades (kilo, mazo, docena, caja), con el precio que le toca a cada una.

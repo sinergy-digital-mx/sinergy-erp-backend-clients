@@ -68,8 +68,9 @@ let VendorService = class VendorService {
             page = 1;
         if (limit < 1)
             limit = 1;
-        if (limit > 100)
-            limit = 100;
+        const maxLimit = query?.basic ? 500 : 100;
+        if (limit > maxLimit)
+            limit = maxLimit;
         const skip = (page - 1) * limit;
         const queryBuilder = this.repo
             .createQueryBuilder('vendor')
@@ -95,12 +96,12 @@ let VendorService = class VendorService {
                 vendor_type: query.vendor_type,
             });
         }
-        queryBuilder.orderBy('vendor.created_at', 'DESC');
-        const catalog = await this.loadCatalog(tenantId);
-        if (query?.similar_only) {
+        queryBuilder.orderBy('vendor.created_at', 'DESC').addOrderBy('vendor.id', 'ASC');
+        const index = query?.basic ? null : (0, vendor_profile_util_1.indexVendors)(await this.loadCatalog(tenantId));
+        if (index && query?.similar_only) {
             const rows = await queryBuilder.getMany();
             const similar = rows
-                .map((vendor) => this.toVendorView(vendor, catalog))
+                .map((vendor) => this.toVendorView(vendor, index))
                 .filter((vendor) => vendor.looks_similar);
             const total = similar.length;
             const totalPages = Math.ceil(total / limit) || 0;
@@ -118,7 +119,7 @@ let VendorService = class VendorService {
         const data = await queryBuilder.skip(skip).take(limit).getMany();
         const totalPages = Math.ceil(total / limit);
         return {
-            data: data.map((vendor) => this.toVendorView(vendor, catalog)),
+            data: index ? data.map((vendor) => this.toVendorView(vendor, index)) : data,
             total,
             page,
             limit,
@@ -130,7 +131,7 @@ let VendorService = class VendorService {
     async findOne(id, tenantId) {
         const vendor = await this.findEntity(id, tenantId);
         const catalog = await this.loadCatalog(tenantId);
-        return this.toVendorView(vendor, catalog);
+        return this.toVendorView(vendor, (0, vendor_profile_util_1.indexVendors)(catalog));
     }
     async readSatConstancia(file) {
         try {
@@ -200,8 +201,8 @@ let VendorService = class VendorService {
         }
         return this.repo.find({ where: { tenant_id: tenantId } });
     }
-    toVendorView(vendor, catalog) {
-        const similar_vendors = (0, vendor_profile_util_1.findSimilarVendors)(vendor, catalog);
+    toVendorView(vendor, index) {
+        const similar_vendors = (0, vendor_profile_util_1.findSimilarInIndex)(vendor, index);
         return Object.assign(vendor, {
             profile_completeness: (0, vendor_profile_util_1.computeVendorCompleteness)(vendor),
             looks_similar: similar_vendors.length > 0,

@@ -5,7 +5,9 @@ exports.normalizeVendorName = normalizeVendorName;
 exports.normalizeFiscalId = normalizeFiscalId;
 exports.normalizeBankId = normalizeBankId;
 exports.vendorCompanyName = vendorCompanyName;
+exports.indexVendors = indexVendors;
 exports.findSimilarVendors = findSimilarVendors;
+exports.findSimilarInIndex = findSimilarInIndex;
 exports.pickBestSimilarVendor = pickBestSimilarVendor;
 const vendor_type_enum_1 = require("../../../entities/vendor/vendor-type.enum");
 const GENERIC_RFCS = new Set(['XAXX010101000', 'XEXX010101000']);
@@ -77,13 +79,11 @@ function normalizeBankId(value) {
     const id = value?.trim().toUpperCase().replace(/[\s-]/g, '');
     return id || null;
 }
-function levenshtein(a, b) {
+function boundedDistance(a, b, max) {
     if (a === b)
         return 0;
-    if (!a.length)
-        return b.length;
-    if (!b.length)
-        return a.length;
+    if (Math.abs(a.length - b.length) > max)
+        return max + 1;
     const row = new Array(b.length + 1);
     for (let j = 0; j <= b.length; j += 1) {
         row[j] = j;
@@ -91,18 +91,21 @@ function levenshtein(a, b) {
     for (let i = 1; i <= a.length; i += 1) {
         let prev = i - 1;
         row[0] = i;
+        let best = i;
         for (let j = 1; j <= b.length; j += 1) {
             const current = row[j];
             const cost = a[i - 1] === b[j - 1] ? 0 : 1;
             row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + cost);
+            if (row[j] < best)
+                best = row[j];
             prev = current;
         }
+        if (best > max)
+            return max + 1;
     }
-    return row[b.length];
+    return Math.min(row[b.length], max + 1);
 }
-function namesLookSimilar(left, right) {
-    const a = normalizeVendorName(left);
-    const b = normalizeVendorName(right);
+function namesLookSimilar(a, b) {
     if (!a || !b) {
         return false;
     }
@@ -116,26 +119,20 @@ function namesLookSimilar(left, right) {
     if (shorter.length < 6) {
         return false;
     }
-    const distance = levenshtein(a, b);
-    const maxLen = Math.max(a.length, b.length);
-    return distance <= 3 && (maxLen - distance) / maxLen >= 0.86;
+    const distance = boundedDistance(a, b, 3);
+    return distance <= 3 && (longer.length - distance) / longer.length >= 0.86;
 }
-function fiscalIdsLookSimilar(left, right) {
-    const a = normalizeFiscalId(left);
-    const b = normalizeFiscalId(right);
+function fiscalIdsLookSimilar(a, b) {
     if (!a || !b) {
         return false;
     }
     if (a === b) {
         return true;
     }
-    if (Math.abs(a.length - b.length) > 1) {
+    if (Math.abs(a.length - b.length) > 1 || a.length < 10 || b.length < 10) {
         return false;
     }
-    if (a.length >= 10 && b.length >= 10 && a.slice(0, 10) === b.slice(0, 10)) {
-        return true;
-    }
-    return a.length >= 10 && b.length >= 10 && levenshtein(a, b) <= 2;
+    return a.slice(0, 10) === b.slice(0, 10) || boundedDistance(a, b, 2) <= 2;
 }
 function vendorCompanyName(vendor) {
     return (vendor?.company_name || vendor?.name || '').trim();
@@ -154,29 +151,45 @@ function bankIdsOf(vendor) {
         normalizeBankId(vendor.bank_account_number),
     ].filter((value) => Boolean(value) && value.length >= 6);
 }
+function matchKeysOf(vendor) {
+    return {
+        rfc: normalizeFiscalId(vendor.rfc),
+        tax_id: normalizeFiscalId(vendor.tax_id),
+        company: normalizeVendorName(companyOf(vendor)),
+        banks: bankIdsOf(vendor),
+    };
+}
+function indexVendors(catalog) {
+    return catalog
+        .filter((vendor) => vendor.id)
+        .map((vendor) => ({ vendor, ...matchKeysOf(vendor) }));
+}
 function findSimilarVendors(vendor, catalog, limit = SIMILAR_MATCH_LIMIT) {
+    return findSimilarInIndex(vendor, indexVendors(catalog), limit);
+}
+function findSimilarInIndex(vendor, index, limit = SIMILAR_MATCH_LIMIT) {
+    const own = matchKeysOf(vendor);
     const matches = [];
-    for (const other of catalog) {
-        if (!other.id || other.id === vendor.id) {
+    for (const entry of index) {
+        const other = entry.vendor;
+        if (other.id === vendor.id) {
             continue;
         }
         const reasons = [];
         let score = 0;
-        if (fiscalIdsLookSimilar(vendor.rfc, other.rfc)) {
+        if (fiscalIdsLookSimilar(own.rfc, entry.rfc)) {
             reasons.push('rfc');
-            score = Math.max(score, normalizeFiscalId(vendor.rfc) === normalizeFiscalId(other.rfc) ? 100 : 92);
+            score = Math.max(score, own.rfc === entry.rfc ? 100 : 92);
         }
-        if (fiscalIdsLookSimilar(vendor.tax_id, other.tax_id)) {
+        if (fiscalIdsLookSimilar(own.tax_id, entry.tax_id)) {
             reasons.push('tax_id');
-            score = Math.max(score, normalizeFiscalId(vendor.tax_id) === normalizeFiscalId(other.tax_id) ? 100 : 92);
+            score = Math.max(score, own.tax_id === entry.tax_id ? 100 : 92);
         }
-        const vendorBanks = bankIdsOf(vendor);
-        const otherBanks = new Set(bankIdsOf(other));
-        if (vendorBanks.some((id) => otherBanks.has(id))) {
+        if (own.banks.some((id) => entry.banks.includes(id))) {
             reasons.push('bank');
             score = Math.max(score, 95);
         }
-        if (namesLookSimilar(companyOf(vendor), companyOf(other))) {
+        if (namesLookSimilar(own.company, entry.company)) {
             reasons.push('company');
             score = Math.max(score, 82);
         }

@@ -8,4 +8,5 @@ export declare class QueryVendorDto {
     country?: string;
     vendor_type?: VendorType;
     similar_only?: boolean;
+    basic?: boolean;
 }

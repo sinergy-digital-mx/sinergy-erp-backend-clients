@@ -89,10 +89,10 @@ export function normalizeBankId(value?: string | null): string | null {
   return id || null;
 }
 
-function levenshtein(a: string, b: string): number {
+/** Distancia de edición; deja de calcular en cuanto rebasa `max` y devuelve `max + 1`. */
+function boundedDistance(a: string, b: string, max: number): number {
   if (a === b) return 0;
-  if (!a.length) return b.length;
-  if (!b.length) return a.length;
+  if (Math.abs(a.length - b.length) > max) return max + 1;
   const row = new Array<number>(b.length + 1);
   for (let j = 0; j <= b.length; j += 1) {
     row[j] = j;
@@ -100,19 +100,21 @@ function levenshtein(a: string, b: string): number {
   for (let i = 1; i <= a.length; i += 1) {
     let prev = i - 1;
     row[0] = i;
+    let best = i;
     for (let j = 1; j <= b.length; j += 1) {
       const current = row[j];
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
       row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + cost);
+      if (row[j] < best) best = row[j];
       prev = current;
     }
+    if (best > max) return max + 1;
   }
-  return row[b.length];
+  return Math.min(row[b.length], max + 1);
 }
 
-function namesLookSimilar(left?: string | null, right?: string | null): boolean {
-  const a = normalizeVendorName(left);
-  const b = normalizeVendorName(right);
+/** Recibe nombres ya normalizados. */
+function namesLookSimilar(a: string | null, b: string | null): boolean {
   if (!a || !b) {
     return false;
   }
@@ -126,27 +128,22 @@ function namesLookSimilar(left?: string | null, right?: string | null): boolean 
   if (shorter.length < 6) {
     return false;
   }
-  const distance = levenshtein(a, b);
-  const maxLen = Math.max(a.length, b.length);
-  return distance <= 3 && (maxLen - distance) / maxLen >= 0.86;
+  const distance = boundedDistance(a, b, 3);
+  return distance <= 3 && (longer.length - distance) / longer.length >= 0.86;
 }
 
-function fiscalIdsLookSimilar(left?: string | null, right?: string | null): boolean {
-  const a = normalizeFiscalId(left);
-  const b = normalizeFiscalId(right);
+/** Recibe identificadores ya normalizados. */
+function fiscalIdsLookSimilar(a: string | null, b: string | null): boolean {
   if (!a || !b) {
     return false;
   }
   if (a === b) {
     return true;
   }
-  if (Math.abs(a.length - b.length) > 1) {
+  if (Math.abs(a.length - b.length) > 1 || a.length < 10 || b.length < 10) {
     return false;
   }
-  if (a.length >= 10 && b.length >= 10 && a.slice(0, 10) === b.slice(0, 10)) {
-    return true;
-  }
-  return a.length >= 10 && b.length >= 10 && levenshtein(a, b) <= 2;
+  return a.slice(0, 10) === b.slice(0, 10) || boundedDistance(a, b, 2) <= 2;
 }
 
 export function vendorCompanyName(
@@ -173,33 +170,70 @@ function bankIdsOf(vendor: Partial<Vendor>): string[] {
   ].filter((value): value is string => Boolean(value) && value!.length >= 6);
 }
 
+interface VendorMatchKeys {
+  rfc: string | null;
+  tax_id: string | null;
+  company: string | null;
+  banks: string[];
+}
+
+export interface IndexedVendor extends VendorMatchKeys {
+  vendor: Partial<Vendor> & { id: string };
+}
+
+function matchKeysOf(vendor: Partial<Vendor>): VendorMatchKeys {
+  return {
+    rfc: normalizeFiscalId(vendor.rfc),
+    tax_id: normalizeFiscalId(vendor.tax_id),
+    company: normalizeVendorName(companyOf(vendor)),
+    banks: bankIdsOf(vendor),
+  };
+}
+
+/** Normaliza el catálogo una sola vez para comparar muchos proveedores contra él. */
+export function indexVendors(
+  catalog: Array<Partial<Vendor> & { id: string }>,
+): IndexedVendor[] {
+  return catalog
+    .filter((vendor) => vendor.id)
+    .map((vendor) => ({ vendor, ...matchKeysOf(vendor) }));
+}
+
 export function findSimilarVendors(
   vendor: Partial<Vendor> & { id?: string },
   catalog: Array<Partial<Vendor> & { id: string }>,
   limit = SIMILAR_MATCH_LIMIT,
 ): VendorSimilarMatch[] {
+  return findSimilarInIndex(vendor, indexVendors(catalog), limit);
+}
+
+export function findSimilarInIndex(
+  vendor: Partial<Vendor> & { id?: string },
+  index: IndexedVendor[],
+  limit = SIMILAR_MATCH_LIMIT,
+): VendorSimilarMatch[] {
+  const own = matchKeysOf(vendor);
   const matches: VendorSimilarMatch[] = [];
-  for (const other of catalog) {
-    if (!other.id || other.id === vendor.id) {
+  for (const entry of index) {
+    const other = entry.vendor;
+    if (other.id === vendor.id) {
       continue;
     }
     const reasons: VendorMatchReason[] = [];
     let score = 0;
-    if (fiscalIdsLookSimilar(vendor.rfc, other.rfc)) {
+    if (fiscalIdsLookSimilar(own.rfc, entry.rfc)) {
       reasons.push('rfc');
-      score = Math.max(score, normalizeFiscalId(vendor.rfc) === normalizeFiscalId(other.rfc) ? 100 : 92);
+      score = Math.max(score, own.rfc === entry.rfc ? 100 : 92);
     }
-    if (fiscalIdsLookSimilar(vendor.tax_id, other.tax_id)) {
+    if (fiscalIdsLookSimilar(own.tax_id, entry.tax_id)) {
       reasons.push('tax_id');
-      score = Math.max(score, normalizeFiscalId(vendor.tax_id) === normalizeFiscalId(other.tax_id) ? 100 : 92);
+      score = Math.max(score, own.tax_id === entry.tax_id ? 100 : 92);
     }
-    const vendorBanks = bankIdsOf(vendor);
-    const otherBanks = new Set(bankIdsOf(other));
-    if (vendorBanks.some((id) => otherBanks.has(id))) {
+    if (own.banks.some((id) => entry.banks.includes(id))) {
       reasons.push('bank');
       score = Math.max(score, 95);
     }
-    if (namesLookSimilar(companyOf(vendor), companyOf(other))) {
+    if (namesLookSimilar(own.company, entry.company)) {
       reasons.push('company');
       score = Math.max(score, 82);
     }

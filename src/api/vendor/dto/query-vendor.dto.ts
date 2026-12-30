@@ -19,7 +19,7 @@ export class QueryVendorDto {
   @IsOptional()
   @Type(() => Number)
   @Min(1)
-  @Max(100)
+  @Max(500)
   limit?: number = 20;
 
   @IsOptional()
@@ -46,4 +46,10 @@ export class QueryVendorDto {
   @Transform(({ value }) => value === true || value === 'true' || value === '1')
   @IsBoolean()
   similar_only?: boolean;
+
+  /** Para listas de selección: sin completitud ni parecidos, y hasta 500 por página. */
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true' || value === '1')
+  @IsBoolean()
+  basic?: boolean;
 }
