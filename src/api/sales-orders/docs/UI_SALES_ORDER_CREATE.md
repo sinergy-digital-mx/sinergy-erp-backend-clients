@@ -10,6 +10,10 @@ Contrato para Pollux. Igual que OC en la cascada **razón social → sucursal**.
 
 ---
 
+## 2026-12-30 — Unidades de venta en `products-summary`
+- Cada producto trae `uoms`: todas sus unidades con `factor`, precios propios (`pricing_options`) y existencia en esa unidad. Aplica a órdenes y cotizaciones. Lo que se vende por medida solo trae la suya.
+- El precio sugerido del catálogo sin existencia es solo de la unidad base; antes mezclaba el de todas.
+
 ## 2026-12-29 — Compras del cliente por producto
 - `GET sales-orders/product-movements/:productId/customers/:customerId` regresa sus últimas 10 compras: fecha y precio sin IVA, con descuento del renglón.
 

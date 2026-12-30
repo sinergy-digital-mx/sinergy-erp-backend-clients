@@ -137,6 +137,7 @@ export class AiController {
         lines: parseJsonArray<AssistantDraftLine>(dto.lines),
         customer_id: dto.customer_id?.trim() || null,
         billing_branch_id: dto.billing_branch_id?.trim() || null,
+        notes: dto.notes?.trim() || null,
       },
       files ?? [],
     );

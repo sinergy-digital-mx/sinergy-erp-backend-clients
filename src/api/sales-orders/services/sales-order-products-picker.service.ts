@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InventoryService } from '../../inventory/inventory.service';
 import { CustomerProductService } from '../../customers/services/customer-product.service';
 import { ProductService } from '../../products/product.service';
+import { rowSaleUoms } from '../../products/utils/sale-uoms.util';
 import { ProductItemKind } from '../../../entities/products/product-item-kind.enum';
 import { SalesOrderSaleScope } from '../../../entities/sales-orders/sales-order-sale-scope.enum';
 import { QuerySalesOrderProductsSummaryDto } from '../dto/query-sales-order-products-summary.dto';
@@ -30,10 +31,33 @@ export class SalesOrderProductsPickerService {
       query = { ...query, product_ids: productIds };
     }
     const summary = await this.findSummary(tenantId, query, options);
-    if (summary.data?.length || !query.search?.trim() || (query.page ?? 1) > 1) return summary;
+    if (summary.data?.length || !query.search?.trim() || (query.page ?? 1) > 1) {
+      return this.withSaleUoms(tenantId, query, summary);
+    }
     // Sin resultados: se intenta con las palabras corregidas («ruset» → «russet»).
     const fixed = await this.productService.correctSearch(tenantId, query.search);
-    return fixed ? this.findSummary(tenantId, { ...query, search: fixed }, options) : summary;
+    if (!fixed) return summary;
+    return this.withSaleUoms(tenantId, query, await this.findSummary(tenantId, { ...query, search: fixed }, options));
+  }
+
+  /** Cada producto lleva todas sus unidades de venta (Pieza, Caja, Kilo…), no solo la del lote o la base. */
+  private async withSaleUoms(
+    tenantId: string,
+    query: QuerySalesOrderProductsSummaryDto,
+    summary: PosSessionInventorySummaryResponseDto,
+  ): Promise<PosSessionInventorySummaryResponseDto> {
+    const rows = summary.data ?? [];
+    if (!rows.length) return summary;
+    const uoms = await this.productService.loadSaleUoms(
+      tenantId,
+      Array.from(new Set(rows.map((row) => row.product_id))),
+      query.fiscal_configuration_id ?? null,
+      query.billing_branch_id ?? null,
+    );
+    return {
+      ...summary,
+      data: rows.map((row) => ({ ...row, uoms: rowSaleUoms(row, uoms.get(row.product_id) ?? []) })),
+    };
   }
 
   private async findSummary(

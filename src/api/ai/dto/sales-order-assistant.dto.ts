@@ -17,7 +17,7 @@ export class SalesOrderAssistantTurnDto {
   @MaxLength(60000)
   history?: string;
 
-  /** JSON: [{ ref, quantity, unit, product_id? }] (pedido actual con lo ya elegido) */
+  /** JSON: [{ ref, quantity, unit, note, product_id? }] (pedido actual con lo ya elegido) */
   @IsOptional()
   @IsString()
   @MaxLength(120000)
@@ -33,6 +33,12 @@ export class SalesOrderAssistantTurnDto {
   @IsString()
   @MaxLength(36)
   billing_branch_id?: string;
+
+  /** Notas generales del borrador. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  notes?: string;
 }
 
 export class AssistantLearnItemDto {

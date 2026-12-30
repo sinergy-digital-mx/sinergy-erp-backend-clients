@@ -9605,6 +9605,46 @@
       "version": "0.0.510",
       "shippedAt": "2026-12-30T12:48:15-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261230-130359",
+      "at": "2026-12-30T13:03:59-08:00",
+      "scope": "both",
+      "message": "Órdenes y cotizaciones: cada producto se puede vender en todas sus unidades (kilo, mazo, docena, caja), con el precio que le toca a cada una.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261230-130400",
+      "at": "2026-12-30T13:04:00-08:00",
+      "scope": "both",
+      "message": "Crear orden con IA: lee las notas generales del pedido y respeta la unidad que pidió el cliente.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261230-130400-2",
+      "at": "2026-12-30T13:04:00-08:00",
+      "scope": "frontend",
+      "message": "Al crear una orden, los títulos de las columnas se quedan fijos arriba al bajar por los productos.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261230-130719",
+      "at": "2026-12-30T13:07:19-08:00",
+      "scope": "frontend",
+      "message": "Crear orden en ventana aparte: al hacerla chica los productos salen en renglones compactos y caben varios a la vista.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders"
     }
   ]
 }

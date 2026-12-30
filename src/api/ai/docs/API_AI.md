@@ -1,5 +1,8 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-30 — Notas generales de la orden
+- `POST ai/sales-order/turn` recibe `notes` (las del borrador) y la `note` de cada renglón, y devuelve `notes` completas (máx. 500) o null. Antes las notas generales se perdían y las de renglón se borraban en el siguiente mensaje.
+
 ## 2026-12-30 — Herramientas sin permiso propio
 
 Una `AgentTool` con la lista de permisos vacía siempre se ofrece a la IA. Es para agentes que revisan el acceso por su cuenta antes de cada vuelta, como `access-assistant`.

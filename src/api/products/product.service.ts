@@ -20,6 +20,7 @@ import {
 } from '../inventory/utils/product-search-rank.util';
 import { findCorrectedProductSearch } from './utils/product-search-correction.util';
 import { ProductUsageService } from './services/product-usage.service';
+import { SaleUom, buildSaleUoms } from './utils/sale-uoms.util';
 import {
   isProductDiscountApplicable,
   mapApplicableProductDiscount,
@@ -472,7 +473,12 @@ export class ProductService {
     const productIds = products.map((product) => product.id);
     const [baseUoms, prices, discounts] = await Promise.all([
       this.loadBaseUoms(productIds),
-      this.loadActivePrices(tenantId, productIds, query.fiscal_configuration_id ?? null),
+      this.loadActivePrices(
+        tenantId,
+        productIds,
+        query.fiscal_configuration_id ?? null,
+        query.billing_branch_id ?? null,
+      ),
       this.loadActiveDiscounts(productIds),
     ]);
 
@@ -480,7 +486,8 @@ export class ProductService {
       const baseUom = baseUoms.get(product.id);
       const productUomId = baseUom?.id ?? '';
       const uomCatalogId = baseUom?.uom_catalog_id ?? '';
-      const pricingOptions = prices.get(product.id) ?? [];
+      // Solo los precios de la unidad base: el de kilo no vale para la pieza.
+      const pricingOptions = (prices.get(product.id) ?? []).filter((option) => option.product_uom_id === productUomId);
       const suggested = pricingOptions[0] ?? null;
       const applicableDiscounts = (discounts.get(product.id) ?? [])
         .filter((discount) => productUomId && isProductDiscountApplicable(discount, productUomId))
@@ -556,11 +563,49 @@ export class ProductService {
     return map;
   }
 
-  /** `fiscalConfigurationId`: solo listas sin razón social (todas) o de esa razón. */
-  private async loadActivePrices(tenantId: string, productIds: string[], fiscalConfigurationId: string | null = null) {
+  /** Unidades en que se vende cada producto (todas las asignadas), cada una con sus precios. */
+  async loadSaleUoms(
+    tenantId: string,
+    productIds: string[],
+    fiscalConfigurationId: string | null = null,
+    billingBranchId: string | null = null,
+  ): Promise<Map<string, SaleUom[]>> {
+    const result = new Map<string, SaleUom[]>();
+    if (!productIds.length) return result;
+    const [units, prices] = await Promise.all([
+      this.productUomRepository
+        .createQueryBuilder('pu')
+        .innerJoinAndSelect('pu.uom', 'uom')
+        .where('pu.product_id IN (:...productIds)', { productIds })
+        .getMany(),
+      this.loadActivePrices(tenantId, productIds, fiscalConfigurationId, billingBranchId),
+    ]);
+    for (const productId of productIds) {
+      const own = units
+        .filter((unit) => unit.product_id === productId)
+        .map((unit) => ({
+          id: unit.id,
+          uom_catalog_id: unit.uom_catalog_id,
+          uom_name: unit.uom?.name ?? '',
+          factor: unit.factor,
+          is_base: unit.is_base,
+        }));
+      result.set(productId, buildSaleUoms(own, prices.get(productId) ?? []));
+    }
+    return result;
+  }
+
+  /** Solo listas sin razón social o sucursal (todas) o de las indicadas; la de la sucursal va primero. */
+  private async loadActivePrices(
+    tenantId: string,
+    productIds: string[],
+    fiscalConfigurationId: string | null = null,
+    billingBranchId: string | null = null,
+  ) {
     const map = new Map<
       string,
       Array<{
+        product_uom_id: string;
         price_list_id: string;
         price_list_name: string;
         list_number: number | null;
@@ -587,10 +632,23 @@ export class ProductService {
           : '1 = 1',
         fiscalConfigurationId ? { priceFiscalId: fiscalConfigurationId } : {},
       )
+      .andWhere(
+        billingBranchId
+          ? '(price_list.billing_branch_id IS NULL OR price_list.billing_branch_id = :priceBranchId)'
+          : '1 = 1',
+        billingBranchId ? { priceBranchId: billingBranchId } : {},
+      )
       .orderBy('price_list.created_at', 'ASC')
       .addOrderBy('pp.created_at', 'ASC')
       .getMany();
     prices.sort((a, b) => comparePriceLists(a.price_list, b.price_list));
+    if (billingBranchId) {
+      prices.sort(
+        (a, b) =>
+          Number(a.price_list?.billing_branch_id !== billingBranchId) -
+          Number(b.price_list?.billing_branch_id !== billingBranchId),
+      );
+    }
 
     // Precio en USD: se vende en pesos con el T.C. del día. Sin T.C. no se ofrece.
     const usdRate = hasUsdSalePrice(prices)
@@ -602,6 +660,7 @@ export class ProductService {
       if (!converted) continue;
       const options = map.get(price.product_id) || [];
       options.push({
+        product_uom_id: price.product_uom_id,
         price_list_id: price.price_list_id,
         price_list_name: price.price_list?.name ?? 'N/A',
         list_number: price.price_list?.list_number ?? null,

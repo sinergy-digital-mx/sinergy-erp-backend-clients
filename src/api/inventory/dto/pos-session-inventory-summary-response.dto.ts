@@ -1,3 +1,4 @@
+import { SaleUom } from '../../products/utils/sale-uoms.util';
 import { ApiProperty } from '@nestjs/swagger';
 import { ProductDiscountType } from '../../../entities/products/product-discount.entity';
 
@@ -55,6 +56,8 @@ export class PosSessionProductInventorySummaryDto {
     ieps_percentage: string;
     total: string;
   }>;
+  @ApiProperty({ required: false, type: [Object], description: 'Unidades en que se vende, con sus precios (órdenes y cotizaciones)' })
+  uoms?: SaleUom[];
   @ApiProperty({
     description: 'ID de product_uoms para enviar en sales-orders (product_uom_id)',
   })
