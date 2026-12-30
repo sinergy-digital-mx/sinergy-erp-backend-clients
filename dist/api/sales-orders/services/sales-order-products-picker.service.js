@@ -14,6 +14,7 @@ const common_1 = require("@nestjs/common");
 const inventory_service_1 = require("../../inventory/inventory.service");
 const customer_product_service_1 = require("../../customers/services/customer-product.service");
 const product_service_1 = require("../../products/product.service");
+const sale_uoms_util_1 = require("../../products/utils/sale-uoms.util");
 const product_item_kind_enum_1 = require("../../../entities/products/product-item-kind.enum");
 const sales_order_sale_scope_enum_1 = require("../../../entities/sales-orders/sales-order-sale-scope.enum");
 let SalesOrderProductsPickerService = class SalesOrderProductsPickerService {
@@ -33,10 +34,23 @@ let SalesOrderProductsPickerService = class SalesOrderProductsPickerService {
             query = { ...query, product_ids: productIds };
         }
         const summary = await this.findSummary(tenantId, query, options);
-        if (summary.data?.length || !query.search?.trim() || (query.page ?? 1) > 1)
-            return summary;
+        if (summary.data?.length || !query.search?.trim() || (query.page ?? 1) > 1) {
+            return this.withSaleUoms(tenantId, query, summary);
+        }
         const fixed = await this.productService.correctSearch(tenantId, query.search);
-        return fixed ? this.findSummary(tenantId, { ...query, search: fixed }, options) : summary;
+        if (!fixed)
+            return summary;
+        return this.withSaleUoms(tenantId, query, await this.findSummary(tenantId, { ...query, search: fixed }, options));
+    }
+    async withSaleUoms(tenantId, query, summary) {
+        const rows = summary.data ?? [];
+        if (!rows.length)
+            return summary;
+        const uoms = await this.productService.loadSaleUoms(tenantId, Array.from(new Set(rows.map((row) => row.product_id))), query.fiscal_configuration_id ?? null, query.billing_branch_id ?? null);
+        return {
+            ...summary,
+            data: rows.map((row) => ({ ...row, uoms: (0, sale_uoms_util_1.rowSaleUoms)(row, uoms.get(row.product_id) ?? []) })),
+        };
     }
     async findSummary(tenantId, query, options) {
         const summary = await this.getStockSummary(tenantId, query, options);

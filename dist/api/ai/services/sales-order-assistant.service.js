@@ -65,6 +65,7 @@ const MAX_SHEET_CHARS = 60000;
 const MAX_IMAGES = 6;
 const SHEET_EXTENSIONS = /\.(xlsx|xlsm|xls|csv|ods)$/i;
 const MAX_OPTIONS = 5;
+const MAX_NOTES = 500;
 const MAX_LINES = 120;
 let SalesOrderAssistantService = class SalesOrderAssistantService {
     ai;
@@ -105,6 +106,7 @@ let SalesOrderAssistantService = class SalesOrderAssistantService {
             lines,
             delivery_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
             delivery_time: normalizeDeliveryTime(extracted?.delivery_time),
+            notes: String(extracted?.notes ?? '').trim().slice(0, MAX_NOTES) || null,
         };
     }
     async learn(tenantId, customerId, items) {
@@ -378,6 +380,7 @@ let SalesOrderAssistantService = class SalesOrderAssistantService {
             ref: line.ref,
             quantity: line.quantity,
             unit: line.unit,
+            note: line.note ?? null,
         }));
         const today = new Intl.DateTimeFormat('es-MX', {
             timeZone: 'America/Tijuana',
@@ -392,6 +395,7 @@ let SalesOrderAssistantService = class SalesOrderAssistantService {
             customer ? `Cliente ya elegido: ${customer.name}` : 'Cliente: aún no elegido.',
             history ? `Conversación hasta ahora:\n${history}` : '',
             `Pedido actual (renglones): ${JSON.stringify(draft)}`,
+            `Notas generales actuales: ${JSON.stringify(input.notes?.trim() || null)}`,
             `Mensaje nuevo del usuario: ${input.message.trim() || '(solo envió imágenes)'}`,
         ]
             .filter(Boolean)

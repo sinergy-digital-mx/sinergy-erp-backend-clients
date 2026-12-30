@@ -124,6 +124,7 @@ class PosSessionProductInventorySummaryDto {
     suggested_iva_percentage;
     suggested_ieps_percentage;
     pricing_options;
+    uoms;
     product_uom_id;
     has_applicable_discounts;
     applicable_discounts;
@@ -197,6 +198,10 @@ __decorate([
     (0, swagger_1.ApiProperty)({ type: [Object] }),
     __metadata("design:type", Array)
 ], PosSessionProductInventorySummaryDto.prototype, "pricing_options", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: false, type: [Object], description: 'Unidades en que se vende, con sus precios (órdenes y cotizaciones)' }),
+    __metadata("design:type", Array)
+], PosSessionProductInventorySummaryDto.prototype, "uoms", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
         description: 'ID de product_uoms para enviar en sales-orders (product_uom_id)',

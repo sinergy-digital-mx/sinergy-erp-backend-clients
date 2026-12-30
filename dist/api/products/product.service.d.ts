@@ -11,6 +11,7 @@ import { PaginatedProductDto } from './dto/paginated-product.dto';
 import { S3Service } from '../../common/services/s3.service';
 import { UoMCatalogService } from '../uom-catalog/uom-catalog.service';
 import { ProductUsageService } from './services/product-usage.service';
+import { SaleUom } from './utils/sale-uoms.util';
 import { SalePriceCurrency } from './utils/sale-price-currency.util';
 export declare class ProductService {
     private readonly productRepository;
@@ -91,6 +92,7 @@ export declare class ProductService {
             suggested_iva_percentage: string;
             suggested_ieps_percentage: string;
             pricing_options: {
+                product_uom_id: string;
                 price_list_id: string;
                 price_list_name: string;
                 list_number: number | null;
@@ -145,6 +147,7 @@ export declare class ProductService {
             suggested_iva_percentage: string;
             suggested_ieps_percentage: string;
             pricing_options: {
+                product_uom_id: string;
                 price_list_id: string;
                 price_list_name: string;
                 list_number: number | null;
@@ -172,6 +175,7 @@ export declare class ProductService {
     }>;
     private generateServiceSku;
     private loadBaseUoms;
+    loadSaleUoms(tenantId: string, productIds: string[], fiscalConfigurationId?: string | null, billingBranchId?: string | null): Promise<Map<string, SaleUom[]>>;
     private loadActivePrices;
     private loadActiveDiscounts;
     private getByIdOrFail;

@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.446:0.0.446-1797546627266",
-    "version": "0.0.446",
-    "buildId": "0.0.446-1797546627266",
-    "channel": "frontend",
-    "title": "Versión 0.0.446",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Asistente IA: subir una foto a uno o varios productos desde el chat, con lista para marcar y ver la foto actual",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      }
-    ],
-    "releasedAt": "2026-12-17T22:30:27.266Z"
-  },
-  {
-    "releaseKey": "backend:0.0.412:0.0.412-backend-1797546664944",
-    "version": "0.0.412",
-    "buildId": "0.0.412-backend-1797546664944",
-    "channel": "backend",
-    "title": "Versión 0.0.412",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en ai"
-      }
-    ],
-    "releasedAt": "2026-12-17T22:31:04.944Z"
-  },
-  {
     "releaseKey": "frontend:0.0.447:0.0.447-1797547595387",
     "version": "0.0.447",
     "buildId": "0.0.447-1797547595387",
@@ -4142,5 +4112,53 @@
       }
     ],
     "releasedAt": "2026-12-30T20:47:51.107Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.552:0.0.552-1798665080329",
+    "version": "0.0.552",
+    "buildId": "0.0.552-1798665080329",
+    "channel": "frontend",
+    "title": "Versión 0.0.552",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Órdenes y cotizaciones: cada producto se puede vender en todas sus unidades (kilo, mazo, docena, caja), con el precio que le toca a cada una.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "Crear orden con IA: lee las notas generales del pedido y respeta la unidad que pidió el cliente.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "Al crear una orden, los títulos de las columnas se quedan fijos arriba al bajar por los productos.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "Crear orden en ventana aparte: al hacerla chica los productos salen en renglones compactos y caben varios a la vista.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-30T21:11:20.329Z"
+  },
+  {
+    "releaseKey": "backend:0.0.511:0.0.511-backend-1798665120149",
+    "version": "0.0.511",
+    "buildId": "0.0.511-backend-1798665120149",
+    "channel": "backend",
+    "title": "Versión 0.0.511",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Unidades por producto, notas con IA y ventana compacta en órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-30T21:12:00.149Z"
   }
 ]

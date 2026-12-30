@@ -8,6 +8,7 @@ export interface AssistantDraftLine {
     ref: string;
     quantity: number | null;
     unit: string | null;
+    note?: string | null;
     product_id?: string | null;
 }
 export interface AssistantTurnInput {
@@ -16,6 +17,7 @@ export interface AssistantTurnInput {
     lines: AssistantDraftLine[];
     customer_id: string | null;
     billing_branch_id?: string | null;
+    notes?: string | null;
 }
 export interface AssistantProduct {
     id: string;
@@ -51,6 +53,7 @@ export interface AssistantTurnResult {
     lines: AssistantLine[];
     delivery_date: string | null;
     delivery_time: string | null;
+    notes: string | null;
 }
 export declare class SalesOrderAssistantService {
     private readonly ai;

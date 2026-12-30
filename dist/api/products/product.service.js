@@ -29,6 +29,7 @@ const uom_catalog_service_1 = require("../uom-catalog/uom-catalog.service");
 const product_search_rank_util_1 = require("../inventory/utils/product-search-rank.util");
 const product_search_correction_util_1 = require("./utils/product-search-correction.util");
 const product_usage_service_1 = require("./services/product-usage.service");
+const sale_uoms_util_1 = require("./utils/sale-uoms.util");
 const product_discount_util_1 = require("./utils/product-discount.util");
 const sale_price_currency_util_1 = require("./utils/sale-price-currency.util");
 function normalizeMeasureOptions(values) {
@@ -361,14 +362,14 @@ let ProductService = class ProductService {
         const productIds = products.map((product) => product.id);
         const [baseUoms, prices, discounts] = await Promise.all([
             this.loadBaseUoms(productIds),
-            this.loadActivePrices(tenantId, productIds, query.fiscal_configuration_id ?? null),
+            this.loadActivePrices(tenantId, productIds, query.fiscal_configuration_id ?? null, query.billing_branch_id ?? null),
             this.loadActiveDiscounts(productIds),
         ]);
         const data = products.map((product) => {
             const baseUom = baseUoms.get(product.id);
             const productUomId = baseUom?.id ?? '';
             const uomCatalogId = baseUom?.uom_catalog_id ?? '';
-            const pricingOptions = prices.get(product.id) ?? [];
+            const pricingOptions = (prices.get(product.id) ?? []).filter((option) => option.product_uom_id === productUomId);
             const suggested = pricingOptions[0] ?? null;
             const applicableDiscounts = (discounts.get(product.id) ?? [])
                 .filter((discount) => productUomId && (0, product_discount_util_1.isProductDiscountApplicable)(discount, productUomId))
@@ -439,7 +440,33 @@ let ProductService = class ProductService {
         }
         return map;
     }
-    async loadActivePrices(tenantId, productIds, fiscalConfigurationId = null) {
+    async loadSaleUoms(tenantId, productIds, fiscalConfigurationId = null, billingBranchId = null) {
+        const result = new Map();
+        if (!productIds.length)
+            return result;
+        const [units, prices] = await Promise.all([
+            this.productUomRepository
+                .createQueryBuilder('pu')
+                .innerJoinAndSelect('pu.uom', 'uom')
+                .where('pu.product_id IN (:...productIds)', { productIds })
+                .getMany(),
+            this.loadActivePrices(tenantId, productIds, fiscalConfigurationId, billingBranchId),
+        ]);
+        for (const productId of productIds) {
+            const own = units
+                .filter((unit) => unit.product_id === productId)
+                .map((unit) => ({
+                id: unit.id,
+                uom_catalog_id: unit.uom_catalog_id,
+                uom_name: unit.uom?.name ?? '',
+                factor: unit.factor,
+                is_base: unit.is_base,
+            }));
+            result.set(productId, (0, sale_uoms_util_1.buildSaleUoms)(own, prices.get(productId) ?? []));
+        }
+        return result;
+    }
+    async loadActivePrices(tenantId, productIds, fiscalConfigurationId = null, billingBranchId = null) {
         const map = new Map();
         if (productIds.length === 0) {
             return map;
@@ -452,10 +479,17 @@ let ProductService = class ProductService {
             .andWhere(fiscalConfigurationId
             ? '(price_list.fiscal_configuration_id IS NULL OR price_list.fiscal_configuration_id = :priceFiscalId)'
             : '1 = 1', fiscalConfigurationId ? { priceFiscalId: fiscalConfigurationId } : {})
+            .andWhere(billingBranchId
+            ? '(price_list.billing_branch_id IS NULL OR price_list.billing_branch_id = :priceBranchId)'
+            : '1 = 1', billingBranchId ? { priceBranchId: billingBranchId } : {})
             .orderBy('price_list.created_at', 'ASC')
             .addOrderBy('pp.created_at', 'ASC')
             .getMany();
         prices.sort((a, b) => (0, price_list_order_util_1.comparePriceLists)(a.price_list, b.price_list));
+        if (billingBranchId) {
+            prices.sort((a, b) => Number(a.price_list?.billing_branch_id !== billingBranchId) -
+                Number(b.price_list?.billing_branch_id !== billingBranchId));
+        }
         const usdRate = (0, sale_price_currency_util_1.hasUsdSalePrice)(prices)
             ? await (0, sale_price_currency_util_1.loadUsdSaleRate)(this.productPriceRepository.manager, tenantId)
             : null;
@@ -465,6 +499,7 @@ let ProductService = class ProductService {
                 continue;
             const options = map.get(price.product_id) || [];
             options.push({
+                product_uom_id: price.product_uom_id,
                 price_list_id: price.price_list_id,
                 price_list_name: price.price_list?.name ?? 'N/A',
                 list_number: price.price_list?.list_number ?? null,

@@ -6,16 +6,18 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **30 dic** · Órdenes de venta · Crear orden en ventana aparte: al hacerla chica los productos salen en renglones compactos y caben varios a la vista.
-- **30 dic** · Órdenes de venta · Al crear una orden, los títulos de las columnas se quedan fijos arriba al bajar por los productos.
-- **30 dic** · Órdenes de venta · Crear orden con IA: lee las notas generales del pedido y respeta la unidad que pidió el cliente.
-- **30 dic** · Órdenes de venta · Órdenes y cotizaciones: cada producto se puede vender en todas sus unidades (kilo, mazo, docena, caja), con el precio que le toca a cada una.
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.511 · 30 dic
+
+- Órdenes de venta · Órdenes y cotizaciones: cada producto se puede vender en todas sus unidades (kilo, mazo, docena, caja), con el precio que le toca a cada una.
+- Órdenes de venta · Crear orden con IA: lee las notas generales del pedido y respeta la unidad que pidió el cliente.
+- Órdenes de venta · Al crear una orden, los títulos de las columnas se quedan fijos arriba al bajar por los productos.
+- Órdenes de venta · Crear orden en ventana aparte: al hacerla chica los productos salen en renglones compactos y caben varios a la vista.
 
 #### Versión 0.0.510 · 30 dic
 

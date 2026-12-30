@@ -11,6 +11,7 @@ export declare class SalesOrderProductsPickerService {
     getSummary(tenantId: string, query: QuerySalesOrderProductsSummaryDto, options?: {
         includeOutOfStock?: boolean;
     }): Promise<PosSessionInventorySummaryResponseDto>;
+    private withSaleUoms;
     private findSummary;
     private appendCatalogGoods;
     private getStockSummary;

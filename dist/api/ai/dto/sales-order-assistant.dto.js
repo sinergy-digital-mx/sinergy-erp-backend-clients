@@ -18,6 +18,7 @@ class SalesOrderAssistantTurnDto {
     lines;
     customer_id;
     billing_branch_id;
+    notes;
 }
 exports.SalesOrderAssistantTurnDto = SalesOrderAssistantTurnDto;
 __decorate([
@@ -50,6 +51,12 @@ __decorate([
     (0, class_validator_1.MaxLength)(36),
     __metadata("design:type", String)
 ], SalesOrderAssistantTurnDto.prototype, "billing_branch_id", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(500),
+    __metadata("design:type", String)
+], SalesOrderAssistantTurnDto.prototype, "notes", void 0);
 class AssistantLearnItemDto {
     ref;
     product_id;

@@ -4,6 +4,7 @@ export declare class SalesOrderAssistantTurnDto {
     lines?: string;
     customer_id?: string;
     billing_branch_id?: string;
+    notes?: string;
 }
 export declare class AssistantLearnItemDto {
     ref: string;

@@ -1,3 +1,4 @@
+import { SaleUom } from '../../products/utils/sale-uoms.util';
 import { ProductDiscountType } from '../../../entities/products/product-discount.entity';
 export declare class PosSessionApplicableDiscountDto {
     id: string;
@@ -45,6 +46,7 @@ export declare class PosSessionProductInventorySummaryDto {
         ieps_percentage: string;
         total: string;
     }>;
+    uoms?: SaleUom[];
     product_uom_id: string;
     has_applicable_discounts: boolean;
     applicable_discounts: PosSessionApplicableDiscountDto[];

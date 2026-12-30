@@ -74,6 +74,7 @@ let AiController = class AiController {
             lines: parseJsonArray(dto.lines),
             customer_id: dto.customer_id?.trim() || null,
             billing_branch_id: dto.billing_branch_id?.trim() || null,
+            notes: dto.notes?.trim() || null,
         }, files ?? []);
     }
     salesOrderProducts(search, branchId, req) {
