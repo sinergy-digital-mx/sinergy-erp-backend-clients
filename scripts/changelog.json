@@ -9585,6 +9585,16 @@
       "version": "0.0.508",
       "shippedAt": "2026-12-30T11:11:08-08:00",
       "module": "settings"
+    },
+    {
+      "id": "20261230-122702",
+      "at": "2026-12-30T12:27:02-08:00",
+      "scope": "frontend",
+      "message": "Órdenes de venta: al bajar por los productos de una orden, los títulos de las columnas se quedan fijos arriba.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders"
     }
   ]
 }
