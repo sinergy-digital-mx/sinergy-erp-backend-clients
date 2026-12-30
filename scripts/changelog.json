@@ -9552,6 +9552,16 @@
       "version": "0.0.507",
       "shippedAt": "2026-12-30T08:12:06-08:00",
       "module": "settings"
+    },
+    {
+      "id": "20261230-124432",
+      "at": "2026-12-30T12:44:32-08:00",
+      "scope": "both",
+      "message": "Órdenes, pagos y facturas respetan los permisos de cada rol: sin permiso no aparece el botón y el servidor no deja hacerlo.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders"
     }
   ]
 }

@@ -19,6 +19,9 @@ import { assertAdvanceActionOutsidePos } from '../../billing/utils/advances-pos-
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
 import { userHasJwtPermission } from '../../rbac/utils/jwt-permission.util';
+import { RequireAnyPermissions } from '../../rbac/decorators/require-permissions.decorator';
+import { JwtPermissionGuard } from '../../rbac/guards/jwt-permission.guard';
+import { ORDER_ACCESS, QUOTATION_CONVERT_ACCESS } from '../../sales-orders/constants/sales-order-permissions';
 import { TenantModuleValidationGuard } from '../../auth/tenant-module-validation.guard';
 import { SalesOrderProductsPickerService } from '../../sales-orders/services/sales-order-products-picker.service';
 import { QuotationService } from '../services/quotation.service';
@@ -51,7 +54,7 @@ import {
 
 @ApiTags('Quotations')
 @Controller('tenant/quotations')
-@UseGuards(JwtAuthGuard, TenantModuleValidationGuard)
+@UseGuards(JwtAuthGuard, TenantModuleValidationGuard, JwtPermissionGuard)
 @ApiBearerAuth()
 export class QuotationController {
   constructor(
@@ -275,6 +278,7 @@ export class QuotationController {
   }
 
   @Post(':id/close-advance')
+  @RequireAnyPermissions(...QUOTATION_CONVERT_ACCESS)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Generar la venta de un anticipo ya cobrado',
@@ -299,6 +303,7 @@ export class QuotationController {
   }
 
   @Post(':id/convert')
+  @RequireAnyPermissions(...QUOTATION_CONVERT_ACCESS)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Convertir cotización a orden de venta',
@@ -335,6 +340,7 @@ export class QuotationController {
   }
 
   @Post(':id/invoices/stamp-advance')
+  @RequireAnyPermissions(...QUOTATION_CONVERT_ACCESS, ...ORDER_ACCESS.stamp)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Timbrar CFDI de anticipo de la cotización' })
   async stampAdvance(
@@ -388,6 +394,7 @@ export class QuotationController {
   }
 
   @Post(':id/invoices/:invoiceId/cancel')
+  @RequireAnyPermissions(...ORDER_ACCESS.cancelInvoice)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Cancelar CFDI de anticipo de la cotización' })
   async cancelAdvance(
@@ -445,6 +452,7 @@ export class QuotationController {
   }
 
   @Post(':id/cancel-advance')
+  @RequireAnyPermissions(...QUOTATION_CONVERT_ACCESS)
   @ApiOperation({
     summary: 'Cancelar un anticipo completo',
     description:

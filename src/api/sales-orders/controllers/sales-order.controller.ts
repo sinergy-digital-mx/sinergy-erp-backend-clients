@@ -9,6 +9,9 @@ import { FileFieldsInterceptor, FileInterceptor } from '@nestjs/platform-express
 import { ApiBearerAuth, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
 import { TenantModuleValidationGuard } from '../../auth/tenant-module-validation.guard';
+import { RequireAnyPermissions } from '../../rbac/decorators/require-permissions.decorator';
+import { JwtPermissionGuard } from '../../rbac/guards/jwt-permission.guard';
+import { ORDER_ACCESS } from '../constants/sales-order-permissions';
 import { SalesOrderService } from '../services/sales-order.service';
 import { SalesOrderDocumentsService } from '../services/sales-order-documents.service';
 import { SalesOrderPosReceiptService } from '../services/sales-order-pos-receipt.service';
@@ -65,7 +68,8 @@ import { UpdateManualCajaSettingsDto } from '../dto/update-manual-caja-settings.
 
 @ApiTags('Sales Orders')
 @Controller('tenant/sales-orders')
-@UseGuards(JwtAuthGuard, TenantModuleValidationGuard)
+@UseGuards(JwtAuthGuard, TenantModuleValidationGuard, JwtPermissionGuard)
+@RequireAnyPermissions(...ORDER_ACCESS.read)
 @ApiBearerAuth()
 export class SalesOrderController {
   constructor(
@@ -136,6 +140,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/confirmation')
+  @RequireAnyPermissions(...ORDER_ACCESS.sell)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Mandar la confirmación al cliente por WhatsApp, correo o ambos' })
   sendConfirmation(@Param('id') id: string, @Body() dto: SendOrderConfirmationDto, @Req() req: any) {
@@ -172,6 +177,7 @@ export class SalesOrderController {
   }
 
   @Get('creation-settings')
+  @RequireAnyPermissions()
   @ApiOperation({
     summary: 'Configuración del alta de órdenes de venta',
     description:
@@ -237,6 +243,7 @@ export class SalesOrderController {
   }
 
   @Post()
+  @RequireAnyPermissions(...ORDER_ACCESS.sell)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Create a new sales order',
@@ -265,12 +272,14 @@ export class SalesOrderController {
   }
 
   @Post(':id/special-order-purchased')
+  @RequireAnyPermissions(...ORDER_ACCESS.specialOrder)
   @ApiOperation({ summary: 'Sobre pedido: Compras ya compró la mercancía' })
   async markSpecialOrderPurchased(@Param('id') id: string, @Req() req: any) {
     return this.salesOrderService.markSpecialOrderPurchased(id, req.user.tenant_id, req.user.id);
   }
 
   @Post(':id/clone')
+  @RequireAnyPermissions(...ORDER_ACCESS.sell)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Clonar una orden manual',
@@ -286,12 +295,14 @@ export class SalesOrderController {
   }
 
   @Put(':id')
+  @RequireAnyPermissions(...ORDER_ACCESS.sell)
   @ApiOperation({ summary: 'Replace/edit a sales order while it is Creada' })
   async replace(@Param('id') id: string, @Body() dto: CreateSalesOrderDto, @Req() req: any) {
     return this.salesOrderService.replace(id, dto, req.user.tenant_id, req.user.id);
   }
 
   @Post(':id/line-items')
+  @RequireAnyPermissions(...ORDER_ACCESS.sell)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Agregar una línea a la orden de venta',
@@ -308,6 +319,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/changes')
+  @RequireAnyPermissions(...ORDER_ACCESS.sell)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Modificar la orden en una sola operación',
@@ -324,6 +336,7 @@ export class SalesOrderController {
   }
 
   @Patch(':orderId/line-items/:lineItemId')
+  @RequireAnyPermissions(...ORDER_ACCESS.sell)
   @ApiOperation({
     summary: 'Editar una línea de la orden de venta',
     description:
@@ -346,6 +359,7 @@ export class SalesOrderController {
   }
 
   @Delete(':orderId/line-items/:lineItemId')
+  @RequireAnyPermissions(...ORDER_ACCESS.sell)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Eliminar una línea de la orden de venta',
@@ -366,6 +380,7 @@ export class SalesOrderController {
   }
 
   @Patch(':id/notes')
+  @RequireAnyPermissions(...ORDER_ACCESS.notes)
   @ApiOperation({
     summary: 'Actualizar notas de la orden',
     description:
@@ -380,6 +395,7 @@ export class SalesOrderController {
   }
 
   @Patch(':id/for-shipping')
+  @RequireAnyPermissions(...ORDER_ACCESS.shipping)
   @ApiOperation({
     summary: 'Marcar o quitar la orden como para envío',
     description:
@@ -399,6 +415,7 @@ export class SalesOrderController {
   }
 
   @Patch(':id/seller')
+  @RequireAnyPermissions(...ORDER_ACCESS.sell)
   @ApiOperation({
     summary: 'Cambiar vendedor de la orden',
     description:
@@ -419,6 +436,7 @@ export class SalesOrderController {
   }
 
   @Patch(':id/assigned-seller')
+  @RequireAnyPermissions(...ORDER_ACCESS.sell)
   @ApiOperation({
     summary: 'Cambiar comisionado de la orden',
     description:
@@ -451,6 +469,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/payments')
+  @RequireAnyPermissions(...ORDER_ACCESS.registerPayment)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Registrar pago en la orden de venta',
@@ -472,6 +491,7 @@ export class SalesOrderController {
   }
 
   @Delete(':id/payments/:paymentId')
+  @RequireAnyPermissions(...ORDER_ACCESS.deletePayment)
   @ApiOperation({ summary: 'Eliminar un pago manual de la orden' })
   async deletePayment(
     @Param('id') id: string,
@@ -501,6 +521,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/payments/:paymentId/documents')
+  @RequireAnyPermissions(...ORDER_ACCESS.registerPayment)
   @HttpCode(HttpStatus.CREATED)
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Subir comprobante de pago (PDF/imagen)' })
@@ -542,6 +563,7 @@ export class SalesOrderController {
   }
 
   @Delete(':id/payments/:paymentId/documents/:documentId')
+  @RequireAnyPermissions(...ORDER_ACCESS.deletePayment)
   @ApiOperation({ summary: 'Eliminar comprobante de un pago' })
   async deletePaymentDocument(
     @Param('id') id: string,
@@ -558,6 +580,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/invoices/:invoiceId/files')
+  @RequireAnyPermissions(...ORDER_ACCESS.stamp)
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Agregar XML o PDF a una factura registrada a mano' })
   @UseInterceptors(
@@ -588,6 +611,7 @@ export class SalesOrderController {
   }
 
   @Delete(':id/invoices/:invoiceId/manual')
+  @RequireAnyPermissions(...ORDER_ACCESS.stamp)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Quitar una factura registrada a mano. No cancela el CFDI en el SAT.' })
   async unlinkManualInvoice(
@@ -599,6 +623,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/invoices/register')
+  @RequireAnyPermissions(...ORDER_ACCESS.stamp)
   @HttpCode(HttpStatus.CREATED)
   @ApiConsumes('multipart/form-data', 'application/json')
   @ApiOperation({ summary: 'Registrar un CFDI ya emitido (XML, PDF o UUID)' })
@@ -643,6 +668,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/invoices/payment-complement')
+  @RequireAnyPermissions(...ORDER_ACCESS.stamp)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Timbrar el comprobante electrónico de pago de la orden',
@@ -663,6 +689,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/invoices/stamp')
+  @RequireAnyPermissions(...ORDER_ACCESS.stamp)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Timbrar factura de la orden de venta',
@@ -678,6 +705,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/invoices/stamp-advance')
+  @RequireAnyPermissions(...ORDER_ACCESS.stampAdvance)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Timbrar CFDI de anticipo de la orden' })
   async stampAdvance(
@@ -690,6 +718,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/invoices/apply-advance')
+  @RequireAnyPermissions(...ORDER_ACCESS.stampAdvance)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Facturar la mercancía y aplicar el anticipo con nota de crédito',
@@ -704,6 +733,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/invoices/:invoiceId/credit-note')
+  @RequireAnyPermissions(...ORDER_ACCESS.stamp)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Timbrar nota de crédito sobre una factura de la orden',
@@ -726,6 +756,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/invoices/:invoiceId/cancel')
+  @RequireAnyPermissions(...ORDER_ACCESS.cancelInvoice)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Cancelar factura electrónica de la orden' })
   async cancelInvoice(
@@ -744,6 +775,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/invoices/:invoiceId/sync-sat')
+  @RequireAnyPermissions(...ORDER_ACCESS.syncInvoice)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Sincronizar estatus SAT de una factura de la orden' })
   async syncInvoiceSat(
@@ -806,6 +838,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/invoices/:invoiceId/send-email')
+  @RequireAnyPermissions(...ORDER_ACCESS.sendInvoice)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Enviar factura por correo (PDF y XML)' })
   async sendInvoiceEmail(
@@ -834,6 +867,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/invoices/:invoiceId/send-whatsapp')
+  @RequireAnyPermissions(...ORDER_ACCESS.sendInvoice)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Enviar factura por WhatsApp (PDF y XML) a un teléfono o grupo' })
   async sendInvoiceWhatsapp(
@@ -934,6 +968,7 @@ export class SalesOrderController {
   }
 
   @Patch('invoice-email-template')
+  @RequireAnyPermissions(...ORDER_ACCESS.invoiceTemplate)
   @ApiOperation({ summary: 'Actualizar plantilla de correo de facturas' })
   async updateInvoiceEmailTemplate(
     @Body() dto: UpdateInvoiceEmailTemplateDto,
@@ -1135,6 +1170,7 @@ export class SalesOrderController {
   }
 
   @Patch(':id/delivery-date')
+  @RequireAnyPermissions(...ORDER_ACCESS.delivery)
   @ApiOperation({
     summary: 'Poner la fecha de entrega',
     description: 'Ventas define la fecha y, si quiere, la hora. Body { expected_delivery_date: AAAA-MM-DD, expected_delivery_time?: HH:mm | null }.',
@@ -1155,6 +1191,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/redelivery/cancel')
+  @RequireAnyPermissions(...ORDER_ACCESS.delivery)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Cancelar la entrega pendiente',
@@ -1165,6 +1202,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/delivery-drops/apply')
+  @RequireAnyPermissions(...ORDER_ACCESS.delivery)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Bajar del total lo que el cliente ya no quiso',
@@ -1175,6 +1213,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/hold-stock')
+  @RequireAnyPermissions(...ORDER_ACCESS.operate)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Reservar ahora (OV en Creada)',
@@ -1185,6 +1224,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/fulfill')
+  @RequireAnyPermissions(...ORDER_ACCESS.operate)
   @ApiOperation({ summary: 'Fulfill (surtir) a sales order — runs FIFO batch allocation' })
   async fulfill(
     @Param('id') id: string,
@@ -1195,6 +1235,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/cancel')
+  @RequireAnyPermissions(...ORDER_ACCESS.cancel)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Cancelar orden de venta',
@@ -1206,6 +1247,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/control-desk')
+  @RequireAnyPermissions(...ORDER_ACCESS.operate)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Enviar o sacar la orden de la cola de Mesa de Control',
@@ -1224,6 +1266,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/send-to-collection')
+  @RequireAnyPermissions(...ORDER_ACCESS.collection)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Enviar a cobranza del corte abierto la orden que vino de una cotización',
@@ -1233,6 +1276,7 @@ export class SalesOrderController {
   }
 
   @Post(':id/withdraw-from-collection')
+  @RequireAnyPermissions(...ORDER_ACCESS.collection)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Quitar de cobranza una orden de cotización que aún no se cobra',
@@ -1242,6 +1286,7 @@ export class SalesOrderController {
   }
 
   @Delete(':id')
+  @RequireAnyPermissions(...ORDER_ACCESS.cancel)
   @ApiOperation({
     summary: 'Cancelar orden de venta (alias de POST :id/cancel)',
     description:
