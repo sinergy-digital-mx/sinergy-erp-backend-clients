@@ -6,19 +6,21 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **30 dic** · Proveedores · Lee la carátula del banco del proveedor y llena su cuenta y CLABE para que solo las revises
-- **30 dic** · Contabilidad · Facturas recibidas muestra cuánto facturaste y cuánto te facturaron en el mes, por tipo
-- **30 dic** · Contabilidad · Devolución de IVA: junta póliza, factura, complemento y comprobante de cada pago del mes y descárgalos en un ZIP
-- **30 dic** · Contabilidad · Por pagar: lo que se le debe a cada proveedor por días de atraso, su estado de cuenta y las facturas de contado sin pagar
-- **30 dic** · Contabilidad · Bancos: sube el estado de cuenta en Excel o PDF y ve qué movimientos tienen póliza, cuáles faltan y crea las que falten
-- **30 dic** · Órdenes de compra · Si subes la factura de otro proveedor, el sistema avisa de quién es y la pone en su compra. La misma factura ya no entra dos veces
-- **30 dic** · Órdenes de venta · Si subes la factura de otro cliente, el sistema avisa de quién es y la pone en su orden con un clic
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.513 · 30 dic
+
+- Órdenes de venta · Si subes la factura de otro cliente, el sistema avisa de quién es y la pone en su orden con un clic
+- Órdenes de compra · Si subes la factura de otro proveedor, el sistema avisa de quién es y la pone en su compra. La misma factura ya no entra dos veces
+- Contabilidad · Bancos: sube el estado de cuenta en Excel o PDF y ve qué movimientos tienen póliza, cuáles faltan y crea las que falten
+- Contabilidad · Por pagar: lo que se le debe a cada proveedor por días de atraso, su estado de cuenta y las facturas de contado sin pagar
+- Contabilidad · Devolución de IVA: junta póliza, factura, complemento y comprobante de cada pago del mes y descárgalos en un ZIP
+- Contabilidad · Facturas recibidas muestra cuánto facturaste y cuánto te facturaron en el mes, por tipo
+- Proveedores · Lee la carátula del banco del proveedor y llena su cuenta y CLABE para que solo las revises
 
 #### Versión 0.0.512 · 30 dic
 

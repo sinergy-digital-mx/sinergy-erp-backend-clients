@@ -26,6 +26,7 @@ const electronic_invoice_pdf_service_1 = require("./services/electronic-invoice-
 const electronic_invoice_sat_sync_service_1 = require("./services/electronic-invoice-sat-sync.service");
 const fiscal_configuration_finkok_service_1 = require("./services/fiscal-configuration-finkok.service");
 const advance_cfdi_service_1 = require("./services/advance-cfdi.service");
+const invoice_owner_service_1 = require("./services/invoice-owner.service");
 let ElectronicInvoicingModule = class ElectronicInvoicingModule {
 };
 exports.ElectronicInvoicingModule = ElectronicInvoicingModule;
@@ -56,6 +57,7 @@ exports.ElectronicInvoicingModule = ElectronicInvoicingModule = __decorate([
             electronic_invoice_sat_sync_service_1.ElectronicInvoiceSatSyncService,
             fiscal_configuration_finkok_service_1.FiscalConfigurationFinkokService,
             advance_cfdi_service_1.AdvanceCfdiService,
+            invoice_owner_service_1.InvoiceOwnerService,
             s3_service_1.S3Service,
         ],
         exports: [
@@ -65,6 +67,7 @@ exports.ElectronicInvoicingModule = ElectronicInvoicingModule = __decorate([
             fiscal_configuration_finkok_service_1.FiscalConfigurationFinkokService,
             electronic_invoice_sat_sync_service_1.ElectronicInvoiceSatSyncService,
             advance_cfdi_service_1.AdvanceCfdiService,
+            invoice_owner_service_1.InvoiceOwnerService,
             finkok_soap_client_1.FinkokSoapClient,
         ],
     })

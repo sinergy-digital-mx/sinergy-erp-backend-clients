@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.LedgerAgentConfirmDto = exports.LedgerAgentTurnDto = exports.AccountMovementsDto = exports.StatementQueryDto = exports.SaveAccountDto = exports.SaveExpensesDto = exports.DismissReceivedDto = exports.ReceivedUuidsDto = exports.SatConnectionOptionsDto = exports.SatConnectionDto = exports.SatFileDto = exports.RemoveFilingDto = exports.FilingDto = exports.TaxProfileDto = exports.RepeatEntryDto = exports.SettingsDto = exports.CancelEntryDto = exports.AgentPostDto = exports.AgentCancelDto = exports.AgentEntryIdDto = exports.AgentEntryDto = exports.PostEntriesDto = exports.SaveEntryDto = exports.EntryLineDto = exports.QueryEntriesDto = exports.GenerateEntriesDto = exports.PeriodDto = exports.FiscalQueryDto = void 0;
+exports.RefundZipDto = exports.PayablesExportDto = exports.BankEntriesDto = exports.BankLinkDto = exports.BankOptionsDto = exports.BankLedgerAccountDto = exports.BankPeriodDto = exports.LedgerAgentConfirmDto = exports.LedgerAgentTurnDto = exports.AccountMovementsDto = exports.StatementQueryDto = exports.SaveAccountDto = exports.SaveExpensesDto = exports.DismissReceivedDto = exports.ReceivedUuidsDto = exports.SatConnectionOptionsDto = exports.SatConnectionDto = exports.SatFileDto = exports.RemoveFilingDto = exports.FilingDto = exports.TaxProfileDto = exports.RepeatEntryDto = exports.SettingsDto = exports.CancelEntryDto = exports.AgentPostDto = exports.AgentCancelDto = exports.AgentEntryIdDto = exports.AgentEntryDto = exports.PostEntriesDto = exports.SaveEntryDto = exports.EntryLineDto = exports.QueryEntriesDto = exports.GenerateEntriesDto = exports.PeriodDto = exports.FiscalQueryDto = void 0;
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 const agent_dto_1 = require("../../ai/dto/agent.dto");
@@ -518,4 +518,79 @@ __decorate([
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], LedgerAgentConfirmDto.prototype, "fiscal_configuration_id", void 0);
+class BankPeriodDto extends PeriodDto {
+}
+exports.BankPeriodDto = BankPeriodDto;
+class BankLedgerAccountDto extends FiscalQueryDto {
+    account_id;
+}
+exports.BankLedgerAccountDto = BankLedgerAccountDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", Object)
+], BankLedgerAccountDto.prototype, "account_id", void 0);
+class BankOptionsDto extends FiscalQueryDto {
+    search;
+}
+exports.BankOptionsDto = BankOptionsDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(80),
+    __metadata("design:type", String)
+], BankOptionsDto.prototype, "search", void 0);
+class BankLinkDto extends FiscalQueryDto {
+    entry_id;
+}
+exports.BankLinkDto = BankLinkDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", Object)
+], BankLinkDto.prototype, "entry_id", void 0);
+class BankEntriesDto extends FiscalQueryDto {
+    ids;
+    account_id;
+    concept;
+}
+exports.BankEntriesDto = BankEntriesDto;
+__decorate([
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMinSize)(1),
+    (0, class_validator_1.ArrayMaxSize)(200, { message: 'Elige hasta 200 movimientos a la vez' }),
+    (0, class_validator_1.IsUUID)(undefined, { each: true }),
+    __metadata("design:type", Array)
+], BankEntriesDto.prototype, "ids", void 0);
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], BankEntriesDto.prototype, "account_id", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(200),
+    __metadata("design:type", String)
+], BankEntriesDto.prototype, "concept", void 0);
+class PayablesExportDto extends FiscalQueryDto {
+    vendor;
+}
+exports.PayablesExportDto = PayablesExportDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(200),
+    __metadata("design:type", String)
+], PayablesExportDto.prototype, "vendor", void 0);
+class RefundZipDto extends PeriodDto {
+    ids;
+}
+exports.RefundZipDto = RefundZipDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMaxSize)(400),
+    (0, class_validator_1.IsUUID)(undefined, { each: true }),
+    __metadata("design:type", Array)
+], RefundZipDto.prototype, "ids", void 0);
 //# sourceMappingURL=general-ledger.dto.js.map

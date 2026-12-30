@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 var SalesOrderInvoicingService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SalesOrderInvoicingService = void 0;
+const invoice_owner_service_1 = require("../../electronic-invoicing/services/invoice-owner.service");
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const live_complement_util_1 = require("../utils/live-complement.util");
@@ -58,8 +59,9 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
     creditLedger;
     paymentComplements;
     periodRepo;
+    invoiceOwner;
     logger = new common_1.Logger(SalesOrderInvoicingService_1.name);
-    constructor(salesOrderRepo, paymentRepo, customerRepo, electronicInvoiceService, advanceCfdi, posShiftsService, advancePayments, debtLedger, orderDocuments, creditLedger, paymentComplements, periodRepo) {
+    constructor(salesOrderRepo, paymentRepo, customerRepo, electronicInvoiceService, advanceCfdi, posShiftsService, advancePayments, debtLedger, orderDocuments, creditLedger, paymentComplements, periodRepo, invoiceOwner) {
         this.salesOrderRepo = salesOrderRepo;
         this.paymentRepo = paymentRepo;
         this.customerRepo = customerRepo;
@@ -72,8 +74,9 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
         this.creditLedger = creditLedger;
         this.paymentComplements = paymentComplements;
         this.periodRepo = periodRepo;
+        this.invoiceOwner = invoiceOwner;
     }
-    async registerExistingInvoice(salesOrderId, tenantId, userId, files, typedUuid) {
+    async registerExistingInvoice(salesOrderId, tenantId, userId, files, typedUuid, ownerConfirmed = false) {
         const order = await this.getSalesOrderWithRelations(salesOrderId, tenantId);
         if (order.general_status === 'Cancelada') {
             throw new common_1.BadRequestException('No se puede facturar una orden cancelada');
@@ -88,6 +91,7 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
             throw new common_1.BadRequestException('El cliente debe tener RFC configurado');
         }
         const parsed = this.readExistingCfdi(files, typedUuid);
+        await this.assertOwner(tenantId, salesOrderId, files, ownerConfirmed);
         const invoice = await this.electronicInvoiceService.registerExisting(tenantId, userId, {
             fiscal_configuration_id: order.fiscal_configuration_id,
             source_id: salesOrderId,
@@ -112,7 +116,7 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
         });
         return invoice;
     }
-    async attachManualFiles(salesOrderId, invoiceId, tenantId, files) {
+    async attachManualFiles(salesOrderId, invoiceId, tenantId, files, ownerConfirmed = false) {
         await this.getSalesOrderWithRelations(salesOrderId, tenantId);
         const invoice = await this.electronicInvoiceService.findOne(invoiceId, tenantId);
         if (invoice.source_id !== salesOrderId || invoice.metadata?.registered_existing !== true) {
@@ -125,6 +129,7 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
         if (parsed.uuid !== String(invoice.uuid || '').toUpperCase()) {
             throw new common_1.BadRequestException('El archivo no corresponde al UUID de esta factura');
         }
+        await this.assertOwner(tenantId, salesOrderId, files, ownerConfirmed);
         return this.electronicInvoiceService.attachManualFiles(invoiceId, tenantId, {
             xml: parsed.xml,
             pdf: parsed.pdf,
@@ -146,6 +151,16 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
             status: service_subscription_period_status_enum_1.ServiceSubscriptionPeriodStatus.Linked,
             invoice_error: null,
         });
+    }
+    async assertOwner(tenantId, orderId, files, confirmed) {
+        try {
+            await this.invoiceOwner.assertSale(tenantId, orderId, files);
+        }
+        catch (error) {
+            if (confirmed && (0, invoice_owner_service_1.canKeepInvoice)(error))
+                return;
+            throw error;
+        }
     }
     readExistingCfdi(files, typedUuid) {
         const xmlFile = files?.xml;
@@ -1080,7 +1095,8 @@ exports.SalesOrderInvoicingService = SalesOrderInvoicingService = SalesOrderInvo
         order_document_service_1.OrderDocumentService,
         customer_credit_ledger_service_1.CustomerCreditLedgerService,
         payment_complement_service_1.PaymentComplementService,
-        typeorm_2.Repository])
+        typeorm_2.Repository,
+        invoice_owner_service_1.InvoiceOwnerService])
 ], SalesOrderInvoicingService);
 const UUID_PATTERN = /[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/;
 function extractUuid(value) {

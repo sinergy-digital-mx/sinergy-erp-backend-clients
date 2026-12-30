@@ -9,49 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.448:0.0.448-1797548146933",
-    "version": "0.0.448",
-    "buildId": "0.0.448-1797548146933",
-    "channel": "frontend",
-    "title": "Versión 0.0.448",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Asistente IA: dictado por micrófono y envío por WhatsApp (texto, foto o PDF) a clientes, con opción de capturar y guardar su número",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      },
-      {
-        "scope": "backend",
-        "message": "Rastreo GPS 3D Tracking: usuarios con espacios y mensaje con el código exacto cuando falla la conexión",
-        "module": "logistics",
-        "moduleLabel": "Logística",
-        "requires": [
-          "gps_tracking"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-17T22:55:46.933Z"
-  },
-  {
-    "releaseKey": "backend:0.0.414:0.0.414-backend-1797548184037",
-    "version": "0.0.414",
-    "buildId": "0.0.414-backend-1797548184037",
-    "channel": "backend",
-    "title": "Versión 0.0.414",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en ai"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-17T22:56:24.037Z"
-  },
-  {
     "releaseKey": "frontend:0.0.449:0.0.449-1797548409021",
     "version": "0.0.449",
     "buildId": "0.0.449-1797548409021",
@@ -4165,5 +4122,92 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-30T23:40:41.653Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.554:0.0.554-1798674161898",
+    "version": "0.0.554",
+    "buildId": "0.0.554-1798674161898",
+    "channel": "frontend",
+    "title": "Versión 0.0.554",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Si subes la factura de otro cliente, el sistema avisa de quién es y la pone en su orden con un clic",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta",
+        "requires": [
+          "sales-orders"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Si subes la factura de otro proveedor, el sistema avisa de quién es y la pone en su compra. La misma factura ya no entra dos veces",
+        "module": "purchase-orders",
+        "moduleLabel": "Órdenes de compra",
+        "requires": [
+          "purchase-orders"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Bancos: sube el estado de cuenta en Excel o PDF y ve qué movimientos tienen póliza, cuáles faltan y crea las que falten",
+        "module": "general-ledger",
+        "moduleLabel": "Contabilidad",
+        "requires": [
+          "general-ledger"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Por pagar: lo que se le debe a cada proveedor por días de atraso, su estado de cuenta y las facturas de contado sin pagar",
+        "module": "general-ledger",
+        "moduleLabel": "Contabilidad",
+        "requires": [
+          "general-ledger"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Devolución de IVA: junta póliza, factura, complemento y comprobante de cada pago del mes y descárgalos en un ZIP",
+        "module": "general-ledger",
+        "moduleLabel": "Contabilidad",
+        "requires": [
+          "general-ledger"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Facturas recibidas muestra cuánto facturaste y cuánto te facturaron en el mes, por tipo",
+        "module": "general-ledger",
+        "moduleLabel": "Contabilidad",
+        "requires": [
+          "general-ledger"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Lee la carátula del banco del proveedor y llena su cuenta y CLABE para que solo las revises",
+        "module": "vendors",
+        "moduleLabel": "Proveedores",
+        "requires": [
+          "vendors"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-30T23:42:41.898Z"
+  },
+  {
+    "releaseKey": "backend:0.0.513:0.0.513-backend-1798674206666",
+    "version": "0.0.513",
+    "buildId": "0.0.513-backend-1798674206666",
+    "channel": "backend",
+    "title": "Versión 0.0.513",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Contabilidad: bancos, por pagar y devolución de IVA; aviso de factura de otro cliente o proveedor"
+      }
+    ],
+    "releasedAt": "2026-12-30T23:43:26.666Z"
   }
 ];

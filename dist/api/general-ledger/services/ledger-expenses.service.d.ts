@@ -24,6 +24,7 @@ export declare class LedgerExpensesService {
     }>, rawItems: string): Promise<{
         entries: number;
     }>;
+    private keepXml;
     private createEntry;
     private usedUuids;
     private lastAccounts;

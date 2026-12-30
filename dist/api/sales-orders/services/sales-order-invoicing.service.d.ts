@@ -1,3 +1,4 @@
+import { InvoiceOwnerService } from '../../electronic-invoicing/services/invoice-owner.service';
 import { Repository } from 'typeorm';
 import { SalesOrder } from '../../../entities/sales-orders/sales-order.entity';
 import { SalesOrderPayment } from '../../../entities/sales-orders/sales-order-payment.entity';
@@ -40,11 +41,13 @@ export declare class SalesOrderInvoicingService {
     private readonly creditLedger;
     private readonly paymentComplements;
     private readonly periodRepo;
+    private readonly invoiceOwner;
     private readonly logger;
-    constructor(salesOrderRepo: Repository<SalesOrder>, paymentRepo: Repository<SalesOrderPayment>, customerRepo: Repository<Customer>, electronicInvoiceService: ElectronicInvoiceService, advanceCfdi: AdvanceCfdiService, posShiftsService: PosShiftsService, advancePayments: AdvanceShiftPaymentService, debtLedger: CustomerDebtLedgerService, orderDocuments: OrderDocumentService, creditLedger: CustomerCreditLedgerService, paymentComplements: PaymentComplementService, periodRepo: Repository<ServiceSubscriptionPeriod>);
-    registerExistingInvoice(salesOrderId: string, tenantId: string, userId: string, files: UploadedCfdiFiles, typedUuid?: string): Promise<ElectronicInvoice>;
-    attachManualFiles(salesOrderId: string, invoiceId: string, tenantId: string, files: UploadedCfdiFiles): Promise<ElectronicInvoice>;
+    constructor(salesOrderRepo: Repository<SalesOrder>, paymentRepo: Repository<SalesOrderPayment>, customerRepo: Repository<Customer>, electronicInvoiceService: ElectronicInvoiceService, advanceCfdi: AdvanceCfdiService, posShiftsService: PosShiftsService, advancePayments: AdvanceShiftPaymentService, debtLedger: CustomerDebtLedgerService, orderDocuments: OrderDocumentService, creditLedger: CustomerCreditLedgerService, paymentComplements: PaymentComplementService, periodRepo: Repository<ServiceSubscriptionPeriod>, invoiceOwner: InvoiceOwnerService);
+    registerExistingInvoice(salesOrderId: string, tenantId: string, userId: string, files: UploadedCfdiFiles, typedUuid?: string, ownerConfirmed?: boolean): Promise<ElectronicInvoice>;
+    attachManualFiles(salesOrderId: string, invoiceId: string, tenantId: string, files: UploadedCfdiFiles, ownerConfirmed?: boolean): Promise<ElectronicInvoice>;
     unlinkManualInvoice(salesOrderId: string, invoiceId: string, tenantId: string): Promise<void>;
+    private assertOwner;
     private readExistingCfdi;
     private readXmlCfdi;
     listInvoices(salesOrderId: string, tenantId: string): Promise<ElectronicInvoice[]>;

@@ -15,5 +15,7 @@ export declare class ReceivedInvoice {
     xml: string;
     cancelled_at: Date | null;
     dismissed_at: Date | null;
+    purchase_order_id: string | null;
+    purchase_order_document_id: string | null;
     created_at: Date;
 }

@@ -142,6 +142,10 @@ let ElectronicInvoicePdfService = ElectronicInvoicePdfService_1 = class Electron
         const upload = await this.uploadPdf(invoice, cfdi, pdfBuffer, { preview: true });
         return { ...upload, preview: true };
     }
+    renderReceived(xml, fiscal) {
+        const neutral = { ...fiscal, logo: null, payment_receipt_color: null };
+        return this.buildPdfBuffer((0, cfdi_xml_parser_1.parseStampedCfdiXml)(xml), neutral, null, null, { xml });
+    }
     async buildPdfBuffer(cfdi, fiscal, branch, receptor, options = {}) {
         const printer = new pdfmake_1.default(this.fonts);
         const logoImage = await this.getLogoImage(fiscal.logo);

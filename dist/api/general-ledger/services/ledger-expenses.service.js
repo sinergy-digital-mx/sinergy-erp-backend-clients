@@ -15,6 +15,8 @@ const crypto_1 = require("crypto");
 const typeorm_1 = require("typeorm");
 const ledger_account_entity_1 = require("../../../entities/general-ledger/ledger-account.entity");
 const ledger_entry_document_entity_1 = require("../../../entities/general-ledger/ledger-entry-document.entity");
+const received_invoice_entity_1 = require("../../../entities/general-ledger/received-invoice.entity");
+const invoice_owner_util_1 = require("../../electronic-invoicing/utils/invoice-owner.util");
 const received_cfdi_util_1 = require("../utils/received-cfdi.util");
 const ledger_entries_service_1 = require("./ledger-entries.service");
 const ledger_setup_service_1 = require("./ledger-setup.service");
@@ -33,14 +35,15 @@ let LedgerExpensesService = class LedgerExpensesService {
     async preview(tenantId, fiscalId, files) {
         await this.setup.requireSettings(tenantId, fiscalId);
         const fiscal = await this.setup.assertFiscal(tenantId, fiscalId);
+        const companies = await this.dataSource.query('SELECT rfc, razon_social FROM fiscal_configurations WHERE tenant_id = ?', [tenantId]);
         const seen = new Set();
         const items = files.map((file) => {
             const item = { file: fileName(file.originalname), error: null, cfdi: null, account_id: null, is_vendor: false };
             try {
                 const cfdi = (0, received_cfdi_util_1.parseReceivedCfdi)(file.buffer.toString('utf8'));
-                if (cfdi.receiver_rfc !== fiscal.rfc.trim().toUpperCase()) {
-                    return { ...item, cfdi, error: `Está a nombre de ${cfdi.receiver_rfc}, no de ${fiscal.rfc}` };
-                }
+                const wrong = wrongOwner(cfdi, fiscal, companies);
+                if (wrong)
+                    return { ...item, cfdi, error: wrong };
                 if (seen.has(cfdi.uuid))
                     return { ...item, cfdi, error: 'La subiste dos veces' };
                 seen.add(cfdi.uuid);
@@ -93,6 +96,9 @@ let LedgerExpensesService = class LedgerExpensesService {
         for (const { choice, cfdi } of selected) {
             try {
                 await this.createEntry(tenantId, userId, settings, choice, cfdi);
+                const file = files.find((_, index) => previews[index].cfdi?.uuid === cfdi.uuid);
+                if (file)
+                    await this.keepXml(tenantId, fiscalId, file.buffer.toString('utf8'));
                 saved++;
             }
             catch (error) {
@@ -102,6 +108,17 @@ let LedgerExpensesService = class LedgerExpensesService {
             }
         }
         return { entries: saved };
+    }
+    async keepXml(tenantId, fiscalId, xml) {
+        const { receiver_rfc, ...values } = (0, received_cfdi_util_1.summarizeReceived)(xml);
+        await this.dataSource
+            .getRepository(received_invoice_entity_1.ReceivedInvoice)
+            .createQueryBuilder()
+            .insert()
+            .values({ ...values, xml, tenant_id: tenantId, fiscal_configuration_id: fiscalId })
+            .orIgnore()
+            .updateEntity(false)
+            .execute();
     }
     async createEntry(tenantId, userId, settings, choice, cfdi) {
         const money = settings.accounts[choice.paid_with === 'cash' ? 'cash' : 'bank_transfer'];
@@ -179,6 +196,18 @@ exports.LedgerExpensesService = LedgerExpensesService = __decorate([
         ledger_setup_service_1.LedgerSetupService,
         ledger_entries_service_1.LedgerEntriesService])
 ], LedgerExpensesService);
+function wrongOwner(cfdi, fiscal, companies) {
+    const receiver = (0, invoice_owner_util_1.cleanRfc)(cfdi.receiver_rfc);
+    if (receiver === (0, invoice_owner_util_1.cleanRfc)(fiscal.rfc))
+        return null;
+    const issuer = companies.find((company) => (0, invoice_owner_util_1.cleanRfc)(company.rfc) === (0, invoice_owner_util_1.cleanRfc)(cfdi.rfc));
+    if (issuer)
+        return `La emitió ${issuer.razon_social}: es una venta, no un gasto`;
+    const own = companies.find((company) => (0, invoice_owner_util_1.cleanRfc)(company.rfc) === receiver);
+    if (own)
+        return `Es de ${own.razon_social}, no de ${fiscal.razon_social}. Cambia de razón social arriba y súbela ahí`;
+    return `Está a nombre de ${receiver}, no de ${fiscal.razon_social} (${fiscal.rfc})`;
+}
 function parseChoices(raw) {
     let items;
     try {

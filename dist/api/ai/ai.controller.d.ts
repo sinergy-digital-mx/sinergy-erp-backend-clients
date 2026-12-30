@@ -1,6 +1,7 @@
 import { AiSettingsService } from './services/ai-settings.service';
 import { AiClientService } from './services/ai-client.service';
 import { DriverLicenseReaderService } from './services/driver-license-reader.service';
+import { BankCoverReaderService } from './services/bank-cover-reader.service';
 import { UpdateAiSettingsDto } from './dto/update-ai-settings.dto';
 import { SalesOrderAssistantLearnDto, SalesOrderAssistantTurnDto } from './dto/sales-order-assistant.dto';
 import { SalesOrderAssistantService } from './services/sales-order-assistant.service';
@@ -10,15 +11,17 @@ export declare class AiController {
     private readonly settings;
     private readonly client;
     private readonly driverLicense;
+    private readonly bankCover;
     private readonly orderAssistant;
     private readonly centralAssistant;
-    constructor(settings: AiSettingsService, client: AiClientService, driverLicense: DriverLicenseReaderService, orderAssistant: SalesOrderAssistantService, centralAssistant: CentralAssistantService);
+    constructor(settings: AiSettingsService, client: AiClientService, driverLicense: DriverLicenseReaderService, bankCover: BankCoverReaderService, orderAssistant: SalesOrderAssistantService, centralAssistant: CentralAssistantService);
     assistantWhatsapp(dto: AssistantWhatsappSendDto, file: Express.Multer.File | undefined, req: any): Promise<{
         status: string;
         phone: string;
         phone_saved: boolean;
     }>;
     assistantTurn(dto: CentralAssistantTurnDto, files: Express.Multer.File[], req: any): Promise<import("./services/central-assistant.service").CentralAssistantTurnResult>;
+    readBankCover(file: Express.Multer.File | undefined, req: any): Promise<import("./utils/bank-cover.util").BankCoverReading>;
     getSettings(req: any): Promise<{
         provider: string | null;
         model: string | null;

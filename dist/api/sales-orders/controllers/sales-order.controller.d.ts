@@ -3344,6 +3344,8 @@ export declare class SalesOrderController {
             buffer: Buffer;
             originalname?: string;
         }[];
+    }, body: {
+        owner_confirmed?: string;
     }, req: any): Promise<import("../../../entities/electronic-invoicing").ElectronicInvoice>;
     unlinkManualInvoice(id: string, invoiceId: string, req: any): Promise<void>;
     registerExistingInvoice(id: string, files: {
@@ -3357,6 +3359,7 @@ export declare class SalesOrderController {
         }[];
     }, body: {
         uuid?: string;
+        owner_confirmed?: string;
     }, req: any): Promise<import("../../../entities/electronic-invoicing").ElectronicInvoice>;
     getInvoices(id: string, req: any): Promise<import("../../../entities/electronic-invoicing").ElectronicInvoice[]>;
     getPaymentComplement(id: string, req: any): Promise<import("../services/sales-order-invoicing.service").PaymentComplementStatus>;

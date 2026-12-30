@@ -37,6 +37,9 @@ let ReceivedInvoicesController = class ReceivedInvoicesController {
         ]);
         return { connection, invoices };
     }
+    summary(req, query) {
+        return this.received.summary(req.user.tenant_id, query.fiscal_configuration_id, query.period);
+    }
     connect(req, dto, files) {
         if (!files)
             throw new common_1.BadRequestException('Elige el archivo .cer y el archivo .key');
@@ -81,6 +84,16 @@ __decorate([
     __metadata("design:paramtypes", [Object, general_ledger_dto_1.PeriodDto]),
     __metadata("design:returntype", Promise)
 ], ReceivedInvoicesController.prototype, "list", null);
+__decorate([
+    (0, common_1.Get)('summary'),
+    Can('Read'),
+    (0, swagger_1.ApiOperation)({ summary: 'Emitidas y recibidas del mes por tipo, con sus totales' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, general_ledger_dto_1.PeriodDto]),
+    __metadata("design:returntype", void 0)
+], ReceivedInvoicesController.prototype, "summary", null);
 __decorate([
     (0, common_1.Post)('connection'),
     Can('Configure'),

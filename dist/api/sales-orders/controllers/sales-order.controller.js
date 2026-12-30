@@ -249,14 +249,14 @@ let SalesOrderController = class SalesOrderController {
     async deletePaymentDocument(id, paymentId, documentId, req) {
         return this.salesOrderService.deletePaymentDocument(id, paymentId, documentId, req.user.tenant_id);
     }
-    async attachManualInvoiceFiles(id, invoiceId, files, req) {
-        return this.invoicingService.attachManualFiles(id, invoiceId, req.user.tenant_id, { xml: files?.xml?.[0], pdf: files?.pdf?.[0] });
+    async attachManualInvoiceFiles(id, invoiceId, files, body, req) {
+        return this.invoicingService.attachManualFiles(id, invoiceId, req.user.tenant_id, { xml: files?.xml?.[0], pdf: files?.pdf?.[0] }, body?.owner_confirmed === '1');
     }
     async unlinkManualInvoice(id, invoiceId, req) {
         await this.invoicingService.unlinkManualInvoice(id, invoiceId, req.user.tenant_id);
     }
     async registerExistingInvoice(id, files, body, req) {
-        return this.invoicingService.registerExistingInvoice(id, req.user.tenant_id, req.user.id, { xml: files?.xml?.[0], pdf: files?.pdf?.[0] }, body?.uuid?.trim() || undefined);
+        return this.invoicingService.registerExistingInvoice(id, req.user.tenant_id, req.user.id, { xml: files?.xml?.[0], pdf: files?.pdf?.[0] }, body?.uuid?.trim() || undefined, body?.owner_confirmed === '1');
     }
     async getInvoices(id, req) {
         return this.invoicingService.listInvoices(id, req.user.tenant_id);
@@ -904,9 +904,10 @@ __decorate([
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Param)('invoiceId')),
     __param(2, (0, common_1.UploadedFiles)()),
-    __param(3, (0, common_1.Req)()),
+    __param(3, (0, common_1.Body)()),
+    __param(4, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, Object, Object]),
+    __metadata("design:paramtypes", [String, String, Object, Object, Object]),
     __metadata("design:returntype", Promise)
 ], SalesOrderController.prototype, "attachManualInvoiceFiles", null);
 __decorate([

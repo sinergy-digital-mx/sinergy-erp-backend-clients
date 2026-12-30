@@ -6,6 +6,7 @@ export declare class BankAccount {
     bank_name: string;
     bank_rfc: string;
     account_number: string;
+    ledger_account_id: string | null;
     is_active: boolean;
     created_at: Date;
     updated_at: Date;

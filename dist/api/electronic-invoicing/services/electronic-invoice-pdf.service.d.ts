@@ -30,6 +30,7 @@ export declare class ElectronicInvoicePdfService {
         fileName: string;
     }>;
     generatePreviewAndUpload(invoice: ElectronicInvoice, fiscal: FiscalConfiguration): Promise<ElectronicInvoicePdfUploadResult>;
+    renderReceived(xml: string, fiscal: FiscalConfiguration): Promise<Buffer>;
     private buildPdfBuffer;
     storeUploadedPdf(invoice: ElectronicInvoice, pdfBuffer: Buffer): Promise<string>;
     private uploadPdf;

@@ -32,6 +32,7 @@ const inventory_stock_ledger_module_1 = require("../inventory/inventory-stock-le
 const s3_service_1 = require("../../common/services/s3.service");
 const controllers_1 = require("./controllers");
 const services_1 = require("./services");
+const invoice_owner_service_1 = require("../electronic-invoicing/services/invoice-owner.service");
 const special_order_lines_service_1 = require("./services/special-order-lines.service");
 let PurchaseOrdersModule = class PurchaseOrdersModule {
 };
@@ -98,6 +99,7 @@ exports.PurchaseOrdersModule = PurchaseOrdersModule = __decorate([
             services_1.PurchaseOrderRealCostService,
             services_1.PurchaseOrderLocationsService,
             services_1.PurchaseOrderReversalService,
+            invoice_owner_service_1.InvoiceOwnerService,
             s3_service_1.S3Service,
         ],
         exports: [

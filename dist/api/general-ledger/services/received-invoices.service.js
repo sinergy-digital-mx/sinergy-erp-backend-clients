@@ -15,6 +15,8 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("typeorm");
 const ledger_settings_entity_1 = require("../../../entities/general-ledger/ledger-settings.entity");
 const received_invoice_entity_1 = require("../../../entities/general-ledger/received-invoice.entity");
+const unclosed_shift_alert_1 = require("../../pos-shifts/utils/unclosed-shift-alert");
+const ledger_postings_util_1 = require("../utils/ledger-postings.util");
 const received_cfdi_util_1 = require("../utils/received-cfdi.util");
 const ledger_automation_service_1 = require("./ledger-automation.service");
 const ledger_expenses_service_1 = require("./ledger-expenses.service");
@@ -42,6 +44,37 @@ let ReceivedInvoicesService = ReceivedInvoicesService_1 = class ReceivedInvoices
             .addOrderBy('invoice.name', 'ASC')
             .getMany();
         return this.withState(tenantId, rows);
+    }
+    async summary(tenantId, fiscalId, period) {
+        await this.setup.assertFiscal(tenantId, fiscalId);
+        const [year, month] = period.split('-').map(Number);
+        const range = [`${period}-01`, `${period}-${new Date(Date.UTC(year, month, 0)).getUTCDate()}`];
+        const [issued, received] = await Promise.all([
+            this.dataSource.query(`SELECT tipo_comprobante AS type, currency, total, stamp_status = 'cancelled' OR sat_status = 'Cancelado' AS cancelled,
+                IF(tipo_comprobante = 'P', xml_stamped, NULL) AS xml
+         FROM electronic_invoices
+         WHERE tenant_id = ? AND fiscal_configuration_id = ? AND stamped_at IS NOT NULL AND tipo_comprobante IN ('I', 'E', 'P')
+           AND ${(0, unclosed_shift_alert_1.posCalendarDateSql)('stamped_at')} BETWEEN ? AND ?`, [tenantId, fiscalId, ...range]),
+            this.dataSource.query(`SELECT type, currency, total, cancelled_at IS NOT NULL AS cancelled, NULL AS xml FROM sat_received_invoices
+         WHERE tenant_id = ? AND fiscal_configuration_id = ? AND type IN ('I', 'E', 'P') AND date BETWEEN ? AND ?`, [tenantId, fiscalId, ...range]),
+        ]);
+        const totals = (rows) => ['I', 'E', 'P'].map((type) => {
+            const result = { type, count: 0, total: 0, foreign: 0, cancelled: 0 };
+            for (const row of rows.filter((item) => item.type === type)) {
+                if (Number(row.cancelled)) {
+                    result.cancelled++;
+                    continue;
+                }
+                const { currency, total } = row.xml ? readTotal(row.xml, row) : row;
+                result.count++;
+                if (currency === 'MXN' || currency === 'XXX')
+                    result.total = (0, ledger_postings_util_1.round2)(result.total + Number(total));
+                else
+                    result.foreign++;
+            }
+            return result;
+        });
+        return { issued: totals(issued), received: totals(received) };
     }
     async preview(tenantId, fiscalId, uuids) {
         const invoices = await this.active(tenantId, fiscalId, uuids);
@@ -228,4 +261,12 @@ const asFile = (invoice) => ({
     originalname: `${invoice.uuid}.xml`,
     buffer: Buffer.from(invoice.xml, 'utf8'),
 });
+function readTotal(xml, fallback) {
+    try {
+        return (0, received_cfdi_util_1.summarizeReceived)(xml);
+    }
+    catch {
+        return fallback;
+    }
+}
 //# sourceMappingURL=received-invoices.service.js.map

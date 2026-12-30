@@ -17,6 +17,13 @@ export interface ReceivedRow {
     state: ReceivedState;
     entry_id: string | null;
 }
+export interface SatTypeTotal {
+    type: 'I' | 'E' | 'P';
+    count: number;
+    total: number;
+    foreign: number;
+    cancelled: number;
+}
 export declare class ReceivedInvoicesService {
     private readonly dataSource;
     private readonly setup;
@@ -24,6 +31,10 @@ export declare class ReceivedInvoicesService {
     private readonly logger;
     constructor(dataSource: DataSource, setup: LedgerSetupService, expenses: LedgerExpensesService);
     list(tenantId: string, fiscalId: string, period: string): Promise<ReceivedRow[]>;
+    summary(tenantId: string, fiscalId: string, period: string): Promise<{
+        issued: SatTypeTotal[];
+        received: SatTypeTotal[];
+    }>;
     preview(tenantId: string, fiscalId: string, uuids: string[]): Promise<Array<ExpensePreview & {
         paid_on: string | null;
     }>>;

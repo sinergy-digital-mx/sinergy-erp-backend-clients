@@ -22,6 +22,7 @@ const require_permissions_decorator_1 = require("../rbac/decorators/require-perm
 const ai_settings_service_1 = require("./services/ai-settings.service");
 const ai_client_service_1 = require("./services/ai-client.service");
 const driver_license_reader_service_1 = require("./services/driver-license-reader.service");
+const bank_cover_reader_service_1 = require("./services/bank-cover-reader.service");
 const update_ai_settings_dto_1 = require("./dto/update-ai-settings.dto");
 const sales_order_assistant_dto_1 = require("./dto/sales-order-assistant.dto");
 const sales_order_assistant_service_1 = require("./services/sales-order-assistant.service");
@@ -31,12 +32,14 @@ let AiController = class AiController {
     settings;
     client;
     driverLicense;
+    bankCover;
     orderAssistant;
     centralAssistant;
-    constructor(settings, client, driverLicense, orderAssistant, centralAssistant) {
+    constructor(settings, client, driverLicense, bankCover, orderAssistant, centralAssistant) {
         this.settings = settings;
         this.client = client;
         this.driverLicense = driverLicense;
+        this.bankCover = bankCover;
         this.orderAssistant = orderAssistant;
         this.centralAssistant = centralAssistant;
     }
@@ -51,6 +54,9 @@ let AiController = class AiController {
             userId: user.user_id ?? user.id,
             name: [user.first_name, user.last_name].filter(Boolean).join(' ') || user.email || '',
         }, { message: dto.message ?? '', history: parseJsonArray(dto.history) }, files ?? []);
+    }
+    readBankCover(file, req) {
+        return this.bankCover.read(this.tenantId(req), file);
     }
     getSettings(req) {
         return this.settings.get(this.tenantId(req));
@@ -121,6 +127,19 @@ __decorate([
     __metadata("design:paramtypes", [central_assistant_dto_1.CentralAssistantTurnDto, Array, Object]),
     __metadata("design:returntype", void 0)
 ], AiController.prototype, "assistantTurn", null);
+__decorate([
+    (0, common_1.Post)('bank-cover'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'vendors', action: 'Create' }, { entityType: 'vendors', action: 'Update' }),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file', { limits: { fileSize: 10 * 1024 * 1024 } })),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiOperation)({ summary: 'Leer la carátula bancaria de un proveedor: banco, CLABE, cuenta y titular. No la guarda' }),
+    __param(0, (0, common_1.UploadedFile)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", void 0)
+], AiController.prototype, "readBankCover", null);
 __decorate([
     (0, common_1.Get)('settings'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'settings', action: 'ViewMenu' }),
@@ -217,6 +236,7 @@ exports.AiController = AiController = __decorate([
     __metadata("design:paramtypes", [ai_settings_service_1.AiSettingsService,
         ai_client_service_1.AiClientService,
         driver_license_reader_service_1.DriverLicenseReaderService,
+        bank_cover_reader_service_1.BankCoverReaderService,
         sales_order_assistant_service_1.SalesOrderAssistantService,
         central_assistant_service_1.CentralAssistantService])
 ], AiController);

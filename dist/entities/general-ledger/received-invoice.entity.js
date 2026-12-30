@@ -28,6 +28,8 @@ let ReceivedInvoice = class ReceivedInvoice {
     xml;
     cancelled_at;
     dismissed_at;
+    purchase_order_id;
+    purchase_order_document_id;
     created_at;
 };
 exports.ReceivedInvoice = ReceivedInvoice;
@@ -95,6 +97,15 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'datetime', nullable: true }),
     __metadata("design:type", Object)
 ], ReceivedInvoice.prototype, "dismissed_at", void 0);
+__decorate([
+    (0, typeorm_1.Index)('idx_sat_received_purchase'),
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], ReceivedInvoice.prototype, "purchase_order_id", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], ReceivedInvoice.prototype, "purchase_order_document_id", void 0);
 __decorate([
     (0, typeorm_1.CreateDateColumn)({ type: 'timestamp' }),
     __metadata("design:type", Date)

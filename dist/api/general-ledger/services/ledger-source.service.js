@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.LedgerSourceService = void 0;
+exports.VENDOR_COLUMNS = exports.LedgerSourceService = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("typeorm");
 const average_cost_report_service_1 = require("../../accounting/services/average-cost-report.service");
@@ -156,7 +156,7 @@ let LedgerSourceService = class LedgerSourceService {
     }
     async purchases(scope, rates, out) {
         const rows = await this.query(`SELECT * FROM (
-         SELECT po.*, v.credit_days, ${VENDOR_COLUMNS},
+         SELECT po.*, v.credit_days, ${exports.VENDOR_COLUMNS},
                 COALESCE(
                   (SELECT ${(0, unclosed_shift_alert_1.posCalendarDateSql)('MIN(b.created_at)')} FROM inv_s_batches b WHERE b.purchase_order_batch_id = po.id),
                   ${(0, unclosed_shift_alert_1.posCalendarDateSql)('po.created_at')}) AS date
@@ -282,7 +282,7 @@ let LedgerSourceService = class LedgerSourceService {
     }
     async vendorPayments(scope, rates, out) {
         const rows = await this.query(`SELECT p.id AS payment_id, p.payment_date AS date, p.amount AS paid_amount, p.currency AS paid_currency,
-              p.payment_method, p.reference_number, po.*, ${VENDOR_COLUMNS}
+              p.payment_method, p.reference_number, po.*, ${exports.VENDOR_COLUMNS}
        FROM inv_s_purchase_order_payments p
        JOIN inv_s_purchase_order_batch po ON po.id = p.purchase_order_batch_id
        LEFT JOIN vendors v ON v.id = po.vendor_id
@@ -472,7 +472,7 @@ exports.LedgerSourceService = LedgerSourceService = __decorate([
         average_cost_report_service_1.AverageCostReportService])
 ], LedgerSourceService);
 const NO_RATE = 'Falta el tipo de cambio de ese día';
-const VENDOR_COLUMNS = "COALESCE(NULLIF(v.razon_social, ''), NULLIF(v.legal_name, ''), NULLIF(v.company_name, ''), v.name) AS vendor_name, COALESCE(NULLIF(v.rfc, ''), v.tax_id) AS vendor_rfc, v.vendor_type";
+exports.VENDOR_COLUMNS = "COALESCE(NULLIF(v.razon_social, ''), NULLIF(v.legal_name, ''), NULLIF(v.company_name, ''), v.name) AS vendor_name, COALESCE(NULLIF(v.rfc, ''), v.tax_id) AS vendor_rfc, v.vendor_type";
 function methodOf(method) {
     const text = String(method ?? '').toLowerCase();
     if (/cash|efectivo/.test(text))

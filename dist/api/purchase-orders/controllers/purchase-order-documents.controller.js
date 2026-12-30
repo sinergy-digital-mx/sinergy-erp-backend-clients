@@ -26,7 +26,7 @@ let PurchaseOrderDocumentsController = class PurchaseOrderDocumentsController {
         this.documentsService = documentsService;
         this.purchaseOrderService = purchaseOrderService;
     }
-    async uploadDocument(orderId, file, documentTypeId, req) {
+    async uploadDocument(orderId, file, documentTypeId, ownerConfirmed, req) {
         const tenantId = req.user.tenant_id;
         const userId = req.user.id;
         if (!file) {
@@ -36,7 +36,7 @@ let PurchaseOrderDocumentsController = class PurchaseOrderDocumentsController {
             throw new common_1.BadRequestException('El tipo de documento es obligatorio');
         }
         await this.purchaseOrderService.findOne(orderId, tenantId);
-        const document = await this.documentsService.uploadDocumentFile(tenantId, orderId, parseInt(documentTypeId), file, userId);
+        const document = await this.documentsService.uploadDocumentFile(tenantId, orderId, parseInt(documentTypeId), file, userId, ownerConfirmed === '1');
         return {
             message: 'Documento subido correctamente',
             data: document,
@@ -51,8 +51,8 @@ let PurchaseOrderDocumentsController = class PurchaseOrderDocumentsController {
             total: documents.length,
         };
     }
-    async deleteDocument(documentId) {
-        await this.documentsService.deleteDocument(documentId);
+    async deleteDocument(documentId, req) {
+        await this.documentsService.deleteDocument(documentId, req.user.tenant_id);
         return {
             message: 'Documento eliminado correctamente',
         };
@@ -72,9 +72,10 @@ __decorate([
     __param(0, (0, common_1.Param)('orderId')),
     __param(1, (0, common_1.UploadedFile)()),
     __param(2, (0, common_1.Body)('document_type_id')),
-    __param(3, (0, common_1.Req)()),
+    __param(3, (0, common_1.Body)('owner_confirmed')),
+    __param(4, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object, String, Object]),
+    __metadata("design:paramtypes", [String, Object, String, Object, Object]),
     __metadata("design:returntype", Promise)
 ], PurchaseOrderDocumentsController.prototype, "uploadDocument", null);
 __decorate([
@@ -88,8 +89,9 @@ __decorate([
 __decorate([
     (0, common_1.Delete)('documents/:documentId'),
     __param(0, (0, common_1.Param)('documentId')),
+    __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], PurchaseOrderDocumentsController.prototype, "deleteDocument", null);
 __decorate([

@@ -19,6 +19,7 @@ let BankAccount = class BankAccount {
     bank_name;
     bank_rfc;
     account_number;
+    ledger_account_id;
     is_active;
     created_at;
     updated_at;
@@ -52,6 +53,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 18 }),
     __metadata("design:type", String)
 ], BankAccount.prototype, "account_number", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], BankAccount.prototype, "ledger_account_id", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'tinyint', width: 1, default: 1 }),
     __metadata("design:type", Boolean)

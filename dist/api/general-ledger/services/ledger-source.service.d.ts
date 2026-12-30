@@ -43,3 +43,4 @@ export declare class LedgerSourceService {
     private exchangeRates;
     private query;
 }
+export declare const VENDOR_COLUMNS = "COALESCE(NULLIF(v.razon_social, ''), NULLIF(v.legal_name, ''), NULLIF(v.company_name, ''), v.name) AS vendor_name, COALESCE(NULLIF(v.rfc, ''), v.tax_id) AS vendor_rfc, v.vendor_type";

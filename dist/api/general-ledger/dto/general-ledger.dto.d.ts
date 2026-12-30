@@ -133,3 +133,25 @@ export declare class LedgerAgentTurnDto extends AgentTurnDto {
 export declare class LedgerAgentConfirmDto extends AgentConfirmDto {
     fiscal_configuration_id: string;
 }
+export declare class BankPeriodDto extends PeriodDto {
+}
+export declare class BankLedgerAccountDto extends FiscalQueryDto {
+    account_id?: string | null;
+}
+export declare class BankOptionsDto extends FiscalQueryDto {
+    search?: string;
+}
+export declare class BankLinkDto extends FiscalQueryDto {
+    entry_id?: string | null;
+}
+export declare class BankEntriesDto extends FiscalQueryDto {
+    ids: string[];
+    account_id: string;
+    concept?: string;
+}
+export declare class PayablesExportDto extends FiscalQueryDto {
+    vendor?: string;
+}
+export declare class RefundZipDto extends PeriodDto {
+    ids?: string[];
+}

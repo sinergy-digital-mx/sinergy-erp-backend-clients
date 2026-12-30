@@ -17,6 +17,10 @@ export declare class ReceivedInvoicesController {
         connection: import("./services/sat-sync.service").SatConnectionView | null;
         invoices: import("./services/received-invoices.service").ReceivedRow[];
     }>;
+    summary(req: any, query: PeriodDto): Promise<{
+        issued: import("./services/received-invoices.service").SatTypeTotal[];
+        received: import("./services/received-invoices.service").SatTypeTotal[];
+    }>;
     connect(req: any, dto: SatConnectionDto, files: CredentialFiles): Promise<import("./services/sat-sync.service").SatConnectionView>;
     options(req: any, dto: SatConnectionOptionsDto): Promise<void>;
     disconnect(req: any, query: FiscalQueryDto): Promise<void>;
