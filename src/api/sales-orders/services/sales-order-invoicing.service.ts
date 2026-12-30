@@ -1,3 +1,4 @@
+import { canKeepInvoice, InvoiceOwnerService } from '../../electronic-invoicing/services/invoice-owner.service';
 import {
   BadRequestException,
   Inject,
@@ -142,6 +143,7 @@ export class SalesOrderInvoicingService {
     private readonly paymentComplements: PaymentComplementService,
     @InjectRepository(ServiceSubscriptionPeriod)
     private readonly periodRepo: Repository<ServiceSubscriptionPeriod>,
+    private readonly invoiceOwner: InvoiceOwnerService,
   ) {}
 
   async registerExistingInvoice(
@@ -150,6 +152,8 @@ export class SalesOrderInvoicingService {
     userId: string,
     files: UploadedCfdiFiles,
     typedUuid?: string,
+    /** Alguien vio el aviso de que es de otro cliente y decidió dejarla aquí. */
+    ownerConfirmed = false,
   ): Promise<ElectronicInvoice> {
     const order = await this.getSalesOrderWithRelations(salesOrderId, tenantId);
 
@@ -168,6 +172,7 @@ export class SalesOrderInvoicingService {
     }
 
     const parsed = this.readExistingCfdi(files, typedUuid);
+    await this.assertOwner(tenantId, salesOrderId, files, ownerConfirmed);
 
     const invoice = await this.electronicInvoiceService.registerExisting(tenantId, userId, {
       fiscal_configuration_id: order.fiscal_configuration_id,
@@ -204,6 +209,7 @@ export class SalesOrderInvoicingService {
     invoiceId: string,
     tenantId: string,
     files: UploadedCfdiFiles,
+    ownerConfirmed = false,
   ): Promise<ElectronicInvoice> {
     await this.getSalesOrderWithRelations(salesOrderId, tenantId);
     const invoice = await this.electronicInvoiceService.findOne(invoiceId, tenantId);
@@ -218,6 +224,7 @@ export class SalesOrderInvoicingService {
     if (parsed.uuid !== String(invoice.uuid || '').toUpperCase()) {
       throw new BadRequestException('El archivo no corresponde al UUID de esta factura');
     }
+    await this.assertOwner(tenantId, salesOrderId, files, ownerConfirmed);
 
     return this.electronicInvoiceService.attachManualFiles(invoiceId, tenantId, {
       xml: parsed.xml,
@@ -248,6 +255,21 @@ export class SalesOrderInvoicingService {
         invoice_error: null,
       },
     );
+  }
+
+  /** Avisa si la factura es de otro cliente. Confirmar no sirve para una que no emitió esta razón social. */
+  private async assertOwner(
+    tenantId: string,
+    orderId: string,
+    files: UploadedCfdiFiles,
+    confirmed: boolean,
+  ): Promise<void> {
+    try {
+      await this.invoiceOwner.assertSale(tenantId, orderId, files);
+    } catch (error) {
+      if (confirmed && canKeepInvoice(error)) return;
+      throw error;
+    }
   }
 
   private readExistingCfdi(files: UploadedCfdiFiles, typedUuid?: string): ExistingCfdiData {

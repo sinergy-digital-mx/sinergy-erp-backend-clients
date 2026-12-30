@@ -126,6 +126,12 @@ export class ElectronicInvoicePdfService {
     return { ...upload, preview: true };
   }
 
+  /** Factura de un proveedor en PDF, a partir de su XML. No lleva el logo ni el domicilio de la empresa. */
+  renderReceived(xml: string, fiscal: FiscalConfiguration): Promise<Buffer> {
+    const neutral = { ...fiscal, logo: null, payment_receipt_color: null } as unknown as FiscalConfiguration;
+    return this.buildPdfBuffer(parseStampedCfdiXml(xml), neutral, null, null, { xml });
+  }
+
   private async buildPdfBuffer(
     cfdi: ParsedCfdi,
     fiscal: FiscalConfiguration,

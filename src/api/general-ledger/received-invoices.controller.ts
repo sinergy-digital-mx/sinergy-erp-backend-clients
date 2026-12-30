@@ -59,6 +59,13 @@ export class ReceivedInvoicesController {
     return { connection, invoices };
   }
 
+  @Get('summary')
+  @Can('Read')
+  @ApiOperation({ summary: 'Emitidas y recibidas del mes por tipo, con sus totales' })
+  summary(@Req() req: any, @Query() query: PeriodDto) {
+    return this.received.summary(req.user.tenant_id, query.fiscal_configuration_id, query.period);
+  }
+
   @Post('connection')
   @Can('Configure')
   @UseInterceptors(

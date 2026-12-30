@@ -18,10 +18,11 @@ import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PermissionGuard } from '../rbac/guards/permission.guard';
-import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
+import { RequireAnyPermissions, RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
 import { AiSettingsService } from './services/ai-settings.service';
 import { AiClientService } from './services/ai-client.service';
 import { DriverLicenseReaderService } from './services/driver-license-reader.service';
+import { BankCoverReaderService } from './services/bank-cover-reader.service';
 import { UpdateAiSettingsDto } from './dto/update-ai-settings.dto';
 import { SalesOrderAssistantLearnDto, SalesOrderAssistantTurnDto } from './dto/sales-order-assistant.dto';
 import { AssistantDraftLine, AssistantHistoryItem, SalesOrderAssistantService } from './services/sales-order-assistant.service';
@@ -38,6 +39,7 @@ export class AiController {
     private readonly settings: AiSettingsService,
     private readonly client: AiClientService,
     private readonly driverLicense: DriverLicenseReaderService,
+    private readonly bankCover: BankCoverReaderService,
     private readonly orderAssistant: SalesOrderAssistantService,
     private readonly centralAssistant: CentralAssistantService,
   ) {}
@@ -80,6 +82,16 @@ export class AiController {
       { message: dto.message ?? '', history: parseJsonArray<CentralAssistantHistoryItem>(dto.history) },
       files ?? [],
     );
+  }
+
+  @Post('bank-cover')
+  @HttpCode(HttpStatus.OK)
+  @RequireAnyPermissions({ entityType: 'vendors', action: 'Create' }, { entityType: 'vendors', action: 'Update' })
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 10 * 1024 * 1024 } }))
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Leer la carátula bancaria de un proveedor: banco, CLABE, cuenta y titular. No la guarda' })
+  readBankCover(@UploadedFile() file: Express.Multer.File | undefined, @Req() req) {
+    return this.bankCover.read(this.tenantId(req), file);
   }
 
   @Get('settings')

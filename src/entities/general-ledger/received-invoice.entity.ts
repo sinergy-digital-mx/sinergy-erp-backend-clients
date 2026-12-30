@@ -57,6 +57,14 @@ export class ReceivedInvoice {
   @Column({ type: 'datetime', nullable: true })
   dismissed_at: Date | null;
 
+  /** Compra a la que corresponde, si su XML se subió ahí. */
+  @Index('idx_sat_received_purchase')
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  purchase_order_id: string | null;
+
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  purchase_order_document_id: string | null;
+
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Date;
 }

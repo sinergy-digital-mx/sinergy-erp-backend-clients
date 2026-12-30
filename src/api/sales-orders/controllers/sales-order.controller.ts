@@ -600,6 +600,7 @@ export class SalesOrderController {
       xml?: { buffer: Buffer; originalname?: string }[];
       pdf?: { buffer: Buffer; originalname?: string }[];
     },
+    @Body() body: { owner_confirmed?: string },
     @Req() req: any,
   ) {
     return this.invoicingService.attachManualFiles(
@@ -607,6 +608,7 @@ export class SalesOrderController {
       invoiceId,
       req.user.tenant_id,
       { xml: files?.xml?.[0], pdf: files?.pdf?.[0] },
+      body?.owner_confirmed === '1',
     );
   }
 
@@ -643,7 +645,7 @@ export class SalesOrderController {
       xml?: { buffer: Buffer; originalname?: string }[];
       pdf?: { buffer: Buffer; originalname?: string }[];
     },
-    @Body() body: { uuid?: string },
+    @Body() body: { uuid?: string; owner_confirmed?: string },
     @Req() req: any,
   ) {
     return this.invoicingService.registerExistingInvoice(
@@ -652,6 +654,7 @@ export class SalesOrderController {
       req.user.id,
       { xml: files?.xml?.[0], pdf: files?.pdf?.[0] },
       body?.uuid?.trim() || undefined,
+      body?.owner_confirmed === '1',
     );
   }
 

@@ -390,3 +390,59 @@ export class LedgerAgentConfirmDto extends AgentConfirmDto {
   @IsUUID()
   fiscal_configuration_id: string;
 }
+
+export class BankPeriodDto extends PeriodDto {}
+
+export class BankLedgerAccountDto extends FiscalQueryDto {
+  /** Vacía = la cuenta de bancos de la configuración. */
+  @IsOptional()
+  @IsUUID()
+  account_id?: string | null;
+}
+
+export class BankOptionsDto extends FiscalQueryDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  search?: string;
+}
+
+export class BankLinkDto extends FiscalQueryDto {
+  /** Vacía = quitar la póliza del movimiento. */
+  @IsOptional()
+  @IsUUID()
+  entry_id?: string | null;
+}
+
+export class BankEntriesDto extends FiscalQueryDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(200, { message: 'Elige hasta 200 movimientos a la vez' })
+  @IsUUID(undefined, { each: true })
+  ids: string[];
+
+  @IsUUID()
+  account_id: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  concept?: string;
+}
+
+export class PayablesExportDto extends FiscalQueryDto {
+  /** Proveedor; vacío = todos. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  vendor?: string;
+}
+
+export class RefundZipDto extends PeriodDto {
+  /** Pólizas elegidas; vacío = todo el mes. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(400)
+  @IsUUID(undefined, { each: true })
+  ids?: string[];
+}

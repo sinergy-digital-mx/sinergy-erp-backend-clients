@@ -34,6 +34,7 @@ export class PurchaseOrderDocumentsController {
     @Param('orderId') orderId: string,
     @UploadedFile() file: Express.Multer.File,
     @Body('document_type_id') documentTypeId: string,
+    @Body('owner_confirmed') ownerConfirmed: string | undefined,
     @Req() req: any,
   ) {
     const tenantId = req.user.tenant_id;
@@ -56,6 +57,7 @@ export class PurchaseOrderDocumentsController {
       parseInt(documentTypeId),
       file,
       userId,
+      ownerConfirmed === '1',
     );
 
     return {
@@ -86,8 +88,8 @@ export class PurchaseOrderDocumentsController {
    * Delete a document
    */
   @Delete('documents/:documentId')
-  async deleteDocument(@Param('documentId') documentId: string) {
-    await this.documentsService.deleteDocument(documentId);
+  async deleteDocument(@Param('documentId') documentId: string, @Req() req: any) {
+    await this.documentsService.deleteDocument(documentId, req.user.tenant_id);
 
     return {
       message: 'Documento eliminado correctamente',

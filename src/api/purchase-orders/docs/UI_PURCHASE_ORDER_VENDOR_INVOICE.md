@@ -1,5 +1,14 @@
 # UI — Facturas de proveedor en órdenes de compra
 
+## 2026-12-30 — Aviso de factura de otra persona
+
+Por qué: se podía guardar la factura de un cliente en la orden de otro sin que nadie avisara.
+
+- Al subir el XML o PDF de una factura en Documentos se compara el RFC con el proveedor y con la razón social de la compra. Mismo 409 `INVOICE_OWNER_MISMATCH` que en ventas; `suggestions` trae compras del proveedor correcto.
+- La misma factura no entra en dos compras.
+- La factura queda ligada en `sat_received_invoices.purchase_order_id`, para Por pagar y Devolución de IVA.
+- Borrar un documento ya comprueba que sea de la organización.
+
 ## Cambios
 
 - 2026-11-03: El documento original imprime `Factura: …` (o `Sin factura de proveedor`). Guardar las facturas regenera ese PDF.

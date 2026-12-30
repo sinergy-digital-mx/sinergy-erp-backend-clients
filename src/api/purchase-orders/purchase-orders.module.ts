@@ -47,6 +47,7 @@ import {
   PurchaseOrderReversalService,
 } from './services';
 
+import { InvoiceOwnerService } from '../electronic-invoicing/services/invoice-owner.service';
 import { SpecialOrderLinesService } from './services/special-order-lines.service';
 
 @Module({
@@ -110,6 +111,7 @@ import { SpecialOrderLinesService } from './services/special-order-lines.service
     PurchaseOrderRealCostService,
     PurchaseOrderLocationsService,
     PurchaseOrderReversalService,
+    InvoiceOwnerService,
     S3Service,
   ],
   exports: [

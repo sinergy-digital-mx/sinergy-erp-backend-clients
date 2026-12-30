@@ -9,6 +9,7 @@ import { AiSettingsService } from './services/ai-settings.service';
 import { AgentLoopService } from './services/agent-loop.service';
 import { AiClientService } from './services/ai-client.service';
 import { DriverLicenseReaderService } from './services/driver-license-reader.service';
+import { BankCoverReaderService } from './services/bank-cover-reader.service';
 import { SalesOrderAssistantService } from './services/sales-order-assistant.service';
 import { CentralAssistantService } from './services/central-assistant.service';
 import { AssistantToolsService } from './services/assistant-tools.service';
@@ -17,7 +18,7 @@ import { S3Service } from '../../common/services/s3.service';
 @Module({
   imports: [TypeOrmModule.forFeature([ThirdPartyConfig]), RBACModule, WhatsappModule],
   controllers: [AiController],
-  providers: [AiSecretCipherService, AiSettingsService, AiClientService, AgentLoopService, DriverLicenseReaderService, SalesOrderAssistantService, CentralAssistantService, AssistantToolsService, S3Service],
+  providers: [AiSecretCipherService, AiSettingsService, AiClientService, AgentLoopService, DriverLicenseReaderService, BankCoverReaderService, SalesOrderAssistantService, CentralAssistantService, AssistantToolsService, S3Service],
   exports: [AiClientService, AiSettingsService, AgentLoopService],
 })
 export class AiModule {}

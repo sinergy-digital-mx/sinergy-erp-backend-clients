@@ -2,6 +2,32 @@
 
 Catálogo de cuentas, pólizas y estado de resultados por razón social. Base: `/api/tenant/general-ledger`. Módulo `general_ledger`; permisos `general_ledger:ViewMenu | Read | Create | Post | Configure`. Vistas: `src/app/features/general-ledger/docs/UI_GENERAL_LEDGER.md` del frontend.
 
+## 2026-12-30 — Bancos, por pagar y devolución de IVA
+
+Por qué: acuerdos de las juntas de contabilidad (conciliar el banco, saber qué se debe y juntar los papeles que pide el SAT). Migración `1799660000000-ledger-banks`.
+
+| Método | Ruta | Permiso |
+| --- | --- | --- |
+| GET | `/banks`, `/banks/:id/movements?period=`, `/banks/:id/movements/export/excel` | Read |
+| PUT | `/banks/:id/ledger-account` | Configure |
+| POST | `/banks/:id/statement` (multipart `file`: Excel, CSV o PDF) | Create |
+| DELETE | `/banks/imports/:importId` | Create |
+| GET | `/bank-movements/:id/options` | Read |
+| PUT | `/bank-movements/:id/entry` (`entry_id` o null) | Create |
+| POST | `/bank-movements/entries` (hasta 200, misma cuenta) | Create |
+| GET | `/payables`, `/payables/export/excel?vendor=` | Read |
+| GET | `/vat-refund?period=` | Read |
+| POST | `/vat-refund/files` (hasta 60), `/entries/:id/files` | Create |
+| POST | `/vat-refund/zip` | Read |
+| GET / DELETE | `/entry-files/:id` | Read / Create |
+| GET | `/received/summary?period=` | Read |
+
+- **Banco:** el Excel se lee por encabezados; el PDF, con IA. Un movimiento ya subido no se repite, aunque se suba el mes cada día. Se comprueba que cada saldo cuadre con la suma.
+- **Pareja movimiento–póliza:** mismo importe y fecha cercana; se puede ligar o separar a mano y lo separado no se vuelve a ligar solo. Las pólizas creadas desde el banco nacen en borrador.
+- **Por pagar:** compras recibidas sin pagar y facturas de gasto sin registrar. Vence a los días de crédito del proveedor. Vencido en 1 a 7, 8 a 14, 15 a 21 y más días.
+- **Devolución:** pólizas del mes con pago e IVA. Por cada una: póliza en PDF, factura (XML y PDF), complemento si es a crédito y comprobante del banco. El ZIP lleva una carpeta por pago y `Relacion.xlsx`.
+- El complemento cuenta como listo cuando un complemento recibido menciona esa factura.
+
 ## 2026-12-29 — Agente de IA
 
 Por qué: consultar, revisar y registrar desde un chat, sin saber en qué pantalla está cada cosa.

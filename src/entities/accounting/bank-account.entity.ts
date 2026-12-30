@@ -27,6 +27,10 @@ export class BankAccount {
   @Column({ type: 'varchar', length: 18 })
   account_number: string;
 
+  /** Cuenta contable de este banco. Vacía = la de bancos de la configuración contable. */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  ledger_account_id: string | null;
+
   @Column({ type: 'tinyint', width: 1, default: 1 })
   is_active: boolean;
 

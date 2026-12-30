@@ -561,7 +561,7 @@ type RateFinder = (date: string) => number;
 
 const NO_RATE = 'Falta el tipo de cambio de ese día';
 
-const VENDOR_COLUMNS =
+export const VENDOR_COLUMNS =
   "COALESCE(NULLIF(v.razon_social, ''), NULLIF(v.legal_name, ''), NULLIF(v.company_name, ''), v.name) AS vendor_name, COALESCE(NULLIF(v.rfc, ''), v.tax_id) AS vendor_rfc, v.vendor_type";
 
 function methodOf(method: unknown): keyof MethodAmounts {

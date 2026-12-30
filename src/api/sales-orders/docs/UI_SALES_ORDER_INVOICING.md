@@ -22,6 +22,15 @@ Guía de implementación para Pollux. Una OV puede tener **varias facturas** tim
 
 ---
 
+## 2026-12-30 — Aviso de factura de otra persona
+
+Por qué: se podía guardar la factura de un cliente en la orden de otro sin que nadie avisara.
+
+- Al registrar una factura existente o adjuntar su XML se compara el RFC con el cliente y con la razón social de la orden.
+- Si no coincide responde 409 `INVOICE_OWNER_MISMATCH` con `message`, `detail`, `can_keep` y `suggestions` (órdenes sin factura de quien sí es, primero las del mismo total).
+- `owner_confirmed=1` la deja donde está. No aplica si es una compra o la emitió otra empresa (`can_keep: false`).
+- Servicio compartido: `electronic-invoicing/services/invoice-owner.service.ts`.
+
 ## 2026-12-28 — Remisiones: factura entre sucursales y nota en PDF
 - `POST /tenant/remissions/invoice` acepta órdenes de varios clientes si comparten RFC.
 - `GET /tenant/remissions/orders/:id/pdf`: nota de remisión. Botón en Documentos de la orden y en Aplicar pagos.

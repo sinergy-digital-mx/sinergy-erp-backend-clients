@@ -3,6 +3,8 @@ import { DataSource, In } from 'typeorm';
 import { LedgerSettings } from '../../../entities/general-ledger/ledger-settings.entity';
 import { ReceivedInvoice } from '../../../entities/general-ledger/received-invoice.entity';
 import type { SatConnection } from '../../../entities/general-ledger/sat-connection.entity';
+import { posCalendarDateSql } from '../../pos-shifts/utils/unclosed-shift-alert';
+import { round2 } from '../utils/ledger-postings.util';
 import { settledOn, summarizeReceived } from '../utils/received-cfdi.util';
 import { periodsToGenerate } from './ledger-automation.service';
 import { ExpensePreview, LedgerExpensesService } from './ledger-expenses.service';
@@ -29,6 +31,15 @@ export interface ReceivedRow {
   entry_id: string | null;
 }
 
+export interface SatTypeTotal {
+  type: 'I' | 'E' | 'P';
+  count: number;
+  total: number;
+  /** En otra moneda: no se suman a los pesos. */
+  foreign: number;
+  cancelled: number;
+}
+
 const CHUNK = 50;
 
 @Injectable()
@@ -53,6 +64,46 @@ export class ReceivedInvoicesService {
       .addOrderBy('invoice.name', 'ASC')
       .getMany();
     return this.withState(tenantId, rows);
+  }
+
+  /** Emitidas y recibidas del mes por tipo: facturas, notas de crédito y complementos de pago. */
+  async summary(tenantId: string, fiscalId: string, period: string): Promise<{ issued: SatTypeTotal[]; received: SatTypeTotal[] }> {
+    await this.setup.assertFiscal(tenantId, fiscalId);
+    const [year, month] = period.split('-').map(Number);
+    const range = [`${period}-01`, `${period}-${new Date(Date.UTC(year, month, 0)).getUTCDate()}`];
+    type Row = { type: string; currency: string; total: string; cancelled: number; xml: string | null };
+    const [issued, received] = await Promise.all([
+      // Un complemento emitido se guarda en ceros: lo cobrado solo está en su XML.
+      this.dataSource.query(
+        `SELECT tipo_comprobante AS type, currency, total, stamp_status = 'cancelled' OR sat_status = 'Cancelado' AS cancelled,
+                IF(tipo_comprobante = 'P', xml_stamped, NULL) AS xml
+         FROM electronic_invoices
+         WHERE tenant_id = ? AND fiscal_configuration_id = ? AND stamped_at IS NOT NULL AND tipo_comprobante IN ('I', 'E', 'P')
+           AND ${posCalendarDateSql('stamped_at')} BETWEEN ? AND ?`,
+        [tenantId, fiscalId, ...range],
+      ) as Promise<Row[]>,
+      this.dataSource.query(
+        `SELECT type, currency, total, cancelled_at IS NOT NULL AS cancelled, NULL AS xml FROM sat_received_invoices
+         WHERE tenant_id = ? AND fiscal_configuration_id = ? AND type IN ('I', 'E', 'P') AND date BETWEEN ? AND ?`,
+        [tenantId, fiscalId, ...range],
+      ) as Promise<Row[]>,
+    ]);
+    const totals = (rows: Row[]): SatTypeTotal[] =>
+      (['I', 'E', 'P'] as const).map((type) => {
+        const result: SatTypeTotal = { type, count: 0, total: 0, foreign: 0, cancelled: 0 };
+        for (const row of rows.filter((item) => item.type === type)) {
+          if (Number(row.cancelled)) {
+            result.cancelled++;
+            continue;
+          }
+          const { currency, total } = row.xml ? readTotal(row.xml, row) : row;
+          result.count++;
+          if (currency === 'MXN' || currency === 'XXX') result.total = round2(result.total + Number(total));
+          else result.foreign++;
+        }
+        return result;
+      });
+    return { issued: totals(issued), received: totals(received) };
   }
 
   /** Mismo resultado que al subir los XML a mano, más la fecha de pago si ya llegó su complemento. */
@@ -249,3 +300,11 @@ const asFile = (invoice: ReceivedInvoice) => ({
   originalname: `${invoice.uuid}.xml`,
   buffer: Buffer.from(invoice.xml, 'utf8'),
 });
+
+function readTotal(xml: string, fallback: { currency: string; total: string }): { currency: string; total: number | string } {
+  try {
+    return summarizeReceived(xml);
+  } catch {
+    return fallback;
+  }
+}

@@ -21,6 +21,7 @@ import { ElectronicInvoicePdfService } from './services/electronic-invoice-pdf.s
 import { ElectronicInvoiceSatSyncService } from './services/electronic-invoice-sat-sync.service';
 import { FiscalConfigurationFinkokService } from './services/fiscal-configuration-finkok.service';
 import { AdvanceCfdiService } from './services/advance-cfdi.service';
+import { InvoiceOwnerService } from './services/invoice-owner.service';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { AdvanceCfdiService } from './services/advance-cfdi.service';
     ElectronicInvoiceSatSyncService,
     FiscalConfigurationFinkokService,
     AdvanceCfdiService,
+    InvoiceOwnerService,
     S3Service,
   ],
   exports: [
@@ -57,6 +59,7 @@ import { AdvanceCfdiService } from './services/advance-cfdi.service';
     FiscalConfigurationFinkokService,
     ElectronicInvoiceSatSyncService,
     AdvanceCfdiService,
+    InvoiceOwnerService,
     FinkokSoapClient,
   ],
 })

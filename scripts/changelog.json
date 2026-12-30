@@ -9645,6 +9645,97 @@
       "version": "0.0.511",
       "shippedAt": "2026-12-30T13:12:25-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261230-154137",
+      "at": "2026-12-30T15:41:37-08:00",
+      "scope": "both",
+      "message": "Si subes la factura de otro cliente, el sistema avisa de quién es y la pone en su orden con un clic",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders",
+      "requires": [
+        "sales-orders"
+      ]
+    },
+    {
+      "id": "20261230-154138",
+      "at": "2026-12-30T15:41:38-08:00",
+      "scope": "both",
+      "message": "Si subes la factura de otro proveedor, el sistema avisa de quién es y la pone en su compra. La misma factura ya no entra dos veces",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "purchase-orders",
+      "requires": [
+        "purchase-orders"
+      ]
+    },
+    {
+      "id": "20261230-154138-2",
+      "at": "2026-12-30T15:41:38-08:00",
+      "scope": "both",
+      "message": "Bancos: sube el estado de cuenta en Excel o PDF y ve qué movimientos tienen póliza, cuáles faltan y crea las que falten",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "general-ledger",
+      "requires": [
+        "general-ledger"
+      ]
+    },
+    {
+      "id": "20261230-154138-3",
+      "at": "2026-12-30T15:41:38-08:00",
+      "scope": "both",
+      "message": "Por pagar: lo que se le debe a cada proveedor por días de atraso, su estado de cuenta y las facturas de contado sin pagar",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "general-ledger",
+      "requires": [
+        "general-ledger"
+      ]
+    },
+    {
+      "id": "20261230-154138-4",
+      "at": "2026-12-30T15:41:38-08:00",
+      "scope": "both",
+      "message": "Devolución de IVA: junta póliza, factura, complemento y comprobante de cada pago del mes y descárgalos en un ZIP",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "general-ledger",
+      "requires": [
+        "general-ledger"
+      ]
+    },
+    {
+      "id": "20261230-154138-5",
+      "at": "2026-12-30T15:41:38-08:00",
+      "scope": "both",
+      "message": "Facturas recibidas muestra cuánto facturaste y cuánto te facturaron en el mes, por tipo",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "general-ledger",
+      "requires": [
+        "general-ledger"
+      ]
+    },
+    {
+      "id": "20261230-154138-6",
+      "at": "2026-12-30T15:41:38-08:00",
+      "scope": "both",
+      "message": "Lee la carátula del banco del proveedor y llena su cuenta y CLABE para que solo las revises",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "vendors",
+      "requires": [
+        "vendors"
+      ]
     }
   ]
 }

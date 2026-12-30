@@ -1,5 +1,9 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-30 — Carátula bancaria
+
+- `POST /tenant/ai/bank-cover` (multipart `file`, permiso de crear o editar proveedores): devuelve banco, titular, RFC, cuenta y CLABE. Revisa el dígito verificador de la CLABE. No guarda nada.
+
 ## 2026-12-30 — Notas generales de la orden
 - `POST ai/sales-order/turn` recibe `notes` (las del borrador) y la `note` de cada renglón, y devuelve `notes` completas (máx. 500) o null. Antes las notas generales se perdían y las de renglón se borraban en el siguiente mensaje.
 
