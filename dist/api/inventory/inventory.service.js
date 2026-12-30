@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 var InventoryService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.InventoryService = void 0;
+const price_list_order_util_1 = require("../products/utils/price-list-order.util");
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
@@ -42,6 +43,7 @@ const pedimento_number_util_1 = require("../purchase-orders/utils/pedimento-numb
 const inventory_location_filter_util_1 = require("./utils/inventory-location-filter.util");
 const inventory_measure_util_1 = require("./utils/inventory-measure.util");
 const product_search_rank_util_1 = require("./utils/product-search-rank.util");
+const product_search_correction_util_1 = require("../products/utils/product-search-correction.util");
 const pos_branch_stock_util_1 = require("./utils/pos-branch-stock.util");
 const inventory_batch_movements_service_1 = require("./services/inventory-batch-movements.service");
 const inventory_batch_movements_1 = require("./constants/inventory-batch-movements");
@@ -358,12 +360,17 @@ let InventoryService = InventoryService_1 = class InventoryService {
                 unstockedProducts = 'freight';
             }
         }
-        return this.getBranchInventorySummary(tenantId, branchId, filters, {
+        const summaryFor = (current) => this.getBranchInventorySummary(tenantId, branchId, current, {
             unstockedProducts,
             emptyWarehousesMessage: 'No se encontraron almacenes para la sucursal de la terminal',
             warehouseMismatchMessage: 'El almacén seleccionado no pertenece a la sucursal de esta terminal POS. Omita warehouse_id o use un almacén de la lista.',
             pageMax: 40,
         });
+        const summary = await summaryFor(filters);
+        if (summary.data?.length || !filters.search?.trim() || (filters.page ?? 1) > 1)
+            return summary;
+        const fixed = await (0, product_search_correction_util_1.findCorrectedProductSearch)((sql, params) => this.productRepo.query(sql, params), tenantId, filters.search);
+        return fixed ? summaryFor({ ...filters, search: fixed }) : summary;
     }
     async getPosCategories(tenantId, billingBranchId) {
         const branchFilter = billingBranchId
@@ -853,6 +860,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
             .orderBy('price_list.created_at', 'ASC')
             .addOrderBy('pp.created_at', 'ASC')
             .getMany();
+        prices.sort((a, b) => (0, price_list_order_util_1.comparePriceLists)(a.price_list, b.price_list));
         if (billingBranchId) {
             prices.sort((a, b) => Number(a.price_list?.billing_branch_id !== billingBranchId) -
                 Number(b.price_list?.billing_branch_id !== billingBranchId));

@@ -1,39 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.441:0.0.441-1797543676538",
-    "version": "0.0.441",
-    "buildId": "0.0.441-1797543676538",
-    "channel": "frontend",
-    "title": "Versión 0.0.441",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Carta porte: ya se descarga el PDF (marcaba error 500)",
-        "module": "logistics",
-        "moduleLabel": "Logística",
-        "requires": [
-          "shippings",
-          "trucks"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-17T21:41:16.538Z"
-  },
-  {
-    "releaseKey": "backend:0.0.407:0.0.407-backend-1797543713726",
-    "version": "0.0.407",
-    "buildId": "0.0.407-backend-1797543713726",
-    "channel": "backend",
-    "title": "Versión 0.0.407",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-17T21:41:53.726Z"
-  },
-  {
     "releaseKey": "frontend:0.0.442:0.0.442-1797543953424",
     "version": "0.0.442",
     "buildId": "0.0.442-1797543953424",
@@ -4078,5 +4044,65 @@
       }
     ],
     "releasedAt": "2026-12-30T01:42:55.320Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.547:0.0.547-1798596714686",
+    "version": "0.0.547",
+    "buildId": "0.0.547-1798596714686",
+    "channel": "frontend",
+    "title": "Versión 0.0.547",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "El precio sale de la lista asignada al cliente y se ve el nombre de la lista. Nueva ventana con las últimas 10 compras del cliente de ese producto.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "La búsqueda encuentra productos aunque falte o cambie una letra, y ya no borra los espacios al escribir.",
+        "module": "products",
+        "moduleLabel": "Productos"
+      },
+      {
+        "scope": "frontend",
+        "message": "La IA propone clientes con nombre parecido cuando no encuentra el exacto. El chat es más angosto y sus líneas coinciden con la página.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      },
+      {
+        "scope": "frontend",
+        "message": "Cambia el producto de un renglón sin quitarlo y agregarlo de nuevo; conserva cantidad y nota.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "La barra para buscar productos se queda visible al crear o editar órdenes largas.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "frontend",
+        "message": "Nueva columna con la fecha de entrega en la lista de órdenes.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-30T02:11:54.686Z"
+  },
+  {
+    "releaseKey": "backend:0.0.506:0.0.506-backend-1798596748445",
+    "version": "0.0.506",
+    "buildId": "0.0.506-backend-1798596748445",
+    "channel": "backend",
+    "title": "Versión 0.0.506",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Compras del cliente por producto, búsquedas tolerantes a errores y regla de fecha de entrega"
+      }
+    ],
+    "releasedAt": "2026-12-30T02:12:28.445Z"
   }
 ]

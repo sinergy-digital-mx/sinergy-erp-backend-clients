@@ -15,6 +15,8 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("typeorm");
 const permission_service_1 = require("../../rbac/services/permission.service");
 const s3_service_1 = require("../../../common/services/s3.service");
+const product_search_correction_util_1 = require("../../products/utils/product-search-correction.util");
+const customer_match_util_1 = require("../utils/customer-match.util");
 const RFC_PERSONA_FISICA = /^[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}$/i;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -70,7 +72,7 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
         },
         {
             name: 'find_customers',
-            description: 'Busca clientes por nombre, razón social, RFC, correo o teléfono. Hasta 15.',
+            description: 'Busca clientes por nombre, razón social, RFC, correo o teléfono. Hasta 15. Si no hay exacto regresa los de nombre parecido en similar_customers.',
             permission: { entity: 'customers', action: 'Read' },
             input_schema: {
                 type: 'object',
@@ -270,6 +272,9 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
         WHERE ${where.join(' AND ')}
         ORDER BY so.created_at DESC
         LIMIT ${limit}`, params);
+        if (!rows.length && customer) {
+            return { count: 0, orders: [], ...(await this.similarCustomersHint(tenantId, customer)) };
+        }
         return { count: rows.length, orders: rows.map(numbers('total')) };
     }
     async getSalesOrder(tenantId, input) {
@@ -308,12 +313,40 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
                OR fiscal_rfc LIKE ? OR email LIKE ? OR phone LIKE ?)
         ORDER BY name
         LIMIT 15`, [tenantId, like, like, like, like, like, like]);
+        if (!rows.length)
+            return { count: 0, customers: [], ...(await this.similarCustomersHint(tenantId, search)) };
         return { count: rows.length, customers: rows };
+    }
+    async similarCustomersHint(tenantId, search) {
+        const rows = await this.dataSource.query(`SELECT name, lastname, company_name, fiscal_razon_social FROM customers WHERE tenant_id = ?`, [tenantId]);
+        const similar = (0, customer_match_util_1.similarCustomers)(search, rows);
+        if (!similar.length)
+            return {};
+        return {
+            similar_customers: similar.map((row) => ({
+                name: [row.name, row.lastname].filter(Boolean).join(' '),
+                business_name: row.fiscal_razon_social || row.company_name || null,
+            })),
+            note: 'No hubo resultados con ese texto. Pregunta si se refiere a alguno de estos clientes y, cuando confirme, repite con su nombre exacto.',
+        };
     }
     async findProducts(tenantId, input) {
         const search = textArg(input.search);
         if (!search)
             return { error: 'Falta qué buscar' };
+        const rows = await this.productRows(tenantId, search);
+        if (rows.length)
+            return { count: rows.length, products: rows };
+        const fixed = await this.correctSearch(tenantId, search);
+        const similar = fixed ? await this.productRows(tenantId, fixed) : [];
+        return similar.length
+            ? { count: similar.length, products: similar, note: `No hay «${search}»; estos salieron buscando «${fixed}». Acláralo al responder.` }
+            : { count: 0, products: [] };
+    }
+    correctSearch(tenantId, search) {
+        return (0, product_search_correction_util_1.findCorrectedProductSearch)((sql, params) => this.dataSource.query(sql, params), tenantId, search);
+    }
+    async productRows(tenantId, search) {
         const like = `%${search}%`;
         const rows = await this.dataSource.query(`SELECT p.sku, p.name, p.is_active, p.item_kind, u.name AS base_uom
          FROM products p
@@ -322,7 +355,7 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
         WHERE p.tenant_id = ? AND (p.name LIKE ? OR p.sku LIKE ? OR p.external_sku LIKE ?)
         ORDER BY p.is_active DESC, p.name
         LIMIT 15`, [tenantId, like, like, like]);
-        return { count: rows.length, products: rows.map((row) => ({ ...row, is_active: !!Number(row.is_active) })) };
+        return rows.map((row) => ({ ...row, is_active: !!Number(row.is_active) }));
     }
     async prepareWhatsapp(tenantId, input) {
         const searches = (Array.isArray(input.searches) ? input.searches : input.searches ? [input.searches] : [])
@@ -374,10 +407,13 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
         if (directPhone && directPhone.replace(/\D/g, '').length >= 10) {
             recipients.unshift({ customer_id: null, name: 'Número capturado', detail: '', phones: [{ label: 'Número', number: directPhone.replace(/\D/g, '') }], search: directPhone });
         }
+        const missing = searches.filter((search) => !recipients.some((item) => item.search === search));
+        const similar = await Promise.all(missing.map(async (search) => ({ search, ...(await this.similarCustomersHint(tenantId, search)) })));
         const summary = recipients.map((item) => ({ name: item.name, has_phone: item.phones.length > 0 }));
         return {
             content: {
                 found: summary,
+                ...(similar.some((item) => 'similar_customers' in item) ? { not_found: similar } : {}),
                 note: recipients.length
                     ? 'La pantalla muestra la tarjeta para elegir destinatario y número, escribir el mensaje y enviar. Aún no se envía nada.'
                     : 'No se encontró ningún cliente. La tarjeta permite capturar un número.',
@@ -397,12 +433,17 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
         const products = [];
         const summary = [];
         for (const search of searches) {
-            const like = `%${search}%`;
-            const rows = await this.dataSource.query(`SELECT p.id, p.sku, p.name, p.photo
+            const findRows = (text) => this.dataSource.query(`SELECT p.id, p.sku, p.name, p.photo
            FROM products p
           WHERE p.tenant_id = ? AND p.is_active = 1 AND (p.name LIKE ? OR p.sku LIKE ? OR p.external_sku LIKE ?)
           ORDER BY (p.sku = ?) DESC, (p.name = ?) DESC, p.name
-          LIMIT 8`, [tenantId, like, like, like, search, search]);
+          LIMIT 8`, [tenantId, `%${text}%`, `%${text}%`, `%${text}%`, text, text]);
+            let rows = await findRows(search);
+            if (!rows.length) {
+                const fixed = await this.correctSearch(tenantId, search);
+                if (fixed)
+                    rows = await findRows(fixed);
+            }
             const exact = rows.find((row) => row.sku?.toLowerCase() === search.toLowerCase() || row.name?.toLowerCase() === search.toLowerCase());
             summary.push({ search, matches: rows.map((row) => ({ sku: row.sku, name: row.name })) });
             for (const row of rows) {

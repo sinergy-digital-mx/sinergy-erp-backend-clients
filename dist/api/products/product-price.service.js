@@ -13,6 +13,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProductPriceService = void 0;
+const price_list_order_util_1 = require("./utils/price-list-order.util");
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
@@ -94,7 +95,8 @@ let ProductPriceService = class ProductPriceService {
         if (!billingBranchId)
             return prices;
         return prices
-            .filter((price) => !price.price_list?.billing_branch_id || price.price_list.billing_branch_id === billingBranchId)
+            .filter(({ price_list: list }) => list?.is_active !== false && (!list?.billing_branch_id || list.billing_branch_id === billingBranchId))
+            .sort((a, b) => (0, price_list_order_util_1.comparePriceLists)(a.price_list, b.price_list))
             .sort((a, b) => Number(a.price_list?.billing_branch_id !== billingBranchId) -
             Number(b.price_list?.billing_branch_id !== billingBranchId));
     }

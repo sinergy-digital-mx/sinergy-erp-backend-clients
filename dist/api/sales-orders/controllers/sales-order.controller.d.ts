@@ -88,6 +88,7 @@ export declare class SalesOrderController {
         whatsapp?: import("../services/sales-order-confirmation.service").ChannelResult;
         email?: import("../services/sales-order-confirmation.service").ChannelResult;
     }>;
+    getCustomerPurchases(productId: string, customerId: number, req: any): Promise<import("../services/product-movement-history.service").CustomerProductPurchase[]>;
     getProductMovements(productId: string, customerId: string | undefined, excludeOrderId: string | undefined, req: any): Promise<import("../services/product-movement-history.service").ProductMovementHistory>;
     getCreationSettings(req: any): Promise<{
         fields: import("../utils/sales-order-creation-settings.util").SalesOrderCreationFields;

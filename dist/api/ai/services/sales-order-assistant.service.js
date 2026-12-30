@@ -53,6 +53,8 @@ const crypto_1 = require("crypto");
 const typeorm_2 = require("typeorm");
 const XLSX = __importStar(require("xlsx"));
 const ai_client_service_1 = require("./ai-client.service");
+const product_search_correction_util_1 = require("../../products/utils/product-search-correction.util");
+const customer_match_util_1 = require("../utils/customer-match.util");
 const order_match_util_1 = require("../utils/order-match.util");
 const sales_order_assistant_prompts_1 = require("../utils/sales-order-assistant.prompts");
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -185,8 +187,11 @@ let SalesOrderAssistantService = class SalesOrderAssistantService {
         const decision = (0, order_match_util_1.obviousMatch)(scored.map((item) => item.score));
         if (decision === 'found')
             return { status: 'found', hint: text, selected: scored[0].customer, options: [] };
-        if (!scored.length)
-            return { status: 'not_found', hint: text, selected: null, options: [] };
+        if (!scored.length) {
+            const all = await this.dataSource.query(`SELECT id, name, lastname, company_name, fiscal_razon_social FROM customers WHERE tenant_id = ?`, [tenantId]);
+            const options = (0, customer_match_util_1.similarCustomers)(text, all, MAX_OPTIONS).map(toCustomer);
+            return { status: options.length ? 'ambiguous' : 'not_found', hint: text, selected: null, options };
+        }
         return { status: 'ambiguous', hint: text, selected: null, options: scored.map((item) => item.customer) };
     }
     async resolveLines(tenantId, customerId, rawLines, previous) {
@@ -201,6 +206,7 @@ let SalesOrderAssistantService = class SalesOrderAssistantService {
         const fixedProducts = await this.loadProducts(tenantId, fixedIds);
         const lines = [];
         const pending = [];
+        let vocabulary = null;
         for (const [index, raw] of rawLines.entries()) {
             const base = {
                 ref: String(raw.ref).trim().slice(0, 255),
@@ -217,9 +223,11 @@ let SalesOrderAssistantService = class SalesOrderAssistantService {
                 lines.push({ ...base, status: 'found', source: userPick ? 'user' : 'learned', product: fixed, options: [] });
                 continue;
             }
-            const rows = await this.findProductRows(tenantId, base.ref, 80);
+            vocabulary ??= await (0, product_search_correction_util_1.loadProductVocabulary)((sql, params) => this.dataSource.query(sql, params), tenantId);
+            const text = (0, product_search_correction_util_1.correctProductSearch)(base.ref, vocabulary) ?? base.ref;
+            const rows = await this.findProductRows(tenantId, text, 80);
             const candidates = rows
-                .map((row) => ({ id: row.id, name: row.name, sku: row.sku, score: (0, order_match_util_1.matchScore)(base.ref, row) }))
+                .map((row) => ({ id: row.id, name: row.name, sku: row.sku, score: (0, order_match_util_1.matchScore)(text, row) }))
                 .filter((item) => item.score >= 0.34)
                 .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'es'))
                 .slice(0, MAX_OPTIONS);
@@ -285,10 +293,11 @@ let SalesOrderAssistantService = class SalesOrderAssistantService {
             .map((token) => (token.length > 4 && token.endsWith('s') ? token.slice(0, -1) : token))
             .slice(0, 5);
         const conditions = ['sku = ?', 'external_sku = ?', ...tokens.map(() => 'name LIKE ?')];
-        const params = [raw, raw, ...tokens.map((token) => `%${token}%`)];
+        const likes = tokens.map((token) => `%${token}%`);
+        const matched = tokens.length ? `(${tokens.map(() => '(name LIKE ?)').join(' + ')}) DESC, ` : '';
         return this.dataSource.query(`SELECT id, name, sku, external_sku FROM products
        WHERE tenant_id = ? AND is_active = 1 AND (${conditions.join(' OR ')})
-       ORDER BY name LIMIT ${Number(limit) || 40}`, [tenantId, ...params]);
+       ORDER BY ${matched}name LIMIT ${Number(limit) || 40}`, [tenantId, raw, raw, ...likes, ...likes]);
     }
     async loadProducts(tenantId, ids) {
         if (!ids.length)

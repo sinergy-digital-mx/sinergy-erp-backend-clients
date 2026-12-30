@@ -26,6 +26,25 @@ let ProductMovementHistoryService = class ProductMovementHistoryService {
         ]);
         return { customer, sales, purchases };
     }
+    async customerPurchases(tenantId, productId, customerId) {
+        const rows = await this.dataSource.query(`SELECT so.folio, so.created_at AS date, so.currency, d.quantity, u.name AS uom,
+              d.unit_price - COALESCE(d.discount_unit, 0) AS unit_price
+         FROM inv_s_sales_order_details d
+         JOIN inv_s_sales_orders so ON so.id = d.sales_order_id
+         LEFT JOIN product_uoms pu ON pu.id = d.product_uom_id
+         LEFT JOIN uom_catalog u ON u.id = pu.uom_catalog_id
+        WHERE d.product_id = ? AND so.tenant_id = ? AND so.customer_id = ? AND so.general_status <> 'Cancelada'
+        ORDER BY so.created_at DESC
+        LIMIT 10`, [productId, tenantId, customerId]);
+        return rows.map((row) => ({
+            date: row.date,
+            folio: String(row.folio ?? ''),
+            quantity: Number(row.quantity) || 0,
+            uom: String(row.uom ?? ''),
+            unit_price: Number(row.unit_price) || 0,
+            currency: String(row.currency || 'MXN'),
+        }));
+    }
     async sales(tenantId, productId, excludeOrderId, customerId) {
         const params = [productId, tenantId];
         if (customerId)

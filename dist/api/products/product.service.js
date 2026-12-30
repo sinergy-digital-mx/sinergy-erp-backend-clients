@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 var ProductService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProductService = void 0;
+const price_list_order_util_1 = require("./utils/price-list-order.util");
 const common_1 = require("@nestjs/common");
 const tenant_submodule_util_1 = require("../rbac/utils/tenant-submodule.util");
 const typeorm_1 = require("@nestjs/typeorm");
@@ -26,6 +27,7 @@ const product_item_kind_enum_1 = require("../../entities/products/product-item-k
 const s3_service_1 = require("../../common/services/s3.service");
 const uom_catalog_service_1 = require("../uom-catalog/uom-catalog.service");
 const product_search_rank_util_1 = require("../inventory/utils/product-search-rank.util");
+const product_search_correction_util_1 = require("./utils/product-search-correction.util");
 const product_usage_service_1 = require("./services/product-usage.service");
 const product_discount_util_1 = require("./utils/product-discount.util");
 const sale_price_currency_util_1 = require("./utils/sale-price-currency.util");
@@ -189,7 +191,10 @@ let ProductService = class ProductService {
             await qr.release();
         }
     }
-    async findAll(query, tenantId) {
+    correctSearch(tenantId, search) {
+        return (0, product_search_correction_util_1.findCorrectedProductSearch)((sql, params) => this.dataSource.query(sql, params), tenantId, search);
+    }
+    async findAll(query, tenantId, corrected = false) {
         let page = Number(query.page) || 1;
         let limit = Number(query.limit) || 10;
         if (page < 1)
@@ -206,10 +211,7 @@ let ProductService = class ProductService {
             .leftJoinAndSelect('product.subcategory', 'subcategory')
             .where('product.tenant_id = :tenantId', { tenantId });
         if (search?.trim()) {
-            const term = `%${search.trim()}%`;
-            queryBuilder.andWhere(`(LOWER(product.name) LIKE LOWER(:search)
-          OR LOWER(product.sku) LIKE LOWER(:search)
-          OR LOWER(product.external_sku) LIKE LOWER(:search))`, { search: term });
+            (0, product_search_rank_util_1.applyProductSearchFilter)(queryBuilder, search);
         }
         if (sku) {
             queryBuilder.andWhere('product.sku LIKE :sku', { sku: `%${sku}%` });
@@ -247,6 +249,11 @@ let ProductService = class ProductService {
             .skip(skip)
             .take(limit)
             .getManyAndCount();
+        if (!total && search?.trim() && !corrected) {
+            const fixed = await this.correctSearch(tenantId, search);
+            if (fixed)
+                return this.findAll({ ...query, search: fixed }, tenantId, true);
+        }
         const dataWithPhotoUrls = await Promise.all(data.map((product) => this.toResponseWithPhotoUrl(product)));
         const weightUomIds = await this.productIdsWithWeightUom(data.map((product) => product.id));
         return {
@@ -448,6 +455,7 @@ let ProductService = class ProductService {
             .orderBy('price_list.created_at', 'ASC')
             .addOrderBy('pp.created_at', 'ASC')
             .getMany();
+        prices.sort((a, b) => (0, price_list_order_util_1.comparePriceLists)(a.price_list, b.price_list));
         const usdRate = (0, sale_price_currency_util_1.hasUsdSalePrice)(prices)
             ? await (0, sale_price_currency_util_1.loadUsdSaleRate)(this.productPriceRepository.manager, tenantId)
             : null;

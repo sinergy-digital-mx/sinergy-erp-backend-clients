@@ -21,6 +21,8 @@ const product_uom_entity_1 = require("../../../entities/products/product-uom.ent
 const price_list_entity_1 = require("../../../entities/products/price-list.entity");
 const product_price_entity_1 = require("../../../entities/products/product-price.entity");
 const product_vendor_cost_entity_1 = require("../../../entities/products/product-vendor-cost.entity");
+const product_search_rank_util_1 = require("../../inventory/utils/product-search-rank.util");
+const product_search_correction_util_1 = require("../utils/product-search-correction.util");
 const excel_export_util_1 = require("../../../common/utils/excel-export.util");
 let ProductsExportService = class ProductsExportService {
     productRepo;
@@ -148,7 +150,7 @@ let ProductsExportService = class ProductsExportService {
         }
         return row;
     }
-    async fetchProducts(orgId, query) {
+    async fetchProducts(orgId, query, corrected = false) {
         const { search, sku, external_sku, name, category_id, subcategory_id, is_active, item_kind } = query;
         const queryBuilder = this.productRepo
             .createQueryBuilder('product')
@@ -156,10 +158,7 @@ let ProductsExportService = class ProductsExportService {
             .leftJoinAndSelect('product.subcategory', 'subcategory')
             .where('product.tenant_id = :orgId', { orgId });
         if (search?.trim()) {
-            const term = `%${search.trim()}%`;
-            queryBuilder.andWhere(`(LOWER(product.name) LIKE LOWER(:search)
-          OR LOWER(product.sku) LIKE LOWER(:search)
-          OR LOWER(product.external_sku) LIKE LOWER(:search))`, { search: term });
+            (0, product_search_rank_util_1.applyProductSearchFilter)(queryBuilder, search);
         }
         if (sku) {
             queryBuilder.andWhere('product.sku LIKE :sku', { sku: `%${sku}%` });
@@ -186,7 +185,11 @@ let ProductsExportService = class ProductsExportService {
         if (item_kind) {
             queryBuilder.andWhere('product.item_kind = :itemKind', { itemKind: item_kind });
         }
-        return queryBuilder.orderBy('product.name', 'ASC').getMany();
+        const products = await queryBuilder.orderBy('product.name', 'ASC').getMany();
+        if (products.length || !search?.trim() || corrected)
+            return products;
+        const fixed = await (0, product_search_correction_util_1.findCorrectedProductSearch)((sql, params) => this.productRepo.query(sql, params), orgId, search);
+        return fixed ? this.fetchProducts(orgId, { ...query, search: fixed }, true) : products;
     }
     groupNumbers(items) {
         const map = new Map();

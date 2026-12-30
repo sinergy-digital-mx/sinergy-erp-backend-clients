@@ -32,6 +32,13 @@ let SalesOrderProductsPickerService = class SalesOrderProductsPickerService {
                 return this.emptySummary(query, query.limit ?? 40);
             query = { ...query, product_ids: productIds };
         }
+        const summary = await this.findSummary(tenantId, query, options);
+        if (summary.data?.length || !query.search?.trim() || (query.page ?? 1) > 1)
+            return summary;
+        const fixed = await this.productService.correctSearch(tenantId, query.search);
+        return fixed ? this.findSummary(tenantId, { ...query, search: fixed }, options) : summary;
+    }
+    async findSummary(tenantId, query, options) {
         const summary = await this.getStockSummary(tenantId, query, options);
         if (!options?.includeOutOfStock)
             return summary;

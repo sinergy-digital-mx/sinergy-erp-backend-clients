@@ -70,7 +70,10 @@ export declare class AssistantToolsService {
     private findSalesOrders;
     private getSalesOrder;
     private findCustomers;
+    private similarCustomersHint;
     private findProducts;
+    private correctSearch;
+    private productRows;
     private prepareWhatsapp;
     private prepareProductPhoto;
     private listDrivers;

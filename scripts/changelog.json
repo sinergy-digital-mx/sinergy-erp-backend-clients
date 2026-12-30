@@ -9445,9 +9445,9 @@
       "at": "2026-12-29T18:08:26-08:00",
       "scope": "both",
       "message": "El precio sale de la lista asignada al cliente y se ve el nombre de la lista. Nueva ventana con las últimas 10 compras del cliente de ese producto.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.506",
+      "shippedAt": "2026-12-29T18:12:49-08:00",
       "module": "pos"
     },
     {
@@ -9455,9 +9455,9 @@
       "at": "2026-12-29T18:08:26-08:00",
       "scope": "both",
       "message": "La búsqueda encuentra productos aunque falte o cambie una letra, y ya no borra los espacios al escribir.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.506",
+      "shippedAt": "2026-12-29T18:12:49-08:00",
       "module": "products"
     },
     {
@@ -9465,9 +9465,9 @@
       "at": "2026-12-29T18:08:26-08:00",
       "scope": "both",
       "message": "La IA propone clientes con nombre parecido cuando no encuentra el exacto. El chat es más angosto y sus líneas coinciden con la página.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.506",
+      "shippedAt": "2026-12-29T18:12:49-08:00",
       "module": "platform"
     },
     {
@@ -9475,9 +9475,9 @@
       "at": "2026-12-29T18:08:32-08:00",
       "scope": "frontend",
       "message": "Cambia el producto de un renglón sin quitarlo y agregarlo de nuevo; conserva cantidad y nota.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.506",
+      "shippedAt": "2026-12-29T18:12:49-08:00",
       "module": "sales-orders"
     },
     {
@@ -9485,9 +9485,9 @@
       "at": "2026-12-29T18:08:32-08:00",
       "scope": "frontend",
       "message": "La barra para buscar productos se queda visible al crear o editar órdenes largas.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.506",
+      "shippedAt": "2026-12-29T18:12:49-08:00",
       "module": "sales-orders"
     },
     {
@@ -9495,9 +9495,9 @@
       "at": "2026-12-29T18:08:32-08:00",
       "scope": "both",
       "message": "Nueva columna con la fecha de entrega en la lista de órdenes.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.506",
+      "shippedAt": "2026-12-29T18:12:49-08:00",
       "module": "sales-orders"
     }
   ]

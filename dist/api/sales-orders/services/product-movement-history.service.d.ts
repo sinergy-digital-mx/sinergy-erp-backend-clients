@@ -15,6 +15,14 @@ export interface ProductMovementHistory {
     sales: ProductMovement[];
     purchases: ProductMovement[] | null;
 }
+export interface CustomerProductPurchase {
+    date: Date;
+    folio: string;
+    quantity: number;
+    uom: string;
+    unit_price: number;
+    currency: string;
+}
 export declare class ProductMovementHistoryService {
     private readonly dataSource;
     constructor(dataSource: DataSource);
@@ -23,6 +31,7 @@ export declare class ProductMovementHistoryService {
         excludeOrderId?: string | null;
         includePurchases: boolean;
     }): Promise<ProductMovementHistory>;
+    customerPurchases(tenantId: string, productId: string, customerId: number): Promise<CustomerProductPurchase[]>;
     private sales;
     private purchases;
 }

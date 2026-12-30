@@ -28,7 +28,8 @@ export declare class ProductService {
     private assertSatClave;
     private extractAllowedProductFields;
     create(dto: CreateProductDto, tenantId: string): Promise<Product>;
-    findAll(query: QueryProductDto, tenantId: string): Promise<PaginatedProductDto>;
+    correctSearch(tenantId: string, search: string | null | undefined): Promise<string | null>;
+    findAll(query: QueryProductDto, tenantId: string, corrected?: boolean): Promise<PaginatedProductDto>;
     private productIdsWithWeightUom;
     findOne(id: string, tenantId: string): Promise<{
         has_records: boolean;

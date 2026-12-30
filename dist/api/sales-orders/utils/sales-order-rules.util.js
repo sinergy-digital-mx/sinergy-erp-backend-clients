@@ -9,6 +9,7 @@ function defaultSalesOrderRules() {
         list_scope: true,
         list_notes: false,
         list_created_time: false,
+        list_delivery_date: false,
         min_order_amount: null,
         allow_zero_quantity: false,
         confirm_zero_price: false,

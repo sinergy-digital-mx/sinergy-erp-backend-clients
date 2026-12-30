@@ -110,6 +110,9 @@ let SalesOrderController = class SalesOrderController {
     sendConfirmation(id, dto, req) {
         return this.confirmations.send(id, dto, req.user.tenant_id, req.user.id);
     }
+    getCustomerPurchases(productId, customerId, req) {
+        return this.productMovements.customerPurchases(req.user.tenant_id, productId, customerId);
+    }
     getProductMovements(productId, customerId, excludeOrderId, req) {
         return this.productMovements.find(req.user.tenant_id, productId, {
             customerId: Number(customerId) > 0 ? Number(customerId) : null,
@@ -539,6 +542,16 @@ __decorate([
     __metadata("design:paramtypes", [String, send_order_confirmation_dto_1.SendOrderConfirmationDto, Object]),
     __metadata("design:returntype", void 0)
 ], SalesOrderController.prototype, "sendConfirmation", null);
+__decorate([
+    (0, common_1.Get)('product-movements/:productId/customers/:customerId'),
+    (0, swagger_1.ApiOperation)({ summary: 'Últimas 10 compras de un producto hechas por un cliente, con su precio' }),
+    __param(0, (0, common_1.Param)('productId')),
+    __param(1, (0, common_1.Param)('customerId', common_1.ParseIntPipe)),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Number, Object]),
+    __metadata("design:returntype", void 0)
+], SalesOrderController.prototype, "getCustomerPurchases", null);
 __decorate([
     (0, common_1.Get)('product-movements/:productId'),
     (0, swagger_1.ApiOperation)({

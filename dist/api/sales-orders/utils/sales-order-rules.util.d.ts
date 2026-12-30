@@ -3,6 +3,7 @@ export interface SalesOrderRules {
     list_scope: boolean;
     list_notes: boolean;
     list_created_time: boolean;
+    list_delivery_date: boolean;
     min_order_amount: number | null;
     allow_zero_quantity: boolean;
     confirm_zero_price: boolean;
