@@ -9,40 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.447:0.0.447-1797547595387",
-    "version": "0.0.447",
-    "buildId": "0.0.447-1797547595387",
-    "channel": "frontend",
-    "title": "Versión 0.0.447",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Carta porte: km de cada tramo calculados por carretera (Google Maps) y se piden a mano si no se pueden calcular",
-        "module": "logistics",
-        "moduleLabel": "Logística",
-        "requires": [
-          "shippings",
-          "trucks"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-17T22:46:35.387Z"
-  },
-  {
-    "releaseKey": "backend:0.0.413:0.0.413-backend-1797547633044",
-    "version": "0.0.413",
-    "buildId": "0.0.413-backend-1797547633044",
-    "channel": "backend",
-    "title": "Versión 0.0.413",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-17T22:47:13.044Z"
-  },
-  {
     "releaseKey": "frontend:0.0.448:0.0.448-1797548146933",
     "version": "0.0.448",
     "buildId": "0.0.448-1797548146933",
@@ -4169,5 +4135,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-30T21:12:00.149Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.553:0.0.553-1798673996855",
+    "version": "0.0.553",
+    "buildId": "0.0.553-1798673996855",
+    "channel": "frontend",
+    "title": "Versión 0.0.553",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Proveedores y órdenes de compra abren rápido aunque el catálogo tenga miles de proveedores. En las listas se busca por nombre o RFC.",
+        "module": "vendors",
+        "moduleLabel": "Proveedores"
+      }
+    ],
+    "releasedAt": "2026-12-30T23:39:56.855Z"
+  },
+  {
+    "releaseKey": "backend:0.0.512:0.0.512-backend-1798674041653",
+    "version": "0.0.512",
+    "buildId": "0.0.512-backend-1798674041653",
+    "channel": "backend",
+    "title": "Versión 0.0.512",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Proveedores: listas rápidas con catálogos de miles"
+      }
+    ],
+    "releasedAt": "2026-12-30T23:40:41.653Z"
   }
 ];

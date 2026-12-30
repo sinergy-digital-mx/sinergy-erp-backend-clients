@@ -9651,9 +9651,9 @@
       "at": "2026-12-30T15:08:24-08:00",
       "scope": "both",
       "message": "Proveedores y órdenes de compra abren rápido aunque el catálogo tenga miles de proveedores. En las listas se busca por nombre o RFC.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.512",
+      "shippedAt": "2026-12-30T15:41:11-08:00",
       "module": "vendors"
     }
   ]

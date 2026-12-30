@@ -22,6 +22,7 @@ class QueryVendorDto {
     country;
     vendor_type;
     similar_only;
+    basic;
 }
 exports.QueryVendorDto = QueryVendorDto;
 __decorate([
@@ -34,7 +35,7 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_transformer_1.Type)(() => Number),
     (0, class_validator_1.Min)(1),
-    (0, class_validator_1.Max)(100),
+    (0, class_validator_1.Max)(500),
     __metadata("design:type", Number)
 ], QueryVendorDto.prototype, "limit", void 0);
 __decorate([
@@ -68,4 +69,10 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], QueryVendorDto.prototype, "similar_only", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(({ value }) => value === true || value === 'true' || value === '1'),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], QueryVendorDto.prototype, "basic", void 0);
 //# sourceMappingURL=query-vendor.dto.js.map
