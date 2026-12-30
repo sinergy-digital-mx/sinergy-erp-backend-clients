@@ -53,6 +53,10 @@ export class PriceListVersionCost {
   @Column({ type: 'datetime', nullable: true })
   purchase_cost_at: Date | null;
 
+  /** No está en las listas elegidas: solo aporta el costo de otro (la caja de un kilo). No sale en la hoja. */
+  @Column({ type: 'tinyint', width: 1, default: 0 })
+  is_reference: boolean;
+
   @UpdateDateColumn({ type: 'timestamp' })
   updated_at: Date;
 }

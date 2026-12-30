@@ -21,14 +21,14 @@ import {
 import { PermissionGuard } from '../../rbac/guards/permission.guard';
 import {
   AddVersionListDto,
+  AddVersionProductDto,
   ApplyMarginsDto,
   CreatePriceListVersionDto,
   ExportPriceListDto,
   PublishPriceListVersionDto,
   QueryPriceListVersionsDto,
-  QueryRecipientsDto,
+  QueryVersionProductsDto,
   QueryVersionSheetDto,
-  SendPriceListDto,
   UpdatePriceListVersionDto,
   UpdateVersionListDto,
   UpdateVersionRowDto,
@@ -58,7 +58,7 @@ export class PriceListVersionsController {
 
   @Get()
   @RequireAnyPermissions(...READ)
-  @ApiOperation({ summary: 'Versiones de listas de precio (la vigente y el borrador marcados)' })
+  @ApiOperation({ summary: 'Versiones de listas de precio y listas activas' })
   list(@Query() query: QueryPriceListVersionsDto, @Req() req: AuthRequest) {
     return this.versions.list(req.user.tenant_id, query);
   }
@@ -67,7 +67,7 @@ export class PriceListVersionsController {
   @RequirePermission(ENTITY, 'Update')
   @ApiOperation({
     summary: 'Crear borrador',
-    description: 'Copia los precios en uso de todas las listas activas y toma la foto de costos (C1, C2, PC).',
+    description: 'Trae solo los productos con precio en las listas elegidas. Una lista no puede estar en dos borradores.',
   })
   create(@Body() dto: CreatePriceListVersionDto, @Req() req: AuthRequest) {
     return this.versions.createDraft(req.user.tenant_id, req.user.id ?? null, dto);
@@ -82,7 +82,7 @@ export class PriceListVersionsController {
 
   @Patch(':id')
   @RequirePermission(ENTITY, 'Update')
-  @ApiOperation({ summary: 'Nombre, notas, vigencia y listas que se modifican (borrador)' })
+  @ApiOperation({ summary: 'Nombre, notas y vigencia (borrador)' })
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdatePriceListVersionDto,
@@ -153,7 +153,7 @@ export class PriceListVersionsController {
   @RequirePermission(ENTITY, 'Update')
   @ApiOperation({
     summary: 'Agregar lista al borrador',
-    description: 'Agrega una lista activa que no esté en la versión, o crea una nueva con nombre y margen.',
+    description: 'Agrega una lista activa que no esté en otro borrador, o crea una nueva con nombre y margen.',
   })
   addList(
     @Param('id', ParseUUIDPipe) id: string,
@@ -173,6 +173,35 @@ export class PriceListVersionsController {
     @Req() req: AuthRequest,
   ) {
     return this.versions.updateList(req.user.tenant_id, id, listId, dto);
+  }
+
+  @Delete(':id/lists/:listId')
+  @RequirePermission(ENTITY, 'Update')
+  @ApiOperation({ summary: 'Quitar una lista del borrador (se pierde lo capturado en ella)' })
+  removeList(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('listId', ParseUUIDPipe) listId: string,
+    @Req() req: AuthRequest,
+  ) {
+    return this.versions.removeList(req.user.tenant_id, id, listId);
+  }
+
+  @Get(':id/product-options')
+  @RequirePermission(ENTITY, 'Update')
+  @ApiOperation({ summary: 'Buscar productos que no están en el borrador' })
+  productOptions(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: QueryVersionProductsDto,
+    @Req() req: AuthRequest,
+  ) {
+    return this.versions.productOptions(req.user.tenant_id, id, query.search);
+  }
+
+  @Post(':id/products')
+  @RequirePermission(ENTITY, 'Update')
+  @ApiOperation({ summary: 'Agregar al borrador un producto sin precio en sus listas' })
+  addProduct(@Param('id', ParseUUIDPipe) id: string, @Body() dto: AddVersionProductDto, @Req() req: AuthRequest) {
+    return this.versions.addProduct(req.user.tenant_id, id, dto.product_id);
   }
 
   @Post(':id/apply-margins')
@@ -197,7 +226,7 @@ export class PriceListVersionsController {
   @RequirePermission(ENTITY, 'Publish')
   @ApiOperation({
     summary: 'Publicar',
-    description: 'Escribe los precios cambiados en las listas en uso y reemplaza a la versión vigente.',
+    description: 'Escribe los precios cambiados en las listas en uso. Reemplaza a las versiones con todas sus listas ya cubiertas.',
   })
   publish(
     @Param('id', ParseUUIDPipe) id: string,
@@ -226,30 +255,5 @@ export class PriceListVersionsController {
     res.setHeader('Content-Disposition', `attachment; filename="${file.filename}"; filename*=UTF-8''${encoded}`);
     res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
     res.end(file.buffer);
-  }
-
-  @Get(':id/recipients')
-  @RequirePermission(ENTITY, 'Send')
-  @ApiOperation({ summary: 'Clientes con la lista asignada y búsqueda de otros clientes' })
-  recipients(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Query() query: QueryRecipientsDto,
-    @Req() req: AuthRequest,
-  ) {
-    return this.sender.recipients(req.user.tenant_id, id, query);
-  }
-
-  @Post(':id/send')
-  @RequirePermission(ENTITY, 'Send')
-  @ApiOperation({ summary: 'Enviar una lista por correo (un correo por destinatario)' })
-  send(@Param('id', ParseUUIDPipe) id: string, @Body() dto: SendPriceListDto, @Req() req: AuthRequest) {
-    return this.sender.send(req.user.tenant_id, id, req.user.id ?? null, dto);
-  }
-
-  @Get(':id/sends')
-  @RequireAnyPermissions(...READ)
-  @ApiOperation({ summary: 'Bitácora de descargas y envíos' })
-  sends(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthRequest) {
-    return this.sender.logs(req.user.tenant_id, id);
   }
 }

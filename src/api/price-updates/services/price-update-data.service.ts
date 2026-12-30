@@ -90,6 +90,19 @@ export class PriceUpdateDataService {
       .sort(compareLists);
   }
 
+  /** Productos activos con precio en cada lista. */
+  async countPricedProducts(tenantId: string): Promise<Map<string, number>> {
+    const rows: Array<{ price_list_id: string; total: string }> = await this.dataSource.query(
+      `SELECT pp.price_list_id, COUNT(DISTINCT pp.product_id) AS total
+       FROM product_prices pp
+       INNER JOIN products p ON p.id = pp.product_id AND p.is_active = 1
+       WHERE p.tenant_id = ? AND pp.price > 0
+       GROUP BY pp.price_list_id`,
+      [tenantId],
+    );
+    return new Map(rows.map((row) => [row.price_list_id, Number(row.total)]));
+  }
+
   /** Último costo capturado por Compras de cada producto de la organización. */
   async loadPurchaseCosts(
     tenantId: string,

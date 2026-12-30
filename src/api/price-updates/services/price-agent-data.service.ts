@@ -19,7 +19,7 @@ export interface AgentPriceCell {
   uom: ProductUomView;
   /** Precio en uso (el que toman ventas y cotizaciones); null = sin precio. */
   price: number | null;
-  /** Precio en el borrador abierto. */
+  /** Precio en el borrador que tiene esa lista. */
   draft_price: number | null;
   unit_cost: number | null;
   /** Ganancia sobre el costo con el precio en uso, en %. */
@@ -50,7 +50,6 @@ export interface AgentVersion {
   id: string;
   name: string;
   status: string;
-  editable_list_ids: string[];
   price_list_ids: string[];
 }
 
@@ -83,21 +82,20 @@ export class PriceAgentDataService {
     );
   }
 
-  /** Borrador abierto y lista vigente de la organización. */
-  async versions(tenantId: string): Promise<{ draft: AgentVersion | null; published: AgentVersion | null }> {
-    const rows: Array<AgentVersion & { editable_list_ids: unknown; price_list_ids: unknown }> = await this.dataSource.query(
-      `SELECT id, name, status, editable_list_ids, price_list_ids FROM price_list_versions
+  /** Borradores abiertos y versiones vigentes, de la más nueva a la más vieja. */
+  async versions(tenantId: string): Promise<{ drafts: AgentVersion[]; published: AgentVersion[] }> {
+    const rows: Array<AgentVersion & { price_list_ids: unknown }> = await this.dataSource.query(
+      `SELECT id, name, status, price_list_ids FROM price_list_versions
        WHERE tenant_id = ? AND status IN ('draft', 'published') ORDER BY published_at DESC, number DESC`,
       [tenantId],
     );
     const versions = rows.map((row) => ({
       ...row,
       price_list_ids: jsonIds(row.price_list_ids),
-      editable_list_ids: jsonIds(row.editable_list_ids),
     }));
     return {
-      draft: versions.find((row) => row.status === 'draft') ?? null,
-      published: versions.find((row) => row.status === 'published') ?? null,
+      drafts: versions.filter((row) => row.status === 'draft'),
+      published: versions.filter((row) => row.status === 'published'),
     };
   }
 
@@ -121,7 +119,7 @@ export class PriceAgentDataService {
     if (productIds && !productIds.length) return [];
     const filter = productIds ? 'AND p.id IN (?)' : '';
     const scope = productIds ? [tenantId, productIds] : [tenantId];
-    const { draft, published } = await this.versions(tenantId);
+    const { drafts, published } = await this.versions(tenantId);
     const [products, prices, lists, live, rules, purchases, drafted, bases, logs, replaced] = await Promise.all([
       this.dataSource.query(
         `SELECT p.id, COALESCE(NULLIF(TRIM(p.external_sku), ''), p.sku) AS code, p.name, p.target_margin_percent
@@ -137,17 +135,20 @@ export class PriceAgentDataService {
       this.data.loadPurchaseCosts(tenantId),
       this.rules.load(tenantId),
       this.data.loadPurchases(tenantId, productIds),
-      draft
+      drafts.length
         ? (this.dataSource.query(
             `SELECT product_id, price_list_id, product_uom_id, price FROM price_list_version_items
-             WHERE version_id = ? ${productIds ? 'AND product_id IN (?)' : ''}`,
-            productIds ? [draft.id, productIds] : [draft.id],
+             WHERE version_id IN (?) ${productIds ? 'AND product_id IN (?)' : ''}`,
+            productIds ? [drafts.map((draft) => draft.id), productIds] : [drafts.map((draft) => draft.id)],
           ) as Promise<PriceRow[]>)
         : Promise.resolve([] as PriceRow[]),
-      published
+      published.length
         ? (this.dataSource.query(
-            `SELECT product_id, average_cost FROM price_list_version_costs WHERE version_id = ? AND average_cost > 0`,
-            [published.id],
+            // La más vieja primero: se queda el costo de la última publicada que trae el producto.
+            `SELECT c.product_id, c.average_cost FROM price_list_version_costs c
+             INNER JOIN price_list_versions v ON v.id = c.version_id
+             WHERE c.version_id IN (?) AND c.average_cost > 0 ORDER BY v.published_at, v.number`,
+            [published.map((version) => version.id)],
           ) as Promise<Array<{ product_id: string; average_cost: string }>>)
         : Promise.resolve([] as Array<{ product_id: string; average_cost: string }>),
       // Serie de costos de Compras, del más nuevo al más viejo.

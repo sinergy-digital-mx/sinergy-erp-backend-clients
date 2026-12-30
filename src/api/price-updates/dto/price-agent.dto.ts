@@ -29,11 +29,6 @@ export class AgentPriceDto extends VersionPriceDto {
 }
 
 export class AgentPricesDto {
-  /** Borrador en el que se preparó; sin él se usa el abierto o se crea uno. */
-  @IsOptional()
-  @IsUUID()
-  version_id?: string;
-
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(400)

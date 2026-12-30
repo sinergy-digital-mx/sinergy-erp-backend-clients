@@ -32,6 +32,8 @@ export interface AiStructuredRequest {
   maxTokens?: number;
   effort?: 'low' | 'medium' | 'high';
   refusalMessage?: string;
+  /** Espera máxima en ms, para respuestas largas. */
+  timeoutMs?: number;
 }
 
 /** Modelos con respaldo automático del servidor si el modelo principal rechaza la solicitud. */
@@ -112,7 +114,7 @@ export class AiClientService {
           format: { type: 'json_schema', schema: request.schema },
         },
         messages: [{ role: 'user', content }],
-      });
+      }, request.timeoutMs ? { timeout: request.timeoutMs } : undefined);
     } catch (error) {
       throw await this.toUserError(error);
     }

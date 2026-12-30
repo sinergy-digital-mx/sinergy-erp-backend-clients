@@ -5,8 +5,10 @@ import PdfPrinter from 'pdfmake';
 import { DataSource } from 'typeorm';
 import { S3Service } from '../../../common/services/s3.service';
 import { loadTenantIepsEnabled } from '../../billing/utils/fiscal-tax-policy.util';
-import { PriceUpdateDataService } from './price-update-data.service';
-import { PriceListVersionsService, jsonIds } from './price-list-versions.service';
+import { documentToPdf, documentToSheet } from '../utils/price-list-document.renderer';
+import { PriceListDocument, PriceListLayout, buildDocument } from '../utils/price-list-layout.util';
+import { PriceListView, PriceUpdateDataService } from './price-update-data.service';
+import { PriceListVersionsService, jsonIds, todayText } from './price-list-versions.service';
 
 const COLORS = {
   ink: '#0F172A',
@@ -20,9 +22,12 @@ const COLORS = {
   draft: '#B45309',
 };
 
+const PDF_MIME = 'application/pdf';
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export interface PriceListExportRow {
+  product_id: string;
   category: string;
   code: string;
   name: string;
@@ -32,7 +37,8 @@ export interface PriceListExportRow {
 }
 
 export interface PriceListExportData {
-  version: { id: string; number: number; name: string; status: string; valid_from: string | null; valid_to: string | null };
+  /** null = precios en uso que no salieron de ninguna versión. */
+  version: { id: string; number: number; name: string; status: string; valid_from: string | null; valid_to: string | null } | null;
   list: { id: string; name: string; label: string };
   company: { name: string; logo: string | null };
   rows: PriceListExportRow[];
@@ -45,7 +51,21 @@ export interface PriceListFile {
   buffer: Buffer;
 }
 
-/** Arma el PDF y el Excel de una lista dentro de una versión (solo productos activos con precio). */
+interface PricedRow {
+  product_id: string;
+  category: string;
+  code: string;
+  name: string;
+  uom: string;
+  price: string;
+  iva: string;
+  ieps: string;
+}
+
+/**
+ * Arma el PDF y el Excel de una lista (solo productos activos con precio): con los precios en uso o con los de una
+ * versión. Si la lista tiene formato propio se usa ese; si no, el estándar.
+ */
 @Injectable()
 export class PriceListExportService {
   private readonly fonts = {
@@ -76,7 +96,13 @@ export class PriceListExportService {
   }
 
   /** Genera el archivo con datos ya cargados (para mandar PDF y Excel sin consultar dos veces). */
-  render(exportData: PriceListExportData, format: 'pdf' | 'xlsx'): Promise<PriceListFile> {
+  render(
+    exportData: PriceListExportData,
+    format: 'pdf' | 'xlsx',
+    layout: PriceListLayout | null = null,
+    customer = '',
+  ): Promise<PriceListFile> {
+    if (layout) return this.renderLayout(exportData, format, layout, customer);
     return format === 'pdf' ? this.toPdf(exportData) : this.toXlsx(exportData);
   }
 
@@ -90,12 +116,9 @@ export class PriceListExportService {
     if (!jsonIds(record.price_list_ids).includes(listId)) {
       throw new NotFoundException('Esa lista no está en la versión.');
     }
-    const [list] = await this.data.loadLists(tenantId, { ids: [listId] });
-    if (!list) throw new NotFoundException('Lista de precio no encontrada');
-
-    const iepsEnabled = await loadTenantIepsEnabled(this.dataSource, tenantId);
-    const rows = (await this.dataSource.query(
-      `SELECT IFNULL(cat.name, 'Sin categoría') AS category,
+    const list = await this.requireList(tenantId, listId);
+    const rows: PricedRow[] = await this.dataSource.query(
+      `SELECT p.id AS product_id, IFNULL(cat.name, 'Sin categoría') AS category,
               COALESCE(NULLIF(TRIM(p.external_sku), ''), p.sku) AS code,
               p.name, uc.name AS uom, i.price,
               IFNULL(pp.iva_percentage, 0) AS iva, IFNULL(pp.ieps_percentage, 0) AS ieps
@@ -109,18 +132,62 @@ export class PriceListExportService {
         AND pp.price_list_id = i.price_list_id
         AND pp.product_uom_id = i.product_uom_id
        WHERE i.version_id = ? AND i.price_list_id = ? AND i.price > 0
-       ORDER BY (cat.name IS NULL), cat.name, p.name, pu.is_base DESC, pu.factor ASC`,
+       ORDER BY (cat.name IS NULL), cat.name, p.name, p.id, pu.is_base DESC, pu.factor ASC`,
       [versionId, listId],
-    )) as Array<{
-      category: string;
-      code: string;
-      name: string;
-      uom: string;
-      price: string;
-      iva: string;
-      ieps: string;
-    }>;
+    );
+    return this.assemble(tenantId, list, rows, withLogo, {
+      id: record.id,
+      number: Number(record.number),
+      name: record.name,
+      status: record.status,
+      valid_from: record.valid_from ? String(record.valid_from).slice(0, 10) : null,
+      valid_to: record.valid_to ? String(record.valid_to).slice(0, 10) : null,
+    });
+  }
 
+  /** Precios en uso (los de ventas), haya o no borrador. La vigencia sale de la última versión publicada de la lista. */
+  async loadCurrent(tenantId: string, listId: string, withLogo = true): Promise<PriceListExportData> {
+    const list = await this.requireList(tenantId, listId);
+    const rows: PricedRow[] = await this.dataSource.query(
+      `SELECT p.id AS product_id, IFNULL(cat.name, 'Sin categoría') AS category,
+              COALESCE(NULLIF(TRIM(p.external_sku), ''), p.sku) AS code,
+              p.name, uc.name AS uom, pp.price,
+              IFNULL(pp.iva_percentage, 0) AS iva, IFNULL(pp.ieps_percentage, 0) AS ieps
+       FROM product_prices pp
+       INNER JOIN products p ON p.id = pp.product_id AND p.is_active = 1 AND p.tenant_id = ?
+       INNER JOIN product_uoms pu ON pu.id = pp.product_uom_id
+       INNER JOIN uom_catalog uc ON uc.id = pu.uom_catalog_id
+       LEFT JOIN categories cat ON cat.id = p.category_id
+       WHERE pp.price_list_id = ? AND pp.price > 0
+       ORDER BY (cat.name IS NULL), cat.name, p.name, p.id, pu.is_base DESC, pu.factor ASC`,
+      [tenantId, listId],
+    );
+    const version = (await this.versions.currentByList(tenantId)).get(listId) ?? null;
+    return this.assemble(tenantId, list, rows, withLogo, version);
+  }
+
+  async requireList(tenantId: string, listId: string): Promise<PriceListView> {
+    const [list] = await this.data.loadLists(tenantId, { ids: [listId] });
+    if (!list) throw new NotFoundException('Lista de precio no encontrada');
+    return list;
+  }
+
+  document(exportData: PriceListExportData, layout: PriceListLayout, customer = ''): PriceListDocument {
+    return buildDocument(layout, exportData, {
+      validity: versionValidity(exportData.version),
+      today: shortDate(todayText()),
+      customer,
+    });
+  }
+
+  private async assemble(
+    tenantId: string,
+    list: PriceListView,
+    rows: PricedRow[],
+    withLogo: boolean,
+    version: PriceListExportData['version'],
+  ): Promise<PriceListExportData> {
+    const iepsEnabled = await loadTenantIepsEnabled(this.dataSource, tenantId);
     let hasTaxes = false;
     const mapped = rows.map((row) => {
       const price = Number(row.price);
@@ -128,6 +195,7 @@ export class PriceListExportService {
       const ieps = iepsEnabled ? Number(row.ieps) || 0 : 0;
       if (iva > 0 || ieps > 0) hasTaxes = true;
       return {
+        product_id: row.product_id,
         category: row.category,
         code: row.code,
         name: row.name,
@@ -136,21 +204,33 @@ export class PriceListExportService {
         price_with_taxes: Number((price * (1 + iva / 100 + ieps / 100)).toFixed(2)),
       };
     });
-
     return {
-      version: {
-        id: record.id,
-        number: Number(record.number),
-        name: record.name,
-        status: record.status,
-        valid_from: record.valid_from ? String(record.valid_from).slice(0, 10) : null,
-        valid_to: record.valid_to ? String(record.valid_to).slice(0, 10) : null,
-      },
+      version,
       list: { id: list.id, name: list.name, label: list.label },
       company: await this.loadCompany(tenantId, withLogo, list.fiscal_configuration_id),
       rows: mapped,
       has_taxes: hasTaxes,
     };
+  }
+
+  private async renderLayout(
+    exportData: PriceListExportData,
+    format: 'pdf' | 'xlsx',
+    layout: PriceListLayout,
+    customer: string,
+  ): Promise<PriceListFile> {
+    const document = this.document(exportData, layout, customer);
+    const { company, list } = exportData;
+    const filename = `${this.fileBase(exportData)}.${format}`;
+    if (format === 'pdf') {
+      const definition = documentToPdf(document, company.logo, `${company.name} · ${list.name}`);
+      return { filename, mime: PDF_MIME, buffer: await renderPdf(new PdfPrinter(this.fonts), definition) };
+    }
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = company.name;
+    workbook.created = new Date();
+    documentToSheet(document, workbook, workbook.addWorksheet(sheetName(list.name)), company.logo);
+    return { filename, mime: XLSX_MIME, buffer: Buffer.from(await workbook.xlsx.writeBuffer()) };
   }
 
   fileBase(exportData: PriceListExportData): string {
@@ -161,7 +241,7 @@ export class PriceListExportService {
         .replace(/[^a-zA-Z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '')
         .toLowerCase();
-    return `lista-${slug(exportData.list.name) || 'precios'}-${slug(exportData.version.name) || exportData.version.number}`;
+    return `lista-${slug(exportData.list.name) || 'precios'}-${slug(versionTitle(exportData.version))}`;
   }
 
   // ---------------------------------------------------------------------------
@@ -170,8 +250,9 @@ export class PriceListExportService {
 
   private async toPdf(exportData: PriceListExportData): Promise<PriceListFile> {
     const printer = new PdfPrinter(this.fonts);
-    const isDraft = exportData.version.status === 'draft';
-    const validity = validityText(exportData.version.valid_from, exportData.version.valid_to);
+    const isDraft = exportData.version?.status === 'draft';
+    const title = versionTitle(exportData.version);
+    const validity = versionValidity(exportData.version);
     const widths = exportData.has_taxes ? [60, '*', 60, 62, 70] : [64, '*', 70, 78];
 
     const header = [
@@ -222,7 +303,7 @@ export class PriceListExportService {
       pageSize: 'LETTER',
       pageMargins: [36, 40, 36, 46],
       defaultStyle: { font: 'Roboto', fontSize: 8.5, color: COLORS.body },
-      info: { title: `${exportData.list.name} · ${exportData.version.name}` },
+      info: { title: `${exportData.list.name} · ${title}` },
       watermark: isDraft ? { text: 'BORRADOR', color: COLORS.draft, opacity: 0.08, bold: true } : undefined,
       content: [
         {
@@ -236,7 +317,7 @@ export class PriceListExportService {
                 { text: 'LISTA DE PRECIOS', style: 'kicker', alignment: 'right' },
                 { text: exportData.list.name, style: 'title', alignment: 'right' },
                 {
-                  text: `${exportData.version.name}${isDraft ? ' · Borrador' : ''}`,
+                  text: `${title}${isDraft ? ' · Borrador' : ''}`,
                   style: 'subtitle',
                   alignment: 'right',
                 },
@@ -315,7 +396,7 @@ export class PriceListExportService {
     const buffer = await renderPdf(printer, docDefinition);
     return {
       filename: `${this.fileBase(exportData)}.pdf`,
-      mime: 'application/pdf',
+      mime: PDF_MIME,
       buffer,
     };
   }
@@ -348,12 +429,12 @@ export class PriceListExportService {
     sheet.getCell('A1').value = `Lista de precios · ${exportData.list.name}`;
     sheet.getCell('A1').font = { size: 15, bold: true, color: { argb: 'FF0F172A' } };
     sheet.mergeCells(`A2:${lastCol}2`);
-    sheet.getCell('A2').value = `${exportData.company.name} · ${exportData.version.name}${
-      exportData.version.status === 'draft' ? ' (borrador)' : ''
+    sheet.getCell('A2').value = `${exportData.company.name} · ${versionTitle(exportData.version)}${
+      exportData.version?.status === 'draft' ? ' (borrador)' : ''
     }`;
     sheet.getCell('A2').font = { size: 10, color: { argb: 'FF64748B' } };
     sheet.mergeCells(`A3:${lastCol}3`);
-    sheet.getCell('A3').value = `Vigencia: ${validityText(exportData.version.valid_from, exportData.version.valid_to)}`;
+    sheet.getCell('A3').value = `Vigencia: ${versionValidity(exportData.version)}`;
     sheet.getCell('A3').font = { size: 10, bold: true, color: { argb: 'FF0F766E' } };
 
     const headerRow = sheet.getRow(5);
@@ -395,7 +476,7 @@ export class PriceListExportService {
     const buffer = Buffer.from(await workbook.xlsx.writeBuffer());
     return {
       filename: `${this.fileBase(exportData)}.xlsx`,
-      mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      mime: XLSX_MIME,
       buffer,
     };
   }
@@ -472,6 +553,15 @@ export function validityText(from: string | null, to: string | null): string {
   if (from && to) return `${shortDate(from)} – ${shortDate(to)}`;
   if (from) return `Desde ${shortDate(from)}`;
   return 'Sin vigencia';
+}
+
+/** Sin versión publicada, el archivo dice de qué día son los precios. */
+export function versionValidity(version: PriceListExportData['version']): string {
+  return version ? validityText(version.valid_from, version.valid_to) : `Precios al ${shortDate(todayText())}`;
+}
+
+export function versionTitle(version: PriceListExportData['version']): string {
+  return version ? version.name : shortDate(todayText());
 }
 
 function sheetName(name: string): string {

@@ -6,7 +6,12 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **29 dic** · Productos · Envío de listas: corregido el correo a clientes registrados, que se rechazaba.
+- **29 dic** · Productos · Envío de listas: con IA indicas cómo quieres el PDF o Excel de una lista o de un cliente, y puedes adjuntar un archivo de ejemplo.
+- **29 dic** · Productos · Envío de listas: ya no depende de un borrador. Todas las listas activas salen siempre con los precios en uso para descargar o enviar por correo.
+- **29 dic** · Productos · Actualización de precios: puede haber varios borradores a la vez, sin repetir lista, y cada uno muestra solo los productos con precio en sus listas.
 
 ## Enviados
 

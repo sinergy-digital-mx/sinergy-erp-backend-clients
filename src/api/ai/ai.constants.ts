@@ -65,6 +65,12 @@ export const AI_FEATURES = [
     description:
       'En Órdenes de venta › Crear orden con IA: chat con voz y capturas; arma los renglones, los busca en el catálogo y pregunta cuando hay dudas.',
   },
+  {
+    code: 'price_list_format',
+    label: 'Formato de listas de precio',
+    description:
+      'En Actualización de precio › Envío de listas: describe cómo quiere la lista tu cliente o adjunta un ejemplo y arma el PDF o Excel.',
+  },
 ] as const;
 
 /** Las filas de IA en third_party_configs llevan esta categoría en metadata. */

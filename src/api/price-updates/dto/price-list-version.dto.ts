@@ -1,12 +1,15 @@
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
+  ArrayMinSize,
   IsArray,
   IsDateString,
   IsEmail,
   IsIn,
   IsInt,
   IsNumber,
+  IsNumberString,
+  IsObject,
   IsOptional,
   IsString,
   IsUUID,
@@ -49,12 +52,12 @@ export class CreatePriceListVersionDto {
   @IsDateString()
   valid_to?: string;
 
-  /** Listas que se van a modificar en el borrador. Vacío = todas. */
-  @IsOptional()
+  /** Listas del borrador. Ninguna puede estar en otro borrador. */
   @IsArray()
+  @ArrayMinSize(1, { message: 'Elige al menos una lista.' })
   @ArrayMaxSize(200)
   @IsUUID('all', { each: true })
-  editable_list_ids?: string[];
+  editable_list_ids: string[];
 
   @IsOptional()
   @IsString()
@@ -76,12 +79,6 @@ export class UpdatePriceListVersionDto {
   @IsOptional()
   @IsDateString()
   valid_to?: string | null;
-
-  @IsOptional()
-  @IsArray()
-  @ArrayMaxSize(200)
-  @IsUUID('all', { each: true })
-  editable_list_ids?: string[];
 
   @IsOptional()
   @IsString()
@@ -147,6 +144,17 @@ export class QueryVersionSheetDto {
   @IsOptional()
   @IsIn(VERSION_SHEET_FILTERS as unknown as string[])
   filter?: VersionSheetFilter;
+}
+
+export class QueryVersionProductsDto {
+  @IsString()
+  @MaxLength(120)
+  search: string;
+}
+
+export class AddVersionProductDto {
+  @IsUUID('all')
+  product_id: string;
 }
 
 export class VersionPriceDto {
@@ -267,10 +275,65 @@ export class ExportPriceListDto {
   format: 'pdf' | 'xlsx';
 }
 
-export class QueryRecipientsDto {
-  @IsUUID()
-  list_id: string;
+/** Archivo de una lista con los precios en uso. */
+export class ExportCurrentListDto {
+  @IsIn(['pdf', 'xlsx'])
+  format: 'pdf' | 'xlsx';
 
+  /** Cliente cuyo formato se usa; sin él, el general de la lista. */
+  @IsOptional()
+  @IsNumberString({ no_symbols: true })
+  customer_id?: string;
+}
+
+export class QueryFormatDto {
+  @IsOptional()
+  @IsNumberString({ no_symbols: true })
+  customer_id?: string;
+}
+
+/** Mensaje a la IA sobre el formato (multipart: también `files`). `layout` es el formato en pantalla, en JSON. */
+export class FormatTurnDto extends QueryFormatDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(4000)
+  message?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100000)
+  history?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(600000)
+  layout?: string;
+}
+
+/** Guardar el formato (multipart: también `sample`). */
+export class SaveFormatDto extends QueryFormatDto {
+  @IsString()
+  @MaxLength(600000)
+  layout: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20000)
+  instructions?: string;
+}
+
+export class PreviewFormatDto extends QueryFormatDto {
+  @IsOptional()
+  @IsObject()
+  layout?: Record<string, unknown>;
+}
+
+export class RenderFormatDto extends PreviewFormatDto {
+  @IsIn(['pdf', 'xlsx'])
+  format: 'pdf' | 'xlsx';
+}
+
+export class QueryRecipientsDto {
   @IsOptional()
   @IsString()
   @MaxLength(120)
@@ -278,8 +341,9 @@ export class QueryRecipientsDto {
 }
 
 export class SendRecipientDto {
+  /** Los clientes llevan id numérico. */
   @IsOptional()
-  @IsUUID()
+  @IsNumberString({ no_symbols: true })
   customer_id?: string;
 
   @IsEmail()
@@ -288,9 +352,6 @@ export class SendRecipientDto {
 }
 
 export class SendPriceListDto {
-  @IsUUID()
-  list_id: string;
-
   @IsArray()
   @ArrayMaxSize(4)
   @IsIn(['pdf', 'xlsx'], { each: true })

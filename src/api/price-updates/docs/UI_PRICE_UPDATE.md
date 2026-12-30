@@ -1,11 +1,26 @@
 # UI — Actualización de precio
 
+## 2026-12-29 — Varios borradores, solo productos de sus listas, envío fijo y formato con IA
+
+Por qué: se trabaja una lista de 70 precios sin ver los 1300, varias personas avanzan a la vez y cada cliente pide su archivo distinto.
+
+- **Varios borradores.** Una lista solo puede estar en uno; si ya está en otro, el error dice en cuál. `POST /versions` exige `editable_list_ids`. Se revisa con bloqueo, así dos personas no la toman a la vez.
+- **Productos.** El borrador guarda la unión, sin repetir, de los que tienen precio en sus listas. Agregar o quitar una lista los ajusta. `GET /versions/:id/product-options` y `POST /versions/:id/products` agregan uno que aún no tiene precio.
+- **Publicar** solo toca las listas de esa versión. Una versión pasa a historial cuando otras ya cubrieron todas sus listas; puede haber varias vigentes.
+- **Envío de listas** (`/tenant/price-updates/lists`): tarjetas, descarga, destinatarios, correo y bitácora, siempre con los precios en uso. No necesita versión ni borrador.
+- **Formato con IA** (`/lists/:id/formats`): `turn` recibe instrucciones y hasta 3 archivos (Excel, PDF o foto) y regresa el diseño y la vista previa. La IA solo decide el diseño; productos y precios salen de la base. Se guarda para la lista o para un cliente; el del cliente manda.
+- `turn` puede pasar del minuto: el servidor manda espacios para que nginx no corte. Si falla ya empezada la respuesta, llega `{ failed: true, message }` con estado 200.
+- En PDF, ninguna clave o precio se parte: crece la columna y, si no cabe, baja la letra (`fitColumns`).
+- **Corrección:** el envío a clientes registrados se rechazaba porque se pedía un UUID y el id de cliente es numérico.
+- **Migración** `1799620000000-price-list-files-per-list`: tabla `price_list_formats` y bitácora por lista (`price_list_id`; la versión queda opcional).
+
 ## 2026-12-29 — El impuesto es del producto
 
 Por qué: un precio nuevo en una lista donde el producto no tenía quedaba sin IVA ni IEPS.
 
 - Al publicar, ese precio toma el impuesto que el producto ya usa en sus otras listas (el más repetido que no sea cero). Si no tiene en ninguna, queda en cero.
 - Los precios que ya existían conservan su impuesto.
+- Verdulería: se igualó el IVA/IEPS de 12 productos (14 precios) en todas sus listas, porque el impuesto es del producto y no de la lista.
 - Solo aplica aquí. El catálogo sigue guardando el impuesto en cada precio, porque Maderería usa 8% y 16% en un mismo producto.
 
 ## 2026-12-29 — Agente de IA de precios

@@ -1,5 +1,9 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-29 — Tiempo límite por llamada
+
+- `AiClientService` acepta `timeoutMs` por llamada; sin él se conserva el de siempre. Lo usa el formato de listas de precio, que puede traer cientos de productos y un archivo de ejemplo.
+
 ## 2026-12-29 — Agentes de IA por pantalla
 
 Por qué: Contabilidad y Actualización de precios necesitan su propio agente, con sus funciones y permisos.
