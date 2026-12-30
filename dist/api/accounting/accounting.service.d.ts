@@ -317,7 +317,7 @@ export declare class AccountingService {
             } | null;
             denominations: {
                 id: string;
-                currency: "USD" | "MXN";
+                currency: "MXN" | "USD";
                 denomination: number;
                 bill_count: number;
                 amount: number;

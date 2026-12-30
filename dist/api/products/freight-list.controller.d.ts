@@ -21,7 +21,7 @@ export declare class FreightListController {
         service: null;
         lists: never[];
     } | {
-        service: Record<"name" | "sku" | "product_id" | "product_uom_id" | "uom_id" | "uom_name", string>;
+        service: Record<"name" | "product_id" | "sku" | "product_uom_id" | "uom_id" | "uom_name", string>;
         lists: {
             id: string;
             name: string;

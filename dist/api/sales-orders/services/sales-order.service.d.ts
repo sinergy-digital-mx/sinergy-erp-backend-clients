@@ -488,7 +488,7 @@ export declare class SalesOrderService {
                 payment_date: Date;
                 amount: number;
                 currency: string;
-                received_currency: "USD" | "MXN" | null;
+                received_currency: "MXN" | "USD" | null;
                 received_amount: number | null;
                 exchange_rate: number | null;
                 payment_method: PosSalePaymentMethod;
@@ -594,7 +594,7 @@ export declare class SalesOrderService {
                 };
                 tasks: {
                     id: string;
-                    status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+                    status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
                     warehouse: {
                         id: string;
                         name: string;
@@ -639,12 +639,12 @@ export declare class SalesOrderService {
                         quantity_base_requested: number;
                         quantity_base_picked: number;
                         quantity_base_missing: number;
-                        status: "pending" | "cancelled" | "short" | "picked";
+                        status: "pending" | "short" | "cancelled" | "picked";
                     }[];
                 }[];
                 pick_tasks: {
                     id: string;
-                    status: "pending" | "cancelled" | "in_progress" | "short" | "picked";
+                    status: "pending" | "short" | "cancelled" | "in_progress" | "picked";
                     warehouse: {
                         id: string;
                         name: string;
@@ -689,7 +689,7 @@ export declare class SalesOrderService {
                         quantity_base_requested: number;
                         quantity_base_picked: number;
                         quantity_base_missing: number;
-                        status: "pending" | "cancelled" | "short" | "picked";
+                        status: "pending" | "short" | "cancelled" | "picked";
                     }[];
                 }[];
                 missing: {
@@ -957,7 +957,7 @@ export declare class SalesOrderService {
             payment_date: Date;
             amount: number;
             currency: string;
-            received_currency: "USD" | "MXN" | null;
+            received_currency: "MXN" | "USD" | null;
             received_amount: number | null;
             exchange_rate: number | null;
             payment_method: PosSalePaymentMethod;
@@ -1007,7 +1007,7 @@ export declare class SalesOrderService {
             payment_date: Date;
             amount: number;
             currency: string;
-            received_currency: "USD" | "MXN" | null;
+            received_currency: "MXN" | "USD" | null;
             received_amount: number | null;
             exchange_rate: number | null;
             payment_method: PosSalePaymentMethod;
@@ -1047,7 +1047,7 @@ export declare class SalesOrderService {
             payment_date: Date;
             amount: number;
             currency: string;
-            received_currency: "USD" | "MXN" | null;
+            received_currency: "MXN" | "USD" | null;
             received_amount: number | null;
             exchange_rate: number | null;
             payment_method: PosSalePaymentMethod;

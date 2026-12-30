@@ -57,7 +57,7 @@ let AgentLoopService = AgentLoopService_1 = class AgentLoopService {
         await this.ensureEnabled(caller.tenantId);
         const tools = [];
         for (const tool of agent.tools)
-            if (await this.can(caller, tool.permissions))
+            if (!tool.permissions.length || (await this.can(caller, tool.permissions)))
                 tools.push(tool);
         return this.run({
             ...input,

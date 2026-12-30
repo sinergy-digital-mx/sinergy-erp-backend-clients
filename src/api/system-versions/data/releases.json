@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.443:0.0.443-1797544628480",
-    "version": "0.0.443",
-    "buildId": "0.0.443-1797544628480",
-    "channel": "frontend",
-    "title": "Versión 0.0.443",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "POS: al refrescar se conserva la búsqueda y la vista del catálogo (cuadrícula o lista)",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-17T21:57:08.480Z"
-  },
-  {
-    "releaseKey": "backend:0.0.409:0.0.409-backend-1797544665534",
-    "version": "0.0.409",
-    "buildId": "0.0.409-backend-1797544665534",
-    "channel": "backend",
-    "title": "Versión 0.0.409",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-17T21:57:45.534Z"
-  },
-  {
     "releaseKey": "frontend:0.0.444:0.0.444-1797544996696",
     "version": "0.0.444",
     "buildId": "0.0.444-1797544996696",
@@ -4131,5 +4101,50 @@
       }
     ],
     "releasedAt": "2026-12-30T16:11:40.218Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.549:0.0.549-1798657805545",
+    "version": "0.0.549",
+    "buildId": "0.0.549-1798657805545",
+    "channel": "frontend",
+    "title": "Versión 0.0.549",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Roles y permisos: asistente de accesos para Dirección: pregunta qué puede hacer cada persona y pide cambios con tus palabras. Se abre con tu contraseña, se cierra solo y nada se guarda sin confirmarlo.",
+        "module": "settings",
+        "moduleLabel": "Configuración",
+        "requires": [
+          "access_assistant"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Roles y permisos: pantalla renovada como Usuarios: botón de regreso y una sola barra con búsqueda, filtros y Guardar.",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      },
+      {
+        "scope": "frontend",
+        "message": "Roles y permisos: cambiar el nombre de un rol ya no le quita sus permisos.",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      }
+    ],
+    "releasedAt": "2026-12-30T19:10:05.545Z"
+  },
+  {
+    "releaseKey": "backend:0.0.508:0.0.508-backend-1798657843180",
+    "version": "0.0.508",
+    "buildId": "0.0.508-backend-1798657843180",
+    "channel": "backend",
+    "title": "Versión 0.0.508",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Asistente de accesos para Dirección y pantalla de roles con una sola barra"
+      }
+    ],
+    "releasedAt": "2026-12-30T19:10:43.180Z"
   }
 ]

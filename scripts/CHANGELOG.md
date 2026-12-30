@@ -6,15 +6,17 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **30 dic** · Configuración · Roles y permisos: cambiar el nombre de un rol ya no le quita sus permisos.
-- **30 dic** · Configuración · Roles y permisos: pantalla renovada como Usuarios: botón de regreso y una sola barra con búsqueda, filtros y Guardar.
-- **30 dic** · Configuración · Roles y permisos: asistente de accesos para Dirección: pregunta qué puede hacer cada persona y pide cambios con tus palabras. Se abre con tu contraseña, se cierra solo y nada se guarda sin confirmarlo.
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.508 · 30 dic
+
+- Configuración · Roles y permisos: asistente de accesos para Dirección: pregunta qué puede hacer cada persona y pide cambios con tus palabras. Se abre con tu contraseña, se cierra solo y nada se guarda sin confirmarlo.
+- Configuración · Roles y permisos: pantalla renovada como Usuarios: botón de regreso y una sola barra con búsqueda, filtros y Guardar.
+- Configuración · Roles y permisos: cambiar el nombre de un rol ya no le quita sus permisos.
 
 #### Versión 0.0.507 · 30 dic
 

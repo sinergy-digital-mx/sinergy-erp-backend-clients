@@ -119,7 +119,7 @@ export declare class QuotationController {
                 payment_method_label: string;
                 shift_date: string;
             } | null;
-            advance_stamp_environment: "demo" | "production" | null;
+            advance_stamp_environment: "production" | "demo" | null;
             customer_email: string | null;
             converted_to_sales_order_id: string | null;
             razon_social: string;
@@ -365,7 +365,7 @@ export declare class QuotationController {
                     payment_method_label: string;
                     shift_date: string;
                 } | null;
-                advance_stamp_environment: "demo" | "production" | null;
+                advance_stamp_environment: "production" | "demo" | null;
                 customer_email: string | null;
                 converted_to_sales_order_id: string | null;
                 razon_social: string;
@@ -589,7 +589,7 @@ export declare class QuotationController {
                     payment_method_label: string;
                     shift_date: string;
                 } | null;
-                advance_stamp_environment: "demo" | "production" | null;
+                advance_stamp_environment: "production" | "demo" | null;
                 customer_email: string | null;
                 converted_to_sales_order_id: string | null;
                 razon_social: string;
@@ -813,7 +813,7 @@ export declare class QuotationController {
                     payment_method_label: string;
                     shift_date: string;
                 } | null;
-                advance_stamp_environment: "demo" | "production" | null;
+                advance_stamp_environment: "production" | "demo" | null;
                 customer_email: string | null;
                 converted_to_sales_order_id: string | null;
                 razon_social: string;
@@ -1137,7 +1137,7 @@ export declare class QuotationController {
                     payment_method_label: string;
                     shift_date: string;
                 } | null;
-                advance_stamp_environment: "demo" | "production" | null;
+                advance_stamp_environment: "production" | "demo" | null;
                 customer_email: string | null;
                 converted_to_sales_order_id: string | null;
                 razon_social: string;
@@ -1372,7 +1372,7 @@ export declare class QuotationController {
                     payment_method_label: string;
                     shift_date: string;
                 } | null;
-                advance_stamp_environment: "demo" | "production" | null;
+                advance_stamp_environment: "production" | "demo" | null;
                 customer_email: string | null;
                 converted_to_sales_order_id: string | null;
                 razon_social: string;
