@@ -1,39 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.440:0.0.440-1797543547019",
-    "version": "0.0.440",
-    "buildId": "0.0.440-1797543547019",
-    "channel": "frontend",
-    "title": "Versión 0.0.440",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Carta porte: si el SAT rechaza el domicilio fiscal (CFDI40147), el error dice qué razón social revisar y dónde capturar su código postal fiscal",
-        "module": "logistics",
-        "moduleLabel": "Logística",
-        "requires": [
-          "shippings",
-          "trucks"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-17T21:39:07.020Z"
-  },
-  {
-    "releaseKey": "backend:0.0.406:0.0.406-backend-1797543583406",
-    "version": "0.0.406",
-    "buildId": "0.0.406-backend-1797543583406",
-    "channel": "backend",
-    "title": "Versión 0.0.406",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-17T21:39:43.406Z"
-  },
-  {
     "releaseKey": "frontend:0.0.441:0.0.441-1797543676538",
     "version": "0.0.441",
     "buildId": "0.0.441-1797543676538",
@@ -4055,5 +4021,62 @@
       }
     ],
     "releasedAt": "2026-12-30T01:20:08.770Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.546:0.0.546-1798594942669",
+    "version": "0.0.546",
+    "buildId": "0.0.546-1798594942669",
+    "channel": "frontend",
+    "title": "Versión 0.0.546",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Listas de precio: al publicar un borrador puedes elegir fecha y hora y los precios cambian solos en ese momento.",
+        "module": "products",
+        "moduleLabel": "Productos",
+        "requires": [
+          "price_updates"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Listas de precio: la hoja ya no se estira y la unidad (kilo, caja) queda junto al precio.",
+        "module": "products",
+        "moduleLabel": "Productos",
+        "requires": [
+          "price_updates"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Preguntar a la IA abre a un lado sin tapar la pantalla y la lista se actualiza sola al aplicar un cambio.",
+        "module": "products",
+        "moduleLabel": "Productos",
+        "requires": [
+          "price_updates"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Encabezados más limpios: se quitó el texto gris junto al título en todas las pantallas.",
+        "module": "platform",
+        "moduleLabel": "Plataforma"
+      }
+    ],
+    "releasedAt": "2026-12-30T01:42:22.669Z"
+  },
+  {
+    "releaseKey": "backend:0.0.505:0.0.505-backend-1798594975320",
+    "version": "0.0.505",
+    "buildId": "0.0.505-backend-1798594975320",
+    "channel": "backend",
+    "title": "Versión 0.0.505",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Listas de precio: programar fecha y hora de entrada en vigor"
+      }
+    ],
+    "releasedAt": "2026-12-30T01:42:55.320Z"
   }
 ]

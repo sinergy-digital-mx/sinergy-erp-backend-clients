@@ -14,6 +14,7 @@ exports.outdatedLists = outdatedLists;
 exports.jsonIds = jsonIds;
 exports.dateOnly = dateOnly;
 exports.todayText = todayText;
+exports.scheduledStamp = scheduledStamp;
 exports.defaultVersionName = defaultVersionName;
 const common_1 = require("@nestjs/common");
 const crypto_1 = require("crypto");
@@ -22,6 +23,7 @@ const price_list_service_1 = require("../../products/price-list.service");
 const unit_amount_util_1 = require("../../../common/utils/unit-amount.util");
 const fiscal_tax_policy_util_1 = require("../../billing/utils/fiscal-tax-policy.util");
 const price_rule_util_1 = require("../utils/price-rule.util");
+const effective_date_util_1 = require("../utils/effective-date.util");
 const price_update_util_1 = require("../utils/price-update.util");
 const price_rule_service_1 = require("./price-rule.service");
 const price_update_data_service_1 = require("./price-update-data.service");
@@ -137,14 +139,15 @@ let PriceListVersionsService = class PriceListVersionsService {
             const name = dto.name?.trim() || defaultVersionName(validFrom);
             const versionId = (0, crypto_1.randomUUID)();
             await manager.query(`INSERT INTO price_list_versions (
-           id, tenant_id, number, name, status, valid_from, valid_to, notes,
+           id, tenant_id, number, name, status, valid_from, valid_from_time, valid_to, notes,
            price_list_ids, editable_list_ids, base_version_id, created_by, created_at, updated_at
-         ) VALUES (?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`, [
+         ) VALUES (?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`, [
                 versionId,
                 tenantId,
                 number,
                 name,
                 validFrom,
+                dto.valid_from_time || null,
                 validTo,
                 dto.notes?.trim() || null,
                 JSON.stringify(listIds),
@@ -174,14 +177,15 @@ let PriceListVersionsService = class PriceListVersionsService {
             sets.push('notes = ?');
             params.push(dto.notes?.trim() || null);
         }
-        if (dto.valid_from !== undefined || dto.valid_to !== undefined) {
+        if (dto.valid_from !== undefined || dto.valid_from_time !== undefined || dto.valid_to !== undefined) {
             this.assertDraft(record);
             const from = dto.valid_from !== undefined ? nullableDate(dto.valid_from) : record.valid_from;
             const to = dto.valid_to !== undefined ? nullableDate(dto.valid_to) : record.valid_to;
             if (from && to)
                 assertRange(dateOnly(from), dateOnly(to));
-            sets.push('valid_from = ?', 'valid_to = ?');
-            params.push(from ? dateOnly(from) : null, to ? dateOnly(to) : null);
+            const time = dto.valid_from_time !== undefined ? dto.valid_from_time : record.valid_from_time;
+            sets.push('valid_from = ?', 'valid_from_time = ?', 'valid_to = ?');
+            params.push(from ? dateOnly(from) : null, (from && time) || null, to ? dateOnly(to) : null);
         }
         if (sets.length) {
             await this.dataSource.query(`UPDATE price_list_versions SET ${sets.join(', ')}, updated_at = NOW() WHERE id = ?`, [...params, versionId]);
@@ -305,7 +309,10 @@ let PriceListVersionsService = class PriceListVersionsService {
     async discard(tenantId, versionId) {
         const record = await this.findVersion(tenantId, versionId);
         this.assertDraft(record);
-        await this.dataSource.query(`DELETE FROM price_list_versions WHERE id = ?`, [versionId]);
+        await this.dataSource.transaction(async (manager) => {
+            await this.lockDraft(manager, versionId);
+            await manager.query(`DELETE FROM price_list_versions WHERE id = ?`, [versionId]);
+        });
         return { deleted: true };
     }
     async refresh(tenantId, versionId) {
@@ -545,75 +552,118 @@ let PriceListVersionsService = class PriceListVersionsService {
         return { detail: await this.detail(tenantId, versionId), updated };
     }
     async publish(tenantId, versionId, userId, dto) {
-        const record = await this.findVersion(tenantId, versionId);
-        this.assertDraft(record);
-        const validFrom = dateOnly(dto.valid_from);
-        const validTo = dto.valid_to ? dateOnly(dto.valid_to) : null;
-        if (validTo)
-            assertRange(validFrom, validTo);
-        const iepsFlag = (await (0, fiscal_tax_policy_util_1.loadTenantIepsEnabled)(this.dataSource, tenantId)) ? 1 : 0;
+        await this.findVersion(tenantId, versionId);
+        const terms = {
+            validFrom: dateOnly(dto.valid_from),
+            time: dto.valid_from_time || null,
+            validTo: dto.valid_to ? dateOnly(dto.valid_to) : null,
+            userId,
+        };
+        assertRange(terms.validFrom, terms.validTo);
+        const startsAt = (0, effective_date_util_1.effectiveInstant)(terms.validFrom, terms.time);
         await this.dataSource.transaction(async (manager) => {
-            const locked = await manager.query(`SELECT status FROM price_list_versions WHERE id = ? FOR UPDATE`, [versionId]);
-            if (locked[0]?.status !== 'draft') {
+            const [locked] = await this.lockVersion(manager, versionId);
+            if (locked?.status !== 'draft')
                 throw new common_1.BadRequestException('Esta versión ya no es un borrador.');
+            if (startsAt.getTime() <= Date.now()) {
+                await this.applyVersion(manager, tenantId, versionId, terms);
+                return;
             }
-            await manager.query(`UPDATE price_list_version_items i
-         INNER JOIN product_prices pp
-           ON pp.product_id = i.product_id
-          AND pp.price_list_id = i.price_list_id
-          AND pp.product_uom_id = i.product_uom_id
-         SET i.price = pp.price, i.previous_price = pp.price
-         WHERE i.version_id = ?
-           AND i.previous_price IS NOT NULL
-           AND ABS(i.price - i.previous_price) <= ${COST_EPSILON}`, [versionId]);
-            await manager.query(`INSERT INTO product_prices (
-           id, product_id, price_list_id, product_uom_id, price,
-           iva_percentage, ieps_percentage, iva_unit_total, ieps_unit_total,
-           subtotal, total, created_at, updated_at
-         )
-         SELECT UUID(), i.product_id, i.price_list_id, i.product_uom_id, i.price,
-                COALESCE(tax.iva, 0), COALESCE(tax.ieps, 0),
-                ROUND(i.price * COALESCE(tax.iva, 0) / 100, 2),
-                ROUND(i.price * COALESCE(tax.ieps, 0) / 100, 2),
-                ROUND(i.price, 2),
-                ROUND(i.price * (1 + (COALESCE(tax.iva, 0) + COALESCE(tax.ieps, 0)) / 100), 2),
-                NOW(), NOW()
-         FROM price_list_version_items i
-         LEFT JOIN (
-           SELECT pp.product_id, pp.iva_percentage AS iva, IF(? = 0, 0, pp.ieps_percentage) AS ieps,
-                  ROW_NUMBER() OVER (
-                    PARTITION BY pp.product_id
-                    ORDER BY COUNT(*) DESC, pp.iva_percentage DESC, pp.ieps_percentage DESC
-                  ) AS position
-           FROM product_prices pp
-           INNER JOIN products p ON p.id = pp.product_id AND p.tenant_id = ?
-           WHERE pp.iva_percentage > 0 OR pp.ieps_percentage > 0
-           GROUP BY pp.product_id, pp.iva_percentage, pp.ieps_percentage
-         ) tax ON tax.product_id = i.product_id AND tax.position = 1
-         WHERE i.version_id = ?
-           AND (i.previous_price IS NULL OR ABS(i.price - i.previous_price) > ${COST_EPSILON})
-         ON DUPLICATE KEY UPDATE
-           price = VALUES(price),
-           ieps_percentage = IF(? = 0, 0, ieps_percentage),
-           iva_unit_total = ROUND(VALUES(price) * iva_percentage / 100, 2),
-           ieps_unit_total = ROUND(VALUES(price) * IF(? = 0, 0, ieps_percentage) / 100, 2),
-           subtotal = ROUND(VALUES(price), 2),
-           total = ROUND(
-             VALUES(price)
-             + (VALUES(price) * iva_percentage / 100)
-             + (VALUES(price) * IF(? = 0, 0, ieps_percentage) / 100)
-           , 2),
-           updated_at = NOW()`, [iepsFlag, tenantId, versionId, iepsFlag, iepsFlag, iepsFlag]);
             await manager.query(`UPDATE price_list_versions
-         SET status = 'published', valid_from = ?, valid_to = ?,
-             published_at = NOW(), published_by = ?, updated_at = NOW()
-         WHERE id = ?`, [validFrom, validTo, userId, versionId]);
-            await this.supersedeCovered(manager, tenantId, versionId);
+         SET valid_from = ?, valid_from_time = ?, valid_to = ?, scheduled_at = ?, scheduled_by = ?, updated_at = NOW()
+         WHERE id = ?`, [terms.validFrom, terms.time, terms.validTo, (0, effective_date_util_1.sqlUtc)(startsAt), userId, versionId]);
         });
         return this.detail(tenantId, versionId);
     }
+    async unschedule(tenantId, versionId) {
+        await this.findVersion(tenantId, versionId);
+        await this.dataSource.transaction(async (manager) => {
+            const [locked] = await this.lockVersion(manager, versionId);
+            if (locked?.status !== 'draft')
+                throw new common_1.BadRequestException('Ya se publicó: sus precios están en uso.');
+            await manager.query(`UPDATE price_list_versions SET scheduled_at = NULL, scheduled_by = NULL, updated_at = NOW() WHERE id = ?`, [versionId]);
+        });
+        return this.detail(tenantId, versionId);
+    }
+    dueVersions() {
+        return this.dataSource.query(`SELECT id, tenant_id FROM price_list_versions
+       WHERE status = 'draft' AND scheduled_at <= UTC_TIMESTAMP() ORDER BY scheduled_at, number`);
+    }
+    async publishScheduled({ id, tenant_id }) {
+        return this.dataSource.transaction(async (manager) => {
+            const [locked] = await this.lockVersion(manager, id);
+            if (locked?.status !== 'draft' || !Number(locked.is_due))
+                return false;
+            await this.applyVersion(manager, tenant_id, id, {
+                validFrom: dateOnly(locked.valid_from),
+                time: locked.valid_from_time,
+                validTo: locked.valid_to ? dateOnly(locked.valid_to) : null,
+                userId: locked.scheduled_by,
+            });
+            return true;
+        });
+    }
+    lockVersion(manager, versionId) {
+        return manager.query(`SELECT status, valid_from, valid_from_time, valid_to, scheduled_at, scheduled_by, scheduled_at <= UTC_TIMESTAMP() AS is_due
+       FROM price_list_versions WHERE id = ? FOR UPDATE`, [versionId]);
+    }
+    async applyVersion(manager, tenantId, versionId, terms) {
+        const iepsFlag = (await (0, fiscal_tax_policy_util_1.loadTenantIepsEnabled)(this.dataSource, tenantId)) ? 1 : 0;
+        await manager.query(`UPDATE price_list_version_items i
+       INNER JOIN product_prices pp
+         ON pp.product_id = i.product_id
+        AND pp.price_list_id = i.price_list_id
+        AND pp.product_uom_id = i.product_uom_id
+       SET i.price = pp.price, i.previous_price = pp.price
+       WHERE i.version_id = ?
+         AND i.previous_price IS NOT NULL
+         AND ABS(i.price - i.previous_price) <= ${COST_EPSILON}`, [versionId]);
+        await manager.query(`INSERT INTO product_prices (
+         id, product_id, price_list_id, product_uom_id, price,
+         iva_percentage, ieps_percentage, iva_unit_total, ieps_unit_total,
+         subtotal, total, created_at, updated_at
+       )
+       SELECT UUID(), i.product_id, i.price_list_id, i.product_uom_id, i.price,
+              COALESCE(tax.iva, 0), COALESCE(tax.ieps, 0),
+              ROUND(i.price * COALESCE(tax.iva, 0) / 100, 2),
+              ROUND(i.price * COALESCE(tax.ieps, 0) / 100, 2),
+              ROUND(i.price, 2),
+              ROUND(i.price * (1 + (COALESCE(tax.iva, 0) + COALESCE(tax.ieps, 0)) / 100), 2),
+              NOW(), NOW()
+       FROM price_list_version_items i
+       LEFT JOIN (
+         SELECT pp.product_id, pp.iva_percentage AS iva, IF(? = 0, 0, pp.ieps_percentage) AS ieps,
+                ROW_NUMBER() OVER (
+                  PARTITION BY pp.product_id
+                  ORDER BY COUNT(*) DESC, pp.iva_percentage DESC, pp.ieps_percentage DESC
+                ) AS position
+         FROM product_prices pp
+         INNER JOIN products p ON p.id = pp.product_id AND p.tenant_id = ?
+         WHERE pp.iva_percentage > 0 OR pp.ieps_percentage > 0
+         GROUP BY pp.product_id, pp.iva_percentage, pp.ieps_percentage
+       ) tax ON tax.product_id = i.product_id AND tax.position = 1
+       WHERE i.version_id = ?
+         AND (i.previous_price IS NULL OR ABS(i.price - i.previous_price) > ${COST_EPSILON})
+       ON DUPLICATE KEY UPDATE
+         price = VALUES(price),
+         ieps_percentage = IF(? = 0, 0, ieps_percentage),
+         iva_unit_total = ROUND(VALUES(price) * iva_percentage / 100, 2),
+         ieps_unit_total = ROUND(VALUES(price) * IF(? = 0, 0, ieps_percentage) / 100, 2),
+         subtotal = ROUND(VALUES(price), 2),
+         total = ROUND(
+           VALUES(price)
+           + (VALUES(price) * iva_percentage / 100)
+           + (VALUES(price) * IF(? = 0, 0, ieps_percentage) / 100)
+         , 2),
+         updated_at = NOW()`, [iepsFlag, tenantId, versionId, iepsFlag, iepsFlag, iepsFlag]);
+        await manager.query(`UPDATE price_list_versions
+       SET status = 'published', valid_from = ?, valid_from_time = ?, valid_to = ?, scheduled_at = NULL,
+           published_at = NOW(), published_by = ?, updated_at = NOW()
+       WHERE id = ?`, [terms.validFrom, terms.time, terms.validTo, terms.userId, versionId]);
+        await this.supersedeCovered(manager, tenantId, versionId);
+    }
     async findVersion(tenantId, versionId) {
-        const rows = await this.dataSource.query(`SELECT id, tenant_id, number, name, status, valid_from, valid_to, notes,
+        const rows = await this.dataSource.query(`SELECT id, tenant_id, number, name, status, valid_from, valid_from_time, valid_to, scheduled_at, notes,
               price_list_ids, editable_list_ids, base_version_id
        FROM price_list_versions
        WHERE id = ? AND tenant_id = ?
@@ -627,9 +677,12 @@ let PriceListVersionsService = class PriceListVersionsService {
         await manager.query(`SELECT id FROM product_price_lists WHERE tenant_id = ? ORDER BY id FOR UPDATE`, [tenantId]);
     }
     async draftsByList(tenantId, db = this.dataSource, lock = false) {
-        const rows = await db.query(`SELECT id, name, price_list_ids FROM price_list_versions
+        const rows = await db.query(`SELECT id, name, price_list_ids, scheduled_at FROM price_list_versions
        WHERE tenant_id = ? AND status = 'draft' ORDER BY number DESC${lock ? ' FOR UPDATE' : ''}`, [tenantId]);
-        return new Map(rows.flatMap(({ id, name, price_list_ids }) => jsonIds(price_list_ids).map((list) => [list, { id, name }])));
+        return new Map(rows.flatMap(({ id, name, price_list_ids, scheduled_at }) => {
+            const draft = { id, name, scheduled_for: scheduledStamp(scheduled_at) };
+            return jsonIds(price_list_ids).map((list) => [list, draft]);
+        }));
     }
     async assertListsFree(manager, tenantId, lists, exceptVersionId = null) {
         const taken = await this.draftsByList(tenantId, manager, true);
@@ -715,18 +768,21 @@ let PriceListVersionsService = class PriceListVersionsService {
         return jsonIds(record.editable_list_ids);
     }
     async lockDraft(manager, versionId) {
-        const rows = await manager.query(`SELECT status FROM price_list_versions WHERE id = ? FOR UPDATE`, [versionId]);
-        if (rows[0]?.status !== 'draft') {
+        const [locked] = await this.lockVersion(manager, versionId);
+        if (locked?.status !== 'draft')
             throw new common_1.BadRequestException('Esta versión ya no es un borrador.');
-        }
+        assertNotScheduled(locked);
     }
     assertDraft(record) {
         if (record.status !== 'draft') {
             throw new common_1.BadRequestException('Solo se puede modificar una versión en borrador.');
         }
+        assertNotScheduled(record);
     }
     async summaryQuery(whereSql, params) {
-        const rows = (await this.dataSource.query(`SELECT v.id, v.number, v.name, v.status, v.valid_from, v.valid_to, v.notes,
+        const rows = (await this.dataSource.query(`SELECT v.id, v.number, v.name, v.status, v.valid_from, v.valid_from_time, v.valid_to, v.notes,
+              v.scheduled_at, v.scheduled_at < UTC_TIMESTAMP() - INTERVAL 3 MINUTE AS schedule_late,
+              TRIM(CONCAT(IFNULL(su.first_name, ''), ' ', IFNULL(su.last_name, ''))) AS scheduled_by_name,
               v.price_list_ids, v.editable_list_ids, v.created_at, v.published_at, v.superseded_at,
               b.id AS base_id, b.name AS base_name, b.number AS base_number,
               TRIM(CONCAT(IFNULL(cu.first_name, ''), ' ', IFNULL(cu.last_name, ''))) AS created_by_name,
@@ -751,6 +807,7 @@ let PriceListVersionsService = class PriceListVersionsService {
        LEFT JOIN price_list_versions b ON b.id = v.base_version_id
        LEFT JOIN users cu ON cu.id = v.created_by
        LEFT JOIN users pu ON pu.id = v.published_by
+       LEFT JOIN users su ON su.id = v.scheduled_by
        WHERE ${whereSql}
        ORDER BY v.number DESC`, params));
         const today = todayText();
@@ -760,6 +817,9 @@ let PriceListVersionsService = class PriceListVersionsService {
             let display = status === 'published' ? 'active' : status;
             if (status === 'published' && validTo && validTo < today)
                 display = 'expired';
+            const scheduledFor = status === 'draft' ? scheduledStamp(row.scheduled_at) : null;
+            if (scheduledFor)
+                display = 'scheduled';
             return {
                 id: String(row.id),
                 number: Number(row.number),
@@ -767,7 +827,11 @@ let PriceListVersionsService = class PriceListVersionsService {
                 status,
                 display_status: display,
                 valid_from: row.valid_from ? dateOnly(String(row.valid_from)) : null,
+                valid_from_time: row.valid_from_time ?? null,
                 valid_to: validTo,
+                scheduled_for: scheduledFor,
+                schedule_late: !!scheduledFor && Number(row.schedule_late) === 1,
+                scheduled_by_name: (scheduledFor && row.scheduled_by_name) || null,
                 notes: row.notes ?? null,
                 price_list_ids: jsonIds(row.price_list_ids),
                 editable_list_ids: status === 'draft' ? jsonIds(row.editable_list_ids) : [],
@@ -1339,9 +1403,17 @@ function dateOnly(value) {
     return String(value).slice(0, 10);
 }
 function todayText() {
-    const now = new Date();
-    const pad = (n) => String(n).padStart(2, '0');
-    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    return (0, effective_date_util_1.localStamp)(new Date()).slice(0, 10);
+}
+function scheduledStamp(value) {
+    return value ? (0, effective_date_util_1.localStamp)(new Date(`${String(value).slice(0, 19).replace(' ', 'T')}Z`)) : null;
+}
+function assertNotScheduled(record) {
+    const stamp = scheduledStamp(record.scheduled_at);
+    if (!stamp)
+        return;
+    const [date, time] = stamp.split('T');
+    throw new common_1.BadRequestException(`Está programada para ${(0, effective_date_util_1.effectiveText)(date, time)}. Quita la programación para cambiarla.`);
 }
 function addDays(date, days) {
     const [y, m, d] = date.split('-').map(Number);

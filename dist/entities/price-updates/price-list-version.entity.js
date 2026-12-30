@@ -18,7 +18,10 @@ let PriceListVersion = class PriceListVersion {
     name;
     status;
     valid_from;
+    valid_from_time;
     valid_to;
+    scheduled_at;
+    scheduled_by;
     notes;
     price_list_ids;
     editable_list_ids;
@@ -56,9 +59,21 @@ __decorate([
     __metadata("design:type", Object)
 ], PriceListVersion.prototype, "valid_from", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ type: 'char', length: 5, nullable: true }),
+    __metadata("design:type", Object)
+], PriceListVersion.prototype, "valid_from_time", void 0);
+__decorate([
     (0, typeorm_1.Column)({ type: 'date', nullable: true }),
     __metadata("design:type", Object)
 ], PriceListVersion.prototype, "valid_to", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'datetime', nullable: true }),
+    __metadata("design:type", Object)
+], PriceListVersion.prototype, "scheduled_at", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], PriceListVersion.prototype, "scheduled_by", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'text', nullable: true }),
     __metadata("design:type", Object)

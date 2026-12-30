@@ -13,6 +13,7 @@ exports.AgentPublishDto = exports.AgentPurchaseCostDto = exports.AgentPullCostsD
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 const price_list_version_dto_1 = require("./price-list-version.dto");
+const effective_date_util_1 = require("../utils/effective-date.util");
 const purchase_cost_dto_1 = require("./purchase-cost.dto");
 class AgentPriceDto extends price_list_version_dto_1.VersionPriceDto {
     product_id;
@@ -70,6 +71,7 @@ __decorate([
 ], AgentPurchaseCostDto.prototype, "product_id", void 0);
 class AgentPublishDto extends AgentVersionDto {
     valid_from;
+    valid_from_time;
     valid_to;
     signature;
 }
@@ -78,6 +80,11 @@ __decorate([
     (0, class_validator_1.IsDateString)(),
     __metadata("design:type", String)
 ], AgentPublishDto.prototype, "valid_from", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.Matches)(effective_date_util_1.TIME_PATTERN),
+    __metadata("design:type", Object)
+], AgentPublishDto.prototype, "valid_from_time", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsDateString)(),

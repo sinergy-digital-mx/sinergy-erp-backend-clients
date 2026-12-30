@@ -42,10 +42,11 @@ let PriceAgentDataService = class PriceAgentDataService {
        ORDER BY (name LIKE ?) DESC, CHAR_LENGTH(name), name LIMIT ?`, [tenantId, ...likes, `${search.replace(/[\\%_]/g, '\\$&')}%`, limit]);
     }
     async versions(tenantId) {
-        const rows = await this.dataSource.query(`SELECT id, name, status, price_list_ids FROM price_list_versions
+        const rows = await this.dataSource.query(`SELECT id, name, status, price_list_ids, scheduled_at FROM price_list_versions
        WHERE tenant_id = ? AND status IN ('draft', 'published') ORDER BY published_at DESC, number DESC`, [tenantId]);
-        const versions = rows.map((row) => ({
+        const versions = rows.map(({ scheduled_at, ...row }) => ({
             ...row,
+            scheduled_for: row.status === 'draft' ? (0, price_list_versions_service_1.scheduledStamp)(scheduled_at) : null,
             price_list_ids: (0, price_list_versions_service_1.jsonIds)(row.price_list_ids),
         }));
         return {

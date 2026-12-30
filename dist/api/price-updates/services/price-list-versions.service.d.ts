@@ -5,7 +5,7 @@ import { PriceRuleService, ProductPriceRule } from './price-rule.service';
 import { PriceListView, PriceUpdateDataService, ProductUomView } from './price-update-data.service';
 import { PurchaseCostService, PurchaseCostVersion } from './purchase-cost.service';
 export type VersionStatus = 'draft' | 'published' | 'superseded';
-export type VersionDisplayStatus = 'draft' | 'active' | 'expired' | 'superseded';
+export type VersionDisplayStatus = 'draft' | 'scheduled' | 'active' | 'expired' | 'superseded';
 export interface VersionSummary {
     id: string;
     number: number;
@@ -13,7 +13,11 @@ export interface VersionSummary {
     status: VersionStatus;
     display_status: VersionDisplayStatus;
     valid_from: string | null;
+    valid_from_time: string | null;
     valid_to: string | null;
+    scheduled_for: string | null;
+    schedule_late: boolean;
+    scheduled_by_name: string | null;
     notes: string | null;
     price_list_ids: string[];
     editable_list_ids: string[];
@@ -38,6 +42,9 @@ export interface VersionRef {
     id: string;
     name: string;
 }
+export interface DraftRef extends VersionRef {
+    scheduled_for: string | null;
+}
 export interface VersionListView extends PriceListView {
     editable: boolean;
     price_count: number;
@@ -48,7 +55,7 @@ export interface VersionDetail {
     version: VersionSummary;
     lists: VersionListView[];
     available_lists: Array<PriceListView & {
-        draft: VersionRef | null;
+        draft: DraftRef | null;
     }>;
     stats: {
         products: number;
@@ -125,12 +132,18 @@ type VersionRecord = {
     name: string;
     status: VersionStatus;
     valid_from: string | null;
+    valid_from_time: string | null;
     valid_to: string | null;
+    scheduled_at: string | null;
     notes: string | null;
     price_list_ids: unknown;
     editable_list_ids: unknown;
     base_version_id: string | null;
 };
+export interface DueVersion {
+    id: string;
+    tenant_id: string;
+}
 export interface PurchaseEntry {
     product_id: string;
     version: number;
@@ -208,9 +221,14 @@ export declare class PriceListVersionsService {
         updated: number;
     }>;
     publish(tenantId: string, versionId: string, userId: string | null, dto: PublishPriceListVersionDto): Promise<VersionDetail>;
+    unschedule(tenantId: string, versionId: string): Promise<VersionDetail>;
+    dueVersions(): Promise<DueVersion[]>;
+    publishScheduled({ id, tenant_id }: DueVersion): Promise<boolean>;
+    private lockVersion;
+    private applyVersion;
     findVersion(tenantId: string, versionId: string): Promise<VersionRecord>;
     private lockLists;
-    draftsByList(tenantId: string, db?: DataSource | EntityManager, lock?: boolean): Promise<Map<string, VersionRef>>;
+    draftsByList(tenantId: string, db?: DataSource | EntityManager, lock?: boolean): Promise<Map<string, DraftRef>>;
     private assertListsFree;
     private versionListIds;
     private saveVersionLists;
@@ -251,5 +269,6 @@ export declare function outdatedLists(productId: string, cost: number, listIds: 
 export declare function jsonIds(value: unknown): string[];
 export declare function dateOnly(value: string): string;
 export declare function todayText(): string;
+export declare function scheduledStamp(value: string | null | undefined): string | null;
 export declare function defaultVersionName(date: string): string;
 export {};

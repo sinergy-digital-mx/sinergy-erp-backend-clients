@@ -55,6 +55,7 @@ export declare class PriceListVersionsController {
         added_prices: number;
     }>;
     publish(id: string, dto: PublishPriceListVersionDto, req: AuthRequest): Promise<import("../services/price-list-versions.service").VersionDetail>;
+    unschedule(id: string, req: AuthRequest): Promise<import("../services/price-list-versions.service").VersionDetail>;
     export(id: string, query: ExportPriceListDto, req: AuthRequest, res: any): Promise<void>;
 }
 export {};

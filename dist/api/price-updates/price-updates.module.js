@@ -22,6 +22,7 @@ const price_agent_data_service_1 = require("./services/price-agent-data.service"
 const price_agent_service_1 = require("./services/price-agent.service");
 const price_list_export_service_1 = require("./services/price-list-export.service");
 const price_list_format_service_1 = require("./services/price-list-format.service");
+const price_list_schedule_service_1 = require("./services/price-list-schedule.service");
 const price_list_send_service_1 = require("./services/price-list-send.service");
 const price_list_versions_service_1 = require("./services/price-list-versions.service");
 const price_rule_service_1 = require("./services/price-rule.service");
@@ -42,6 +43,7 @@ exports.PriceUpdatesModule = PriceUpdatesModule = __decorate([
             price_list_export_service_1.PriceListExportService,
             price_list_format_service_1.PriceListFormatService,
             price_list_send_service_1.PriceListSendService,
+            price_list_schedule_service_1.PriceListScheduleService,
             price_agent_data_service_1.PriceAgentDataService,
             price_agent_service_1.PriceAgentService,
             s3_service_1.S3Service,

@@ -18,6 +18,7 @@ export declare class AgentPurchaseCostDto extends SavePurchaseCostDto {
 }
 export declare class AgentPublishDto extends AgentVersionDto {
     valid_from: string;
+    valid_from_time?: string | null;
     valid_to?: string | null;
     signature: string;
 }

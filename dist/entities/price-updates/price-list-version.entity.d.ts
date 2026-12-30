@@ -6,7 +6,10 @@ export declare class PriceListVersion {
     name: string;
     status: PriceListVersionStatus;
     valid_from: string | null;
+    valid_from_time: string | null;
     valid_to: string | null;
+    scheduled_at: string | null;
+    scheduled_by: string | null;
     notes: string | null;
     price_list_ids: string[] | null;
     editable_list_ids: string[] | null;

@@ -4,7 +4,7 @@ import { QueryRecipientsDto, SendPriceListDto } from '../dto/price-list-version.
 import { PriceListExportService, PriceListFile } from './price-list-export.service';
 import { PriceListFormatService } from './price-list-format.service';
 import type { PriceListLayout } from '../utils/price-list-layout.util';
-import { CurrentVersion, PriceListVersionsService, VersionRef } from './price-list-versions.service';
+import { CurrentVersion, DraftRef, PriceListVersionsService } from './price-list-versions.service';
 import { PriceListView, PriceUpdateDataService } from './price-update-data.service';
 type FormatFile = PriceListLayout['file'];
 export interface PriceListCard extends PriceListView {
@@ -14,7 +14,7 @@ export interface PriceListCard extends PriceListView {
     version: (CurrentVersion & {
         expired: boolean;
     }) | null;
-    draft: VersionRef | null;
+    draft: DraftRef | null;
     last_sent_at: string | null;
     sent_count: number;
     has_format: boolean;

@@ -35,6 +35,7 @@ export interface AgentVersion {
     name: string;
     status: string;
     price_list_ids: string[];
+    scheduled_for: string | null;
 }
 export declare class PriceAgentDataService {
     private readonly dataSource;

@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SendPriceListDto = exports.SendRecipientDto = exports.QueryRecipientsDto = exports.RenderFormatDto = exports.PreviewFormatDto = exports.SaveFormatDto = exports.FormatTurnDto = exports.QueryFormatDto = exports.ExportCurrentListDto = exports.ExportPriceListDto = exports.PublishPriceListVersionDto = exports.ApplyMarginsDto = exports.UpdateVersionRowDto = exports.VersionMarginDto = exports.VersionPriceDto = exports.AddVersionProductDto = exports.QueryVersionProductsDto = exports.QueryVersionSheetDto = exports.UpdateVersionListDto = exports.AddVersionListDto = exports.UpdatePriceListVersionDto = exports.CreatePriceListVersionDto = exports.QueryPriceListVersionsDto = exports.VERSION_SHEET_FILTERS = void 0;
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
+const effective_date_util_1 = require("../utils/effective-date.util");
 exports.VERSION_SHEET_FILTERS = [
     'all',
     'cost_changed',
@@ -34,6 +35,7 @@ __decorate([
 class CreatePriceListVersionDto {
     name;
     valid_from;
+    valid_from_time;
     valid_to;
     editable_list_ids;
     notes;
@@ -50,6 +52,11 @@ __decorate([
     (0, class_validator_1.IsDateString)(),
     __metadata("design:type", String)
 ], CreatePriceListVersionDto.prototype, "valid_from", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.Matches)(effective_date_util_1.TIME_PATTERN, { message: 'La hora debe ser HH:mm.' }),
+    __metadata("design:type", Object)
+], CreatePriceListVersionDto.prototype, "valid_from_time", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsDateString)(),
@@ -71,6 +78,7 @@ __decorate([
 class UpdatePriceListVersionDto {
     name;
     valid_from;
+    valid_from_time;
     valid_to;
     notes;
 }
@@ -87,6 +95,11 @@ __decorate([
     (0, class_validator_1.IsDateString)(),
     __metadata("design:type", Object)
 ], UpdatePriceListVersionDto.prototype, "valid_from", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.Matches)(effective_date_util_1.TIME_PATTERN, { message: 'La hora debe ser HH:mm.' }),
+    __metadata("design:type", Object)
+], UpdatePriceListVersionDto.prototype, "valid_from_time", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsDateString)(),
@@ -326,6 +339,7 @@ __decorate([
 ], ApplyMarginsDto.prototype, "overwrite_manual", void 0);
 class PublishPriceListVersionDto {
     valid_from;
+    valid_from_time;
     valid_to;
 }
 exports.PublishPriceListVersionDto = PublishPriceListVersionDto;
@@ -333,6 +347,11 @@ __decorate([
     (0, class_validator_1.IsDateString)(),
     __metadata("design:type", String)
 ], PublishPriceListVersionDto.prototype, "valid_from", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.Matches)(effective_date_util_1.TIME_PATTERN, { message: 'La hora debe ser HH:mm.' }),
+    __metadata("design:type", Object)
+], PublishPriceListVersionDto.prototype, "valid_from_time", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsDateString)(),

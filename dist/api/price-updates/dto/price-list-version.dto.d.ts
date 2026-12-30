@@ -6,6 +6,7 @@ export declare class QueryPriceListVersionsDto {
 export declare class CreatePriceListVersionDto {
     name?: string;
     valid_from?: string;
+    valid_from_time?: string | null;
     valid_to?: string;
     editable_list_ids: string[];
     notes?: string;
@@ -13,6 +14,7 @@ export declare class CreatePriceListVersionDto {
 export declare class UpdatePriceListVersionDto {
     name?: string;
     valid_from?: string | null;
+    valid_from_time?: string | null;
     valid_to?: string | null;
     notes?: string | null;
 }
@@ -63,6 +65,7 @@ export declare class ApplyMarginsDto {
 }
 export declare class PublishPriceListVersionDto {
     valid_from: string;
+    valid_from_time?: string | null;
     valid_to?: string | null;
 }
 export declare class ExportPriceListDto {

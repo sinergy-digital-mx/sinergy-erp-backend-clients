@@ -6,16 +6,18 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **29 dic** · Plataforma · Encabezados más limpios: se quitó el texto gris junto al título en todas las pantallas.
-- **29 dic** · Productos · Preguntar a la IA abre a un lado sin tapar la pantalla y la lista se actualiza sola al aplicar un cambio.
-- **29 dic** · Productos · Listas de precio: la hoja ya no se estira y la unidad (kilo, caja) queda junto al precio.
-- **29 dic** · Productos · Listas de precio: al publicar un borrador puedes elegir fecha y hora y los precios cambian solos en ese momento.
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.505 · 29 dic
+
+- Productos · Listas de precio: al publicar un borrador puedes elegir fecha y hora y los precios cambian solos en ese momento.
+- Productos · Listas de precio: la hoja ya no se estira y la unidad (kilo, caja) queda junto al precio.
+- Productos · Preguntar a la IA abre a un lado sin tapar la pantalla y la lista se actualiza sola al aplicar un cambio.
+- Plataforma · Encabezados más limpios: se quitó el texto gris junto al título en todas las pantallas.
 
 #### Versión 0.0.504 · 29 dic
 

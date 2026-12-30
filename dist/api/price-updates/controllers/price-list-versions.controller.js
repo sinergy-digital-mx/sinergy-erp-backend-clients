@@ -87,6 +87,9 @@ let PriceListVersionsController = class PriceListVersionsController {
     publish(id, dto, req) {
         return this.versions.publish(req.user.tenant_id, id, req.user.id ?? null, dto);
     }
+    unschedule(id, req) {
+        return this.versions.unschedule(req.user.tenant_id, id);
+    }
     async export(id, query, req, res) {
         const file = await this.exporter.build(req.user.tenant_id, id, query.list_id, query.format);
         const record = await this.versions.findVersion(req.user.tenant_id, id);
@@ -291,7 +294,7 @@ __decorate([
     (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Publish'),
     (0, swagger_1.ApiOperation)({
         summary: 'Publicar',
-        description: 'Escribe los precios cambiados en las listas en uso. Reemplaza a las versiones con todas sus listas ya cubiertas.',
+        description: 'Escribe los precios cambiados en las listas en uso. Reemplaza a las versiones con todas sus listas ya cubiertas. Con fecha y hora futuras queda programado y se publica solo.',
     }),
     __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
     __param(1, (0, common_1.Body)()),
@@ -300,6 +303,16 @@ __decorate([
     __metadata("design:paramtypes", [String, price_list_version_dto_1.PublishPriceListVersionDto, Object]),
     __metadata("design:returntype", void 0)
 ], PriceListVersionsController.prototype, "publish", null);
+__decorate([
+    (0, common_1.Delete)(':id/schedule'),
+    (0, require_permissions_decorator_1.RequirePermission)(price_updates_constants_1.PRICE_UPDATE_ENTITY_CODE, 'Publish'),
+    (0, swagger_1.ApiOperation)({ summary: 'Quitar la programación: vuelve a ser un borrador editable' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], PriceListVersionsController.prototype, "unschedule", null);
 __decorate([
     (0, common_1.Get)(':id/export'),
     (0, require_permissions_decorator_1.RequireAnyPermissions)(...READ),
