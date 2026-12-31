@@ -15,6 +15,8 @@ export class InventoryTransferLineResponseDto {
   @ApiProperty() destination_batch_number: string;
   @ApiProperty() quantity: string;
   @ApiProperty({ nullable: true }) quantity_received: string | null;
+  @ApiProperty({ nullable: true, description: 'Lo que faltó al recibir y regresó al lote de origen' })
+  quantity_returned: string | null;
   @ApiProperty({ nullable: true }) measure_label: string | null;
   @ApiProperty() created_at: Date;
 }

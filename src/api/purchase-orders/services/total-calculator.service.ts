@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ReceiptLotMode, ReceivedItemDto } from '../dto/receive-purchase-order.dto';
+import { computeReceivedTotals } from '../utils/purchase-order-line-breakdown.util';
 
 /**
  * Service for calculating received totals (subtotal, IVA, IEPS, and total)
@@ -16,74 +17,33 @@ export class TotalCalculatorService {
     return Number(item.quantity || 0);
   }
 
-  /**
-   * Calculate the received subtotal by summing (quantity × unit_total) for all items
-   * Validates: Requirement 5.1
-   *
-   * @param items Array of received items
-   * @returns Received subtotal rounded to 2 decimal places
-   */
+  /** Totales de lo recibido, sumados por línea (ver computeReceivedTotals). */
+  calculateReceivedTotals(items: ReceivedItemDto[]): ReturnType<typeof computeReceivedTotals> {
+    return computeReceivedTotals(
+      items.map((item) => ({
+        quantity: this.getEffectiveQuantity(item),
+        unit_total: item.unit_total,
+        iva_percentage: item.iva_percentage,
+        iva_unit: item.iva_unit,
+        ieps_percentage: item.ieps_percentage,
+        ieps_unit: item.ieps_unit,
+      })),
+    );
+  }
+
   calculateReceivedSubtotal(items: ReceivedItemDto[]): number {
-    const subtotal = items.reduce((sum, item) => {
-      return sum + this.getEffectiveQuantity(item) * item.unit_total;
-    }, 0);
-
-    return this.roundToCurrency(subtotal);
+    return this.calculateReceivedTotals(items).subtotal;
   }
 
-  /**
-   * Calculate the received IVA total by summing (iva_unit × quantity) for all items
-   * Validates: Requirement 5.2
-   *
-   * @param items Array of received items
-   * @returns Received IVA total rounded to 2 decimal places
-   */
   calculateReceivedIvaTotal(items: ReceivedItemDto[]): number {
-    const ivaTotal = items.reduce((sum, item) => {
-      return sum + item.iva_unit * this.getEffectiveQuantity(item);
-    }, 0);
-
-    return this.roundToCurrency(ivaTotal);
+    return this.calculateReceivedTotals(items).iva;
   }
 
-  /**
-   * Calculate the received IEPS total by summing (ieps_unit × quantity) for all items
-   * Validates: Requirement 5.3
-   *
-   * @param items Array of received items
-   * @returns Received IEPS total rounded to 2 decimal places
-   */
   calculateReceivedIepsTotal(items: ReceivedItemDto[]): number {
-    const iepsTotal = items.reduce((sum, item) => {
-      return sum + item.ieps_unit * this.getEffectiveQuantity(item);
-    }, 0);
-
-    return this.roundToCurrency(iepsTotal);
+    return this.calculateReceivedTotals(items).ieps;
   }
 
-  /**
-   * Calculate the received total as (subtotal + iva_total + ieps_total)
-   * Validates: Requirement 5.4
-   *
-   * @param items Array of received items
-   * @returns Received total rounded to 2 decimal places
-   */
   calculateReceivedTotal(items: ReceivedItemDto[]): number {
-    const subtotal = this.calculateReceivedSubtotal(items);
-    const ivaTotal = this.calculateReceivedIvaTotal(items);
-    const iepsTotal = this.calculateReceivedIepsTotal(items);
-
-    const total = subtotal + ivaTotal + iepsTotal;
-    return this.roundToCurrency(total);
-  }
-
-  /**
-   * Round a number to 2 decimal places for currency precision
-   *
-   * @param value The value to round
-   * @returns Value rounded to 2 decimal places
-   */
-  private roundToCurrency(value: number): number {
-    return Math.round(value * 100) / 100;
+    return this.calculateReceivedTotals(items).total;
   }
 }

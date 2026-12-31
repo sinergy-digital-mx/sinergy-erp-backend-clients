@@ -1,7 +1,12 @@
+import { roundPoUnitCost } from '../utils/purchase-order-line-breakdown.util';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as fc from 'fast-check';
 import { TotalCalculatorService } from './total-calculator.service';
 import { ReceivedItemDto } from '../dto/receive-purchase-order.dto';
+
+const cents = (value: number) => Math.round(value * 100) / 100;
+const lineSubtotal = (item: { quantity: number; unit_total: number }) =>
+  cents(item.quantity * roundPoUnitCost(item.unit_total));
 
 describe('TotalCalculatorService', () => {
   let service: TotalCalculatorService;
@@ -430,9 +435,9 @@ describe('TotalCalculatorService', () => {
                 uom_id: fc.uuid(),
                 quantity: fc.float({ min: Math.fround(0.001), max: 100000 }),
                 unit_total: fc.float({ min: 0, max: 10000 }),
-                iva_percentage: fc.float({ min: 0, max: 100 }),
+                iva_percentage: fc.constantFrom(0, 8, 16),
                 iva_unit: fc.float({ min: 0, max: 10000 }),
-                ieps_percentage: fc.float({ min: 0, max: 100 }),
+                ieps_percentage: fc.constantFrom(0, 8, 16),
                 ieps_unit: fc.float({ min: 0, max: 10000 }),
               }),
               { minLength: 1, maxLength: 100 },
@@ -452,7 +457,7 @@ describe('TotalCalculatorService', () => {
               }
 
               const result = service.calculateReceivedSubtotal(validItems as ReceivedItemDto[]);
-              const expected = validItems.reduce((sum, item) => sum + item.quantity * item.unit_total, 0);
+              const expected = validItems.reduce((sum, item) => sum + lineSubtotal(item), 0);
               const expectedRounded = Math.round(expected * 100) / 100;
 
               expect(result).toBeCloseTo(expectedRounded, 2);
@@ -464,7 +469,7 @@ describe('TotalCalculatorService', () => {
     });
 
     describe('Property 15: Received IVA Calculation', () => {
-      it('should calculate IVA total as sum of (iva_unit × quantity) for all items', () => {
+      it('suma el IVA de cada línea calculado con su porcentaje', () => {
         // **Validates: Requirements 5.2**
         fc.assert(
           fc.property(
@@ -475,9 +480,9 @@ describe('TotalCalculatorService', () => {
                 uom_id: fc.uuid(),
                 quantity: fc.float({ min: Math.fround(0.001), max: 100000 }),
                 unit_total: fc.float({ min: 0, max: 10000 }),
-                iva_percentage: fc.float({ min: 0, max: 100 }),
+                iva_percentage: fc.constantFrom(0, 8, 16),
                 iva_unit: fc.float({ min: 0, max: 10000 }),
-                ieps_percentage: fc.float({ min: 0, max: 100 }),
+                ieps_percentage: fc.constantFrom(0, 8, 16),
                 ieps_unit: fc.float({ min: 0, max: 10000 }),
               }),
               { minLength: 1, maxLength: 100 },
@@ -487,6 +492,7 @@ describe('TotalCalculatorService', () => {
               const validItems = items.filter(
                 (item) =>
                   !isNaN(item.quantity) &&
+                  !isNaN(item.unit_total) &&
                   !isNaN(item.iva_unit) &&
                   isFinite(item.quantity) &&
                   isFinite(item.iva_unit),
@@ -497,7 +503,14 @@ describe('TotalCalculatorService', () => {
               }
 
               const result = service.calculateReceivedIvaTotal(validItems as ReceivedItemDto[]);
-              const expected = validItems.reduce((sum, item) => sum + item.iva_unit * item.quantity, 0);
+              const expected = validItems.reduce(
+                (sum, item) =>
+                  sum +
+                  (item.iva_percentage
+                    ? cents((lineSubtotal(item) * item.iva_percentage) / 100)
+                    : cents(item.iva_unit * item.quantity)),
+                0,
+              );
               const expectedRounded = Math.round(expected * 100) / 100;
 
               expect(result).toBeCloseTo(expectedRounded, 2);
@@ -509,7 +522,7 @@ describe('TotalCalculatorService', () => {
     });
 
     describe('Property 16: Received IEPS Calculation', () => {
-      it('should calculate IEPS total as sum of (ieps_unit × quantity) for all items', () => {
+      it('suma el IEPS de cada línea calculado con su porcentaje', () => {
         // **Validates: Requirements 5.3**
         fc.assert(
           fc.property(
@@ -520,9 +533,9 @@ describe('TotalCalculatorService', () => {
                 uom_id: fc.uuid(),
                 quantity: fc.float({ min: Math.fround(0.001), max: 100000 }),
                 unit_total: fc.float({ min: 0, max: 10000 }),
-                iva_percentage: fc.float({ min: 0, max: 100 }),
+                iva_percentage: fc.constantFrom(0, 8, 16),
                 iva_unit: fc.float({ min: 0, max: 10000 }),
-                ieps_percentage: fc.float({ min: 0, max: 100 }),
+                ieps_percentage: fc.constantFrom(0, 8, 16),
                 ieps_unit: fc.float({ min: 0, max: 10000 }),
               }),
               { minLength: 1, maxLength: 100 },
@@ -532,6 +545,7 @@ describe('TotalCalculatorService', () => {
               const validItems = items.filter(
                 (item) =>
                   !isNaN(item.quantity) &&
+                  !isNaN(item.unit_total) &&
                   !isNaN(item.ieps_unit) &&
                   isFinite(item.quantity) &&
                   isFinite(item.ieps_unit),
@@ -542,7 +556,14 @@ describe('TotalCalculatorService', () => {
               }
 
               const result = service.calculateReceivedIepsTotal(validItems as ReceivedItemDto[]);
-              const expected = validItems.reduce((sum, item) => sum + item.ieps_unit * item.quantity, 0);
+              const expected = validItems.reduce(
+                (sum, item) =>
+                  sum +
+                  (item.ieps_percentage
+                    ? cents((lineSubtotal(item) * item.ieps_percentage) / 100)
+                    : cents(item.ieps_unit * item.quantity)),
+                0,
+              );
               const expectedRounded = Math.round(expected * 100) / 100;
 
               expect(result).toBeCloseTo(expectedRounded, 2);

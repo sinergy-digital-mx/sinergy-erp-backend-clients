@@ -1,4 +1,20 @@
-import { computeRequestedLineBreakdown } from './purchase-order-line-breakdown.util';
+import { computeReceivedTotals, computeRequestedLineBreakdown, computeStoredReceivedTotals } from './purchase-order-line-breakdown.util';
+
+describe('computeReceivedTotals', () => {
+  it('ODC-000086: cuadra con la factura aunque el IVA por unidad venga redondeado', () => {
+    const line = { quantity: 500, unit_total: 2.62, iva_percentage: 16, iva_unit: 0.42 };
+    expect(computeReceivedTotals([line])).toEqual({ subtotal: 1310, iva: 209.6, ieps: 0, total: 1519.6 });
+    expect(
+      computeStoredReceivedTotals([
+        { received_original_quantity: 500, received_original_unit_total: 2.62, received_original_iva_percentage: 16, received_original_iva_unit: 0.42 },
+      ]).total,
+    ).toBe(1519.6);
+  });
+
+  it('sin porcentaje usa el impuesto por unidad', () => {
+    expect(computeReceivedTotals([{ quantity: 10, unit_total: 100, iva_unit: 16 }]).iva).toBe(160);
+  });
+});
 
 describe('computeRequestedLineBreakdown', () => {
   it('guarda subtotal sin IVA y total con IVA', () => {

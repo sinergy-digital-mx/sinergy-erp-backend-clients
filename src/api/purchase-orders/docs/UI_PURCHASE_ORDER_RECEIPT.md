@@ -1,5 +1,9 @@
 # UI — Recibo de mercancía (tamaño opcional)
 
+## 2026-12-31 — Totales recibidos iguales a la factura
+
+`received_iva_total` y `received_total` se suman por línea (`computeReceivedTotals`). Antes se multiplicaba el IVA por unidad, ya redondeado a 2 decimales: en la ODC-000086, 0.42 × 500 daba 210.00 en lugar de 209.60.
+
 ## 2026-12-10 — Almacén por artículo
 
 - `received_items[].warehouse_id` (UUID, opcional en el DTO). La OC ya no trae almacén: cada artículo que entra lo necesita (400 «Elige el almacén de cada producto que recibes»). Debe ser de la sucursal de la OC y de su razón social. Las OC viejas con almacén lo usan si no viene.

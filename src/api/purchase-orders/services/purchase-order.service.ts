@@ -60,6 +60,7 @@ import {
   computeReceivedLineBreakdown,
   computeRequestedLineBreakdown,
   roundPoUnitCost,
+  computeStoredReceivedTotals,
 } from '../utils/purchase-order-line-breakdown.util';
 import {
   activityChange,
@@ -595,34 +596,22 @@ export class PurchaseOrderService {
       purchaseOrder.general_status === 'Creada' &&
       (purchaseOrder.batches?.length ?? 0) > 0
     ) {
-      const lines = purchaseOrder.line_items || [];
-      let subtotal = 0;
-      let iva = 0;
-      let ieps = 0;
-      for (const line of lines) {
-        const qty = Number(line.received_original_quantity || 0);
-        if (qty <= 0) continue;
-        subtotal += qty * Number(line.received_original_unit_total || 0);
-        iva += qty * Number(line.received_original_iva_unit || 0);
-        ieps += qty * Number(line.received_original_ieps_unit || 0);
-      }
-      const round = (n: number) => Math.round(n * 100) / 100;
-
+      const totals = computeStoredReceivedTotals(purchaseOrder.line_items || []);
       await this.purchaseOrderBatchRepository.update(
         { id, tenant_id: tenantId },
         {
           general_status: 'Recibida',
-          received_subtotal: round(subtotal),
-          received_iva_total: round(iva),
-          received_ieps_total: round(ieps),
-          received_total: round(subtotal + iva + ieps),
+          received_subtotal: totals.subtotal,
+          received_iva_total: totals.iva,
+          received_ieps_total: totals.ieps,
+          received_total: totals.total,
         },
       );
       purchaseOrder.general_status = 'Recibida';
-      purchaseOrder.received_subtotal = round(subtotal);
-      purchaseOrder.received_iva_total = round(iva);
-      purchaseOrder.received_ieps_total = round(ieps);
-      purchaseOrder.received_total = round(subtotal + iva + ieps);
+      purchaseOrder.received_subtotal = totals.subtotal;
+      purchaseOrder.received_iva_total = totals.iva;
+      purchaseOrder.received_ieps_total = totals.ieps;
+      purchaseOrder.received_total = totals.total;
     }
 
     // Never leak credential hashes in API responses.

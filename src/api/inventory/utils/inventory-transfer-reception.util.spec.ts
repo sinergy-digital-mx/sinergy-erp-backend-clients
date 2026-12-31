@@ -2,6 +2,7 @@ import { InventoryTransferStatus } from '../../../entities/inventory/inventory-t
 import {
   quantitiesMatch,
   receptionQuantityError,
+  receptionShortage,
   receptionStatus,
   roundTransferQty,
   transferNeedsShipping,
@@ -25,6 +26,14 @@ describe('inventory transfer reception', () => {
       ]),
     ).toBe(InventoryTransferStatus.RECEIVED_WITH_DIFFERENCE);
     expect(receptionStatus([{ shipped: 4, received: 4 }])).toBe(InventoryTransferStatus.RECEIVED);
+  });
+
+  it('calcula lo que regresa al origen', () => {
+    expect(receptionShortage(20, 15)).toBe(5);
+    expect(receptionShortage(300, 0)).toBe(300);
+    expect(receptionShortage(0.3, 0.1)).toBe(0.2);
+    expect(receptionShortage(10, 9.9996)).toBe(0);
+    expect(receptionShortage(10, 10)).toBe(0);
   });
 
   it('la misma sucursal no pide envío', () => {

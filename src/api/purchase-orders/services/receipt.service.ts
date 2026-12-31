@@ -25,7 +25,7 @@ import { TotalCalculatorService } from './total-calculator.service';
 import { TenantValidatorService } from './tenant-validator.service';
 import { PurchaseOrderActivityService } from './purchase-order-activity.service';
 import { PurchaseOrderRealCostService } from './purchase-order-real-cost.service';
-import { computeReceivedLineBreakdown, roundPoUnitCost } from '../utils/purchase-order-line-breakdown.util';
+import { computeReceivedLineBreakdown, computeStoredReceivedTotals, roundPoUnitCost } from '../utils/purchase-order-line-breakdown.util';
 import {
   activityChange,
   compactActivityChanges,
@@ -470,26 +470,16 @@ export class ReceiptService {
     }
 
     // Sin DTO: totales desde líneas ya recibidas
-    const lines = purchaseOrder.line_items || [];
-    let subtotal = 0;
-    let iva = 0;
-    let ieps = 0;
-    for (const line of lines) {
-      const qty = Number(line.received_original_quantity || 0);
-      if (qty <= 0) continue;
-      subtotal += qty * Number(line.received_original_unit_total || 0);
-      iva += qty * Number(line.received_original_iva_unit || 0);
-      ieps += qty * Number(line.received_original_ieps_unit || 0);
-    }
+    const totals = computeStoredReceivedTotals(purchaseOrder.line_items || []);
 
     await this.purchaseOrderRepository.update(
       { id, tenant_id: tenantId },
       {
         general_status: 'Recibida',
-        received_subtotal: this.roundMoney(subtotal),
-        received_iva_total: this.roundMoney(iva),
-        received_ieps_total: this.roundMoney(ieps),
-        received_total: this.roundMoney(subtotal + iva + ieps),
+        received_subtotal: totals.subtotal,
+        received_iva_total: totals.iva,
+        received_ieps_total: totals.ieps,
+        received_total: totals.total,
         updated_by: userId,
       },
     );

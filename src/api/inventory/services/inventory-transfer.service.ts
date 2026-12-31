@@ -42,6 +42,7 @@ import { mapBatchMeasure } from '../utils/inventory-measure.util';
 import { isFiscalFlagOn } from '../../billing/utils/fiscal-tax-policy.util';
 import {
   receptionQuantityError,
+  receptionShortage,
   receptionStatus,
   roundTransferQty,
   transferNeedsShipping,
@@ -495,7 +496,15 @@ export class InventoryTransferService {
     }
 
     await this.attachShippingSummaries([transfer]);
-    return this.mapToResponseDto(transfer);
+    const response = this.mapToResponseDto(transfer);
+    const returned = await this.returnedBatchIds(transfer);
+    for (const line of response.lines) {
+      const shortage = receptionShortage(Number(line.quantity), Number(line.quantity_received ?? line.quantity));
+      if (shortage > 0 && returned.has(line.source_inventory_batch_id)) {
+        line.quantity_returned = shortage.toFixed(3);
+      }
+    }
+    return response;
   }
 
   async findPendingForShipping(
@@ -809,6 +818,11 @@ export class InventoryTransferService {
         }
 
         await qr.manager.save(InventoryTransferLine, line);
+
+        const shortage = receptionShortage(shipped, received);
+        if (shortage > 0) {
+          await this.returnToSource(qr.manager, transfer, line.source_inventory_batch_id, shortage, userId);
+        }
       }
 
       transfer.status = receptionStatus(comparisons);
@@ -825,6 +839,79 @@ export class InventoryTransferService {
     } finally {
       await qr.release();
     }
+  }
+
+  /** Lo que no llegó vuelve al lote de donde salió, con su movimiento en el kardex. */
+  private async returnToSource(
+    manager: EntityManager,
+    transfer: InventoryTransfer,
+    batchId: string,
+    quantity: number,
+    userId: string,
+  ): Promise<void> {
+    // Se lee otra vez con candado: el lote pudo venderse mientras la mercancía viajaba.
+    const batch = await manager
+      .createQueryBuilder(InventoryBatch, 'batch')
+      .where('batch.id = :id', { id: batchId })
+      .andWhere('batch.tenant_id = :tenantId', { tenantId: transfer.tenant_id })
+      .setLock('pessimistic_write')
+      .getOne();
+    if (!batch) {
+      throw new NotFoundException('Lote origen no encontrado');
+    }
+    const available = parseFloat(batch.available_quantity?.toString() ?? '0');
+    batch.available_quantity = roundTransferQty(available + quantity);
+    await manager.save(InventoryBatch, batch);
+
+    const valuation = await this.stockLedgerValuation.resolveFromBatchId(
+      transfer.tenant_id,
+      batch.id,
+      manager,
+    );
+    await this.stockLedger.append(
+      {
+        tenantId: transfer.tenant_id,
+        productId: batch.product_id,
+        warehouseId: batch.warehouse_id,
+        uomId: batch.uom_id,
+        inventoryBatchId: batch.id,
+        movementType: InventoryStockLedgerMovementType.TRANSFER_IN,
+        quantityDelta: quantity,
+        unitCostMxn: valuation.unitCostMxn,
+        unitSalePriceMxn: valuation.unitSalePriceMxn,
+        occurredAt: new Date(),
+        referenceType: STOCK_LEDGER_REFERENCE.INVENTORY_TRANSFER,
+        referenceId: transfer.id,
+        referenceFolio: transfer.folio,
+        createdBy: userId,
+        notes: 'Faltante al recibir: regresó al origen',
+      },
+      manager,
+    );
+  }
+
+  /**
+   * Lotes de origen a los que sí se les regresó el faltante. Se lee del kardex porque
+   * las recepciones anteriores al 2026-12-31 quedaron con diferencia y sin devolución.
+   */
+  private async returnedBatchIds(transfer: InventoryTransfer): Promise<Set<string>> {
+    const batchIds = [...new Set((transfer.lines ?? []).map((line) => line.source_inventory_batch_id))];
+    if (transfer.status !== InventoryTransferStatus.RECEIVED_WITH_DIFFERENCE || !batchIds.length) {
+      return new Set();
+    }
+    const rows: Array<{ batch_id: string }> = await this.transferRepo.manager.query(
+      `SELECT DISTINCT inventory_batch_id AS batch_id FROM inv_s_stock_ledger
+       WHERE tenant_id = ? AND reference_type = ? AND reference_id = ? AND movement_type = ?
+         AND inventory_batch_id IN (${batchIds.map(() => '?').join(', ')})`,
+      [
+        transfer.tenant_id,
+        STOCK_LEDGER_REFERENCE.INVENTORY_TRANSFER,
+        transfer.id,
+        InventoryStockLedgerMovementType.TRANSFER_IN,
+        ...batchIds,
+      ],
+    );
+    return new Set(rows.map((row) => row.batch_id));
   }
 
   async cancel(
@@ -981,6 +1068,7 @@ export class InventoryTransferService {
         line.quantity_received == null
           ? null
           : parseFloat(line.quantity_received.toString()).toFixed(3),
+      quantity_returned: null,
       measure_label: measure.measure_label ?? null,
       created_at: line.created_at,
     };

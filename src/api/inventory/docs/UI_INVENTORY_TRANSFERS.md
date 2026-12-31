@@ -1,5 +1,9 @@
 # Transferencias de Inventario — Guía para UI
 
+## 2026-12-31 — Lo que falta regresa al origen
+
+Al recibir menos de lo enviado, la diferencia se suma sola al lote de origen, con entrada `transfer_in` en el kardex («Faltante al recibir: regresó al origen») y en el historial del lote. Antes desaparecía del inventario. El detalle trae `quantity_returned` por línea, leído del kardex: las recepciones anteriores salen en `null`. Sin migración.
+
 ## 2026-11-29 — Listado más corto
 
 El folio ya no va subrayado. Con varios productos la celda muestra solo «N productos»; la lista (nombre, cantidad y SKU) aparece al pasar el cursor. La ruta es sucursal → sucursal, con la razón social en clave corta del RFC (MZN) debajo de cada sucursal. El estado usa el badge del detalle. La fecha es compacta: Ago 23 26.

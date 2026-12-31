@@ -12,6 +12,12 @@ export function quantitiesMatch(shipped: number, received: number): boolean {
   return Math.abs(roundTransferQty(shipped) - roundTransferQty(received)) <= QTY_EPSILON;
 }
 
+/** Lo enviado que no llegó: regresa solo al lote de origen. */
+export function receptionShortage(shipped: number, received: number): number {
+  if (quantitiesMatch(shipped, received)) return 0;
+  return Math.max(0, roundTransferQty(roundTransferQty(shipped) - roundTransferQty(received)));
+}
+
 export function receptionStatus(
   lines: Array<{ shipped: number; received: number }>,
 ): InventoryTransferStatus.RECEIVED | InventoryTransferStatus.RECEIVED_WITH_DIFFERENCE {

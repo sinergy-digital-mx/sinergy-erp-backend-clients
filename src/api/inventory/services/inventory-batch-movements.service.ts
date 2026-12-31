@@ -65,6 +65,16 @@ function customerName(customer?: {
   return person || null;
 }
 
+interface ReceptionReturnRow {
+  id: string;
+  occurred_at: Date;
+  quantity: string;
+  transfer_id: string;
+  folio: string | null;
+  created_by: string | null;
+  creator_name: string | null;
+}
+
 @Injectable()
 export class InventoryBatchMovementsService {
   constructor(
@@ -224,6 +234,26 @@ export class InventoryBatchMovementsService {
       );
     }
 
+    // Faltantes que el destino no recibió y regresaron a este lote
+    if (transfers.some((line) => line.source_inventory_batch_id === batch.id && line.quantity_received != null && Number(line.quantity_received) < Number(line.quantity))) {
+      for (const row of await this.loadReceptionReturns(batch)) {
+        const qty = formatQty(row.quantity);
+        movements.push(
+          this.movement({
+            id: `transfer_return:${row.id}`,
+            occurred_at: row.occurred_at,
+            type: INVENTORY_BATCH_MOVEMENT_TYPES.TRANSFER_IN,
+            direction: 'in',
+            quantity: qty,
+            description: `Regresaron ${qty} ${uom} que faltaron al recibir la transferencia ${row.folio ?? ''}.`,
+            actor_id: row.created_by,
+            actor_name: row.creator_name?.trim() || null,
+            metadata: { transfer_id: row.transfer_id, transfer_folio: row.folio, uom_name: uom },
+          }),
+        );
+      }
+    }
+
     for (const alloc of sales) {
       const so = alloc.sales_order_detail?.sales_order;
       const folio = so?.folio ?? '';
@@ -332,6 +362,21 @@ export class InventoryBatchMovementsService {
   }
 
   /** Renglones de ajustes autorizados donde el lote es origen o fue creado (si no existe la tabla, nada). */
+  private loadReceptionReturns(batch: InventoryBatch): Promise<ReceptionReturnRow[]> {
+    return this.batchRepo.manager.query(
+      `SELECT k.id, k.occurred_at, k.quantity_delta AS quantity, k.reference_id AS transfer_id,
+              k.reference_folio AS folio, k.created_by,
+              TRIM(CONCAT(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, ''))) AS creator_name
+       FROM inv_s_stock_ledger k
+       INNER JOIN inv_s_inventory_transfers t ON t.id = k.reference_id AND t.status = 'received_with_difference'
+       LEFT JOIN users u ON u.id = k.created_by
+       WHERE k.tenant_id = ? AND k.inventory_batch_id = ? AND t.source_warehouse_id = k.warehouse_id
+         AND k.reference_type = 'inventory_transfer' AND k.movement_type = 'transfer_in'
+       ORDER BY k.occurred_at ASC`,
+      [batch.tenant_id, batch.id],
+    );
+  }
+
   private async loadAdjustmentRows(batch: InventoryBatch): Promise<AdjustmentMovementRow[]> {
     const tag = batch.source_tag_identifier?.trim().toUpperCase() ?? '';
     try {
