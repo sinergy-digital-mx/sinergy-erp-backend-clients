@@ -9895,6 +9895,16 @@
       "version": "0.0.521",
       "shippedAt": "2026-12-30T17:26:52-08:00",
       "module": "customers"
+    },
+    {
+      "id": "20261230-173039",
+      "at": "2026-12-30T17:30:39-08:00",
+      "scope": "frontend",
+      "message": "Cuentas: botón para cerrar o abrir todas, filtro para ver una sola cuenta principal y búsqueda por código SAT.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "general-ledger"
     }
   ]
 }
