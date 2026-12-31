@@ -5,7 +5,6 @@ export interface OrderConfirmationCard {
     customerName: string;
     issuerName: string;
     deliveryLabel: string;
-    totalLabel: string;
     lines: {
         name: string;
         quantity: string;
@@ -15,4 +14,5 @@ export interface OrderConfirmationCard {
 }
 export declare function buildOrderConfirmationSvg(card: OrderConfirmationCard): string;
 export declare function buildOrderConfirmationCaption(card: OrderConfirmationCard): string;
+export declare function buildOrderConfirmationSubject(card: OrderConfirmationCard): string;
 export declare function buildOrderConfirmationEmail(card: OrderConfirmationCard, withImage: boolean): string;

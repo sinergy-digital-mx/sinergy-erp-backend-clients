@@ -109,10 +109,10 @@ let SalesOrderPdfService = class SalesOrderPdfService {
             content: [
                 this.buildHeader(salesOrder, labels, logoImage, subtitle, title, options?.documentFolio),
                 this.buildAccentLine(),
-                this.buildMetaCards(salesOrder, labels, options?.hidePayment === true),
+                this.buildMetaCards(salesOrder, labels, options?.hidePayment === true, options?.customerCopy === true),
                 this.buildPartyCards(salesOrder, labels),
-                this.buildProductsSection(salesOrder, labels),
-                this.buildNotesAndTotals(salesOrder, labels),
+                this.buildProductsSection(salesOrder, labels, options?.customerCopy === true),
+                this.buildNotesAndTotals(salesOrder, labels, options?.customerCopy === true),
                 ...(options?.selfInvoice
                     ? [await this.buildSelfInvoiceSection(options.selfInvoice, labels, language)]
                     : []),
@@ -210,26 +210,26 @@ let SalesOrderPdfService = class SalesOrderPdfService {
             margin: [0, 0, 0, 12],
         };
     }
-    buildMetaCards(salesOrder, labels, hidePayment = false) {
+    buildMetaCards(salesOrder, labels, hidePayment = false, customerCopy = false) {
         const creatorName = [salesOrder.creator?.first_name, salesOrder.creator?.last_name]
             .filter(Boolean)
             .join(' ')
             .trim() || 'N/A';
         const createdAt = new Date(salesOrder.created_at).toLocaleDateString(labels.dateLocale, { timeZone: planner_week_util_1.PLANNER_TIME_ZONE });
-        const expectedAt = new Date(salesOrder.expected_delivery_date).toLocaleDateString(labels.dateLocale);
+        const expectedAt = new Date(salesOrder.expected_delivery_date).toLocaleDateString(labels.dateLocale, customerCopy ? { timeZone: 'UTC' } : undefined);
         const status = (0, sales_order_pdf_labels_1.translateGeneralStatus)(salesOrder.general_status, labels);
         const payment = (0, sales_order_pdf_labels_1.translatePaymentStatus)(salesOrder.payment_status, labels);
         const cells = [
             this.metaCell(labels.creationDate, createdAt),
-            this.gapCell(),
-            this.metaCell(labels.createdBy, creatorName),
+            ...(customerCopy ? [] : [this.gapCell(), this.metaCell(labels.createdBy, creatorName)]),
             this.gapCell(),
             this.metaCell(labels.expectedDate, expectedAt),
-            this.gapCell(),
-            this.metaCell(labels.status, status, this.statusColor(salesOrder.general_status)),
+            ...(customerCopy
+                ? []
+                : [this.gapCell(), this.metaCell(labels.status, status, this.statusColor(salesOrder.general_status))]),
         ];
-        const widths = ['*', 6, '*', 6, '*', 6, '*'];
-        if (!hidePayment) {
+        const widths = customerCopy ? ['*', 6, '*'] : ['*', 6, '*', 6, '*', 6, '*'];
+        if (!hidePayment && !customerCopy) {
             cells.push(this.gapCell(), this.metaCell(labels.payment, payment, this.paymentColor(salesOrder.payment_status)));
             widths.push(6, '*');
         }
@@ -307,7 +307,7 @@ let SalesOrderPdfService = class SalesOrderPdfService {
             { text: location, fontSize: 8, color: COLORS.muted },
         ];
     }
-    buildProductsSection(salesOrder, labels) {
+    buildProductsSection(salesOrder, labels, customerCopy = false) {
         const lineItems = salesOrder.line_items || [];
         const tableBody = [
             [
@@ -315,7 +315,7 @@ let SalesOrderPdfService = class SalesOrderPdfService {
                 { text: labels.quantity, ...this.thCell('center') },
                 { text: labels.unitPrice, ...this.thCell('right') },
                 { text: labels.discount, ...this.thCell('center') },
-                { text: labels.total, ...this.thCell('right') },
+                ...(customerCopy ? [] : [{ text: labels.total, ...this.thCell('right') }]),
             ],
         ];
         for (const item of lineItems) {
@@ -339,16 +339,20 @@ let SalesOrderPdfService = class SalesOrderPdfService {
                         },
                     ],
                 },
-                { text: `${quantity} ${uomName}`, fontSize: 9, alignment: 'center', color: COLORS.text },
+                { text: customerCopy && !quantity ? 'Por pesar' : `${quantity} ${uomName}`, fontSize: 9, alignment: 'center', color: COLORS.text },
                 { text: this.formatUnitCurrency(unitPrice), fontSize: 9, alignment: 'right', color: COLORS.text },
                 { text: `${discountPct}%`, fontSize: 9, alignment: 'center', color: COLORS.text },
-                {
-                    text: this.formatCurrency(lineTotal),
-                    fontSize: 9,
-                    alignment: 'right',
-                    bold: true,
-                    color: COLORS.text,
-                },
+                ...(customerCopy
+                    ? []
+                    : [
+                        {
+                            text: this.formatCurrency(lineTotal),
+                            fontSize: 9,
+                            alignment: 'right',
+                            bold: true,
+                            color: COLORS.text,
+                        },
+                    ]),
             ]);
         }
         return {
@@ -363,7 +367,7 @@ let SalesOrderPdfService = class SalesOrderPdfService {
                 {
                     table: {
                         headerRows: 1,
-                        widths: ['*', 62, 70, 48, 72],
+                        widths: customerCopy ? ['*', 62, 70, 58] : ['*', 62, 70, 48, 72],
                         body: tableBody,
                     },
                     layout: {
@@ -385,11 +389,13 @@ let SalesOrderPdfService = class SalesOrderPdfService {
             margin: [0, 0, 0, 12],
         };
     }
-    buildNotesAndTotals(salesOrder, labels) {
+    buildNotesAndTotals(salesOrder, labels, customerCopy = false) {
         const notesText = salesOrder.notes?.trim();
+        if (customerCopy && !notesText)
+            return { text: '' };
         return {
             table: {
-                widths: ['*', 228],
+                widths: customerCopy ? ['*'] : ['*', 228],
                 body: [
                     [
                         {
@@ -412,12 +418,16 @@ let SalesOrderPdfService = class SalesOrderPdfService {
                             border: [false, false, false, false],
                             margin: [8, 8, 8, 8],
                         },
-                        {
-                            stack: [this.buildTotalsTable(salesOrder, labels)],
-                            fillColor: COLORS.light,
-                            border: [false, false, false, false],
-                            margin: [8, 8, 8, 8],
-                        },
+                        ...(customerCopy
+                            ? []
+                            : [
+                                {
+                                    stack: [this.buildTotalsTable(salesOrder, labels)],
+                                    fillColor: COLORS.light,
+                                    border: [false, false, false, false],
+                                    margin: [8, 8, 8, 8],
+                                },
+                            ]),
                     ],
                 ],
             },

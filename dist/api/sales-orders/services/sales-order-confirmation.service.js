@@ -130,12 +130,12 @@ let SalesOrderConfirmationService = SalesOrderConfirmationService_1 = class Sale
             result.email = await this.attempt(to, () => this.mail.sendViaResend(tenantId, {
                 toEmail: to,
                 cc: [],
-                subject: `Pedido ${order.folio} · ${card.issuerName}`,
+                subject: (0, order_confirmation_util_1.buildOrderConfirmationSubject)(card),
                 html: (0, order_confirmation_util_1.buildOrderConfirmationEmail)(card, !!image),
                 attachments: [
                     { filename: pdf.fileName, content: pdf.buffer.toString('base64') },
                     ...(image
-                        ? [{ filename: `${order.folio}.png`, content: image.toString('base64'), content_id: 'confirmacion' }]
+                        ? [{ filename: 'pedido.png', content: image.toString('base64'), content_id: 'confirmacion' }]
                         : []),
                 ],
             }));
@@ -190,17 +190,18 @@ let SalesOrderConfirmationService = SalesOrderConfirmationService_1 = class Sale
             await this.invoices.getPdfDownload(invoice.id, tenantId);
             return this.invoicePdf.getPdfBuffer(await this.invoices.findOne(invoice.id, tenantId));
         }
-        const buffer = await this.orderPdf.generatePdf(order, document_language_enum_1.DocumentLanguage.ES, document === 'remission' ? remission_service_1.REMISSION_PDF_LABELS : undefined);
-        return { buffer, fileName: `${document === 'remission' ? 'Remision' : 'Orden'}-${order.folio}.pdf` };
+        const buffer = await this.orderPdf.generatePdf(order, document_language_enum_1.DocumentLanguage.ES, {
+            ...(document === 'remission' ? remission_service_1.REMISSION_PDF_LABELS : { title: 'PEDIDO', subtitle: 'Confirmación de pedido' }),
+            customerCopy: true,
+        });
+        return { buffer, fileName: `${document === 'remission' ? 'Remision' : 'Pedido'}-${order.folio}.pdf` };
     }
     card(order, customer, document, invoice) {
-        const currency = order.currency || 'MXN';
         return {
             folio: order.folio,
             customerName: this.customerName(customer),
             issuerName: order.fiscal_configuration?.razon_social?.trim() || order.fiscal_razon_social || '',
             deliveryLabel: deliveryLabel(order.expected_delivery_date, order.expected_delivery_time),
-            totalLabel: `${new Intl.NumberFormat('es-MX', { style: 'currency', currency }).format(Number(order.total) || 0)} ${currency}`,
             lines: (order.line_items ?? []).map((line) => ({
                 name: line.custom_description || line.product?.name || 'Producto',
                 quantity: Number(line.quantity) > 0
@@ -234,6 +235,21 @@ exports.SalesOrderConfirmationService = SalesOrderConfirmationService = SalesOrd
         whatsapp_session_service_1.WhatsappSessionService,
         sales_order_creation_settings_service_1.SalesOrderCreationSettingsService])
 ], SalesOrderConfirmationService);
+const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MONTHS = [
+    'enero',
+    'febrero',
+    'marzo',
+    'abril',
+    'mayo',
+    'junio',
+    'julio',
+    'agosto',
+    'septiembre',
+    'octubre',
+    'noviembre',
+    'diciembre',
+];
 function deliveryLabel(date, time) {
     if (!date)
         return '';
@@ -241,11 +257,11 @@ function deliveryLabel(date, time) {
     const [year, month, day] = iso.split('-').map(Number);
     if (!year || !month || !day)
         return '';
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const label = `${months[month - 1]} ${day} ${String(year).slice(2)}`;
+    const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+    const label = `${weekday} ${day} de ${MONTHS[month - 1]}`;
     const [hour, minute] = String(time ?? '').split(':').map(Number);
     if (!time || Number.isNaN(hour))
         return label;
-    return `${label} · ${hour % 12 || 12}:${String(minute || 0).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
+    return `${label}, aproximadamente a ${hour % 12 === 1 ? 'la' : 'las'} ${hour % 12 || 12}:${String(minute || 0).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
 }
 //# sourceMappingURL=sales-order-confirmation.service.js.map

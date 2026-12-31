@@ -14,6 +14,7 @@ interface SalesOrderPdfOptions {
     notesPrefix?: string;
     notesEmpty?: string;
     selfInvoice?: SalesOrderPdfSelfInvoice;
+    customerCopy?: boolean;
 }
 export declare class SalesOrderPdfService {
     private readonly s3Service;

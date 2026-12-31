@@ -9,47 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.454:0.0.454-1797629500611",
-    "version": "0.0.454",
-    "buildId": "0.0.454-1797629500611",
-    "channel": "frontend",
-    "title": "Versión 0.0.454",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Anticipos a público en general con el nombre de la persona; botón Cancelar en caja y en Folios → Anticipos que cancela facturas, cobro, venta y cotización",
-        "module": "pos",
-        "moduleLabel": "POS Ventas",
-        "requires": [
-          "advance_payments"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-18T21:31:40.611Z"
-  },
-  {
-    "releaseKey": "backend:0.0.418:0.0.418-backend-1797629542205",
-    "version": "0.0.418",
-    "buildId": "0.0.418-backend-1797629542205",
-    "channel": "backend",
-    "title": "Versión 0.0.418",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en facturación electrónica"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-12-18T21:32:22.205Z"
-  },
-  {
     "releaseKey": "frontend:0.0.455:0.0.455-1797631920582",
     "version": "0.0.455",
     "buildId": "0.0.455-1797631920582",
@@ -4203,5 +4162,39 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-31T00:09:57.469Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.558:0.0.558-1798676451420",
+    "version": "0.0.558",
+    "buildId": "0.0.558-1798676451420",
+    "channel": "frontend",
+    "title": "Versión 0.0.558",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "La confirmación del pedido al cliente, por WhatsApp y correo, es más corta y clara: sin totales (cambian al pesar), sin términos del sistema, con la fecha completa y la hora como aproximada.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-31T00:20:51.420Z"
+  },
+  {
+    "releaseKey": "backend:0.0.517:0.0.517-backend-1798676497222",
+    "version": "0.0.517",
+    "buildId": "0.0.517-backend-1798676497222",
+    "channel": "backend",
+    "title": "Versión 0.0.517",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Bitácora: texto de la confirmación al cliente"
+      },
+      {
+        "scope": "backend",
+        "message": "Órdenes de venta: confirmación al cliente sin totales y con hora aproximada"
+      }
+    ],
+    "releasedAt": "2026-12-31T00:21:37.222Z"
   }
 ];
