@@ -1,42 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.458:0.0.458-1797634091733",
-    "version": "0.0.458",
-    "buildId": "0.0.458-1797634091733",
-    "channel": "frontend",
-    "title": "Versión 0.0.458",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Anticipos: la venta queda al cliente del anticipo, la factura hereda su uso de CFDI y el anticipo regresado se reenvía desde Folios con el mismo folio",
-        "module": "pos",
-        "moduleLabel": "POS Ventas",
-        "requires": [
-          "advance_payments"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-18T22:48:11.733Z"
-  },
-  {
-    "releaseKey": "backend:0.0.422:0.0.422-backend-1797634137580",
-    "version": "0.0.422",
-    "buildId": "0.0.422-backend-1797634137580",
-    "channel": "backend",
-    "title": "Versión 0.0.422",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en facturación electrónica"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-12-18T22:48:57.580Z"
-  },
-  {
     "releaseKey": "frontend:0.0.459:0.0.459-1797634518227",
     "version": "0.0.459",
     "buildId": "0.0.459-1797634518227",
@@ -4185,5 +4148,41 @@
       }
     ],
     "releasedAt": "2026-12-31T01:16:50.388Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.562:0.0.562-1798680341715",
+    "version": "0.0.562",
+    "buildId": "0.0.562-1798680341715",
+    "channel": "frontend",
+    "title": "Versión 0.0.562",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Bancos: se eligen hasta 200 movimientos a la vez y avisa al llegar al tope.",
+        "module": "general-ledger",
+        "moduleLabel": "Contabilidad"
+      },
+      {
+        "scope": "frontend",
+        "message": "Al abrir la factura de una orden, el título muestra su folio completo.",
+        "module": "customers",
+        "moduleLabel": "Clientes"
+      }
+    ],
+    "releasedAt": "2026-12-31T01:25:41.715Z"
+  },
+  {
+    "releaseKey": "backend:0.0.521:0.0.521-backend-1798680383470",
+    "version": "0.0.521",
+    "buildId": "0.0.521-backend-1798680383470",
+    "channel": "backend",
+    "title": "Versión 0.0.521",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Bancos: tope de selección; folio completo en el visor de factura"
+      }
+    ],
+    "releasedAt": "2026-12-31T01:26:23.470Z"
   }
 ]

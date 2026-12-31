@@ -6,14 +6,16 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **30 dic** · Clientes · Al abrir la factura de una orden, el título muestra su folio completo.
-- **30 dic** · Contabilidad · Bancos: se eligen hasta 200 movimientos a la vez y avisa al llegar al tope.
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.521 · 30 dic
+
+- Contabilidad · Bancos: se eligen hasta 200 movimientos a la vez y avisa al llegar al tope.
+- Clientes · Al abrir la factura de una orden, el título muestra su folio completo.
 
 #### Versión 0.0.520 · 30 dic
 

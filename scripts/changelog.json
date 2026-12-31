@@ -9881,9 +9881,9 @@
       "at": "2026-12-30T17:25:04-08:00",
       "scope": "frontend",
       "message": "Bancos: se eligen hasta 200 movimientos a la vez y avisa al llegar al tope.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.521",
+      "shippedAt": "2026-12-30T17:26:52-08:00",
       "module": "general-ledger"
     },
     {
@@ -9891,9 +9891,9 @@
       "at": "2026-12-30T17:25:04-08:00",
       "scope": "frontend",
       "message": "Al abrir la factura de una orden, el título muestra su folio completo.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.521",
+      "shippedAt": "2026-12-30T17:26:52-08:00",
       "module": "customers"
     }
   ]
