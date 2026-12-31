@@ -7,12 +7,13 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RequireAnyPermissions, RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
 import { PermissionGuard } from '../rbac/guards/permission.guard';
 import {
-  AddSuppressionDto, AudienceDto, LaunchDto, PageQueryDto, PreviewDto, SaveCampaignDto, SaveSettingsDto, TestEmailDto, TrackingDto,
+  AddSuppressionDto, AudienceDto, DesignTurnDto, LaunchDto, PageQueryDto, PreviewDto, SaveCampaignDto, SaveSettingsDto, TestEmailDto, TrackingDto,
 } from './dto/bulk-emails.dto';
 import { BulkEmailAudienceService } from './services/bulk-email-audience.service';
 import { BulkEmailCampaignsService } from './services/bulk-email-campaigns.service';
 import { BulkEmailEventsService } from './services/bulk-email-events.service';
 import { BulkEmailSettingsService } from './services/bulk-email-settings.service';
+import { DesignAgentService } from './services/design-agent.service';
 
 const permission = (action: 'Read' | 'Create' | 'Send' | 'Configure') => ({ entityType: 'bulk_emails', action });
 const Can = (action: Parameters<typeof permission>[0]) => RequirePermissions(permission(action));
@@ -27,6 +28,7 @@ export class BulkEmailsController {
     private readonly audience: BulkEmailAudienceService,
     private readonly events: BulkEmailEventsService,
     private readonly settings: BulkEmailSettingsService,
+    private readonly designer: DesignAgentService,
   ) {}
 
   @Get('settings')
@@ -86,6 +88,14 @@ export class BulkEmailsController {
   @ApiOperation({ summary: 'Correo armado con datos de ejemplo' })
   preview(@Body() dto: PreviewDto, @Req() req: any) {
     return this.campaigns.preview(req.user.tenant_id, dto);
+  }
+
+  @Post('design/turn')
+  @HttpCode(200)
+  @Can('Create')
+  @ApiOperation({ summary: 'Pedirle a la IA el diseño del correo o un cambio. No guarda nada' })
+  designTurn(@Body() dto: DesignTurnDto, @Req() req: any) {
+    return this.designer.turn(req.user.tenant_id, dto);
   }
 
   @Get('suppressions')

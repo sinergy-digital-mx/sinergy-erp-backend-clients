@@ -265,7 +265,7 @@ export class BulkEmailSenderService {
       content,
       brand,
       person: row,
-      image_url: this.settings.imageUrl(content.image_id),
+      image_url: (id) => this.settings.imageUrl(id),
       unsubscribe_url,
     });
     return { to: row.email, subject, html, unsubscribe_url, recipient_id: row.id };

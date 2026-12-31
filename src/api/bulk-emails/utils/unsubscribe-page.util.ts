@@ -1,4 +1,4 @@
-import { escapeHtml } from './campaign-html.util';
+import { escapeHtml } from './email-markup.util';
 
 interface PageInput {
   state: 'ask' | 'done' | 'back' | 'test' | 'missing';

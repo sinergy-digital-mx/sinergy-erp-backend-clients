@@ -5,7 +5,9 @@ import { DataSource, Repository } from 'typeorm';
 import { EmailCampaign, CampaignStatus } from '../../../entities/bulk-emails/email-campaign.entity';
 import { EMAIL_PATTERN, MAX_RECIPIENTS, publicApiBase } from '../bulk-emails.constants';
 import type { AudienceDto, LaunchDto, PageQueryDto, PreviewDto, SaveCampaignDto } from '../dto/bulk-emails.dto';
-import { isSafeLink, renderCampaign } from '../utils/campaign-html.util';
+import { designGap, designImageIds, normalizeDesign } from '../utils/campaign-design.util';
+import { renderCampaign } from '../utils/campaign-html.util';
+import { isSafeLink } from '../utils/email-markup.util';
 import { BulkEmailAudienceService } from './bulk-email-audience.service';
 import { BulkEmailSettingsService } from './bulk-email-settings.service';
 import { ResendClientService } from './resend-client.service';
@@ -121,7 +123,11 @@ export class BulkEmailCampaignsService {
     return {
       ...rest,
       ...dates,
-      content: { ...campaign.content, image_url: this.settings.imageUrl(campaign.content.image_id) },
+      content: {
+        ...campaign.content,
+        image_url: this.settings.imageUrl(campaign.content.image_id),
+        image_urls: Object.fromEntries(designImageIds(campaign.content.design).map((image) => [image, this.settings.imageUrl(image)])),
+      },
       counts: toCounts(counts),
       tracking: !!settings.webhook_secret,
     };
@@ -153,7 +159,12 @@ export class BulkEmailCampaignsService {
 
   async save(tenantId: string, userId: string, dto: SaveCampaignDto, id?: string) {
     if (dto.content.image_id) await this.settings.requireImage(tenantId, dto.content.image_id);
-    const values = { name: dto.name, subject: dto.subject, preheader: dto.preheader, content: { ...dto.content }, audience: { ...dto.audience } };
+    const content = { ...dto.content };
+    if (content.mode === 'design') {
+      content.design = normalizeDesign(content.design);
+      await this.settings.requireImages(tenantId, designImageIds(content.design));
+    }
+    const values = { name: dto.name, subject: dto.subject, preheader: dto.preheader, content, audience: { ...dto.audience } };
     if (!id) {
       const created = await this.campaigns.save(this.campaigns.create({ ...values, tenant_id: tenantId, created_by: userId, status: 'draft' }));
       return this.detail(tenantId, created.id);
@@ -196,17 +207,20 @@ export class BulkEmailCampaignsService {
     return (await this.audience.resolve(tenantId, audience)).summary;
   }
 
-  async preview(tenantId: string, dto: PreviewDto) {
+  /** Correo con datos de ejemplo. `gap` dice lo primero que falta en el diseño. */
+  async preview(tenantId: string, dto: PreviewDto, editable = true) {
     const settings = await this.settings.find(tenantId);
-    return renderCampaign({
+    const rendered = renderCampaign({
       subject: dto.subject,
       preheader: dto.preheader,
       content: dto.content,
       brand: this.settings.brand(settings),
       person: SAMPLE_PERSON,
-      image_url: this.settings.imageUrl(dto.content.image_id),
+      image_url: (id) => this.settings.imageUrl(id),
       unsubscribe_url: `${publicApiBase()}/baja/prueba`,
+      editable,
     });
+    return { ...rendered, gap: dto.content.mode === 'design' ? designGap(normalizeDesign(dto.content.design)) : '' };
   }
 
   async sendTest(tenantId: string, id: string, email: string) {
@@ -215,7 +229,7 @@ export class BulkEmailCampaignsService {
     const campaign = await this.require(tenantId, id);
     this.assertComplete(campaign);
     const account = await this.resend.requireAccount(tenantId);
-    const rendered = await this.preview(tenantId, campaign);
+    const rendered = await this.preview(tenantId, campaign, false);
     const outcome = await this.resend.sendOne(
       account,
       { to, subject: `[Prueba] ${rendered.subject}`, html: rendered.html, unsubscribe_url: `${publicApiBase()}/baja/prueba` },
@@ -319,6 +333,11 @@ export class BulkEmailCampaignsService {
 
   private assertComplete({ subject, content }: EmailCampaign): void {
     if (!subject.trim()) throw new BadRequestException('Falta el asunto');
+    if (content.mode === 'design') {
+      const gap = designGap(normalizeDesign(content.design));
+      if (gap) throw new BadRequestException(gap);
+      return;
+    }
     if (content.mode === 'html' ? !content.html?.trim() : !content.body?.trim()) throw new BadRequestException('Falta el mensaje');
     if (content.mode === 'simple' && !!content.button_text?.trim() !== !!content.button_url?.trim()) {
       throw new BadRequestException('El botón necesita texto y liga');

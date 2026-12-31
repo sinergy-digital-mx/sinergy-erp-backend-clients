@@ -1,3 +1,4 @@
+import type { CampaignDesign } from './campaign-design.types';
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 export type CampaignStatus = 'draft' | 'scheduled' | 'sending' | 'paused' | 'sent' | 'cancelled';
@@ -12,9 +13,10 @@ export interface CampaignAudience {
   extra: Array<{ email: string; name?: string }>;
 }
 
-/** Correo armado con el formulario, o HTML propio en `html`. */
+/** `design`: por bloques. `html`: propio, en `html`. `simple`: el formulario de las primeras campañas. */
 export interface CampaignContent {
-  mode: 'simple' | 'html';
+  mode: 'design' | 'simple' | 'html';
+  design?: CampaignDesign | null;
   title?: string;
   body?: string;
   image_id?: string | null;

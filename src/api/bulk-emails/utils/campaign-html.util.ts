@@ -1,4 +1,6 @@
 import type { CampaignContent } from '../../../entities/bulk-emails/email-campaign.entity';
+import { DESIGN_STYLES, boxRadius, normalizeDesign, renderDesignRows } from './campaign-design.util';
+import { escapeHtml, formatBody, inkOn, isSafeLink } from './email-markup.util';
 
 export interface CampaignBrand {
   company_name: string;
@@ -19,15 +21,15 @@ export interface RenderInput {
   content: CampaignContent;
   brand: CampaignBrand;
   person: CampaignPerson;
-  image_url: string | null;
+  /** Dirección pública de una foto subida. */
+  image_url: (id: string) => string | null;
   unsubscribe_url: string;
+  /** Vista previa del editor: bloques numerados y fotos que faltan a la vista. */
+  editable?: boolean;
 }
 
 const FONT = "font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;";
 const TOKEN = /\{\{\s*(nombre|nombre_completo|empresa)\s*(?:\|([^{}]*))?\}\}/gi;
-
-export const escapeHtml = (value: string): string =>
-  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 /** {{nombre}}, {{nombre_completo}} y {{empresa}}. Con {{nombre|vecino}} se usa «vecino» si no hay dato. */
 export function fillTokens(text: string, person: CampaignPerson, encode: (value: string) => string = (value) => value): string {
@@ -49,36 +51,12 @@ export function fillTokens(text: string, person: CampaignPerson, encode: (value:
   );
 }
 
-export const isSafeLink = (url: string): boolean => /^(https?:\/\/[^\s"'<>]+|mailto:[^\s"'<>]+|tel:[+\d\s()-]+)$/i.test(url.trim());
-
-/** Texto del formulario a HTML: párrafos, «- » como lista, **negritas** y ligas. */
-export function formatBody(text: string, color: string): string {
-  const inline = (value: string) =>
-    escapeHtml(value)
-      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-      .replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g, (url) => `<a href="${url}" style="color:${color};">${url}</a>`);
-  return text
-    .replace(/\r\n?/g, '\n')
-    .split(/\n{2,}/)
-    .map((block) => block.trim())
-    .filter(Boolean)
-    .map((block) => {
-      const lines = block.split('\n');
-      if (lines.every((line) => /^\s*[-•]\s+/.test(line))) {
-        const items = lines.map((line) => `<li style="margin:0 0 6px;">${inline(line.replace(/^\s*[-•]\s+/, ''))}</li>`).join('');
-        return `<ul style="margin:0 0 18px;padding:0 0 0 22px;">${items}</ul>`;
-      }
-      return `<p style="margin:0 0 18px;">${lines.map(inline).join('<br>')}</p>`;
-    })
-    .join('');
-}
-
-function footer(input: RenderInput): string {
+function footer(input: RenderInput, ink = '#6b7280'): string {
   const { company_name: company, address } = input.brand;
-  return `<div style="padding:20px 28px 28px;${FONT}font-size:12px;line-height:18px;color:#6b7280;text-align:center;">
+  return `<div style="padding:20px 28px 28px;${FONT}font-size:12px;line-height:18px;color:${ink};text-align:center;">
 ${escapeHtml(company)}${address ? `<br>${escapeHtml(address)}` : ''}<br><br>
 Recibes este correo porque nos diste tus datos de contacto.<br>
-<a href="${escapeHtml(input.unsubscribe_url)}" style="color:#6b7280;text-decoration:underline;">Dejar de recibir estos correos</a>
+<a href="${escapeHtml(input.unsubscribe_url)}" style="color:${ink};text-decoration:underline;">Dejar de recibir estos correos</a>
 </div>`;
 }
 
@@ -91,8 +69,9 @@ function simpleHtml(input: RenderInput): string {
   const head = brand.logo_url
     ? `<img src="${escapeHtml(brand.logo_url)}" alt="${escapeHtml(brand.company_name)}" height="48" style="display:inline-block;height:48px;max-width:240px;border:0;">`
     : `<span style="${FONT}font-size:18px;font-weight:bold;color:${color};">${escapeHtml(brand.company_name)}</span>`;
-  const image = input.image_url
-    ? `<tr><td><img src="${escapeHtml(input.image_url)}" alt="" width="600" style="display:block;width:100%;height:auto;border:0;"></td></tr>`
+  const imageUrl = content.image_id ? input.image_url(content.image_id) : null;
+  const image = imageUrl
+    ? `<tr><td><img src="${escapeHtml(imageUrl)}" alt="" width="600" style="display:block;width:100%;height:auto;border:0;"></td></tr>`
     : '';
   const title = content.title?.trim()
     ? `<h1 style="margin:0 0 16px;font-size:24px;line-height:31px;color:#111827;">${escapeHtml(content.title.trim())}</h1>`
@@ -114,6 +93,27 @@ ${footer(input)}
 </td></tr></table></body></html>`;
 }
 
+/** Correo por bloques, de la IA o editado a mano. */
+function designHtml(input: RenderInput): string {
+  const design = normalizeDesign(input.content.design);
+  const { theme } = design;
+  const rows = renderDesignRows(design, {
+    company_name: input.brand.company_name,
+    logo_url: input.brand.logo_url,
+    image_url: input.image_url,
+    editable: input.editable,
+  });
+  return `<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(input.subject)}</title><style>${DESIGN_STYLES}</style></head>
+<body style="margin:0;padding:0;background:${theme.background};">${hiddenPreheader(input.preheader)}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${theme.background};"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:${theme.surface};border-radius:${boxRadius(theme)}px;overflow:hidden;">
+${rows}
+</table>
+${footer(input, inkOn(theme.background, '#6b7280'))}
+</td></tr></table></body></html>`;
+}
+
 /** HTML propio: se respeta tal cual y siempre lleva el pie con la baja. */
 function customHtml(input: RenderInput): string {
   const html = input.content.html ?? '';
@@ -127,7 +127,8 @@ function customHtml(input: RenderInput): string {
 }
 
 export function renderCampaign(input: RenderInput): { subject: string; html: string } {
-  const html = input.content.mode === 'html' ? customHtml(input) : simpleHtml(input);
+  const { mode } = input.content;
+  const html = mode === 'html' ? customHtml(input) : mode === 'design' ? designHtml(input) : simpleHtml(input);
   return {
     subject: fillTokens(input.subject, input.person).replace(/\s+/g, ' ').trim(),
     html: fillTokens(html, input.person, escapeHtml),

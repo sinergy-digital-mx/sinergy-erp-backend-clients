@@ -1,10 +1,11 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'crypto';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { S3Service } from '../../../common/services/s3.service';
 import { EmailCampaignImage } from '../../../entities/bulk-emails/email-campaign-image.entity';
 import { EmailCampaignSettings } from '../../../entities/bulk-emails/email-campaign-settings.entity';
+import { AiSettingsService } from '../../ai/services/ai-settings.service';
 import { MailerConfigurationEncryptionService } from '../../mailer-configuration/services/encryption.service';
 import { publicApiBase } from '../bulk-emails.constants';
 import type { SaveSettingsDto } from '../dto/bulk-emails.dto';
@@ -26,6 +27,7 @@ export class BulkEmailSettingsService {
     private readonly s3: S3Service,
     private readonly encryption: MailerConfigurationEncryptionService,
     private readonly resend: ResendClientService,
+    private readonly ai: AiSettingsService,
   ) {}
 
   /** Lo guardado, o valores de arranque con el nombre de la organización. */
@@ -47,7 +49,14 @@ export class BulkEmailSettingsService {
   }
 
   async view(tenantId: string) {
-    const [settings, account] = await Promise.all([this.find(tenantId), this.resend.account(tenantId)]);
+    const [settings, account, ai] = await Promise.all([
+      this.find(tenantId),
+      this.resend.account(tenantId),
+      this.ai.requireActive(tenantId).then(
+        () => true,
+        () => false,
+      ),
+    ]);
     return {
       company_name: settings.company_name,
       address: settings.address,
@@ -55,6 +64,8 @@ export class BulkEmailSettingsService {
       logo_id: settings.logo_id,
       logo_url: this.imageUrl(settings.logo_id),
       daily_limit: settings.daily_limit,
+      /** Tiene llave de IA para diseñar los correos. */
+      ai,
       tracking: !!settings.webhook_secret,
       tracking_url: this.trackingUrl(tenantId),
       sender: account
@@ -129,6 +140,13 @@ export class BulkEmailSettingsService {
 
   async requireImage(tenantId: string, id: string): Promise<void> {
     if (!(await this.images.countBy({ id, tenant_id: tenantId }))) throw new BadRequestException('Esa imagen ya no existe. Súbela otra vez.');
+  }
+
+  async requireImages(tenantId: string, ids: string[]): Promise<void> {
+    if (!ids.length) return;
+    if ((await this.images.countBy({ id: In(ids), tenant_id: tenantId })) !== ids.length) {
+      throw new BadRequestException('Una de las fotos ya no existe. Súbela otra vez.');
+    }
   }
 
   /** Pública: los correos la piden sin sesión. */

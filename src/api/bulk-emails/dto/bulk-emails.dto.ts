@@ -1,8 +1,9 @@
 import { Transform, Type } from 'class-transformer';
 import {
-  ArrayMaxSize, Equals, IsArray, IsBoolean, IsIn, IsInt, IsISO8601, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min,
+  ArrayMaxSize, Equals, IsArray, IsBoolean, IsIn, IsInt, IsISO8601, IsNotEmpty, IsObject, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min,
   ValidateNested,
 } from 'class-validator';
+import type { CampaignDesign } from '../../../entities/bulk-emails/campaign-design.types';
 import type { AudienceScope } from '../../../entities/bulk-emails/email-campaign.entity';
 
 const SCOPES = ['none', 'all', 'groups'];
@@ -44,8 +45,13 @@ export class AudienceDto {
 }
 
 export class ContentDto {
-  @IsIn(['simple', 'html'])
-  mode: 'simple' | 'html';
+  @IsIn(['design', 'simple', 'html'])
+  mode: 'design' | 'simple' | 'html';
+
+  /** Correo por bloques. Se limpia con `normalizeDesign` antes de usarse. */
+  @IsOptional()
+  @IsObject()
+  design?: CampaignDesign | null;
 
   @IsOptional()
   @IsString()
@@ -116,6 +122,55 @@ export class PreviewDto {
   @ValidateNested()
   @Type(() => ContentDto)
   content: ContentDto;
+}
+
+export class DesignHistoryDto {
+  @IsIn(['user', 'assistant'])
+  role: 'user' | 'assistant';
+
+  @IsString()
+  @MaxLength(4000)
+  text: string;
+}
+
+export class DesignTurnDto {
+  @IsString()
+  @MaxLength(4000)
+  message: string;
+
+  @IsArray()
+  @ArrayMaxSize(40)
+  @ValidateNested({ each: true })
+  @Type(() => DesignHistoryDto)
+  history: DesignHistoryDto[];
+
+  @IsString()
+  @MaxLength(150)
+  name: string;
+
+  @IsString()
+  @MaxLength(200)
+  subject: string;
+
+  @IsString()
+  @MaxLength(200)
+  preheader: string;
+
+  @IsOptional()
+  @IsObject()
+  design?: CampaignDesign | null;
+
+  /** Fotos que la persona ya subió en esta campaña. */
+  @IsArray()
+  @ArrayMaxSize(40)
+  @IsUUID(undefined, { each: true })
+  images: string[];
+
+  /** Las que acompañan este mensaje: la IA las ve. */
+  @IsArray()
+  @ArrayMaxSize(4)
+  @IsUUID(undefined, { each: true })
+  attached: string[];
 }
 
 export class TestEmailDto {

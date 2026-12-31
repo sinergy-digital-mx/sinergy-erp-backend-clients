@@ -2,6 +2,16 @@
 
 Campañas de correo con la cuenta de Resend que cada organización ya tiene configurada. Base: `/api/tenant/bulk-emails`. Módulo `bulk_emails`; permisos `bulk_emails:ViewMenu | Read | Create | Send | Configure`. Vistas: `src/app/features/marketing/docs/UI_BULK_EMAILS.md` del frontend.
 
+## 2026-12-31 — Diseño con IA
+
+Por qué: que la persona describa el correo y el sistema lo arme.
+
+- **`POST /design/turn`** (Create): recibe el mensaje, la conversación y el diseño actual; responde `reply` y, si hubo cambios, `design`, asunto y nombre. No guarda: lo hace el editor con `PUT /campaigns/:id`.
+- **Llave:** usa la de IA de la organización. `GET /settings` dice en `ai` si existe. No pide el submódulo `ai_assistant`.
+- **La IA no escribe HTML:** regresa bloques (`campaign-design.types.ts`); `normalizeDesign` los limpia y `renderDesignRows` los convierte en HTML para correo. Solo acepta imágenes de la organización y ligas seguras.
+- **`content.mode`** agrega `design`. Es JSON: no hay migración. `simple` y `html` siguen funcionando.
+- **`gap`** en `POST /preview` dice qué falta (por ejemplo, la liga de un botón); con eso pendiente no se puede enviar.
+
 ## 2026-12-31 — Módulo nuevo
 
 Por qué: mandar un mismo correo a clientes, prospectos o una lista, sin salir del sistema. Migración `1799680000000-bulk-emails`: nace apagado para todas las organizaciones y encendido solo para la que lo pidió, con los cinco permisos en su rol Admin.

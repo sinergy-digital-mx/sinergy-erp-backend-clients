@@ -9935,6 +9935,16 @@
       "version": "0.0.525",
       "shippedAt": "2026-12-31T01:12:08-08:00",
       "module": "bulk-emails"
+    },
+    {
+      "id": "20261231-013355",
+      "at": "2026-12-31T01:33:55-08:00",
+      "scope": "both",
+      "message": "Correos masivos: la IA diseña el correo con lo que le pides y pantalla nueva para armarlo, verlo y elegir a quién va",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "bulk-emails"
     }
   ]
 }

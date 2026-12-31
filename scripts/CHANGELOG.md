@@ -6,7 +6,9 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **31 dic** · Correos masivos · La IA diseña el correo con lo que le pides y pantalla nueva para armarlo, verlo y elegir a quién va
 
 ## Enviados
 

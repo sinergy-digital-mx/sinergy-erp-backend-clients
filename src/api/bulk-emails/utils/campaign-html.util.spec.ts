@@ -1,4 +1,5 @@
-import { escapeHtml, fillTokens, formatBody, isSafeLink, renderCampaign, RenderInput } from './campaign-html.util';
+import { fillTokens, renderCampaign, RenderInput } from './campaign-html.util';
+import { escapeHtml, formatBody, isSafeLink } from './email-markup.util';
 
 const person = { first_name: 'Ana <b>', full_name: 'Ana López', company: '' };
 const input = (content: RenderInput['content']): RenderInput => ({
@@ -7,7 +8,7 @@ const input = (content: RenderInput['content']): RenderInput => ({
   content,
   brand: { company_name: 'Lotes & Más', address: 'Calle 1', color: '#112233', logo_url: null },
   person,
-  image_url: null,
+  image_url: () => null,
   unsubscribe_url: 'https://api.test/baja/1',
 });
 
