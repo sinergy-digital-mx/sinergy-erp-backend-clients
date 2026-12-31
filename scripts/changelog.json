@@ -9911,9 +9911,9 @@
       "at": "2026-12-30T17:35:31-08:00",
       "scope": "frontend",
       "message": "El paginador va pegado a la tabla en Contabilidad y en Cobranza y pagos.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.523",
+      "shippedAt": "2026-12-31T00:48:31-08:00",
       "module": "general-ledger"
     }
   ]

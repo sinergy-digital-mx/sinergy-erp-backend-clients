@@ -1,47 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.460:0.0.460-1797634756478",
-    "version": "0.0.460",
-    "buildId": "0.0.460-1797634756478",
-    "channel": "frontend",
-    "title": "Versión 0.0.460",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Caja cobra y timbra el anticipo a público en general cuando el cliente no tiene datos fiscales",
-        "module": "pos",
-        "moduleLabel": "POS Ventas",
-        "requires": [
-          "advance_payments"
-        ]
-      },
-      {
-        "scope": "frontend",
-        "message": "Rastreo GPS: el error largo de la última prueba se recorta a 2 líneas y ya no tapa los botones",
-        "module": "settings",
-        "moduleLabel": "Configuración",
-        "requires": [
-          "gps_tracking"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-18T22:59:16.478Z"
-  },
-  {
-    "releaseKey": "backend:0.0.424:0.0.424-backend-1797634793776",
-    "version": "0.0.424",
-    "buildId": "0.0.424-backend-1797634793776",
-    "channel": "backend",
-    "title": "Versión 0.0.424",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-12-18T22:59:53.776Z"
-  },
-  {
     "releaseKey": "frontend:0.0.461:0.0.461-1797635077575",
     "version": "0.0.461",
     "buildId": "0.0.461-1797635077575",
@@ -4177,5 +4135,35 @@
       }
     ],
     "releasedAt": "2026-12-31T01:32:02.526Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.564:0.0.564-1798706852749",
+    "version": "0.0.564",
+    "buildId": "0.0.564-1798706852749",
+    "channel": "frontend",
+    "title": "Versión 0.0.564",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "El paginador va pegado a la tabla en Contabilidad y en Cobranza y pagos.",
+        "module": "general-ledger",
+        "moduleLabel": "Contabilidad"
+      }
+    ],
+    "releasedAt": "2026-12-31T08:47:32.749Z"
+  },
+  {
+    "releaseKey": "backend:0.0.523:0.0.523-backend-1798706888684",
+    "version": "0.0.523",
+    "buildId": "0.0.523-backend-1798706888684",
+    "channel": "backend",
+    "title": "Versión 0.0.523",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Contabilidad: paginador pegado a la tabla"
+      }
+    ],
+    "releasedAt": "2026-12-31T08:48:08.684Z"
   }
 ]
