@@ -6,7 +6,9 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **30 dic** · Órdenes de venta · Al modificar una orden ya se puede cambiar el cliente, si no tiene pagos, factura, remisión ni envío. El saldo pasa al cliente nuevo.
 
 ## Enviados
 

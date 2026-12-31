@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 import { randomUUID } from 'crypto';
 import { CustomerDebtLedger } from '../../../entities/accounting/customer-debt-ledger.entity';
@@ -305,6 +305,87 @@ export class CustomerDebtLedgerService {
     if (isWalkInDebtCustomer(snapshot)) return false;
     if (snapshot.general_status === 'Cancelada') return false;
     return Number(snapshot.total || 0) > 0;
+  }
+
+  /**
+   * La orden era de otro cliente: su cargo pasa completo al correcto, con el total actual, y se
+   * recalculan los saldos de los dos. Solo aplica antes de cualquier pago o ajuste.
+   */
+  async moveOrderToCustomer(
+    manager: EntityManager,
+    tenantId: string,
+    salesOrderId: string,
+    customer: {
+      id: number;
+      name?: string | null;
+      lastname?: string | null;
+      company_name?: string | null;
+      fiscal_razon_social?: string | null;
+      fiscal_rfc?: string | null;
+    },
+  ): Promise<void> {
+    const rows: { id: string; customer_id: number; fiscal_configuration_id: string; movement_type: string; occurred_at: Date }[] =
+      await manager.query(
+        `SELECT id, customer_id, fiscal_configuration_id, movement_type, occurred_at
+           FROM acc_customer_debt_ledger WHERE tenant_id = ? AND sales_order_id = ?`,
+        [tenantId, salesOrderId],
+      );
+    if (!rows.length) return;
+    const [charge] = rows;
+    if (rows.length > 1 || charge.movement_type !== CustomerDebtLedgerMovementType.CHARGE) {
+      throw new BadRequestException('La orden ya tiene movimientos en el saldo del cliente: no se puede cambiar el cliente.');
+    }
+    const previousId = Number(charge.customer_id);
+    for (const id of [previousId, Number(customer.id)].sort((a, b) => a - b)) {
+      await this.lockCustomer(manager, tenantId, id);
+    }
+    const [order] = await manager.query(
+      `SELECT so.total, cc.credit_days
+         FROM inv_s_sales_orders so
+         LEFT JOIN customer_credits cc ON cc.tenant_id = so.tenant_id AND cc.customer_id = ?
+              AND cc.fiscal_configuration_id = so.fiscal_configuration_id
+        WHERE so.id = ? AND so.tenant_id = ?`,
+      [customer.id, salesOrderId, tenantId],
+    );
+    const amount = roundDebtMoney(Number(order.total || 0));
+    await manager.query(
+      `UPDATE acc_customer_debt_ledger
+          SET customer_id = ?, customer_name = ?, customer_rfc = ?, amount_delta = ?, order_balance_after = ?, due_date = ?
+        WHERE id = ?`,
+      [
+        customer.id,
+        customerDebtDisplayName(customer as never).slice(0, 255),
+        customer.fiscal_rfc?.trim().slice(0, 20) || null,
+        amount,
+        amount,
+        debtDueDate(new Date(charge.occurred_at), order.credit_days),
+        charge.id,
+      ],
+    );
+    for (const id of [previousId, Number(customer.id)]) {
+      await this.rebalanceCustomer(manager, tenantId, id, charge.fiscal_configuration_id);
+    }
+  }
+
+  /** Rehace el saldo corrido del cliente en una razón social; solo escribe lo que cambió. */
+  private async rebalanceCustomer(
+    manager: EntityManager,
+    tenantId: string,
+    customerId: number,
+    fiscalConfigurationId: string,
+  ): Promise<void> {
+    const rows: { id: string; amount_delta: string; balance_after: string }[] = await manager.query(
+      `SELECT id, amount_delta, balance_after FROM acc_customer_debt_ledger
+        WHERE tenant_id = ? AND customer_id = ? AND fiscal_configuration_id = ?
+        ORDER BY occurred_at, created_at, id`,
+      [tenantId, customerId, fiscalConfigurationId],
+    );
+    let balance = 0;
+    for (const row of rows) {
+      balance = clampDebtMoney(balance + Number(row.amount_delta));
+      if (Math.abs(balance - Number(row.balance_after)) < 0.005) continue;
+      await manager.query(`UPDATE acc_customer_debt_ledger SET balance_after = ? WHERE id = ?`, [balance, row.id]);
+    }
   }
 
   private async append(

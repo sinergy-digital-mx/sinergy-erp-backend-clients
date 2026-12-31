@@ -9805,6 +9805,16 @@
       "version": "0.0.517",
       "shippedAt": "2026-12-30T16:22:07-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261230-164458",
+      "at": "2026-12-30T16:44:58-08:00",
+      "scope": "both",
+      "message": "Al modificar una orden ya se puede cambiar el cliente, si no tiene pagos, factura, remisión ni envío. El saldo pasa al cliente nuevo.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders"
     }
   ]
 }
