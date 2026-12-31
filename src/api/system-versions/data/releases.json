@@ -1,46 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.456:0.0.456-1797632355217",
-    "version": "0.0.456",
-    "buildId": "0.0.456-1797632355217",
-    "channel": "frontend",
-    "title": "Versión 0.0.456",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Anticipos: al registrar la venta solo se timbra la factura de la mercancía con el anticipo descontado y relacionado; ya no se hace nota de crédito",
-        "module": "pos",
-        "moduleLabel": "POS Ventas",
-        "requires": [
-          "advance_payments"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-18T22:19:15.217Z"
-  },
-  {
-    "releaseKey": "backend:0.0.420:0.0.420-backend-1797632387867",
-    "version": "0.0.420",
-    "buildId": "0.0.420-backend-1797632387867",
-    "channel": "backend",
-    "title": "Versión 0.0.420",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en facturación electrónica"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      }
-    ],
-    "releasedAt": "2026-12-18T22:19:47.867Z"
-  },
-  {
     "releaseKey": "frontend:0.0.457:0.0.457-1797632940560",
     "version": "0.0.457",
     "buildId": "0.0.457-1797632940560",
@@ -4179,5 +4138,41 @@
       }
     ],
     "releasedAt": "2026-12-31T00:51:09.174Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.560:0.0.560-1798678630522",
+    "version": "0.0.560",
+    "buildId": "0.0.560-1798678630522",
+    "channel": "frontend",
+    "title": "Versión 0.0.560",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "El ojito junto al folio abre la factura si la orden ya la tiene; si no, la remisión.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      },
+      {
+        "scope": "backend",
+        "message": "La remisión con pagaré muestra el folio completo de la orden en el recuadro de arriba.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-31T00:57:10.522Z"
+  },
+  {
+    "releaseKey": "backend:0.0.519:0.0.519-backend-1798678677558",
+    "version": "0.0.519",
+    "buildId": "0.0.519-backend-1798678677558",
+    "channel": "backend",
+    "title": "Versión 0.0.519",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Remisión con pagaré: folio completo de la orden"
+      }
+    ],
+    "releasedAt": "2026-12-31T00:57:57.558Z"
   }
 ]

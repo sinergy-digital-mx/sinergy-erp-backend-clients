@@ -9821,9 +9821,9 @@
       "at": "2026-12-30T16:55:10-08:00",
       "scope": "frontend",
       "message": "El ojito junto al folio abre la factura si la orden ya la tiene; si no, la remisión.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.519",
+      "shippedAt": "2026-12-30T16:58:30-08:00",
       "module": "sales-orders"
     },
     {
@@ -9831,9 +9831,9 @@
       "at": "2026-12-30T16:55:24-08:00",
       "scope": "backend",
       "message": "La remisión con pagaré muestra el folio completo de la orden en el recuadro de arriba.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.519",
+      "shippedAt": "2026-12-30T16:58:30-08:00",
       "module": "sales-orders"
     }
   ]

@@ -6,14 +6,16 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **30 dic** · Órdenes de venta · La remisión con pagaré muestra el folio completo de la orden en el recuadro de arriba.
-- **30 dic** · Órdenes de venta · El ojito junto al folio abre la factura si la orden ya la tiene; si no, la remisión.
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.519 · 30 dic
+
+- Órdenes de venta · El ojito junto al folio abre la factura si la orden ya la tiene; si no, la remisión.
+- Órdenes de venta · La remisión con pagaré muestra el folio completo de la orden en el recuadro de arriba.
 
 #### Versión 0.0.518 · 30 dic
 
