@@ -9800,7 +9800,7 @@
       "id": "20261230-161346",
       "at": "2026-12-30T16:13:46-08:00",
       "scope": "both",
-      "message": "La confirmación del pedido al cliente, por WhatsApp y correo, es más corta y clara: sin totales (cambian al pesar), sin términos del sistema con la fecha escrita completa y la hora como aproximada.",
+      "message": "La confirmación del pedido al cliente, por WhatsApp y correo, es más corta y clara: sin totales (cambian al pesar), sin términos del sistema, con la fecha completa y la hora como aproximada.",
       "status": "pending",
       "version": null,
       "shippedAt": null,
