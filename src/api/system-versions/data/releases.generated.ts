@@ -9,51 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.452:0.0.452-1797628076770",
-    "version": "0.0.452",
-    "buildId": "0.0.452-1797628076770",
-    "channel": "frontend",
-    "title": "Versión 0.0.452",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Anticipos: la venta que cierra un anticipo se factura al mismo cliente del anticipo y ya no se puede cambiar el cliente; corrige el error de persona física / régimen 601 al continuar.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas",
-        "requires": [
-          "advance_payments"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-18T21:07:56.770Z"
-  },
-  {
-    "releaseKey": "backend:0.0.416:0.0.416-backend-1797628113816",
-    "version": "0.0.416",
-    "buildId": "0.0.416-backend-1797628113816",
-    "channel": "backend",
-    "title": "Versión 0.0.416",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Registrar en Finkok sube el CSD cuando el RFC ya existe"
-      },
-      {
-        "scope": "backend",
-        "message": "Permiso aparte para editar mi horario en el portal de empleado"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-12-18T21:08:33.816Z"
-  },
-  {
     "releaseKey": "frontend:0.0.453:0.0.453-1797628221469",
     "version": "0.0.453",
     "buildId": "0.0.453-1797628221469",
@@ -4218,5 +4173,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-30T23:57:33.201Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.556:0.0.556-1798675574078",
+    "version": "0.0.556",
+    "buildId": "0.0.556-1798675574078",
+    "channel": "frontend",
+    "title": "Versión 0.0.556",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "La lista de proveedores muestra el RFC y el banco con su CLABE o número de cuenta.",
+        "module": "vendors",
+        "moduleLabel": "Proveedores"
+      }
+    ],
+    "releasedAt": "2026-12-31T00:06:14.078Z"
+  },
+  {
+    "releaseKey": "backend:0.0.515:0.0.515-backend-1798675623654",
+    "version": "0.0.515",
+    "buildId": "0.0.515-backend-1798675623654",
+    "channel": "backend",
+    "title": "Versión 0.0.515",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Proveedores: columnas de RFC y banco en la lista"
+      }
+    ],
+    "releasedAt": "2026-12-31T00:07:03.654Z"
   }
 ];
