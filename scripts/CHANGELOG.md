@@ -6,7 +6,9 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **30 dic** · Proveedores · La lista de proveedores muestra el RFC y el banco con su CLABE o número de cuenta.
 
 ## Enviados
 

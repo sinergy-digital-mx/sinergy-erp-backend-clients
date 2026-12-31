@@ -9746,6 +9746,16 @@
       "requires": [
         "vendors"
       ]
+    },
+    {
+      "id": "20261230-155750",
+      "at": "2026-12-30T15:57:50-08:00",
+      "scope": "frontend",
+      "message": "La lista de proveedores muestra el RFC y el banco con su CLABE o número de cuenta.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "vendors"
     }
   ]
 }
