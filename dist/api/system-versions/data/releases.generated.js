@@ -3,39 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.453:0.0.453-1797628221469",
-        "version": "0.0.453",
-        "buildId": "0.0.453-1797628221469",
-        "channel": "frontend",
-        "title": "Versión 0.0.453",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Anticipos con productos: al continuar, el carrito carga el cliente de la cotización del anticipo.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas",
-                "requires": [
-                    "advance_payments"
-                ]
-            }
-        ],
-        "releasedAt": "2026-12-18T21:10:21.469Z"
-    },
-    {
-        "releaseKey": "backend:0.0.417:0.0.417-backend-1797628255064",
-        "version": "0.0.417",
-        "buildId": "0.0.417-backend-1797628255064",
-        "channel": "backend",
-        "title": "Versión 0.0.417",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-18T21:10:55.064Z"
-    },
-    {
         "releaseKey": "frontend:0.0.454:0.0.454-1797629500611",
         "version": "0.0.454",
         "buildId": "0.0.454-1797629500611",
@@ -4197,6 +4164,39 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-31T00:07:03.654Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.557:0.0.557-1798675753194",
+        "version": "0.0.557",
+        "buildId": "0.0.557-1798675753194",
+        "channel": "frontend",
+        "title": "Versión 0.0.557",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "El folio siempre se ve completo en las listas. «Bajo mínimo» es un ícono junto al total y el pago pendiente ya no repite «Sin cobro»",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta",
+                "requires": [
+                    "sales-orders"
+                ]
+            }
+        ],
+        "releasedAt": "2026-12-31T00:09:13.194Z"
+    },
+    {
+        "releaseKey": "backend:0.0.516:0.0.516-backend-1798675797469",
+        "version": "0.0.516",
+        "buildId": "0.0.516-backend-1798675797469",
+        "channel": "backend",
+        "title": "Versión 0.0.516",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-31T00:09:57.469Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

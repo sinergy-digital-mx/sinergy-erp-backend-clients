@@ -9788,9 +9788,9 @@
       "at": "2026-12-30T16:06:50-08:00",
       "scope": "frontend",
       "message": "El folio siempre se ve completo en las listas. «Bajo mínimo» es un ícono junto al total y el pago pendiente ya no repite «Sin cobro»",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.516",
+      "shippedAt": "2026-12-30T16:10:28-08:00",
       "module": "sales-orders",
       "requires": [
         "sales-orders"
