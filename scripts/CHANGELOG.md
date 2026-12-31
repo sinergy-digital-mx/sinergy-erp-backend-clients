@@ -6,7 +6,9 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **30 dic** · Órdenes de venta · El folio siempre se ve completo en las listas. «Bajo mínimo» es un ícono junto al total y el pago pendiente ya no repite «Sin cobro»
 
 ## Enviados
 
