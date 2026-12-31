@@ -2,6 +2,11 @@
 
 Catálogo de cuentas, pólizas y estado de resultados por razón social. Base: `/api/tenant/general-ledger`. Módulo `general_ledger`; permisos `general_ledger:ViewMenu | Read | Create | Post | Configure`. Vistas: `src/app/features/general-ledger/docs/UI_GENERAL_LEDGER.md` del frontend.
 
+## 2026-12-31 — IVA: póliza que salda el mes y también mueve IVA pendiente
+
+- `GET vat` ya no cuenta una póliza que baja a la vez el IVA cobrado y el pagado, aunque toque cuentas de IVA pendiente.
+- Por qué: la póliza de impuestos de julio importada de CONTPAQi también regresaba 41,429.75 a pendiente, y el mes salía en cero y negativo.
+
 ## 2026-12-30 — Bancos, por pagar y devolución de IVA
 
 Por qué: acuerdos de las juntas de contabilidad (conciliar el banco, saber qué se debe y juntar los papeles que pide el SAT). Migración `1799660000000-ledger-banks`.

@@ -220,13 +220,17 @@ export interface VatMonth {
 
 /**
  * IVA de cada mes en flujo de efectivo: cobrado a clientes menos pagado a proveedores.
- * La póliza que salda el IVA del mes vacía esas cuentas y no cuenta como IVA nuevo.
+ * La póliza que salda el IVA del mes vacía esas cuentas y no cuenta como IVA nuevo. Si vacía las dos a la vez,
+ * es la que salda aunque también mueva IVA pendiente.
  */
 export function buildVatMonths(year: number, entries: VatEntry[]): VatMonth[] {
   return Array.from({ length: 12 }, (_, index) => {
     const period = `${year}-${String(index + 1).padStart(2, '0')}`;
     const rows = entries.filter(
-      (row) => row.period === period && (row.has_pending || (row.collected >= 0 && row.paid >= 0)),
+      (row) =>
+        row.period === period &&
+        !(row.collected < 0 && row.paid < 0) &&
+        (row.has_pending || (row.collected >= 0 && row.paid >= 0)),
     );
     const collected = sumOf(rows, (row) => row.collected);
     const paid = sumOf(rows, (row) => row.paid);

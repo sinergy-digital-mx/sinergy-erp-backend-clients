@@ -81,4 +81,21 @@ describe('buildVatMonths', () => {
     expect(months[11]).toEqual({ period: '2026-12', collected: 2304, paid: 1600, difference: 704 });
     expect(months[0].difference).toBe(0);
   });
+
+  it('no cuenta la póliza que salda el mes aunque también regrese IVA a pendiente', () => {
+    const months = buildVatMonths(2026, [
+      { period: '2026-07', collected: 13406.36, paid: 0, has_pending: true },
+      { period: '2026-07', collected: 0, paid: 165563.06, has_pending: true },
+      { period: '2026-07', collected: -13406.36, paid: -206992.81, has_pending: true },
+    ]);
+    expect(months[6]).toEqual({ period: '2026-07', collected: 13406.36, paid: 165563.06, difference: -152156.7 });
+  });
+
+  it('sí resta la cancelación de un cobro, que regresa el IVA a pendiente', () => {
+    const months = buildVatMonths(2026, [
+      { period: '2026-07', collected: 160, paid: 0, has_pending: true },
+      { period: '2026-07', collected: -60, paid: 0, has_pending: true },
+    ]);
+    expect(months[6].collected).toBe(100);
+  });
 });
