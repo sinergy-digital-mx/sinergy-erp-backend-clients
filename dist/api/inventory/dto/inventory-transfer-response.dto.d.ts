@@ -13,6 +13,7 @@ export declare class InventoryTransferLineResponseDto {
     destination_batch_number: string;
     quantity: string;
     quantity_received: string | null;
+    quantity_returned: string | null;
     measure_label: string | null;
     created_at: Date;
 }

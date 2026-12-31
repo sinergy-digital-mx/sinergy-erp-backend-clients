@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.roundTransferQty = roundTransferQty;
 exports.quantitiesMatch = quantitiesMatch;
+exports.receptionShortage = receptionShortage;
 exports.receptionStatus = receptionStatus;
 exports.transferNeedsShipping = transferNeedsShipping;
 exports.receptionQuantityError = receptionQuantityError;
@@ -15,6 +16,11 @@ function roundTransferQty(value) {
 }
 function quantitiesMatch(shipped, received) {
     return Math.abs(roundTransferQty(shipped) - roundTransferQty(received)) <= QTY_EPSILON;
+}
+function receptionShortage(shipped, received) {
+    if (quantitiesMatch(shipped, received))
+        return 0;
+    return Math.max(0, roundTransferQty(roundTransferQty(shipped) - roundTransferQty(received)));
 }
 function receptionStatus(lines) {
     const same = lines.every((line) => quantitiesMatch(line.shipped, line.received));

@@ -9951,9 +9951,9 @@
       "at": "2026-12-31T12:52:11-08:00",
       "scope": "both",
       "message": "Transferencias: si el destino recibe menos, lo que faltó regresa solo al lote de origen, con aviso antes de confirmar y nota en la transferencia",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.527",
+      "shippedAt": "2026-12-31T13:12:45-08:00",
       "module": "inventory"
     },
     {
@@ -9961,9 +9961,9 @@
       "at": "2026-12-31T12:52:46-08:00",
       "scope": "backend",
       "message": "Órdenes de compra: el IVA y el total recibidos ya cuadran con la factura del proveedor, sin diferencias de centavos",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.527",
+      "shippedAt": "2026-12-31T13:12:45-08:00",
       "module": "purchase-orders"
     }
   ]

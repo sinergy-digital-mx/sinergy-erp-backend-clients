@@ -35,6 +35,8 @@ export declare class InventoryTransferService {
     assertReceivedBeforeClose(manager: EntityManager, tenantId: string, shippingId: string): Promise<void>;
     releaseFromCancelledShipping(manager: EntityManager, tenantId: string, shippingId: string): Promise<void>;
     receive(id: string, dto: ReceiveInventoryTransferDto, tenantId: string, userId: string): Promise<InventoryTransferResponseDto>;
+    private returnToSource;
+    private returnedBatchIds;
     cancel(id: string, tenantId: string, userId: string): Promise<InventoryTransferResponseDto>;
     private mapToResponseDto;
     private mapLine;

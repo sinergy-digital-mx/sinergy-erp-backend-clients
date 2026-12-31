@@ -9,6 +9,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.TotalCalculatorService = void 0;
 const common_1 = require("@nestjs/common");
 const receive_purchase_order_dto_1 = require("../dto/receive-purchase-order.dto");
+const purchase_order_line_breakdown_util_1 = require("../utils/purchase-order-line-breakdown.util");
 let TotalCalculatorService = class TotalCalculatorService {
     getEffectiveQuantity(item) {
         const hasLots = Array.isArray(item.lots) && item.lots.length > 0;
@@ -18,33 +19,27 @@ let TotalCalculatorService = class TotalCalculatorService {
         }
         return Number(item.quantity || 0);
     }
+    calculateReceivedTotals(items) {
+        return (0, purchase_order_line_breakdown_util_1.computeReceivedTotals)(items.map((item) => ({
+            quantity: this.getEffectiveQuantity(item),
+            unit_total: item.unit_total,
+            iva_percentage: item.iva_percentage,
+            iva_unit: item.iva_unit,
+            ieps_percentage: item.ieps_percentage,
+            ieps_unit: item.ieps_unit,
+        })));
+    }
     calculateReceivedSubtotal(items) {
-        const subtotal = items.reduce((sum, item) => {
-            return sum + this.getEffectiveQuantity(item) * item.unit_total;
-        }, 0);
-        return this.roundToCurrency(subtotal);
+        return this.calculateReceivedTotals(items).subtotal;
     }
     calculateReceivedIvaTotal(items) {
-        const ivaTotal = items.reduce((sum, item) => {
-            return sum + item.iva_unit * this.getEffectiveQuantity(item);
-        }, 0);
-        return this.roundToCurrency(ivaTotal);
+        return this.calculateReceivedTotals(items).iva;
     }
     calculateReceivedIepsTotal(items) {
-        const iepsTotal = items.reduce((sum, item) => {
-            return sum + item.ieps_unit * this.getEffectiveQuantity(item);
-        }, 0);
-        return this.roundToCurrency(iepsTotal);
+        return this.calculateReceivedTotals(items).ieps;
     }
     calculateReceivedTotal(items) {
-        const subtotal = this.calculateReceivedSubtotal(items);
-        const ivaTotal = this.calculateReceivedIvaTotal(items);
-        const iepsTotal = this.calculateReceivedIepsTotal(items);
-        const total = subtotal + ivaTotal + iepsTotal;
-        return this.roundToCurrency(total);
-    }
-    roundToCurrency(value) {
-        return Math.round(value * 100) / 100;
+        return this.calculateReceivedTotals(items).total;
     }
 };
 exports.TotalCalculatorService = TotalCalculatorService;

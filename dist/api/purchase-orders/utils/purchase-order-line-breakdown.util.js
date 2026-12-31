@@ -3,6 +3,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.roundPoMoney = roundPoMoney;
 exports.roundPoUnitCost = roundPoUnitCost;
 exports.computeRequestedLineBreakdown = computeRequestedLineBreakdown;
+exports.computeReceivedTotals = computeReceivedTotals;
+exports.computeStoredReceivedTotals = computeStoredReceivedTotals;
 exports.computeReceivedLineBreakdown = computeReceivedLineBreakdown;
 const unit_amount_util_1 = require("../../../common/utils/unit-amount.util");
 function roundPoMoney(value) {
@@ -23,6 +25,38 @@ function computeRequestedLineBreakdown(quantity, unitTotal, ivaPercentage, iepsP
     const iva_unit = qty > 0 ? roundPoMoney(line_iva / qty) : 0;
     const ieps_unit = qty > 0 ? roundPoMoney(line_ieps / qty) : 0;
     return { line_subtotal, line_iva, line_ieps, line_total, iva_unit, ieps_unit };
+}
+function computeReceivedTotals(lines) {
+    let subtotal = 0;
+    let iva = 0;
+    let ieps = 0;
+    for (const line of lines) {
+        const quantity = Number(line.quantity) || 0;
+        if (quantity <= 0)
+            continue;
+        const ivaPercentage = Number(line.iva_percentage) || 0;
+        const iepsPercentage = Number(line.ieps_percentage) || 0;
+        const amounts = computeReceivedLineBreakdown(quantity, line.unit_total, ivaPercentage, iepsPercentage);
+        subtotal += amounts.received_line_subtotal;
+        iva += ivaPercentage ? amounts.received_line_iva : roundPoMoney(quantity * (Number(line.iva_unit) || 0));
+        ieps += iepsPercentage ? amounts.received_line_ieps : roundPoMoney(quantity * (Number(line.ieps_unit) || 0));
+    }
+    return {
+        subtotal: roundPoMoney(subtotal),
+        iva: roundPoMoney(iva),
+        ieps: roundPoMoney(ieps),
+        total: roundPoMoney(subtotal + iva + ieps),
+    };
+}
+function computeStoredReceivedTotals(lines) {
+    return computeReceivedTotals(lines.map((line) => ({
+        quantity: Number(line.received_original_quantity) || 0,
+        unit_total: Number(line.received_original_unit_total) || 0,
+        iva_percentage: line.received_original_iva_percentage,
+        iva_unit: line.received_original_iva_unit,
+        ieps_percentage: line.received_original_ieps_percentage,
+        ieps_unit: line.received_original_ieps_unit,
+    })));
 }
 function computeReceivedLineBreakdown(quantity, unitTotal, ivaPercentage, iepsPercentage) {
     const requested = computeRequestedLineBreakdown(quantity, unitTotal, ivaPercentage, iepsPercentage);

@@ -1,66 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.464:0.0.464-1797643394408",
-    "version": "0.0.464",
-    "buildId": "0.0.464-1797643394408",
-    "channel": "frontend",
-    "title": "Versión 0.0.464",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Un solo ambiente de timbrado Demo/Producción por empresa en Configuración › Razones sociales; se quitaron los botones de cada pantalla (caja, cotizaciones, órdenes, notas de crédito, CEP, carta porte).",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "Caja: casilla «Facturar como público en general» (RFC genérico con el nombre del cliente) en venta y anticipo.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas",
-        "requires": [
-          "advance_payments"
-        ]
-      },
-      {
-        "scope": "frontend",
-        "message": "Flota: botón Descargar reporte en Excel con los datos de carta porte que faltan por camión.",
-        "module": "logistics",
-        "moduleLabel": "Logística",
-        "requires": [
-          "shippings",
-          "trucks"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-19T01:23:14.408Z"
-  },
-  {
-    "releaseKey": "backend:0.0.428:0.0.428-backend-1797643439401",
-    "version": "0.0.428",
-    "buildId": "0.0.428-backend-1797643439401",
-    "channel": "backend",
-    "title": "Versión 0.0.428",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en facturación electrónica"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-19T01:23:59.401Z"
-  },
-  {
     "releaseKey": "frontend:0.0.465:0.0.465-1797650808257",
     "version": "0.0.465",
     "buildId": "0.0.465-1797650808257",
@@ -4140,5 +4079,41 @@
       }
     ],
     "releasedAt": "2026-12-31T10:01:15.388Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.568:0.0.568-1798751486933",
+    "version": "0.0.568",
+    "buildId": "0.0.568-1798751486933",
+    "channel": "frontend",
+    "title": "Versión 0.0.568",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Transferencias: si el destino recibe menos, lo que faltó regresa solo al lote de origen, con aviso antes de confirmar y nota en la transferencia",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      },
+      {
+        "scope": "backend",
+        "message": "El IVA y el total recibidos ya cuadran con la factura del proveedor, sin diferencias de centavos",
+        "module": "purchase-orders",
+        "moduleLabel": "Órdenes de compra"
+      }
+    ],
+    "releasedAt": "2026-12-31T21:11:26.933Z"
+  },
+  {
+    "releaseKey": "backend:0.0.527:0.0.527-backend-1798751533266",
+    "version": "0.0.527",
+    "buildId": "0.0.527-backend-1798751533266",
+    "channel": "backend",
+    "title": "Versión 0.0.527",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Transferencias: lo faltante regresa al origen; compras: totales recibidos iguales a la factura"
+      }
+    ],
+    "releasedAt": "2026-12-31T21:12:13.266Z"
   }
 ]

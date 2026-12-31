@@ -26,6 +26,7 @@ class InventoryTransferLineResponseDto {
     destination_batch_number;
     quantity;
     quantity_received;
+    quantity_returned;
     measure_label;
     created_at;
 }
@@ -86,6 +87,10 @@ __decorate([
     (0, swagger_1.ApiProperty)({ nullable: true }),
     __metadata("design:type", Object)
 ], InventoryTransferLineResponseDto.prototype, "quantity_received", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ nullable: true, description: 'Lo que faltó al recibir y regresó al lote de origen' }),
+    __metadata("design:type", Object)
+], InventoryTransferLineResponseDto.prototype, "quantity_returned", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ nullable: true }),
     __metadata("design:type", Object)

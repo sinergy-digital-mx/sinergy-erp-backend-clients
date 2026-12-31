@@ -6,14 +6,16 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **31 dic** · Órdenes de compra · El IVA y el total recibidos ya cuadran con la factura del proveedor, sin diferencias de centavos
-- **31 dic** · Inventario · Transferencias: si el destino recibe menos, lo que faltó regresa solo al lote de origen, con aviso antes de confirmar y nota en la transferencia
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.527 · 31 dic
+
+- Inventario · Transferencias: si el destino recibe menos, lo que faltó regresa solo al lote de origen, con aviso antes de confirmar y nota en la transferencia
+- Órdenes de compra · El IVA y el total recibidos ya cuadran con la factura del proveedor, sin diferencias de centavos
 
 #### Versión 0.0.526 · 31 dic
 

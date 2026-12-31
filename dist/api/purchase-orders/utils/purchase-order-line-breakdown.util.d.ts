@@ -15,4 +15,26 @@ export interface ReceivedLineBreakdown {
     received_line_total: number;
 }
 export declare function computeRequestedLineBreakdown(quantity: number, unitTotal: number, ivaPercentage: number, iepsPercentage: number): RequestedLineBreakdown;
+export interface ReceivedTotalsLine {
+    quantity: number;
+    unit_total: number;
+    iva_percentage?: number | null;
+    iva_unit?: number | null;
+    ieps_percentage?: number | null;
+    ieps_unit?: number | null;
+}
+export declare function computeReceivedTotals(lines: ReceivedTotalsLine[]): {
+    subtotal: number;
+    iva: number;
+    ieps: number;
+    total: number;
+};
+export declare function computeStoredReceivedTotals(lines: Array<{
+    received_original_quantity?: number | null;
+    received_original_unit_total?: number | null;
+    received_original_iva_percentage?: number | null;
+    received_original_iva_unit?: number | null;
+    received_original_ieps_percentage?: number | null;
+    received_original_ieps_unit?: number | null;
+}>): ReturnType<typeof computeReceivedTotals>;
 export declare function computeReceivedLineBreakdown(quantity: number, unitTotal: number, ivaPercentage: number, iepsPercentage: number): ReceivedLineBreakdown;

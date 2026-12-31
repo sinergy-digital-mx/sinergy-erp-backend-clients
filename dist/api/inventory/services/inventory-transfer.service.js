@@ -380,7 +380,15 @@ let InventoryTransferService = InventoryTransferService_1 = class InventoryTrans
             throw new common_1.NotFoundException('Transferencia no encontrada');
         }
         await this.attachShippingSummaries([transfer]);
-        return this.mapToResponseDto(transfer);
+        const response = this.mapToResponseDto(transfer);
+        const returned = await this.returnedBatchIds(transfer);
+        for (const line of response.lines) {
+            const shortage = (0, inventory_transfer_reception_util_1.receptionShortage)(Number(line.quantity), Number(line.quantity_received ?? line.quantity));
+            if (shortage > 0 && returned.has(line.source_inventory_batch_id)) {
+                line.quantity_returned = shortage.toFixed(3);
+            }
+        }
+        return response;
     }
     async findPendingForShipping(tenantId, transferIds, originBranchId) {
         const uniqueIds = [...new Set(transferIds)];
@@ -620,6 +628,10 @@ let InventoryTransferService = InventoryTransferService_1 = class InventoryTrans
                     }, qr.manager);
                 }
                 await qr.manager.save(inventory_transfer_line_entity_1.InventoryTransferLine, line);
+                const shortage = (0, inventory_transfer_reception_util_1.receptionShortage)(shipped, received);
+                if (shortage > 0) {
+                    await this.returnToSource(qr.manager, transfer, line.source_inventory_batch_id, shortage, userId);
+                }
             }
             transfer.status = (0, inventory_transfer_reception_util_1.receptionStatus)(comparisons);
             transfer.received_at = new Date();
@@ -636,6 +648,54 @@ let InventoryTransferService = InventoryTransferService_1 = class InventoryTrans
         finally {
             await qr.release();
         }
+    }
+    async returnToSource(manager, transfer, batchId, quantity, userId) {
+        const batch = await manager
+            .createQueryBuilder(inventory_batch_entity_1.InventoryBatch, 'batch')
+            .where('batch.id = :id', { id: batchId })
+            .andWhere('batch.tenant_id = :tenantId', { tenantId: transfer.tenant_id })
+            .setLock('pessimistic_write')
+            .getOne();
+        if (!batch) {
+            throw new common_1.NotFoundException('Lote origen no encontrado');
+        }
+        const available = parseFloat(batch.available_quantity?.toString() ?? '0');
+        batch.available_quantity = (0, inventory_transfer_reception_util_1.roundTransferQty)(available + quantity);
+        await manager.save(inventory_batch_entity_1.InventoryBatch, batch);
+        const valuation = await this.stockLedgerValuation.resolveFromBatchId(transfer.tenant_id, batch.id, manager);
+        await this.stockLedger.append({
+            tenantId: transfer.tenant_id,
+            productId: batch.product_id,
+            warehouseId: batch.warehouse_id,
+            uomId: batch.uom_id,
+            inventoryBatchId: batch.id,
+            movementType: inventory_stock_ledger_movement_type_enum_1.InventoryStockLedgerMovementType.TRANSFER_IN,
+            quantityDelta: quantity,
+            unitCostMxn: valuation.unitCostMxn,
+            unitSalePriceMxn: valuation.unitSalePriceMxn,
+            occurredAt: new Date(),
+            referenceType: inventory_stock_ledger_service_1.STOCK_LEDGER_REFERENCE.INVENTORY_TRANSFER,
+            referenceId: transfer.id,
+            referenceFolio: transfer.folio,
+            createdBy: userId,
+            notes: 'Faltante al recibir: regresó al origen',
+        }, manager);
+    }
+    async returnedBatchIds(transfer) {
+        const batchIds = [...new Set((transfer.lines ?? []).map((line) => line.source_inventory_batch_id))];
+        if (transfer.status !== inventory_transfer_status_enum_1.InventoryTransferStatus.RECEIVED_WITH_DIFFERENCE || !batchIds.length) {
+            return new Set();
+        }
+        const rows = await this.transferRepo.manager.query(`SELECT DISTINCT inventory_batch_id AS batch_id FROM inv_s_stock_ledger
+       WHERE tenant_id = ? AND reference_type = ? AND reference_id = ? AND movement_type = ?
+         AND inventory_batch_id IN (${batchIds.map(() => '?').join(', ')})`, [
+            transfer.tenant_id,
+            inventory_stock_ledger_service_1.STOCK_LEDGER_REFERENCE.INVENTORY_TRANSFER,
+            transfer.id,
+            inventory_stock_ledger_movement_type_enum_1.InventoryStockLedgerMovementType.TRANSFER_IN,
+            ...batchIds,
+        ]);
+        return new Set(rows.map((row) => row.batch_id));
     }
     async cancel(id, tenantId, userId) {
         const qr = this.dataSource.createQueryRunner();
@@ -762,6 +822,7 @@ let InventoryTransferService = InventoryTransferService_1 = class InventoryTrans
             quantity_received: line.quantity_received == null
                 ? null
                 : parseFloat(line.quantity_received.toString()).toFixed(3),
+            quantity_returned: null,
             measure_label: measure.measure_label ?? null,
             created_at: line.created_at,
         };

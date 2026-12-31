@@ -292,24 +292,13 @@ let ReceiptService = ReceiptService_1 = class ReceiptService {
             await this.applyReceivedTotals(this.purchaseOrderRepository, id, tenantId, userId, dto);
             return;
         }
-        const lines = purchaseOrder.line_items || [];
-        let subtotal = 0;
-        let iva = 0;
-        let ieps = 0;
-        for (const line of lines) {
-            const qty = Number(line.received_original_quantity || 0);
-            if (qty <= 0)
-                continue;
-            subtotal += qty * Number(line.received_original_unit_total || 0);
-            iva += qty * Number(line.received_original_iva_unit || 0);
-            ieps += qty * Number(line.received_original_ieps_unit || 0);
-        }
+        const totals = (0, purchase_order_line_breakdown_util_1.computeStoredReceivedTotals)(purchaseOrder.line_items || []);
         await this.purchaseOrderRepository.update({ id, tenant_id: tenantId }, {
             general_status: 'Recibida',
-            received_subtotal: this.roundMoney(subtotal),
-            received_iva_total: this.roundMoney(iva),
-            received_ieps_total: this.roundMoney(ieps),
-            received_total: this.roundMoney(subtotal + iva + ieps),
+            received_subtotal: totals.subtotal,
+            received_iva_total: totals.iva,
+            received_ieps_total: totals.ieps,
+            received_total: totals.total,
             updated_by: userId,
         });
     }
