@@ -180,6 +180,7 @@ export const RELEASE_MODULES: Record<string, { label: string; codes: string[] }>
   employees: { label: 'Empleados', codes: ['employees', 'employee_portal'] },
   contracts: { label: 'Contratos', codes: ['contracts', 'contract_documents'] },
   whatsapp: { label: 'WhatsApp', codes: ['whatsapp'] },
+  'bulk-emails': { label: 'Correos masivos', codes: ['bulk_emails'] },
   settings: { label: 'Configuración', codes: ['settings', 'system-versions'] },
   platform: { label: 'Plataforma', codes: [] },
 };

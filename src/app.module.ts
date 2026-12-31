@@ -33,6 +33,7 @@ import { CustomerSalesReportsModule } from './api/customer-sales-reports/custome
 import { ReportsModule } from './api/reports/reports.module';
 import { AccountingModule } from './api/accounting/accounting.module';
 import { GeneralLedgerModule } from './api/general-ledger/general-ledger.module';
+import { BulkEmailsModule } from './api/bulk-emails/bulk-emails.module';
 import { ExchangeRateModule } from './api/exchange-rate/exchange-rate.module';
 import { DivinoDashboardModule } from './api/divino-dashboard/divino-dashboard.module';
 import { DivinoReservationFormatsModule } from './api/divino-reservation-formats/divino-reservation-formats.module';
@@ -102,6 +103,7 @@ import { PermissionVersionGuard } from './api/auth/guards/permission-version.gua
     ReportsModule,
     AccountingModule,
     GeneralLedgerModule,
+    BulkEmailsModule,
     ExchangeRateModule,
     DivinoDashboardModule,
     DivinoReservationFormatsModule,
