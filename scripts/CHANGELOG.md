@@ -14,6 +14,10 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ### Diciembre 2026
 
+#### Versión 0.0.515 · 30 dic
+
+- Proveedores · La lista de proveedores muestra el RFC y el banco con su CLABE o número de cuenta.
+
 #### Versión 0.0.514 · 30 dic
 
 - Órdenes de venta · Crear orden con IA usa la unidad de la lista de precios del cliente, no la del documento. Si pidió en otra, el renglón lo avisa para revisar la cantidad
