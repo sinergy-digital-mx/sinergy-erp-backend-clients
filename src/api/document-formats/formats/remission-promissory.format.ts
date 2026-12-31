@@ -94,7 +94,9 @@ function header({ order, folio, logo, options }: RemissionFormatInput, color: st
   const postal = missing(branch?.postal_code);
   const address = joined(street.replace(/[\s,.]+$/, ''), missing(branch?.city), missing(branch?.state), postal ? `C.P. ${postal}` : null);
   const contact = String(options.contact || branch?.phone || '').split('\n').map((line) => line.trim()).filter(Boolean);
-  const [series, number] = folio.split('-');
+  // El número va al final: la serie puede traer guiones («OSV-VTI-000035»).
+  const cut = folio.lastIndexOf('-');
+  const [series, number] = cut < 0 ? [folio, ''] : [folio.slice(0, cut), folio.slice(cut + 1)];
   return {
     columns: [
       {
