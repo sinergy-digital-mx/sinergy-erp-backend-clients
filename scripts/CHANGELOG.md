@@ -6,7 +6,9 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **30 dic** · Contabilidad · El paginador va pegado a la tabla en Contabilidad y en Cobranza y pagos.
 
 ## Enviados
 

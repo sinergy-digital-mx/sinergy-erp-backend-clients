@@ -9905,6 +9905,16 @@
       "version": "0.0.522",
       "shippedAt": "2026-12-30T17:32:33-08:00",
       "module": "general-ledger"
+    },
+    {
+      "id": "20261230-173531",
+      "at": "2026-12-30T17:35:31-08:00",
+      "scope": "frontend",
+      "message": "El paginador va pegado a la tabla en Contabilidad y en Cobranza y pagos.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "general-ledger"
     }
   ]
 }
