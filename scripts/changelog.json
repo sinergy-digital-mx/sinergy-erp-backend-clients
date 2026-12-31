@@ -9931,9 +9931,9 @@
       "at": "2026-12-31T01:09:48-08:00",
       "scope": "both",
       "message": "Módulo nuevo: manda un correo a tus clientes, a un grupo o a una lista con tu cuenta de Resend. Con vista previa, prueba, envío programado, resultados y bajas automáticas.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.525",
+      "shippedAt": "2026-12-31T01:12:08-08:00",
       "module": "bulk-emails"
     }
   ]

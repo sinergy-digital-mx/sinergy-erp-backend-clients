@@ -6,13 +6,15 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **31 dic** · Correos masivos · Módulo nuevo: manda un correo a tus clientes, a un grupo o a una lista con tu cuenta de Resend. Con vista previa, prueba, envío programado, resultados y bajas automáticas.
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.525 · 31 dic
+
+- Correos masivos · Módulo nuevo: manda un correo a tus clientes, a un grupo o a una lista con tu cuenta de Resend. Con vista previa, prueba, envío programado, resultados y bajas automáticas.
 
 #### Versión 0.0.524 · 31 dic
 

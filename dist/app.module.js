@@ -41,6 +41,7 @@ const customer_sales_reports_module_1 = require("./api/customer-sales-reports/cu
 const reports_module_1 = require("./api/reports/reports.module");
 const accounting_module_1 = require("./api/accounting/accounting.module");
 const general_ledger_module_1 = require("./api/general-ledger/general-ledger.module");
+const bulk_emails_module_1 = require("./api/bulk-emails/bulk-emails.module");
 const exchange_rate_module_1 = require("./api/exchange-rate/exchange-rate.module");
 const divino_dashboard_module_1 = require("./api/divino-dashboard/divino-dashboard.module");
 const divino_reservation_formats_module_1 = require("./api/divino-reservation-formats/divino-reservation-formats.module");
@@ -112,6 +113,7 @@ exports.AppModule = AppModule = __decorate([
             reports_module_1.ReportsModule,
             accounting_module_1.AccountingModule,
             general_ledger_module_1.GeneralLedgerModule,
+            bulk_emails_module_1.BulkEmailsModule,
             exchange_rate_module_1.ExchangeRateModule,
             divino_dashboard_module_1.DivinoDashboardModule,
             divino_reservation_formats_module_1.DivinoReservationFormatsModule,

@@ -1,42 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.462:0.0.462-1797635487794",
-    "version": "0.0.462",
-    "buildId": "0.0.462-1797635487794",
-    "channel": "frontend",
-    "title": "Versión 0.0.462",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Venta con anticipo: caja cobra exactamente lo de la factura (sin centavo de diferencia) y el ticket muestra el anticipo descontado",
-        "module": "pos",
-        "moduleLabel": "POS Ventas",
-        "requires": [
-          "advance_payments"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-18T23:11:27.794Z"
-  },
-  {
-    "releaseKey": "backend:0.0.426:0.0.426-backend-1797635520042",
-    "version": "0.0.426",
-    "buildId": "0.0.426-backend-1797635520042",
-    "channel": "backend",
-    "title": "Versión 0.0.426",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      }
-    ],
-    "releasedAt": "2026-12-18T23:12:00.042Z"
-  },
-  {
     "releaseKey": "frontend:0.0.463:0.0.463-1797637238944",
     "version": "0.0.463",
     "buildId": "0.0.463-1797637238944",
@@ -4154,5 +4117,35 @@
       }
     ],
     "releasedAt": "2026-12-31T09:00:55.952Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.566:0.0.566-1798708269833",
+    "version": "0.0.566",
+    "buildId": "0.0.566-1798708269833",
+    "channel": "frontend",
+    "title": "Versión 0.0.566",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Módulo nuevo: manda un correo a tus clientes, a un grupo o a una lista con tu cuenta de Resend. Con vista previa, prueba, envío programado, resultados y bajas automáticas.",
+        "module": "bulk-emails",
+        "moduleLabel": "Correos masivos"
+      }
+    ],
+    "releasedAt": "2026-12-31T09:11:09.833Z"
+  },
+  {
+    "releaseKey": "backend:0.0.525:0.0.525-backend-1798708302878",
+    "version": "0.0.525",
+    "buildId": "0.0.525-backend-1798708302878",
+    "channel": "backend",
+    "title": "Versión 0.0.525",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Correos masivos: campañas con la cuenta de Resend de cada organización"
+      }
+    ],
+    "releasedAt": "2026-12-31T09:11:42.878Z"
   }
 ]
