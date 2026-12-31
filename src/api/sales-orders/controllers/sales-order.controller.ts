@@ -26,7 +26,6 @@ import {
 import { assertPosPriceDiscountAllowed } from '../../pos-shifts/utils/pos-price-discount.util';
 import { CancelElectronicInvoiceDto } from '../../electronic-invoicing/dto/cancel-electronic-invoice.dto';
 import { StampSalesOrderInvoiceDto } from '../dto/stamp-sales-order-invoice.dto';
-import { StampSalesOrderCreditNoteDto } from '../dto/stamp-sales-order-credit-note.dto';
 import { StampAdvanceInvoiceDto } from '../../electronic-invoicing/dto/stamp-advance-invoice.dto';
 import { StampPaymentComplementDto } from '../dto/stamp-payment-complement.dto';
 import { ApplyAdvanceInvoiceDto } from '../../electronic-invoicing/dto/apply-advance-invoice.dto';
@@ -733,29 +732,6 @@ export class SalesOrderController {
   ) {
     await assertAdvanceActionOutsidePos(this.dataSource, 'sales_order', id, req.user.tenant_id);
     return this.invoicingService.applyAdvance(id, req.user.tenant_id, req.user.id, dto);
-  }
-
-  @Post(':id/invoices/:invoiceId/credit-note')
-  @RequireAnyPermissions(...ORDER_ACCESS.stamp)
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({
-    summary: 'Timbrar nota de crédito sobre una factura de la orden',
-    description:
-      'CFDI de egreso relacionado con TipoRelacion 01 al UUID de la factura de ingreso. Puede ser parcial (diferencia) o por el total. Si la orden está cancelada, esta nota sí se puede timbrar.',
-  })
-  async stampCreditNote(
-    @Param('id') id: string,
-    @Param('invoiceId') invoiceId: string,
-    @Body() dto: StampSalesOrderCreditNoteDto,
-    @Req() req: any,
-  ) {
-    return this.invoicingService.stampCreditNote(
-      id,
-      invoiceId,
-      req.user.tenant_id,
-      req.user.id,
-      dto,
-    );
   }
 
   @Post(':id/invoices/:invoiceId/cancel')

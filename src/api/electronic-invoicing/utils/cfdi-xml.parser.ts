@@ -11,6 +11,7 @@ export interface CfdiConcepto {
   claveUnidad: string;
   unidad: string;
   claveProdServ: string;
+  noIdentificacion: string;
   descripcion: string;
   valorUnitario: string;
   importe: string;
@@ -77,8 +78,9 @@ function readAllOpeningTags(xml: string, localName: string): string[] {
   return xml.match(new RegExp(`<(?:[\\w.-]+:)?${localName}\\b[^>]*>`, 'gi')) ?? [];
 }
 
+/** El primer cierre manda: un nodo «/>» no se come al siguiente. */
 function readAllTags(xml: string, localName: string): string[] {
-  const regex = new RegExp(`<(?:[\\w.-]+:)?${localName}\\b[^>]*(?:/>|>[\\s\\S]*?</(?:[\\w.-]+:)?${localName}>)`, 'gi');
+  const regex = new RegExp(`<(?:[\\w.-]+:)?${localName}\\b[^>]*?(?:/>|>[\\s\\S]*?</(?:[\\w.-]+:)?${localName}>)`, 'gi');
   return xml.match(regex) ?? [];
 }
 
@@ -160,6 +162,7 @@ export function parseCfdiXmlForPdf(xml: string): ParsedCfdi {
     claveUnidad: readAttr(conceptoTag, 'ClaveUnidad'),
     unidad: readAttr(conceptoTag, 'Unidad'),
     claveProdServ: readAttr(conceptoTag, 'ClaveProdServ'),
+    noIdentificacion: readAttr(conceptoTag, 'NoIdentificacion'),
     descripcion: readAttr(conceptoTag, 'Descripcion'),
     valorUnitario: readAttr(conceptoTag, 'ValorUnitario'),
     importe: readAttr(conceptoTag, 'Importe'),

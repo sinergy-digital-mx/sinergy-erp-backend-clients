@@ -117,14 +117,6 @@ export function isIncomeCoveredByCreditNotes(
   return credited + 0.009 >= Number(invoice.total || 0) && Number(invoice.total || 0) > 0;
 }
 
-export function baseFromInclusiveTotal(total: number, ivaPercentage: number): number {
-  const totalCents = Math.round((Number(total) || 0) * 100);
-  if (totalCents <= 0) return 0;
-  if (!(ivaPercentage > 0)) return totalCents / 100;
-  const baseCents = Math.round(totalCents / (1 + ivaPercentage / 100));
-  return baseCents / 100;
-}
-
 export function nextCreditNoteFolio(
   orderFolio: string,
   existingFolios: Array<string | null | undefined>,

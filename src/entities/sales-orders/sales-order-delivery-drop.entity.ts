@@ -49,4 +49,8 @@ export class SalesOrderDeliveryDrop {
 
   @Column({ type: 'timestamp', nullable: true })
   applied_at: Date | null;
+
+  /** Nota de crédito que la cubre (solicitud). */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  credit_note_request_id: string | null;
 }

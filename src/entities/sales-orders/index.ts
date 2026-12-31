@@ -15,3 +15,4 @@ export { SalesOrderInvoiceEmail } from './sales-order-invoice-email.entity';
 export { SalesOrderRedelivery } from './sales-order-redelivery.entity';
 export { SalesOrderRedeliveryLine } from './sales-order-redelivery-line.entity';
 export { SalesOrderDeliveryDrop } from './sales-order-delivery-drop.entity';
+export { CreditNoteRequest } from './credit-note-request.entity';

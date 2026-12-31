@@ -16,6 +16,8 @@ export interface SalesOrderRules {
   list_delivery_date: boolean;
   /** Monto mínimo en MXN: debajo de esto la orden se marca (no se bloquea). null = sin mínimo. */
   min_order_amount: number | null;
+  /** Reclamos hasta este importe (MXN) se timbran sin autorización; arriba autoriza Dirección. null = sin autorización. */
+  credit_note_free_amount: number | null;
   /** Se puede dejar la cantidad en 0 («por pesar»); Mesa de Control la captura. */
   allow_zero_quantity: boolean;
   /** Pide confirmar antes de guardar un producto con precio 0. */
@@ -50,6 +52,7 @@ export function defaultSalesOrderRules(): SalesOrderRules {
     list_created_time: false,
     list_delivery_date: false,
     min_order_amount: null,
+    credit_note_free_amount: null,
     allow_zero_quantity: false,
     confirm_zero_price: false,
     keep_drafts: false,
@@ -78,6 +81,11 @@ export function normalizeSalesOrderRules(raw: unknown): SalesOrderRules {
   const amount = Number(source.min_order_amount);
   if (source.min_order_amount != null && Number.isFinite(amount) && amount > 0) {
     rules.min_order_amount = Math.min(Math.round(amount * 100) / 100, MAX_MIN_AMOUNT);
+  }
+  // 0 es válido: todo reclamo pide autorización.
+  const free = Number(source.credit_note_free_amount);
+  if (source.credit_note_free_amount != null && source.credit_note_free_amount !== '' && Number.isFinite(free) && free >= 0) {
+    rules.credit_note_free_amount = Math.min(Math.round(free * 100) / 100, MAX_MIN_AMOUNT);
   }
   const group = source.notify_group as { id?: unknown; name?: unknown } | null | undefined;
   const groupId = typeof group?.id === 'string' ? group.id.trim() : '';

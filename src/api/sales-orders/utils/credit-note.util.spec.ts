@@ -1,11 +1,9 @@
 import {
-  baseFromInclusiveTotal,
   creditNoteIncrement,
   isIncomeCoveredByCreditNotes,
   nextCreditNoteFolio,
   splitCreditNoteEffect,
 } from './credit-note.util';
-import { buildSalesCreditNoteCfdi } from './credit-note-cfdi.util';
 
 describe('credit note effect', () => {
   it('baja el pendiente cuando la factura no está pagada', () => {
@@ -78,38 +76,5 @@ describe('credit note effect', () => {
   it('arma el folio consecutivo', () => {
     expect(nextCreditNoteFolio('OSV-1', [])).toBe('OSV-1-NC');
     expect(nextCreditNoteFolio('OSV-1', ['OSV-1-NC'])).toBe('OSV-1-NC-2');
-  });
-
-  it('cuadra la base con el IVA y relaciona la factura con tipo 01', () => {
-    expect(baseFromInclusiveTotal(1160, 16)).toBe(1000);
-    const built = buildSalesCreditNoteCfdi({
-      folio: 'OSV-1-NC',
-      totalAmount: 1160,
-      ivaPercentage: 16,
-      usoCfdi: 'G02',
-      formaPago: '03',
-      emisor: {
-        rfc: 'AAA010101AAA',
-        nombre: 'EMISOR',
-        regimen: '601',
-        postalCode: '22000',
-      },
-      receptor: {
-        rfc: 'XAXX010101000',
-        nombre: 'PUBLICO',
-        regimen: '616',
-        postalCode: '22000',
-      },
-      descripcion: 'Diferencia de precio',
-      relatedUuid: '11111111-1111-1111-1111-111111111111',
-      currency: 'USD',
-      exchangeRate: 18.5,
-    });
-    expect(built.total).toBe(1160);
-    expect(built.xml).toContain('TipoRelacion="01"');
-    expect(built.xml).toContain('TipoDeComprobante="E"');
-    expect(built.xml).toContain('Moneda="USD"');
-    expect(built.xml).toContain('TipoCambio="18.500000"');
-    expect(built.xml).toContain('UsoCFDI="G02"');
   });
 });

@@ -26,6 +26,8 @@ import { SalesOrderService } from './services/sales-order.service';
 import { ProductMovementHistoryService } from './services/product-movement-history.service';
 import { RemissionService } from './services/remission.service';
 import { RemissionController } from './controllers/remission.controller';
+import { CreditNoteController } from './controllers/credit-note.controller';
+import { CreditNoteService } from './services/credit-note.service';
 import { SalesOrderConfirmationService } from './services/sales-order-confirmation.service';
 import { SalesOrderChangeNoticeService } from './services/sales-order-change-notice.service';
 import { SalesOrderRedeliveryService } from './services/sales-order-redelivery.service';
@@ -106,7 +108,7 @@ import { OrderDocumentService } from './services/order-document.service';
     LogisticsRoutesModule,
     BackgroundProcessesModule,
   ],
-  controllers: [SalesOrderController, RemissionController],
+  controllers: [SalesOrderController, RemissionController, CreditNoteController],
   providers: [
     CustomerOptionsService,
     SalesOrderService,
@@ -126,6 +128,7 @@ import { OrderDocumentService } from './services/order-document.service';
     SalesOrderChangeNoticeService,
     SalesOrderConfirmationService,
     RemissionService,
+    CreditNoteService,
     OrderDocumentService,
     ProductMovementHistoryService,
     S3Service,

@@ -12,6 +12,7 @@ Quién puede hacer cada cosa en `/tenant/sales-orders` y en la conversión de co
 | Registrar pago | Los de editar, `Payment:Crear`, `Accounting:ManageReceivables`, `PosShift:Create` o `Update` |
 | Borrar pago o comprobante | `Payment:Eliminar` o `sales_orders:delete` |
 | Timbrar, nota de crédito, complemento | `electronic_invoices:Stamp` |
+| Autorizar una nota de crédito | `Accounting:ApproveCreditNotes` |
 | Factura de anticipo | `electronic_invoices:Stamp` o los de editar |
 | Cancelar factura | `electronic_invoices:Cancel` (ya no basta con `Stamp`) |
 | Cancelar orden | Los de editar, `sales_orders:delete` o `reject`; además aplica «Cancelar con autorización» |

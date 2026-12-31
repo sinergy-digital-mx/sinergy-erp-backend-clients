@@ -30,6 +30,12 @@ import { QueryAverageCostReportDto } from './dto/query-average-cost-report.dto';
 import { CreateGlobalInvoiceDto, QueryGlobalInvoiceDto } from './dto/query-global-invoice.dto';
 import { GlobalInvoiceService } from './services/global-invoice.service';
 
+const READ = { entityType: 'Accounting', action: 'Read' };
+/** Cada sección de Cobranza y pagos se da por separado. */
+const COLLECTIONS = [READ, { entityType: 'Accounting', action: 'ViewCollections' }];
+const CASHIER = [READ, { entityType: 'Accounting', action: 'ViewCashier' }];
+const PAYABLES = [READ, { entityType: 'Accounting', action: 'ViewPayables' }];
+
 @ApiTags('Accounting')
 @Controller('tenant/accounting')
 @UseGuards(JwtAuthGuard, PermissionGuard)
@@ -43,7 +49,7 @@ export class AccountingController {
   ) {}
 
   @Get('pos-summary')
-  @RequirePermissions({ entityType: 'Accounting', action: 'Read' })
+  @RequirePermissions(...CASHIER)
   @ApiOperation({
     summary: 'Resumen POS por sucursal',
     description:
@@ -54,7 +60,7 @@ export class AccountingController {
   }
 
   @Get('pos-terminals/:terminalUserId/sales')
-  @RequirePermissions({ entityType: 'Accounting', action: 'Read' })
+  @RequirePermissions(...CASHIER)
   @ApiParam({ name: 'terminalUserId', description: 'UUID del usuario terminal POS' })
   @ApiOperation({ summary: 'Detalle de ventas de una terminal POS' })
   getPosTerminalSales(
@@ -70,7 +76,7 @@ export class AccountingController {
   }
 
   @Get('pos-collections')
-  @RequirePermissions({ entityType: 'Accounting', action: 'Read' })
+  @RequirePermissions(...CASHIER)
   @ApiOperation({
     summary: 'Detalle de órdenes cobradas (terminal de caja)',
     description:
@@ -81,7 +87,7 @@ export class AccountingController {
   }
 
   @Get('pos-collections/export/excel')
-  @RequirePermissions({ entityType: 'Accounting', action: 'Read' })
+  @RequirePermissions(...CASHIER)
   @ApiOperation({
     summary: 'Descargar Excel de órdenes cobradas en POS',
     description: 'Mismos filtros que pos-collections, sin paginación.',
@@ -127,7 +133,7 @@ export class AccountingController {
   }
 
   @Get('accounts-payable')
-  @RequirePermissions({ entityType: 'Accounting', action: 'Read' })
+  @RequirePermissions(...PAYABLES)
   @ApiOperation({
     summary: 'Cuentas por pagar agrupadas por proveedor',
     description:
@@ -138,7 +144,7 @@ export class AccountingController {
   }
 
   @Get('accounts-payable/export/excel')
-  @RequirePermissions({ entityType: 'Accounting', action: 'Read' })
+  @RequirePermissions(...PAYABLES)
   @ApiOperation({
     summary: 'Excel de cuentas por pagar',
     description:
@@ -162,7 +168,7 @@ export class AccountingController {
   }
 
   @Get('accounts-payable/vendors/:vendorId')
-  @RequirePermissions({ entityType: 'Accounting', action: 'Read' })
+  @RequirePermissions(...PAYABLES)
   @ApiParam({ name: 'vendorId', description: 'UUID del proveedor' })
   @ApiOperation({ summary: 'Detalle de órdenes de compra pendientes de un proveedor' })
   getAccountsPayableDetail(
@@ -178,7 +184,7 @@ export class AccountingController {
   }
 
   @Get('accounts-receivable')
-  @RequirePermissions({ entityType: 'Accounting', action: 'Read' })
+  @RequirePermissions(...COLLECTIONS)
   @ApiOperation({
     summary: 'Cuentas por cobrar agrupadas por razón social',
     description:
@@ -189,7 +195,7 @@ export class AccountingController {
   }
 
   @Get('accounts-receivable/export/excel')
-  @RequirePermissions({ entityType: 'Accounting', action: 'Read' })
+  @RequirePermissions(...COLLECTIONS)
   @ApiOperation({
     summary: 'Excel de cuentas por cobrar',
     description:
@@ -213,7 +219,7 @@ export class AccountingController {
   }
 
   @Get('accounts-receivable/by-razon-social/:razonSocial/orders')
-  @RequirePermissions({ entityType: 'Accounting', action: 'Read' })
+  @RequirePermissions(...COLLECTIONS)
   @ApiParam({
     name: 'razonSocial',
     description: 'Razón social codificada (encodeURIComponent)',
@@ -232,7 +238,7 @@ export class AccountingController {
   }
 
   @Get('average-cost-report')
-  @RequirePermissions({ entityType: 'Accounting', action: 'Read' })
+  @RequirePermissions(...CASHIER)
   @ApiOperation({
     summary: 'Reporte de ventas a costo promedio',
     description:
@@ -243,7 +249,7 @@ export class AccountingController {
   }
 
   @Get('average-cost-report/export/excel')
-  @RequirePermissions({ entityType: 'Accounting', action: 'Read' })
+  @RequirePermissions(...CASHIER)
   @ApiOperation({ summary: 'Excel de ventas a costo promedio' })
   async exportAverageCostReportExcel(
     @Query() query: QueryAverageCostReportDto,
@@ -263,7 +269,7 @@ export class AccountingController {
   }
 
   @Get('debt-flow')
-  @RequirePermissions({ entityType: 'Accounting', action: 'Read' })
+  @RequirePermissions(...COLLECTIONS)
   @ApiOperation({
     summary: 'Antigüedad de saldos o flujo de deuda del cliente',
     description:
@@ -274,7 +280,7 @@ export class AccountingController {
   }
 
   @Get('debt-flow/export/excel')
-  @RequirePermissions({ entityType: 'Accounting', action: 'Read' })
+  @RequirePermissions(...COLLECTIONS)
   @ApiOperation({ summary: 'Excel de antigüedad de saldos o flujo de deuda' })
   async exportDebtFlowExcel(
     @Query() query: QueryDebtFlowDto,
@@ -292,7 +298,7 @@ export class AccountingController {
   }
 
   @Get('global-invoices')
-  @RequirePermissions({ entityType: 'Accounting', action: 'Read' })
+  @RequirePermissions(...CASHIER)
   @ApiOperation({
     summary: 'Factura a público en general del mes',
     description:

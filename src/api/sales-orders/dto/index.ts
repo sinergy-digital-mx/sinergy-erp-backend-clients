@@ -16,7 +16,6 @@ export { CreateSalesOrderPaymentDto } from './create-sales-order-payment.dto';
 export { UpdateSalesOrderSellerDto } from './update-sales-order-seller.dto';
 export { UpdateSalesOrderAssignedSellerDto } from './update-sales-order-assigned-seller.dto';
 export { StampSalesOrderInvoiceDto } from './stamp-sales-order-invoice.dto';
-export { StampSalesOrderCreditNoteDto } from './stamp-sales-order-credit-note.dto';
 export { StampPaymentComplementDto } from './stamp-payment-complement.dto';
 export { SendSalesOrderInvoiceEmailDto } from './send-sales-order-invoice-email.dto';
 export { SendSalesOrderInvoiceWhatsappDto } from './send-sales-order-invoice-whatsapp.dto';

@@ -16,6 +16,7 @@ import { ControlDeskSettingsService } from '../../realtime/control-desk-settings
 import { RealtimeGateway } from '../../realtime/realtime.gateway';
 import { todayInTimeZone } from '../../planner/planner-week.util';
 import { deliveryFolio, openRedelivery } from '../utils/current-delivery.util';
+import { isCreditableIncomeInvoice } from '../utils/credit-note.util';
 import { OrderDocumentService } from './order-document.service';
 import { SalesOrderFulfillmentService } from './sales-order-fulfillment.service';
 import { SalesOrderService } from './sales-order.service';
@@ -385,8 +386,9 @@ export class SalesOrderRedeliveryService {
     const pendingNote = round2(
       drops.filter((row) => row.status === 'credit_note').reduce((sum, row) => sum + Number(row.amount), 0),
     );
-    const invoiced = pendingNote > 0 ? await this.isInvoiced(tenantId, salesOrderId) : false;
-    const issued = pendingNote > 0 ? await this.creditNotesSince(tenantId, salesOrderId, drops) : 0;
+    const invoice = pendingNote > 0 ? await this.incomeInvoice(tenantId, salesOrderId) : null;
+    const invoiced = !!invoice;
+    const issued = pendingNote > 0 ? await this.creditedDrops(drops) : 0;
     const open = redeliveries.find((row) => row.status === 'open') ?? null;
     return {
       deliveries,
@@ -405,6 +407,8 @@ export class SalesOrderRedeliveryService {
         ? round2(Math.max(0, Number(order?.paid ?? 0) - Number(order?.total ?? 0)))
         : 0,
       credit_note_pending: invoiced ? round2(Math.max(0, pendingNote - issued)) : 0,
+      /** Factura sobre la que va la nota. */
+      credit_note_invoice_id: invoice && isCreditableIncomeInvoice(invoice) ? invoice.id : null,
       /** La factura ya no está vigente: la diferencia se puede bajar del total. */
       can_apply_drops: pendingNote > 0 && !invoiced,
     };
@@ -592,22 +596,30 @@ export class SalesOrderRedeliveryService {
   }
 
   private async isInvoiced(tenantId: string, salesOrderId: string): Promise<boolean> {
-    const vigentes = await this.invoices.findVigenteBySource(tenantId, 'sales_orders', salesOrderId);
-    return vigentes.some((invoice) => (invoice.tipo_comprobante || 'I').toUpperCase() === 'I');
+    return !!(await this.incomeInvoice(tenantId, salesOrderId));
   }
 
-  private async creditNotesSince(
-    tenantId: string,
-    salesOrderId: string,
-    drops: SalesOrderDeliveryDrop[],
-  ): Promise<number> {
-    const since = Math.min(
-      ...drops.filter((row) => row.status === 'credit_note').map((row) => new Date(row.created_at).getTime()),
-    );
+  /** La de la mercancía va antes que la de un anticipo. */
+  private async incomeInvoice(tenantId: string, salesOrderId: string) {
     const vigentes = await this.invoices.findVigenteBySource(tenantId, 'sales_orders', salesOrderId);
-    return vigentes
-      .filter((invoice) => invoice.invoice_role === 'credit_note' && new Date(invoice.created_at).getTime() >= since)
-      .reduce((sum, invoice) => sum + Number(invoice.total || 0), 0);
+    const income = vigentes.filter((invoice) => (invoice.tipo_comprobante || 'I').toUpperCase() === 'I');
+    return income.find((invoice) => isCreditableIncomeInvoice(invoice)) ?? income[0] ?? null;
+  }
+
+  /** Importe de las devoluciones que ya tienen su nota en proceso o timbrada. */
+  private async creditedDrops(drops: SalesOrderDeliveryDrop[]): Promise<number> {
+    const ids = drops.map((row) => row.credit_note_request_id).filter(Boolean);
+    if (!ids.length) return 0;
+    const rows: { id: string }[] = await this.dataSource.query(
+      `SELECT r.id FROM credit_note_requests r LEFT JOIN electronic_invoices n ON n.id = r.credit_note_id
+        WHERE r.id IN (?) AND (r.status IN ('approval', 'ready')
+           OR (r.status = 'stamped' AND COALESCE(n.sat_status, '') <> 'Cancelado' AND n.stamp_status <> 'cancelled'))`,
+      [ids],
+    );
+    const covered = new Set(rows.map((row) => row.id));
+    return drops
+      .filter((row) => row.status === 'credit_note' && covered.has(row.credit_note_request_id ?? ''))
+      .reduce((sum, row) => sum + Number(row.amount), 0);
   }
 
   private async lockOrder(manager: EntityManager, tenantId: string, id: string): Promise<SalesOrder> {

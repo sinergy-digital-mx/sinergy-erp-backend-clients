@@ -5,7 +5,7 @@ Otra entrega de la **misma** orden con lo que faltó (`OSV-000126-R1`). No es ot
 ## Reglas
 - «Se repone»: el total no cambia; la orden vuelve a Mesa de Control solo con lo que falta. Si vuelve a fallar, R2.
 - «Ya no lo quiere»: baja la cantidad (se conserva `quantity_ordered`) y el total. Si ya lo pagó, la diferencia queda a su favor.
-- Con factura de ingreso vigente el total no se toca: queda pendiente la nota de crédito. No se timbra sola.
+- Con factura de ingreso vigente el total no se toca: queda pendiente la nota de crédito en Cobranza (`credit_note_invoice_id` dice sobre qué factura). No se timbra sola.
 - Lo ya entregado se marca en `inv_s_sales_order_batch_allocations.delivered_at` y deja de contar como apartado.
 - Con una entrega hecha no se editan productos ni se cancela la orden; se cancela la reposición.
 

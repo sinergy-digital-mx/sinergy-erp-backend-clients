@@ -2,6 +2,9 @@
 
 Antigüedad de saldos, estado de cuenta, pagos de clientes, agentes de cobranza y cuentas de depósito. API: `/api/tenant/receivables`.
 
+## 2026-12-30 — Permiso por sección
+- `/tenant/receivables` pide `Accounting:ViewCollections`. En `/tenant/accounting`, además de `Read`: caja `ViewCashier`, proveedores `ViewPayables`, cobranza `ViewCollections`. La migración los dio a todo rol que ya podía ver.
+
 ## 2026-12-29 — Candados de cobranza
 - Con folios por serie, `POST payments` rechaza ventas sin factura: primero se factura la remisión.
 - No se borra un pago ni se cancela una factura con complemento vigente; el error dice qué complemento cancelar primero.

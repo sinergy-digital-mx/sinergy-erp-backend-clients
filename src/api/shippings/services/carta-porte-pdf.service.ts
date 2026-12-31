@@ -372,7 +372,7 @@ function tags(xml: string, name: string): string[] {
 }
 
 function blocks(xml: string, name: string): string[] {
-    return xml.match(new RegExp(`<(?:[\\w.-]+:)?${name}\\b[^>]*(?:/>|>[\\s\\S]*?</(?:[\\w.-]+:)?${name}>)`, 'g')) ?? [];
+    return xml.match(new RegExp(`<(?:[\\w.-]+:)?${name}\\b[^>]*?(?:/>|>[\\s\\S]*?</(?:[\\w.-]+:)?${name}>)`, 'g')) ?? [];
 }
 
 function parseCartaPorte(xml: string): CartaPorteDoc {

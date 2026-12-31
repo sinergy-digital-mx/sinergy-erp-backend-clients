@@ -39,7 +39,7 @@ import { ReceivablePaymentService } from './services/receivable-payment.service'
 import { ReceivablesExportService } from './services/receivables-export.service';
 import { ReceivablesService } from './services/receivables.service';
 
-const READ = { entityType: 'Accounting', action: 'Read' };
+const READ = { entityType: 'Accounting', action: 'ViewCollections' };
 /** Los CEP son CFDI: además de cobranza piden el permiso de ver facturas electrónicas. */
 const READ_CFDI = { entityType: 'electronic_invoices', action: 'Read' };
 const MANAGE = { entityType: 'Accounting', action: 'ManageReceivables' };
