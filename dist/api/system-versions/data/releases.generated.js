@@ -3,47 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.461:0.0.461-1797635077575",
-        "version": "0.0.461",
-        "buildId": "0.0.461-1797635077575",
-        "channel": "frontend",
-        "title": "Versión 0.0.461",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Anticipo sin productos: el concepto ya no se carga como producto al continuar; caja y folios muestran el nombre de la persona",
-                "module": "pos",
-                "moduleLabel": "POS Ventas",
-                "requires": [
-                    "advance_payments"
-                ]
-            }
-        ],
-        "releasedAt": "2026-12-18T23:04:37.575Z"
-    },
-    {
-        "releaseKey": "backend:0.0.425:0.0.425-backend-1797635118774",
-        "version": "0.0.425",
-        "buildId": "0.0.425-backend-1797635118774",
-        "channel": "backend",
-        "title": "Versión 0.0.425",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en facturación electrónica"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en ventas"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en cotizaciones"
-            }
-        ],
-        "releasedAt": "2026-12-18T23:05:18.774Z"
-    },
-    {
         "releaseKey": "frontend:0.0.462:0.0.462-1797635487794",
         "version": "0.0.462",
         "buildId": "0.0.462-1797635487794",
@@ -4168,6 +4127,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-31T08:48:08.684Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.565:0.0.565-1798707623720",
+        "version": "0.0.565",
+        "buildId": "0.0.565-1798707623720",
+        "channel": "frontend",
+        "title": "Versión 0.0.565",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "IVA: el mes ya sale bien cuando la póliza de impuestos también mueve IVA pendiente.",
+                "module": "general-ledger",
+                "moduleLabel": "Contabilidad"
+            }
+        ],
+        "releasedAt": "2026-12-31T09:00:23.720Z"
+    },
+    {
+        "releaseKey": "backend:0.0.524:0.0.524-backend-1798707655952",
+        "version": "0.0.524",
+        "buildId": "0.0.524-backend-1798707655952",
+        "channel": "backend",
+        "title": "Versión 0.0.524",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Contabilidad: IVA del mes con póliza de impuestos que mueve IVA pendiente"
+            }
+        ],
+        "releasedAt": "2026-12-31T09:00:55.952Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

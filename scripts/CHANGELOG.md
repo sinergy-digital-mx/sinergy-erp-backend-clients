@@ -6,13 +6,15 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **31 dic** · Contabilidad · IVA: el mes ya sale bien cuando la póliza de impuestos también mueve IVA pendiente.
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.524 · 31 dic
+
+- Contabilidad · IVA: el mes ya sale bien cuando la póliza de impuestos también mueve IVA pendiente.
 
 #### Versión 0.0.523 · 31 dic
 

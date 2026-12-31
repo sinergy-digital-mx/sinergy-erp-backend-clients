@@ -9921,9 +9921,9 @@
       "at": "2026-12-31T00:58:47-08:00",
       "scope": "backend",
       "message": "IVA: el mes ya sale bien cuando la póliza de impuestos también mueve IVA pendiente.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.524",
+      "shippedAt": "2026-12-31T01:01:18-08:00",
       "module": "general-ledger"
     }
   ]

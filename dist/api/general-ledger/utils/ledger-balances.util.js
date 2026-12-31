@@ -135,7 +135,9 @@ function buildBalanceSheet(accounts, balances) {
 function buildVatMonths(year, entries) {
     return Array.from({ length: 12 }, (_, index) => {
         const period = `${year}-${String(index + 1).padStart(2, '0')}`;
-        const rows = entries.filter((row) => row.period === period && (row.has_pending || (row.collected >= 0 && row.paid >= 0)));
+        const rows = entries.filter((row) => row.period === period &&
+            !(row.collected < 0 && row.paid < 0) &&
+            (row.has_pending || (row.collected >= 0 && row.paid >= 0)));
         const collected = sumOf(rows, (row) => row.collected);
         const paid = sumOf(rows, (row) => row.paid);
         return { period, collected, paid, difference: (0, ledger_postings_util_1.round2)(collected - paid) };
