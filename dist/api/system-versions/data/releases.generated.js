@@ -3,89 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.460:0.0.460-1797634756478",
-        "version": "0.0.460",
-        "buildId": "0.0.460-1797634756478",
-        "channel": "frontend",
-        "title": "Versión 0.0.460",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Caja cobra y timbra el anticipo a público en general cuando el cliente no tiene datos fiscales",
-                "module": "pos",
-                "moduleLabel": "POS Ventas",
-                "requires": [
-                    "advance_payments"
-                ]
-            },
-            {
-                "scope": "frontend",
-                "message": "Rastreo GPS: el error largo de la última prueba se recorta a 2 líneas y ya no tapa los botones",
-                "module": "settings",
-                "moduleLabel": "Configuración",
-                "requires": [
-                    "gps_tracking"
-                ]
-            }
-        ],
-        "releasedAt": "2026-12-18T22:59:16.478Z"
-    },
-    {
-        "releaseKey": "backend:0.0.424:0.0.424-backend-1797634793776",
-        "version": "0.0.424",
-        "buildId": "0.0.424-backend-1797634793776",
-        "channel": "backend",
-        "title": "Versión 0.0.424",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en cotizaciones"
-            }
-        ],
-        "releasedAt": "2026-12-18T22:59:53.776Z"
-    },
-    {
-        "releaseKey": "frontend:0.0.461:0.0.461-1797635077575",
-        "version": "0.0.461",
-        "buildId": "0.0.461-1797635077575",
-        "channel": "frontend",
-        "title": "Versión 0.0.461",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Anticipo sin productos: el concepto ya no se carga como producto al continuar; caja y folios muestran el nombre de la persona",
-                "module": "pos",
-                "moduleLabel": "POS Ventas",
-                "requires": [
-                    "advance_payments"
-                ]
-            }
-        ],
-        "releasedAt": "2026-12-18T23:04:37.575Z"
-    },
-    {
-        "releaseKey": "backend:0.0.425:0.0.425-backend-1797635118774",
-        "version": "0.0.425",
-        "buildId": "0.0.425-backend-1797635118774",
-        "channel": "backend",
-        "title": "Versión 0.0.425",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en facturación electrónica"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en ventas"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en cotizaciones"
-            }
-        ],
-        "releasedAt": "2026-12-18T23:05:18.774Z"
-    },
-    {
         "releaseKey": "frontend:0.0.462:0.0.462-1797635487794",
         "version": "0.0.462",
         "buildId": "0.0.462-1797635487794",
@@ -4180,6 +4097,66 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-31T01:32:02.526Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.564:0.0.564-1798706852749",
+        "version": "0.0.564",
+        "buildId": "0.0.564-1798706852749",
+        "channel": "frontend",
+        "title": "Versión 0.0.564",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "El paginador va pegado a la tabla en Contabilidad y en Cobranza y pagos.",
+                "module": "general-ledger",
+                "moduleLabel": "Contabilidad"
+            }
+        ],
+        "releasedAt": "2026-12-31T08:47:32.749Z"
+    },
+    {
+        "releaseKey": "backend:0.0.523:0.0.523-backend-1798706888684",
+        "version": "0.0.523",
+        "buildId": "0.0.523-backend-1798706888684",
+        "channel": "backend",
+        "title": "Versión 0.0.523",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Contabilidad: paginador pegado a la tabla"
+            }
+        ],
+        "releasedAt": "2026-12-31T08:48:08.684Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.565:0.0.565-1798707623720",
+        "version": "0.0.565",
+        "buildId": "0.0.565-1798707623720",
+        "channel": "frontend",
+        "title": "Versión 0.0.565",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "IVA: el mes ya sale bien cuando la póliza de impuestos también mueve IVA pendiente.",
+                "module": "general-ledger",
+                "moduleLabel": "Contabilidad"
+            }
+        ],
+        "releasedAt": "2026-12-31T09:00:23.720Z"
+    },
+    {
+        "releaseKey": "backend:0.0.524:0.0.524-backend-1798707655952",
+        "version": "0.0.524",
+        "buildId": "0.0.524-backend-1798707655952",
+        "channel": "backend",
+        "title": "Versión 0.0.524",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Contabilidad: IVA del mes con póliza de impuestos que mueve IVA pendiente"
+            }
+        ],
+        "releasedAt": "2026-12-31T09:00:55.952Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

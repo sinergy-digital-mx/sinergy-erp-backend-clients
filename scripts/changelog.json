@@ -9907,6 +9907,26 @@
       "module": "general-ledger"
     },
     {
+      "id": "20261230-173531",
+      "at": "2026-12-30T17:35:31-08:00",
+      "scope": "frontend",
+      "message": "El paginador va pegado a la tabla en Contabilidad y en Cobranza y pagos.",
+      "status": "shipped",
+      "version": "0.0.523",
+      "shippedAt": "2026-12-31T00:48:31-08:00",
+      "module": "general-ledger"
+    },
+    {
+      "id": "20261231-005847",
+      "at": "2026-12-31T00:58:47-08:00",
+      "scope": "backend",
+      "message": "IVA: el mes ya sale bien cuando la póliza de impuestos también mueve IVA pendiente.",
+      "status": "shipped",
+      "version": "0.0.524",
+      "shippedAt": "2026-12-31T01:01:18-08:00",
+      "module": "general-ledger"
+    },
+    {
       "id": "20261231-010948",
       "at": "2026-12-31T01:09:48-08:00",
       "scope": "both",

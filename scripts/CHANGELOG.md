@@ -14,6 +14,14 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ### Diciembre 2026
 
+#### Versión 0.0.524 · 31 dic
+
+- Contabilidad · IVA: el mes ya sale bien cuando la póliza de impuestos también mueve IVA pendiente.
+
+#### Versión 0.0.523 · 31 dic
+
+- Contabilidad · El paginador va pegado a la tabla en Contabilidad y en Cobranza y pagos.
+
 #### Versión 0.0.522 · 30 dic
 
 - Contabilidad · Cuentas: botón para cerrar o abrir todas, filtro para ver una sola cuenta principal y búsqueda por código SAT.
