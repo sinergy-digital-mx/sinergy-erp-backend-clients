@@ -6,7 +6,9 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **30 dic** · Órdenes de venta · La confirmación del pedido al cliente, por WhatsApp y correo, es más corta y clara: sin totales (cambian al pesar), sin términos del sistema con la fecha escrita completa y la hora como aproximada.
 
 ## Enviados
 

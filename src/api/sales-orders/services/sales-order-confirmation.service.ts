@@ -13,6 +13,7 @@ import { DocumentLanguage } from '../../../common/enums/document-language.enum';
 import {
   buildOrderConfirmationCaption,
   buildOrderConfirmationEmail,
+  buildOrderConfirmationSubject,
   buildOrderConfirmationSvg,
   CONFIRMATION_DOCUMENT_LABEL,
   OrderConfirmationCard,
@@ -136,12 +137,12 @@ export class SalesOrderConfirmationService {
         this.mail.sendViaResend(tenantId, {
           toEmail: to,
           cc: [],
-          subject: `Pedido ${order.folio} · ${card.issuerName}`,
+          subject: buildOrderConfirmationSubject(card),
           html: buildOrderConfirmationEmail(card, !!image),
           attachments: [
             { filename: pdf.fileName, content: pdf.buffer.toString('base64') },
             ...(image
-              ? [{ filename: `${order.folio}.png`, content: image.toString('base64'), content_id: 'confirmacion' }]
+              ? [{ filename: 'pedido.png', content: image.toString('base64'), content_id: 'confirmacion' }]
               : []),
           ],
         }),
@@ -210,9 +211,12 @@ export class SalesOrderConfirmationService {
     const buffer = await this.orderPdf.generatePdf(
       order,
       DocumentLanguage.ES,
-      document === 'remission' ? REMISSION_PDF_LABELS : undefined,
+      {
+        ...(document === 'remission' ? REMISSION_PDF_LABELS : { title: 'PEDIDO', subtitle: 'Confirmación de pedido' }),
+        customerCopy: true,
+      },
     );
-    return { buffer, fileName: `${document === 'remission' ? 'Remision' : 'Orden'}-${order.folio}.pdf` };
+    return { buffer, fileName: `${document === 'remission' ? 'Remision' : 'Pedido'}-${order.folio}.pdf` };
   }
 
   private card(
@@ -221,13 +225,11 @@ export class SalesOrderConfirmationService {
     document: OrderConfirmationDocument,
     invoice: ElectronicInvoice | null,
   ): OrderConfirmationCard {
-    const currency = order.currency || 'MXN';
     return {
       folio: order.folio,
       customerName: this.customerName(customer),
       issuerName: order.fiscal_configuration?.razon_social?.trim() || order.fiscal_razon_social || '',
       deliveryLabel: deliveryLabel(order.expected_delivery_date, order.expected_delivery_time),
-      totalLabel: `${new Intl.NumberFormat('es-MX', { style: 'currency', currency }).format(Number(order.total) || 0)} ${currency}`,
       lines: (order.line_items ?? []).map((line: any) => ({
         name: line.custom_description || line.product?.name || 'Producto',
         quantity:
@@ -253,15 +255,31 @@ export class SalesOrderConfirmationService {
   }
 }
 
-/** Fecha de calendario (sin pasar por zona horaria) y hora de 12 h: «Dec 24 26 · 10:00 AM». */
+const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MONTHS = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
+
+/** Fecha como la diría una persona (sin pasar por zona horaria): «jueves 24 de diciembre, aproximadamente a las 10:00 AM». */
 export function deliveryLabel(date: Date | string | null, time: string | null): string {
   if (!date) return '';
   const iso = date instanceof Date ? date.toISOString().slice(0, 10) : String(date).slice(0, 10);
   const [year, month, day] = iso.split('-').map(Number);
   if (!year || !month || !day) return '';
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const label = `${months[month - 1]} ${day} ${String(year).slice(2)}`;
+  const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+  const label = `${weekday} ${day} de ${MONTHS[month - 1]}`;
   const [hour, minute] = String(time ?? '').split(':').map(Number);
   if (!time || Number.isNaN(hour)) return label;
-  return `${label} · ${hour % 12 || 12}:${String(minute || 0).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
+  return `${label}, aproximadamente a ${hour % 12 === 1 ? 'la' : 'las'} ${hour % 12 || 12}:${String(minute || 0).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
 }

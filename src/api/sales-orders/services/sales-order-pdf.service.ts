@@ -47,6 +47,8 @@ interface SalesOrderPdfOptions {
   notesPrefix?: string;
   notesEmpty?: string;
   selfInvoice?: SalesOrderPdfSelfInvoice;
+  /** Confirmación al cliente: sin importes (cambian al pesar) ni datos internos (quién capturó, estado, pago). */
+  customerCopy?: boolean;
 }
 
 @Injectable()
@@ -103,10 +105,10 @@ export class SalesOrderPdfService {
       content: [
         this.buildHeader(salesOrder, labels, logoImage, subtitle, title, options?.documentFolio),
         this.buildAccentLine(),
-        this.buildMetaCards(salesOrder, labels, options?.hidePayment === true),
+        this.buildMetaCards(salesOrder, labels, options?.hidePayment === true, options?.customerCopy === true),
         this.buildPartyCards(salesOrder, labels),
-        this.buildProductsSection(salesOrder, labels),
-        this.buildNotesAndTotals(salesOrder, labels),
+        this.buildProductsSection(salesOrder, labels, options?.customerCopy === true),
+        this.buildNotesAndTotals(salesOrder, labels, options?.customerCopy === true),
         ...(options?.selfInvoice
           ? [await this.buildSelfInvoiceSection(options.selfInvoice, labels, language)]
           : []),
@@ -235,6 +237,7 @@ export class SalesOrderPdfService {
     salesOrder: SalesOrder,
     labels: SalesOrderPdfLabels,
     hidePayment = false,
+    customerCopy = false,
   ): any {
     const creatorName = [salesOrder.creator?.first_name, salesOrder.creator?.last_name]
       .filter(Boolean)
@@ -244,22 +247,23 @@ export class SalesOrderPdfService {
     const createdAt = new Date(salesOrder.created_at).toLocaleDateString(labels.dateLocale, { timeZone: PLANNER_TIME_ZONE });
     const expectedAt = new Date(salesOrder.expected_delivery_date).toLocaleDateString(
       labels.dateLocale,
+      customerCopy ? { timeZone: 'UTC' } : undefined,
     );
     const status = translateGeneralStatus(salesOrder.general_status, labels);
     const payment = translatePaymentStatus(salesOrder.payment_status, labels);
 
     const cells = [
       this.metaCell(labels.creationDate, createdAt),
-      this.gapCell(),
-      this.metaCell(labels.createdBy, creatorName),
+      ...(customerCopy ? [] : [this.gapCell(), this.metaCell(labels.createdBy, creatorName)]),
       this.gapCell(),
       this.metaCell(labels.expectedDate, expectedAt),
-      this.gapCell(),
-      this.metaCell(labels.status, status, this.statusColor(salesOrder.general_status)),
+      ...(customerCopy
+        ? []
+        : [this.gapCell(), this.metaCell(labels.status, status, this.statusColor(salesOrder.general_status))]),
     ];
-    const widths: Array<string | number> = ['*', 6, '*', 6, '*', 6, '*'];
+    const widths: Array<string | number> = customerCopy ? ['*', 6, '*'] : ['*', 6, '*', 6, '*', 6, '*'];
 
-    if (!hidePayment) {
+    if (!hidePayment && !customerCopy) {
       cells.push(
         this.gapCell(),
         this.metaCell(labels.payment, payment, this.paymentColor(salesOrder.payment_status)),
@@ -347,7 +351,7 @@ export class SalesOrderPdfService {
     ];
   }
 
-  private buildProductsSection(salesOrder: SalesOrder, labels: SalesOrderPdfLabels): any {
+  private buildProductsSection(salesOrder: SalesOrder, labels: SalesOrderPdfLabels, customerCopy = false): any {
     const lineItems = salesOrder.line_items || [];
     const tableBody: any[] = [
       [
@@ -355,7 +359,7 @@ export class SalesOrderPdfService {
         { text: labels.quantity, ...this.thCell('center') },
         { text: labels.unitPrice, ...this.thCell('right') },
         { text: labels.discount, ...this.thCell('center') },
-        { text: labels.total, ...this.thCell('right') },
+        ...(customerCopy ? [] : [{ text: labels.total, ...this.thCell('right') }]),
       ],
     ];
 
@@ -381,16 +385,20 @@ export class SalesOrderPdfService {
             },
           ],
         },
-        { text: `${quantity} ${uomName}`, fontSize: 9, alignment: 'center', color: COLORS.text },
+        { text: customerCopy && !quantity ? 'Por pesar' : `${quantity} ${uomName}`, fontSize: 9, alignment: 'center', color: COLORS.text },
         { text: this.formatUnitCurrency(unitPrice), fontSize: 9, alignment: 'right', color: COLORS.text },
         { text: `${discountPct}%`, fontSize: 9, alignment: 'center', color: COLORS.text },
-        {
-          text: this.formatCurrency(lineTotal),
-          fontSize: 9,
-          alignment: 'right',
-          bold: true,
-          color: COLORS.text,
-        },
+        ...(customerCopy
+          ? []
+          : [
+              {
+                text: this.formatCurrency(lineTotal),
+                fontSize: 9,
+                alignment: 'right',
+                bold: true,
+                color: COLORS.text,
+              },
+            ]),
       ]);
     }
 
@@ -406,7 +414,7 @@ export class SalesOrderPdfService {
         {
           table: {
             headerRows: 1,
-            widths: ['*', 62, 70, 48, 72],
+            widths: customerCopy ? ['*', 62, 70, 58] : ['*', 62, 70, 48, 72],
             body: tableBody,
           },
           layout: {
@@ -428,12 +436,13 @@ export class SalesOrderPdfService {
     };
   }
 
-  private buildNotesAndTotals(salesOrder: SalesOrder, labels: SalesOrderPdfLabels): any {
+  private buildNotesAndTotals(salesOrder: SalesOrder, labels: SalesOrderPdfLabels, customerCopy = false): any {
     const notesText = salesOrder.notes?.trim();
+    if (customerCopy && !notesText) return { text: '' };
 
     return {
       table: {
-        widths: ['*', 228],
+        widths: customerCopy ? ['*'] : ['*', 228],
         body: [
           [
             {
@@ -456,12 +465,16 @@ export class SalesOrderPdfService {
               border: [false, false, false, false],
               margin: [8, 8, 8, 8],
             },
-            {
-              stack: [this.buildTotalsTable(salesOrder, labels)],
-              fillColor: COLORS.light,
-              border: [false, false, false, false],
-              margin: [8, 8, 8, 8],
-            },
+            ...(customerCopy
+              ? []
+              : [
+                  {
+                    stack: [this.buildTotalsTable(salesOrder, labels)],
+                    fillColor: COLORS.light,
+                    border: [false, false, false, false],
+                    margin: [8, 8, 8, 8],
+                  },
+                ]),
           ],
         ],
       },
