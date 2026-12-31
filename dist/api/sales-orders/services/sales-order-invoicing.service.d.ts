@@ -7,7 +7,6 @@ import { ElectronicInvoiceService } from '../../electronic-invoicing/services/el
 import { AdvanceCfdiService } from '../../electronic-invoicing/services/advance-cfdi.service';
 import { CancelElectronicInvoiceDto } from '../../electronic-invoicing/dto/cancel-electronic-invoice.dto';
 import { StampSalesOrderInvoiceDto } from '../dto/stamp-sales-order-invoice.dto';
-import { StampSalesOrderCreditNoteDto } from '../dto/stamp-sales-order-credit-note.dto';
 import { StampAdvanceInvoiceDto } from '../../electronic-invoicing/dto/stamp-advance-invoice.dto';
 import { ApplyAdvanceInvoiceDto } from '../../electronic-invoicing/dto/apply-advance-invoice.dto';
 import { PosShiftsService } from '../../pos-shifts/pos-shifts.service';
@@ -58,7 +57,6 @@ export declare class SalesOrderInvoicingService {
         terms?: BillingTerms;
         collectsCash?: boolean;
     }): Promise<ElectronicInvoice>;
-    stampCreditNote(salesOrderId: string, invoiceId: string, tenantId: string, userId: string, dto: StampSalesOrderCreditNoteDto): Promise<ElectronicInvoice>;
     cancelInvoice(salesOrderId: string, invoiceId: string, tenantId: string, userId: string, dto: CancelElectronicInvoiceDto): Promise<ElectronicInvoice>;
     syncInvoiceSat(salesOrderId: string, invoiceId: string, tenantId: string, userId: string): Promise<ElectronicInvoice>;
     getInvoicePdf(salesOrderId: string, invoiceId: string, tenantId: string, regenerate?: boolean, preview?: boolean): Promise<import("../../electronic-invoicing/services/electronic-invoice-pdf.service").ElectronicInvoicePdfUploadResult>;
@@ -69,8 +67,6 @@ export declare class SalesOrderInvoicingService {
     private buildXmlPlaceholder;
     private preparePaymentComplement;
     private prepareRemainingComplement;
-    private sumOrderPayments;
-    private postCreditNoteEffect;
     private settleCancelledCreditNote;
     private pickIncomeInvoice;
     private pickPaymentComplement;

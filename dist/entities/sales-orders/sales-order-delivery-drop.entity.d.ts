@@ -14,4 +14,5 @@ export declare class SalesOrderDeliveryDrop {
     created_by: string | null;
     created_at: Date;
     applied_at: Date | null;
+    credit_note_request_id: string | null;
 }

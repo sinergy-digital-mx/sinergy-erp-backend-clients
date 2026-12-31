@@ -11,7 +11,6 @@ exports.isEgressDocument = isEgressDocument;
 exports.sumVigenteCommercialCreditNotes = sumVigenteCommercialCreditNotes;
 exports.remainingCreditable = remainingCreditable;
 exports.isIncomeCoveredByCreditNotes = isIncomeCoveredByCreditNotes;
-exports.baseFromInclusiveTotal = baseFromInclusiveTotal;
 exports.nextCreditNoteFolio = nextCreditNoteFolio;
 exports.CREDIT_NOTE_RELATION_TYPE = '01';
 function roundCreditMoney(value) {
@@ -84,15 +83,6 @@ function isIncomeCoveredByCreditNotes(invoice, invoices) {
         return false;
     const credited = sumVigenteCommercialCreditNotes(invoices, invoice.id);
     return credited + 0.009 >= Number(invoice.total || 0) && Number(invoice.total || 0) > 0;
-}
-function baseFromInclusiveTotal(total, ivaPercentage) {
-    const totalCents = Math.round((Number(total) || 0) * 100);
-    if (totalCents <= 0)
-        return 0;
-    if (!(ivaPercentage > 0))
-        return totalCents / 100;
-    const baseCents = Math.round(totalCents / (1 + ivaPercentage / 100));
-    return baseCents / 100;
 }
 function nextCreditNoteFolio(orderFolio, existingFolios) {
     const root = `${orderFolio}-NC`.slice(0, 40);

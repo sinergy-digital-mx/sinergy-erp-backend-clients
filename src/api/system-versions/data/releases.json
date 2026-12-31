@@ -1,42 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.457:0.0.457-1797632940560",
-    "version": "0.0.457",
-    "buildId": "0.0.457-1797632940560",
-    "channel": "frontend",
-    "title": "Versión 0.0.457",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Caja: cancelar un anticipo ya no marca «Cotización no encontrada» cuando el cajero no es el vendedor",
-        "module": "pos",
-        "moduleLabel": "POS Ventas",
-        "requires": [
-          "advance_payments"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-18T22:29:00.560Z"
-  },
-  {
-    "releaseKey": "backend:0.0.421:0.0.421-backend-1797632984145",
-    "version": "0.0.421",
-    "buildId": "0.0.421-backend-1797632984145",
-    "channel": "backend",
-    "title": "Versión 0.0.421",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-12-18T22:29:44.145Z"
-  },
-  {
     "releaseKey": "frontend:0.0.458:0.0.458-1797634091733",
     "version": "0.0.458",
     "buildId": "0.0.458-1797634091733",
@@ -4174,5 +4137,53 @@
       }
     ],
     "releasedAt": "2026-12-31T00:57:57.558Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.561:0.0.561-1798679764617",
+    "version": "0.0.561",
+    "buildId": "0.0.561-1798679764617",
+    "channel": "frontend",
+    "title": "Versión 0.0.561",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Cobranza y pagos se divide en Cobranza, Caja y Proveedores, cada una con sus pestañas. Abre en la última que usaste.",
+        "module": "accounting",
+        "moduleLabel": "Cobranza y pagos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Notas de crédito en Cobranza: eliges la factura, marcas productos y se calcula sola. Lo que Almacén confirma llega listo para timbrar; los reclamos grandes los autoriza otra persona.",
+        "module": "accounting",
+        "moduleLabel": "Cobranza y pagos"
+      },
+      {
+        "scope": "frontend",
+        "message": "En el cliente, cada orden muestra su factura y hay una pestaña con sus notas de crédito y saldo a favor.",
+        "module": "customers",
+        "moduleLabel": "Clientes"
+      },
+      {
+        "scope": "frontend",
+        "message": "Contabilidad y Cobranza: todas las listas tienen páginas, con el total y cuántas ver por página.",
+        "module": "accounting",
+        "moduleLabel": "Cobranza y pagos"
+      }
+    ],
+    "releasedAt": "2026-12-31T01:16:04.617Z"
+  },
+  {
+    "releaseKey": "backend:0.0.520:0.0.520-backend-1798679810388",
+    "version": "0.0.520",
+    "buildId": "0.0.520-backend-1798679810388",
+    "channel": "backend",
+    "title": "Versión 0.0.520",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cobranza por secciones, notas de crédito por producto y paginador único"
+      }
+    ],
+    "releasedAt": "2026-12-31T01:16:50.388Z"
   }
 ]

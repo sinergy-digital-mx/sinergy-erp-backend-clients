@@ -28,6 +28,7 @@ const control_desk_settings_service_1 = require("../../realtime/control-desk-set
 const realtime_gateway_1 = require("../../realtime/realtime.gateway");
 const planner_week_util_1 = require("../../planner/planner-week.util");
 const current_delivery_util_1 = require("../utils/current-delivery.util");
+const credit_note_util_1 = require("../utils/credit-note.util");
 const order_document_service_1 = require("./order-document.service");
 const sales_order_fulfillment_service_1 = require("./sales-order-fulfillment.service");
 const sales_order_service_1 = require("./sales-order.service");
@@ -304,8 +305,9 @@ let SalesOrderRedeliveryService = SalesOrderRedeliveryService_1 = class SalesOrd
             };
         });
         const pendingNote = round2(drops.filter((row) => row.status === 'credit_note').reduce((sum, row) => sum + Number(row.amount), 0));
-        const invoiced = pendingNote > 0 ? await this.isInvoiced(tenantId, salesOrderId) : false;
-        const issued = pendingNote > 0 ? await this.creditNotesSince(tenantId, salesOrderId, drops) : 0;
+        const invoice = pendingNote > 0 ? await this.incomeInvoice(tenantId, salesOrderId) : null;
+        const invoiced = !!invoice;
+        const issued = pendingNote > 0 ? await this.creditedDrops(drops) : 0;
         const open = redeliveries.find((row) => row.status === 'open') ?? null;
         return {
             deliveries,
@@ -322,6 +324,7 @@ let SalesOrderRedeliveryService = SalesOrderRedeliveryService_1 = class SalesOrd
                 ? round2(Math.max(0, Number(order?.paid ?? 0) - Number(order?.total ?? 0)))
                 : 0,
             credit_note_pending: invoiced ? round2(Math.max(0, pendingNote - issued)) : 0,
+            credit_note_invoice_id: invoice && (0, credit_note_util_1.isCreditableIncomeInvoice)(invoice) ? invoice.id : null,
             can_apply_drops: pendingNote > 0 && !invoiced,
         };
     }
@@ -448,15 +451,24 @@ let SalesOrderRedeliveryService = SalesOrderRedeliveryService_1 = class SalesOrd
         return dropped ? 'Entregada parcial' : 'Entregada';
     }
     async isInvoiced(tenantId, salesOrderId) {
-        const vigentes = await this.invoices.findVigenteBySource(tenantId, 'sales_orders', salesOrderId);
-        return vigentes.some((invoice) => (invoice.tipo_comprobante || 'I').toUpperCase() === 'I');
+        return !!(await this.incomeInvoice(tenantId, salesOrderId));
     }
-    async creditNotesSince(tenantId, salesOrderId, drops) {
-        const since = Math.min(...drops.filter((row) => row.status === 'credit_note').map((row) => new Date(row.created_at).getTime()));
+    async incomeInvoice(tenantId, salesOrderId) {
         const vigentes = await this.invoices.findVigenteBySource(tenantId, 'sales_orders', salesOrderId);
-        return vigentes
-            .filter((invoice) => invoice.invoice_role === 'credit_note' && new Date(invoice.created_at).getTime() >= since)
-            .reduce((sum, invoice) => sum + Number(invoice.total || 0), 0);
+        const income = vigentes.filter((invoice) => (invoice.tipo_comprobante || 'I').toUpperCase() === 'I');
+        return income.find((invoice) => (0, credit_note_util_1.isCreditableIncomeInvoice)(invoice)) ?? income[0] ?? null;
+    }
+    async creditedDrops(drops) {
+        const ids = drops.map((row) => row.credit_note_request_id).filter(Boolean);
+        if (!ids.length)
+            return 0;
+        const rows = await this.dataSource.query(`SELECT r.id FROM credit_note_requests r LEFT JOIN electronic_invoices n ON n.id = r.credit_note_id
+        WHERE r.id IN (?) AND (r.status IN ('approval', 'ready')
+           OR (r.status = 'stamped' AND COALESCE(n.sat_status, '') <> 'Cancelado' AND n.stamp_status <> 'cancelled'))`, [ids]);
+        const covered = new Set(rows.map((row) => row.id));
+        return drops
+            .filter((row) => row.status === 'credit_note' && covered.has(row.credit_note_request_id ?? ''))
+            .reduce((sum, row) => sum + Number(row.amount), 0);
     }
     async lockOrder(manager, tenantId, id) {
         const order = await manager.findOne(sales_order_entity_1.SalesOrder, {

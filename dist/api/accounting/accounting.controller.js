@@ -26,6 +26,10 @@ const query_accounting_base_dto_1 = require("./dto/query-accounting-base.dto");
 const query_average_cost_report_dto_1 = require("./dto/query-average-cost-report.dto");
 const query_global_invoice_dto_1 = require("./dto/query-global-invoice.dto");
 const global_invoice_service_1 = require("./services/global-invoice.service");
+const READ = { entityType: 'Accounting', action: 'Read' };
+const COLLECTIONS = [READ, { entityType: 'Accounting', action: 'ViewCollections' }];
+const CASHIER = [READ, { entityType: 'Accounting', action: 'ViewCashier' }];
+const PAYABLES = [READ, { entityType: 'Accounting', action: 'ViewPayables' }];
 let AccountingController = class AccountingController {
     accountingService;
     debtFlowService;
@@ -116,7 +120,7 @@ let AccountingController = class AccountingController {
 exports.AccountingController = AccountingController;
 __decorate([
     (0, common_1.Get)('pos-summary'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)(...CASHIER),
     (0, swagger_1.ApiOperation)({
         summary: 'Resumen POS por sucursal',
         description: 'Ventas por terminal VENTAS y métricas de cobranza. Si hay un corte abierto de un día anterior, incluye unclosed_shift_alert en la raíz.',
@@ -129,7 +133,7 @@ __decorate([
 ], AccountingController.prototype, "getPosSummary", null);
 __decorate([
     (0, common_1.Get)('pos-terminals/:terminalUserId/sales'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)(...CASHIER),
     (0, swagger_1.ApiParam)({ name: 'terminalUserId', description: 'UUID del usuario terminal POS' }),
     (0, swagger_1.ApiOperation)({ summary: 'Detalle de ventas de una terminal POS' }),
     __param(0, (0, common_1.Param)('terminalUserId')),
@@ -141,7 +145,7 @@ __decorate([
 ], AccountingController.prototype, "getPosTerminalSales", null);
 __decorate([
     (0, common_1.Get)('pos-collections'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)(...CASHIER),
     (0, swagger_1.ApiOperation)({
         summary: 'Detalle de órdenes cobradas (terminal de caja)',
         description: 'Lista cobros del periodo/sucursal. customer_type: all | walk_in | invoiced. payment_method: cash | transfer | card | check | credit. credit_only=true deja solo órdenes a crédito de clientes con crédito habilitado. credit_scope=paid lista todas las ventas cobradas y, de crédito, solo los abonos. date_basis=shift usa la fecha del corte; date_basis=collected usa el día de cobro (America/Tijuana).',
@@ -154,7 +158,7 @@ __decorate([
 ], AccountingController.prototype, "getPosCollections", null);
 __decorate([
     (0, common_1.Get)('pos-collections/export/excel'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)(...CASHIER),
     (0, swagger_1.ApiOperation)({
         summary: 'Descargar Excel de órdenes cobradas en POS',
         description: 'Mismos filtros que pos-collections, sin paginación.',
@@ -192,7 +196,7 @@ __decorate([
 ], AccountingController.prototype, "getPosDailyShiftDetail", null);
 __decorate([
     (0, common_1.Get)('accounts-payable'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)(...PAYABLES),
     (0, swagger_1.ApiOperation)({
         summary: 'Cuentas por pagar agrupadas por proveedor',
         description: 'currency=all muestra pesos y dólares. currency=mxn o usd deja solo esa moneda. period=month o range filtra por la fecha de la orden.',
@@ -205,7 +209,7 @@ __decorate([
 ], AccountingController.prototype, "getAccountsPayable", null);
 __decorate([
     (0, common_1.Get)('accounts-payable/export/excel'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)(...PAYABLES),
     (0, swagger_1.ApiOperation)({
         summary: 'Excel de cuentas por pagar',
         description: 'currency=all abre en Ambos, sigue con Ambos detallado (razón social, fecha, folio, factura, tipo de pago y moneda) y después pesos y dólares. mxn o usd descarga una sola lista.',
@@ -219,7 +223,7 @@ __decorate([
 ], AccountingController.prototype, "exportAccountsPayableExcel", null);
 __decorate([
     (0, common_1.Get)('accounts-payable/vendors/:vendorId'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)(...PAYABLES),
     (0, swagger_1.ApiParam)({ name: 'vendorId', description: 'UUID del proveedor' }),
     (0, swagger_1.ApiOperation)({ summary: 'Detalle de órdenes de compra pendientes de un proveedor' }),
     __param(0, (0, common_1.Param)('vendorId')),
@@ -231,7 +235,7 @@ __decorate([
 ], AccountingController.prototype, "getAccountsPayableDetail", null);
 __decorate([
     (0, common_1.Get)('accounts-receivable'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)(...COLLECTIONS),
     (0, swagger_1.ApiOperation)({
         summary: 'Cuentas por cobrar agrupadas por razón social',
         description: 'currency=all muestra pesos y dólares. currency=mxn o usd deja solo esa moneda. El total en pesos usa el tipo de cambio del sistema.',
@@ -244,7 +248,7 @@ __decorate([
 ], AccountingController.prototype, "getAccountsReceivable", null);
 __decorate([
     (0, common_1.Get)('accounts-receivable/export/excel'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)(...COLLECTIONS),
     (0, swagger_1.ApiOperation)({
         summary: 'Excel de cuentas por cobrar',
         description: 'currency=all abre en Ambos, sigue con Ambos detallado (razón social, fecha, folio, factura, tipo de pago y moneda) y después pesos y dólares. Arriba va el tipo de cambio del sistema.',
@@ -258,7 +262,7 @@ __decorate([
 ], AccountingController.prototype, "exportAccountsReceivableExcel", null);
 __decorate([
     (0, common_1.Get)('accounts-receivable/by-razon-social/:razonSocial/orders'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)(...COLLECTIONS),
     (0, swagger_1.ApiParam)({
         name: 'razonSocial',
         description: 'Razón social codificada (encodeURIComponent)',
@@ -273,7 +277,7 @@ __decorate([
 ], AccountingController.prototype, "getAccountsReceivableDetail", null);
 __decorate([
     (0, common_1.Get)('average-cost-report'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)(...CASHIER),
     (0, swagger_1.ApiOperation)({
         summary: 'Reporte de ventas a costo promedio',
         description: 'Documentos de venta de la sucursal y el periodo: cliente, documento, fecha, tipo, estatus, importe, descuento, impuesto, total de venta y costo del kardex. Una cancelación suma un renglón que resta impuesto, total y costo.',
@@ -286,7 +290,7 @@ __decorate([
 ], AccountingController.prototype, "getAverageCostReport", null);
 __decorate([
     (0, common_1.Get)('average-cost-report/export/excel'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)(...CASHIER),
     (0, swagger_1.ApiOperation)({ summary: 'Excel de ventas a costo promedio' }),
     __param(0, (0, common_1.Query)()),
     __param(1, (0, common_1.Req)()),
@@ -297,7 +301,7 @@ __decorate([
 ], AccountingController.prototype, "exportAverageCostReportExcel", null);
 __decorate([
     (0, common_1.Get)('debt-flow'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)(...COLLECTIONS),
     (0, swagger_1.ApiOperation)({
         summary: 'Antigüedad de saldos o flujo de deuda del cliente',
         description: 'Solo órdenes a crédito. view=aging corta los saldos abiertos al fin del periodo. view=ledger lista cargos, abonos y el saldo de cada OV. El histórico queda congelado al capturarse.',
@@ -310,7 +314,7 @@ __decorate([
 ], AccountingController.prototype, "getDebtFlow", null);
 __decorate([
     (0, common_1.Get)('debt-flow/export/excel'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)(...COLLECTIONS),
     (0, swagger_1.ApiOperation)({ summary: 'Excel de antigüedad de saldos o flujo de deuda' }),
     __param(0, (0, common_1.Query)()),
     __param(1, (0, common_1.Req)()),
@@ -321,7 +325,7 @@ __decorate([
 ], AccountingController.prototype, "exportDebtFlowExcel", null);
 __decorate([
     (0, common_1.Get)('global-invoices'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
+    (0, require_permissions_decorator_1.RequirePermissions)(...CASHIER),
     (0, swagger_1.ApiOperation)({
         summary: 'Factura a público en general del mes',
         description: 'Órdenes de clientes sin factura de ingreso vigente en el mes, o la factura a público en general ya timbrada. Una vigente por sucursal y mes. El mes es el calendario de la zona horaria de la razón social.',

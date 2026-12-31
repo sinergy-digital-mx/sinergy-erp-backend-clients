@@ -11,6 +11,7 @@ function defaultSalesOrderRules() {
         list_created_time: false,
         list_delivery_date: false,
         min_order_amount: null,
+        credit_note_free_amount: null,
         allow_zero_quantity: false,
         confirm_zero_price: false,
         keep_drafts: false,
@@ -37,6 +38,10 @@ function normalizeSalesOrderRules(raw) {
     const amount = Number(source.min_order_amount);
     if (source.min_order_amount != null && Number.isFinite(amount) && amount > 0) {
         rules.min_order_amount = Math.min(Math.round(amount * 100) / 100, MAX_MIN_AMOUNT);
+    }
+    const free = Number(source.credit_note_free_amount);
+    if (source.credit_note_free_amount != null && source.credit_note_free_amount !== '' && Number.isFinite(free) && free >= 0) {
+        rules.credit_note_free_amount = Math.min(Math.round(free * 100) / 100, MAX_MIN_AMOUNT);
     }
     const group = source.notify_group;
     const groupId = typeof group?.id === 'string' ? group.id.trim() : '';

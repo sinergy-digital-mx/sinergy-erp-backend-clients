@@ -40,5 +40,4 @@ export declare function isEgressDocument(invoice: CreditNoteInvoiceRef): boolean
 export declare function sumVigenteCommercialCreditNotes(invoices: CreditNoteInvoiceRef[], relatedInvoiceId?: string): number;
 export declare function remainingCreditable(invoiceTotal: number, creditedTotal: number): number;
 export declare function isIncomeCoveredByCreditNotes(invoice: CreditNoteInvoiceRef, invoices: CreditNoteInvoiceRef[]): boolean;
-export declare function baseFromInclusiveTotal(total: number, ivaPercentage: number): number;
 export declare function nextCreditNoteFolio(orderFolio: string, existingFolios: Array<string | null | undefined>): string;

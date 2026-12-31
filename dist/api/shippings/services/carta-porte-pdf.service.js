@@ -380,7 +380,7 @@ function tags(xml, name) {
     return xml.match(new RegExp(`<(?:[\\w.-]+:)?${name}\\b[^>]*>`, 'g')) ?? [];
 }
 function blocks(xml, name) {
-    return xml.match(new RegExp(`<(?:[\\w.-]+:)?${name}\\b[^>]*(?:/>|>[\\s\\S]*?</(?:[\\w.-]+:)?${name}>)`, 'g')) ?? [];
+    return xml.match(new RegExp(`<(?:[\\w.-]+:)?${name}\\b[^>]*?(?:/>|>[\\s\\S]*?</(?:[\\w.-]+:)?${name}>)`, 'g')) ?? [];
 }
 function parseCartaPorte(xml) {
     const root = tags(xml, 'CartaPorte')[0] ?? '';

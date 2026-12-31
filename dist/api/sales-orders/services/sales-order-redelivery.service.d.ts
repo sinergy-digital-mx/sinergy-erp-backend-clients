@@ -93,6 +93,7 @@ export declare class SalesOrderRedeliveryService {
         })[];
         customer_credit: number;
         credit_note_pending: number;
+        credit_note_invoice_id: string | null;
         can_apply_drops: boolean;
     } | null>;
     applyPendingDrops(salesOrderId: string, tenantId: string, userId: string): Promise<{
@@ -139,6 +140,7 @@ export declare class SalesOrderRedeliveryService {
         })[];
         customer_credit: number;
         credit_note_pending: number;
+        credit_note_invoice_id: string | null;
         can_apply_drops: boolean;
     } | null>;
     forOrder(salesOrderId: string, tenantId: string): Promise<{
@@ -185,6 +187,7 @@ export declare class SalesOrderRedeliveryService {
         })[];
         customer_credit: number;
         credit_note_pending: number;
+        credit_note_invoice_id: string | null;
         can_apply_drops: boolean;
     } | null>;
     private openNext;
@@ -193,7 +196,8 @@ export declare class SalesOrderRedeliveryService {
     private amountOf;
     private finalStatus;
     private isInvoiced;
-    private creditNotesSince;
+    private incomeInvoice;
+    private creditedDrops;
     private lockOrder;
     private followUp;
     private baseFactor;

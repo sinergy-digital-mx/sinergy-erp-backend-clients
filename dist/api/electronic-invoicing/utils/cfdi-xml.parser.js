@@ -19,7 +19,7 @@ function readAllOpeningTags(xml, localName) {
     return xml.match(new RegExp(`<(?:[\\w.-]+:)?${localName}\\b[^>]*>`, 'gi')) ?? [];
 }
 function readAllTags(xml, localName) {
-    const regex = new RegExp(`<(?:[\\w.-]+:)?${localName}\\b[^>]*(?:/>|>[\\s\\S]*?</(?:[\\w.-]+:)?${localName}>)`, 'gi');
+    const regex = new RegExp(`<(?:[\\w.-]+:)?${localName}\\b[^>]*?(?:/>|>[\\s\\S]*?</(?:[\\w.-]+:)?${localName}>)`, 'gi');
     return xml.match(regex) ?? [];
 }
 function readComprobanteImpuestosTag(xml) {
@@ -88,6 +88,7 @@ function parseCfdiXmlForPdf(xml) {
         claveUnidad: readAttr(conceptoTag, 'ClaveUnidad'),
         unidad: readAttr(conceptoTag, 'Unidad'),
         claveProdServ: readAttr(conceptoTag, 'ClaveProdServ'),
+        noIdentificacion: readAttr(conceptoTag, 'NoIdentificacion'),
         descripcion: readAttr(conceptoTag, 'Descripcion'),
         valorUnitario: readAttr(conceptoTag, 'ValorUnitario'),
         importe: readAttr(conceptoTag, 'Importe'),

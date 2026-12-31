@@ -25,6 +25,8 @@ const sales_order_service_1 = require("./services/sales-order.service");
 const product_movement_history_service_1 = require("./services/product-movement-history.service");
 const remission_service_1 = require("./services/remission.service");
 const remission_controller_1 = require("./controllers/remission.controller");
+const credit_note_controller_1 = require("./controllers/credit-note.controller");
+const credit_note_service_1 = require("./services/credit-note.service");
 const sales_order_confirmation_service_1 = require("./services/sales-order-confirmation.service");
 const sales_order_change_notice_service_1 = require("./services/sales-order-change-notice.service");
 const sales_order_redelivery_service_1 = require("./services/sales-order-redelivery.service");
@@ -107,7 +109,7 @@ exports.SalesOrdersModule = SalesOrdersModule = __decorate([
             logistics_routes_module_1.LogisticsRoutesModule,
             background_processes_module_1.BackgroundProcessesModule,
         ],
-        controllers: [sales_order_controller_1.SalesOrderController, remission_controller_1.RemissionController],
+        controllers: [sales_order_controller_1.SalesOrderController, remission_controller_1.RemissionController, credit_note_controller_1.CreditNoteController],
         providers: [
             customer_options_service_1.CustomerOptionsService,
             sales_order_service_1.SalesOrderService,
@@ -127,6 +129,7 @@ exports.SalesOrdersModule = SalesOrdersModule = __decorate([
             sales_order_change_notice_service_1.SalesOrderChangeNoticeService,
             sales_order_confirmation_service_1.SalesOrderConfirmationService,
             remission_service_1.RemissionService,
+            credit_note_service_1.CreditNoteService,
             order_document_service_1.OrderDocumentService,
             product_movement_history_service_1.ProductMovementHistoryService,
             s3_service_1.S3Service,

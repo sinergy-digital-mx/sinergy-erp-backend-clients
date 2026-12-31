@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SalesOrderDeliveryDrop = exports.SalesOrderRedeliveryLine = exports.SalesOrderRedelivery = exports.SalesOrderInvoiceEmail = exports.SalesOrderInvoiceEmailTemplate = exports.SalesOrderPaymentDocument = exports.SalesOrderPayment = exports.SalesOrderDocumentType = exports.SalesOrderDocument = exports.SalesOrderBatchAllocation = exports.SalesOrderDetail = exports.isPosStageInCaja = exports.SalesOrderPosStage = exports.SalesOrderSaleScope = exports.SalesOrder = void 0;
+exports.CreditNoteRequest = exports.SalesOrderDeliveryDrop = exports.SalesOrderRedeliveryLine = exports.SalesOrderRedelivery = exports.SalesOrderInvoiceEmail = exports.SalesOrderInvoiceEmailTemplate = exports.SalesOrderPaymentDocument = exports.SalesOrderPayment = exports.SalesOrderDocumentType = exports.SalesOrderDocument = exports.SalesOrderBatchAllocation = exports.SalesOrderDetail = exports.isPosStageInCaja = exports.SalesOrderPosStage = exports.SalesOrderSaleScope = exports.SalesOrder = void 0;
 var sales_order_entity_1 = require("./sales-order.entity");
 Object.defineProperty(exports, "SalesOrder", { enumerable: true, get: function () { return sales_order_entity_1.SalesOrder; } });
 var sales_order_sale_scope_enum_1 = require("./sales-order-sale-scope.enum");
@@ -30,4 +30,6 @@ var sales_order_redelivery_line_entity_1 = require("./sales-order-redelivery-lin
 Object.defineProperty(exports, "SalesOrderRedeliveryLine", { enumerable: true, get: function () { return sales_order_redelivery_line_entity_1.SalesOrderRedeliveryLine; } });
 var sales_order_delivery_drop_entity_1 = require("./sales-order-delivery-drop.entity");
 Object.defineProperty(exports, "SalesOrderDeliveryDrop", { enumerable: true, get: function () { return sales_order_delivery_drop_entity_1.SalesOrderDeliveryDrop; } });
+var credit_note_request_entity_1 = require("./credit-note-request.entity");
+Object.defineProperty(exports, "CreditNoteRequest", { enumerable: true, get: function () { return credit_note_request_entity_1.CreditNoteRequest; } });
 //# sourceMappingURL=index.js.map

@@ -9841,9 +9841,9 @@
       "at": "2026-12-30T17:14:49-08:00",
       "scope": "both",
       "message": "Cobranza y pagos se divide en Cobranza, Caja y Proveedores, cada una con sus pestañas. Abre en la última que usaste.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.520",
+      "shippedAt": "2026-12-30T17:17:21-08:00",
       "module": "accounting"
     },
     {
@@ -9851,9 +9851,9 @@
       "at": "2026-12-30T17:14:49-08:00",
       "scope": "both",
       "message": "Notas de crédito en Cobranza: eliges la factura, marcas productos y se calcula sola. Lo que Almacén confirma llega listo para timbrar; los reclamos grandes los autoriza otra persona.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.520",
+      "shippedAt": "2026-12-30T17:17:21-08:00",
       "module": "accounting"
     },
     {
@@ -9861,9 +9861,9 @@
       "at": "2026-12-30T17:14:49-08:00",
       "scope": "both",
       "message": "En el cliente, cada orden muestra su factura y hay una pestaña con sus notas de crédito y saldo a favor.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.520",
+      "shippedAt": "2026-12-30T17:17:21-08:00",
       "module": "customers"
     },
     {
@@ -9871,9 +9871,9 @@
       "at": "2026-12-30T17:14:49-08:00",
       "scope": "frontend",
       "message": "Contabilidad y Cobranza: todas las listas tienen páginas, con el total y cuántas ver por página.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.520",
+      "shippedAt": "2026-12-30T17:17:21-08:00",
       "module": "accounting"
     }
   ]

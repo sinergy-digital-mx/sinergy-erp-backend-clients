@@ -10,6 +10,7 @@ export interface CfdiConcepto {
     claveUnidad: string;
     unidad: string;
     claveProdServ: string;
+    noIdentificacion: string;
     descripcion: string;
     valorUnitario: string;
     importe: string;

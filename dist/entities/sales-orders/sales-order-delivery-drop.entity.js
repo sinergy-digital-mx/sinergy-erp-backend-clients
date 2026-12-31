@@ -26,6 +26,7 @@ let SalesOrderDeliveryDrop = class SalesOrderDeliveryDrop {
     created_by;
     created_at;
     applied_at;
+    credit_note_request_id;
 };
 exports.SalesOrderDeliveryDrop = SalesOrderDeliveryDrop;
 __decorate([
@@ -84,6 +85,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
     __metadata("design:type", Object)
 ], SalesOrderDeliveryDrop.prototype, "applied_at", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], SalesOrderDeliveryDrop.prototype, "credit_note_request_id", void 0);
 exports.SalesOrderDeliveryDrop = SalesOrderDeliveryDrop = __decorate([
     (0, typeorm_1.Entity)('sales_order_delivery_drops'),
     (0, typeorm_1.Index)('idx_delivery_drop_order', ['tenant_id', 'sales_order_id'])

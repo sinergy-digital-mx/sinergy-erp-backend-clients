@@ -6,16 +6,18 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **30 dic** · Cobranza y pagos · Contabilidad y Cobranza: todas las listas tienen páginas, con el total y cuántas ver por página.
-- **30 dic** · Clientes · En el cliente, cada orden muestra su factura y hay una pestaña con sus notas de crédito y saldo a favor.
-- **30 dic** · Cobranza y pagos · Notas de crédito en Cobranza: eliges la factura, marcas productos y se calcula sola. Lo que Almacén confirma llega listo para timbrar; los reclamos grandes los autoriza otra persona.
-- **30 dic** · Cobranza y pagos · Cobranza y pagos se divide en Cobranza, Caja y Proveedores, cada una con sus pestañas. Abre en la última que usaste.
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.520 · 30 dic
+
+- Cobranza y pagos · Cobranza y pagos se divide en Cobranza, Caja y Proveedores, cada una con sus pestañas. Abre en la última que usaste.
+- Cobranza y pagos · Notas de crédito en Cobranza: eliges la factura, marcas productos y se calcula sola. Lo que Almacén confirma llega listo para timbrar; los reclamos grandes los autoriza otra persona.
+- Clientes · En el cliente, cada orden muestra su factura y hay una pestaña con sus notas de crédito y saldo a favor.
+- Cobranza y pagos · Contabilidad y Cobranza: todas las listas tienen páginas, con el total y cuántas ver por página.
 
 #### Versión 0.0.519 · 30 dic
 

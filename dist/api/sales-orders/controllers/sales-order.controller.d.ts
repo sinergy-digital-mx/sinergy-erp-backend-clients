@@ -8,7 +8,6 @@ import { SalesOrderInvoiceEmailService } from '../services/sales-order-invoice-e
 import { ShippingsService } from '../../shippings/shippings.service';
 import { CancelElectronicInvoiceDto } from '../../electronic-invoicing/dto/cancel-electronic-invoice.dto';
 import { StampSalesOrderInvoiceDto } from '../dto/stamp-sales-order-invoice.dto';
-import { StampSalesOrderCreditNoteDto } from '../dto/stamp-sales-order-credit-note.dto';
 import { StampAdvanceInvoiceDto } from '../../electronic-invoicing/dto/stamp-advance-invoice.dto';
 import { StampPaymentComplementDto } from '../dto/stamp-payment-complement.dto';
 import { ApplyAdvanceInvoiceDto } from '../../electronic-invoicing/dto/apply-advance-invoice.dto';
@@ -726,6 +725,7 @@ export declare class SalesOrderController {
                 })[];
                 customer_credit: number;
                 credit_note_pending: number;
+                credit_note_invoice_id: string | null;
                 can_apply_drops: boolean;
             } | null;
             backorder_links: {
@@ -1347,6 +1347,7 @@ export declare class SalesOrderController {
                 })[];
                 customer_credit: number;
                 credit_note_pending: number;
+                credit_note_invoice_id: string | null;
                 can_apply_drops: boolean;
             } | null;
             backorder_links: {
@@ -1959,6 +1960,7 @@ export declare class SalesOrderController {
                 })[];
                 customer_credit: number;
                 credit_note_pending: number;
+                credit_note_invoice_id: string | null;
                 can_apply_drops: boolean;
             } | null;
             backorder_links: {
@@ -2573,6 +2575,7 @@ export declare class SalesOrderController {
                 })[];
                 customer_credit: number;
                 credit_note_pending: number;
+                credit_note_invoice_id: string | null;
                 can_apply_drops: boolean;
             } | null;
             backorder_links: {
@@ -3185,6 +3188,7 @@ export declare class SalesOrderController {
                 })[];
                 customer_credit: number;
                 credit_note_pending: number;
+                credit_note_invoice_id: string | null;
                 can_apply_drops: boolean;
             } | null;
             backorder_links: {
@@ -3370,7 +3374,6 @@ export declare class SalesOrderController {
         merchandise: import("../../../entities/electronic-invoicing").ElectronicInvoice;
         application: import("../../../entities/electronic-invoicing").ElectronicInvoice | null;
     }>;
-    stampCreditNote(id: string, invoiceId: string, dto: StampSalesOrderCreditNoteDto, req: any): Promise<import("../../../entities/electronic-invoicing").ElectronicInvoice>;
     cancelInvoice(id: string, invoiceId: string, dto: CancelElectronicInvoiceDto, req: any): Promise<import("../../../entities/electronic-invoicing").ElectronicInvoice>;
     syncInvoiceSat(id: string, invoiceId: string, req: any): Promise<import("../../../entities/electronic-invoicing").ElectronicInvoice>;
     getInvoicePdf(id: string, invoiceId: string, regenerate: string | undefined, preview: string | undefined, req: any): Promise<import("../../electronic-invoicing/services/electronic-invoice-pdf.service").ElectronicInvoicePdfUploadResult>;
@@ -4422,6 +4425,7 @@ export declare class SalesOrderController {
                 })[];
                 customer_credit: number;
                 credit_note_pending: number;
+                credit_note_invoice_id: string | null;
                 can_apply_drops: boolean;
             } | null;
             backorder_links: {
@@ -4491,6 +4495,7 @@ export declare class SalesOrderController {
         })[];
         customer_credit: number;
         credit_note_pending: number;
+        credit_note_invoice_id: string | null;
         can_apply_drops: boolean;
     } | null>;
     applyDeliveryDrops(id: string, req: any): Promise<{
@@ -4537,6 +4542,7 @@ export declare class SalesOrderController {
         })[];
         customer_credit: number;
         credit_note_pending: number;
+        credit_note_invoice_id: string | null;
         can_apply_drops: boolean;
     } | null>;
     holdStock(id: string, req: any): Promise<{
