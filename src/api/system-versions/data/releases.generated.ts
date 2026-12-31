@@ -9,44 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.455:0.0.455-1797631920582",
-    "version": "0.0.455",
-    "buildId": "0.0.455-1797631920582",
-    "channel": "frontend",
-    "title": "Versión 0.0.455",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Clientes: elegir régimen fiscal (catálogo SAT completo); la constancia lo llena y se usa al timbrar facturas y anticipos",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      }
-    ],
-    "releasedAt": "2026-12-18T22:12:00.582Z"
-  },
-  {
-    "releaseKey": "backend:0.0.419:0.0.419-backend-1797631954306",
-    "version": "0.0.419",
-    "buildId": "0.0.419-backend-1797631954306",
-    "channel": "backend",
-    "title": "Versión 0.0.419",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en clientes"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en facturación electrónica"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-12-18T22:12:34.306Z"
-  },
-  {
     "releaseKey": "frontend:0.0.456:0.0.456-1797632355217",
     "version": "0.0.456",
     "buildId": "0.0.456-1797632355217",
@@ -4196,5 +4158,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-31T00:21:37.222Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.559:0.0.559-1798678221279",
+    "version": "0.0.559",
+    "buildId": "0.0.559-1798678221279",
+    "channel": "frontend",
+    "title": "Versión 0.0.559",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Al modificar una orden ya se puede cambiar el cliente, si no tiene pagos, factura, remisión ni envío. El saldo pasa al cliente nuevo.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta"
+      }
+    ],
+    "releasedAt": "2026-12-31T00:50:21.279Z"
+  },
+  {
+    "releaseKey": "backend:0.0.518:0.0.518-backend-1798678269174",
+    "version": "0.0.518",
+    "buildId": "0.0.518-backend-1798678269174",
+    "channel": "backend",
+    "title": "Versión 0.0.518",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Órdenes de venta: cambiar el cliente al modificar la orden"
+      }
+    ],
+    "releasedAt": "2026-12-31T00:51:09.174Z"
   }
 ];

@@ -57,6 +57,7 @@ const unit_amount_util_1 = require("../../../common/utils/unit-amount.util");
 const fiscal_tax_policy_util_1 = require("../../billing/utils/fiscal-tax-policy.util");
 const quoted_pricing_util_1 = require("../utils/quoted-pricing.util");
 const current_delivery_util_1 = require("../utils/current-delivery.util");
+const customer_change_util_1 = require("../utils/customer-change.util");
 const sales_order_redelivery_entity_1 = require("../../../entities/sales-orders/sales-order-redelivery.entity");
 const company_folio_util_1 = require("../../billing/utils/company-folio.util");
 const sales_order_folio_service_1 = require("./sales-order-folio.service");
@@ -2262,6 +2263,11 @@ let SalesOrderService = class SalesOrderService {
                 }
             }
             const patch = {};
+            if (dto.customer_id && Number(dto.customer_id) !== Number(so.customer_id)) {
+                const change = await this.changeCustomer(qr.manager, so, dto.customer_id);
+                Object.assign(patch, change.patch);
+                summary.push(change.summary);
+            }
             if (dto.expected_delivery_date) {
                 const date = dto.expected_delivery_date.slice(0, 10);
                 patch.expected_delivery_date = new Date(`${date}T12:00:00`);
@@ -2308,6 +2314,45 @@ let SalesOrderService = class SalesOrderService {
             this.logger.error('[PDF] Error regenerating DOCUMENTO_ORIGINAL after order change:', err);
         });
         return { in_control_desk: inControlDesk, moved_to_waiting: movedToWaiting, summary };
+    }
+    async changeCustomer(manager, so, customerId) {
+        const [facts] = await manager.query(`SELECT
+         (SELECT COUNT(*) FROM inv_s_sales_order_payments WHERE sales_order_id = ?)
+           + (SELECT COUNT(*) FROM pos_sale_collections WHERE sales_order_id = ?)
+           + (SELECT COUNT(*) FROM customer_credit_ledger WHERE sales_order_id = ?) AS payments,
+         (SELECT COUNT(*) FROM electronic_invoices
+           WHERE tenant_id = ? AND COALESCE(sat_status, '') <> 'Cancelado' AND COALESCE(stamp_status, '') <> 'cancelled'
+             AND ((source_module = 'sales_orders' AND source_id = ?)
+               OR id IN (SELECT electronic_invoice_id FROM electronic_invoice_orders WHERE sales_order_id = ?))) AS invoices,
+         (SELECT COUNT(*) FROM order_documents WHERE sales_order_id = ? AND cancelled_at IS NULL) AS documents,
+         (SELECT COUNT(*) FROM shipping_stops WHERE sales_order_id = ?) AS stops`, [so.id, so.id, so.id, so.tenant_id, so.id, so.id, so.id, so.id]);
+        const blocked = (0, customer_change_util_1.customerChangeBlock)({
+            type: so.sales_order_type,
+            status: so.general_status,
+            paymentStatus: so.payment_status,
+            payments: Number(facts.payments),
+            invoices: Number(facts.invoices) + (so.advance_invoice_id ? 1 : 0),
+            documents: Number(facts.documents),
+            stops: Number(facts.stops),
+        });
+        if (blocked)
+            throw new common_1.BadRequestException(blocked);
+        const find = (id) => manager.findOne(customer_entity_1.Customer, { where: { id, tenant_id: so.tenant_id } });
+        const previous = await find(so.customer_id);
+        const next = await find(customerId);
+        if (!next)
+            throw new common_1.BadRequestException('Cliente no válido');
+        if ((0, pos_sale_collection_mapper_1.isWalkInCustomer)(next))
+            throw new common_1.BadRequestException('Elige un cliente registrado.');
+        await this.debtLedger.moveOrderToCustomer(manager, so.tenant_id, so.id, next);
+        const name = (customer) => [customer?.name, customer?.lastname].filter(Boolean).join(' ').trim() || customer?.company_name || 'sin cliente';
+        return {
+            patch: {
+                customer_id: next.id,
+                ...(so.for_shipping && next.default_route_id ? { route_id: next.default_route_id } : {}),
+            },
+            summary: `Cliente: ${name(previous)} → ${name(next)}`,
+        };
     }
     async applyLineChange(qr, so, line, dto, reallocate, tenantId) {
         if (reallocate && line.batch_allocations?.length) {

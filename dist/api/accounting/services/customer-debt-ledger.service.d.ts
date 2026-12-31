@@ -1,4 +1,4 @@
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 export declare class CustomerDebtLedgerService {
     private readonly dataSource;
     constructor(dataSource: DataSource);
@@ -47,6 +47,15 @@ export declare class CustomerDebtLedgerService {
         userId: string | null;
     }): Promise<void>;
     private canCapture;
+    moveOrderToCustomer(manager: EntityManager, tenantId: string, salesOrderId: string, customer: {
+        id: number;
+        name?: string | null;
+        lastname?: string | null;
+        company_name?: string | null;
+        fiscal_razon_social?: string | null;
+        fiscal_rfc?: string | null;
+    }): Promise<void>;
+    private rebalanceCustomer;
     private append;
     private insertMovement;
     private loadOrder;
