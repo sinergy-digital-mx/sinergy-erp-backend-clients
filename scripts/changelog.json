@@ -9901,9 +9901,9 @@
       "at": "2026-12-30T17:30:39-08:00",
       "scope": "frontend",
       "message": "Cuentas: botón para cerrar o abrir todas, filtro para ver una sola cuenta principal y búsqueda por código SAT.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.522",
+      "shippedAt": "2026-12-30T17:32:33-08:00",
       "module": "general-ledger"
     }
   ]

@@ -6,13 +6,15 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **30 dic** · Contabilidad · Cuentas: botón para cerrar o abrir todas, filtro para ver una sola cuenta principal y búsqueda por código SAT.
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.522 · 30 dic
+
+- Contabilidad · Cuentas: botón para cerrar o abrir todas, filtro para ver una sola cuenta principal y búsqueda por código SAT.
 
 #### Versión 0.0.521 · 30 dic
 

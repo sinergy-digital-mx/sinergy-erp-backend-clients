@@ -1,42 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.459:0.0.459-1797634518227",
-    "version": "0.0.459",
-    "buildId": "0.0.459-1797634518227",
-    "channel": "frontend",
-    "title": "Versión 0.0.459",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Anticipo a público en general desde Cotizar: sin cliente pide el nombre de la persona y timbra a XAXX/616/S01",
-        "module": "pos",
-        "moduleLabel": "POS Ventas",
-        "requires": [
-          "advance_payments"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-18T22:55:18.227Z"
-  },
-  {
-    "releaseKey": "backend:0.0.423:0.0.423-backend-1797634561065",
-    "version": "0.0.423",
-    "buildId": "0.0.423-backend-1797634561065",
-    "channel": "backend",
-    "title": "Versión 0.0.423",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      }
-    ],
-    "releasedAt": "2026-12-18T22:56:01.065Z"
-  },
-  {
     "releaseKey": "frontend:0.0.460:0.0.460-1797634756478",
     "version": "0.0.460",
     "buildId": "0.0.460-1797634756478",
@@ -4184,5 +4147,35 @@
       }
     ],
     "releasedAt": "2026-12-31T01:26:23.470Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.563:0.0.563-1798680679338",
+    "version": "0.0.563",
+    "buildId": "0.0.563-1798680679338",
+    "channel": "frontend",
+    "title": "Versión 0.0.563",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Cuentas: botón para cerrar o abrir todas, filtro para ver una sola cuenta principal y búsqueda por código SAT.",
+        "module": "general-ledger",
+        "moduleLabel": "Contabilidad"
+      }
+    ],
+    "releasedAt": "2026-12-31T01:31:19.338Z"
+  },
+  {
+    "releaseKey": "backend:0.0.522:0.0.522-backend-1798680722526",
+    "version": "0.0.522",
+    "buildId": "0.0.522-backend-1798680722526",
+    "channel": "backend",
+    "title": "Versión 0.0.522",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Contabilidad: filtros en Cuentas"
+      }
+    ],
+    "releasedAt": "2026-12-31T01:32:02.526Z"
   }
 ]
