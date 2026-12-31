@@ -93,6 +93,7 @@ import {
   quotedUnitPrice,
 } from '../utils/quoted-pricing.util';
 import { applyRedelivery, openRedelivery } from '../utils/current-delivery.util';
+import { customerChangeBlock } from '../utils/customer-change.util';
 import { SalesOrderRedelivery } from '../../../entities/sales-orders/sales-order-redelivery.entity';
 import { foliosPerCompany } from '../../billing/utils/company-folio.util';
 import { SalesOrderFolioService } from './sales-order-folio.service';
@@ -3288,6 +3289,11 @@ export class SalesOrderService {
       }
 
       const patch: Record<string, unknown> = {};
+      if (dto.customer_id && Number(dto.customer_id) !== Number(so.customer_id)) {
+        const change = await this.changeCustomer(qr.manager, so, dto.customer_id);
+        Object.assign(patch, change.patch);
+        summary.push(change.summary);
+      }
       if (dto.expected_delivery_date) {
         const date = dto.expected_delivery_date.slice(0, 10);
         patch.expected_delivery_date = new Date(`${date}T12:00:00`);
@@ -3333,6 +3339,54 @@ export class SalesOrderService {
       this.logger.error('[PDF] Error regenerating DOCUMENTO_ORIGINAL after order change:', err);
     });
     return { in_control_desk: inControlDesk, moved_to_waiting: movedToWaiting, summary };
+  }
+
+  /** Pasa la orden, con su saldo, al cliente correcto. Los precios de los renglones no se tocan. */
+  private async changeCustomer(
+    manager: EntityManager,
+    so: SalesOrder,
+    customerId: number,
+  ): Promise<{ patch: Record<string, unknown>; summary: string }> {
+    const [facts] = await manager.query(
+      `SELECT
+         (SELECT COUNT(*) FROM inv_s_sales_order_payments WHERE sales_order_id = ?)
+           + (SELECT COUNT(*) FROM pos_sale_collections WHERE sales_order_id = ?)
+           + (SELECT COUNT(*) FROM customer_credit_ledger WHERE sales_order_id = ?) AS payments,
+         (SELECT COUNT(*) FROM electronic_invoices
+           WHERE tenant_id = ? AND COALESCE(sat_status, '') <> 'Cancelado' AND COALESCE(stamp_status, '') <> 'cancelled'
+             AND ((source_module = 'sales_orders' AND source_id = ?)
+               OR id IN (SELECT electronic_invoice_id FROM electronic_invoice_orders WHERE sales_order_id = ?))) AS invoices,
+         (SELECT COUNT(*) FROM order_documents WHERE sales_order_id = ? AND cancelled_at IS NULL) AS documents,
+         (SELECT COUNT(*) FROM shipping_stops WHERE sales_order_id = ?) AS stops`,
+      [so.id, so.id, so.id, so.tenant_id, so.id, so.id, so.id, so.id],
+    );
+    const blocked = customerChangeBlock({
+      type: so.sales_order_type,
+      status: so.general_status,
+      paymentStatus: so.payment_status,
+      payments: Number(facts.payments),
+      invoices: Number(facts.invoices) + (so.advance_invoice_id ? 1 : 0),
+      documents: Number(facts.documents),
+      stops: Number(facts.stops),
+    });
+    if (blocked) throw new BadRequestException(blocked);
+
+    const find = (id: number) => manager.findOne(Customer, { where: { id, tenant_id: so.tenant_id } });
+    const previous = await find(so.customer_id);
+    const next = await find(customerId);
+    if (!next) throw new BadRequestException('Cliente no válido');
+    if (isWalkInCustomer(next)) throw new BadRequestException('Elige un cliente registrado.');
+    await this.debtLedger.moveOrderToCustomer(manager, so.tenant_id, so.id, next);
+    const name = (customer: Customer | null) =>
+      [customer?.name, customer?.lastname].filter(Boolean).join(' ').trim() || customer?.company_name || 'sin cliente';
+    return {
+      patch: {
+        customer_id: next.id,
+        // La ruta era la del cliente anterior.
+        ...(so.for_shipping && next.default_route_id ? { route_id: next.default_route_id } : {}),
+      },
+      summary: `Cliente: ${name(previous)} → ${name(next)}`,
+    };
   }
 
   /** Aplica cantidad, unidad, precio, impuestos, descuento y nota a un renglón ya guardado. */

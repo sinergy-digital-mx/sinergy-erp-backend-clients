@@ -5,12 +5,14 @@ import {
   IsArray,
   IsDateString,
   IsIn,
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsUUID,
   Matches,
   MaxLength,
+  Min,
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
@@ -39,6 +41,12 @@ export class ChangeNoticeGroupDto {
  * Mesa de Control pesó mientras la ventana estaba abierta.
  */
 export class ApplySalesOrderChangesDto {
+  /** Cliente correcto cuando la orden se capturó en otro. Solo sin pagos, factura, remisión ni envío. */
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  customer_id?: number;
+
   /** Con qué sale: factura o remisión (solo empresas con Facturación antes de salir). */
   @IsOptional()
   @IsIn(['invoice', 'remission', null])

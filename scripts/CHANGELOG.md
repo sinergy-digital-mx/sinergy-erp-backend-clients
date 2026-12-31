@@ -17,6 +17,15 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ### Diciembre 2026
 
+#### Versión 0.0.519 · 30 dic
+
+- Órdenes de venta · El ojito junto al folio abre la factura si la orden ya la tiene; si no, la remisión.
+- Órdenes de venta · La remisión con pagaré muestra el folio completo de la orden en el recuadro de arriba.
+
+#### Versión 0.0.518 · 30 dic
+
+- Órdenes de venta · Al modificar una orden ya se puede cambiar el cliente, si no tiene pagos, factura, remisión ni envío. El saldo pasa al cliente nuevo.
+
 #### Versión 0.0.517 · 30 dic
 
 - Órdenes de venta · La confirmación del pedido al cliente, por WhatsApp y correo, es más corta y clara: sin totales (cambian al pesar), sin términos del sistema, con la fecha completa y la hora como aproximada.

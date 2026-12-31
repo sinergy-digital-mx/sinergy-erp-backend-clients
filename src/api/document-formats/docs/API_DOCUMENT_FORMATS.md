@@ -2,6 +2,9 @@
 
 Con qué formato imprime cada razón social. Pantalla: `src/app/features/settings/docs/UI_DOCUMENT_FORMATS.md` del frontend.
 
+## 2026-12-30 — Folio completo en la remisión con pagaré
+- El recuadro «FOLIO» perdía el número cuando la serie trae guion: `OSV-VTI-000035` salía «OSV VTI». Ahora el número es lo que va después del último guion.
+
 ## 2026-12-28 — Creación
 - Por qué: una empresa pidió su remisión con pagaré y copias. Hacerlo solo para ella en el código obligaría a repetirlo con cada empresa.
 - **Reglas**

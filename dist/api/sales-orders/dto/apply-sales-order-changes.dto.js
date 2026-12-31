@@ -41,6 +41,7 @@ __decorate([
     __metadata("design:type", String)
 ], ChangeNoticeGroupDto.prototype, "name", void 0);
 class ApplySalesOrderChangesDto {
+    customer_id;
     delivery_document;
     delivery_payment;
     expected_delivery_date;
@@ -52,6 +53,12 @@ class ApplySalesOrderChangesDto {
     notify_group;
 }
 exports.ApplySalesOrderChangesDto = ApplySalesOrderChangesDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsInt)(),
+    (0, class_validator_1.Min)(1),
+    __metadata("design:type", Number)
+], ApplySalesOrderChangesDto.prototype, "customer_id", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsIn)(['invoice', 'remission', null]),

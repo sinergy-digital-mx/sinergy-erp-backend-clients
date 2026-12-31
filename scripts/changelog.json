@@ -9807,6 +9807,36 @@
       "module": "sales-orders"
     },
     {
+      "id": "20261230-164458",
+      "at": "2026-12-30T16:44:58-08:00",
+      "scope": "both",
+      "message": "Al modificar una orden ya se puede cambiar el cliente, si no tiene pagos, factura, remisión ni envío. El saldo pasa al cliente nuevo.",
+      "status": "shipped",
+      "version": "0.0.518",
+      "shippedAt": "2026-12-30T16:51:40-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261230-165510",
+      "at": "2026-12-30T16:55:10-08:00",
+      "scope": "frontend",
+      "message": "El ojito junto al folio abre la factura si la orden ya la tiene; si no, la remisión.",
+      "status": "shipped",
+      "version": "0.0.519",
+      "shippedAt": "2026-12-30T16:58:30-08:00",
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261230-165524",
+      "at": "2026-12-30T16:55:24-08:00",
+      "scope": "backend",
+      "message": "La remisión con pagaré muestra el folio completo de la orden en el recuadro de arriba.",
+      "status": "shipped",
+      "version": "0.0.519",
+      "shippedAt": "2026-12-30T16:58:30-08:00",
+      "module": "sales-orders"
+    },
+    {
       "id": "20261230-171449",
       "at": "2026-12-30T17:14:49-08:00",
       "scope": "both",

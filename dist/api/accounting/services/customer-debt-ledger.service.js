@@ -227,6 +227,52 @@ let CustomerDebtLedgerService = class CustomerDebtLedgerService {
             return false;
         return Number(snapshot.total || 0) > 0;
     }
+    async moveOrderToCustomer(manager, tenantId, salesOrderId, customer) {
+        const rows = await manager.query(`SELECT id, customer_id, fiscal_configuration_id, movement_type, occurred_at
+           FROM acc_customer_debt_ledger WHERE tenant_id = ? AND sales_order_id = ?`, [tenantId, salesOrderId]);
+        if (!rows.length)
+            return;
+        const [charge] = rows;
+        if (rows.length > 1 || charge.movement_type !== customer_debt_ledger_movement_type_enum_1.CustomerDebtLedgerMovementType.CHARGE) {
+            throw new common_1.BadRequestException('La orden ya tiene movimientos en el saldo del cliente: no se puede cambiar el cliente.');
+        }
+        const previousId = Number(charge.customer_id);
+        for (const id of [previousId, Number(customer.id)].sort((a, b) => a - b)) {
+            await this.lockCustomer(manager, tenantId, id);
+        }
+        const [order] = await manager.query(`SELECT so.total, cc.credit_days
+         FROM inv_s_sales_orders so
+         LEFT JOIN customer_credits cc ON cc.tenant_id = so.tenant_id AND cc.customer_id = ?
+              AND cc.fiscal_configuration_id = so.fiscal_configuration_id
+        WHERE so.id = ? AND so.tenant_id = ?`, [customer.id, salesOrderId, tenantId]);
+        const amount = (0, customer_debt_ledger_util_1.roundDebtMoney)(Number(order.total || 0));
+        await manager.query(`UPDATE acc_customer_debt_ledger
+          SET customer_id = ?, customer_name = ?, customer_rfc = ?, amount_delta = ?, order_balance_after = ?, due_date = ?
+        WHERE id = ?`, [
+            customer.id,
+            (0, customer_debt_ledger_util_1.customerDebtDisplayName)(customer).slice(0, 255),
+            customer.fiscal_rfc?.trim().slice(0, 20) || null,
+            amount,
+            amount,
+            (0, customer_debt_ledger_util_1.debtDueDate)(new Date(charge.occurred_at), order.credit_days),
+            charge.id,
+        ]);
+        for (const id of [previousId, Number(customer.id)]) {
+            await this.rebalanceCustomer(manager, tenantId, id, charge.fiscal_configuration_id);
+        }
+    }
+    async rebalanceCustomer(manager, tenantId, customerId, fiscalConfigurationId) {
+        const rows = await manager.query(`SELECT id, amount_delta, balance_after FROM acc_customer_debt_ledger
+        WHERE tenant_id = ? AND customer_id = ? AND fiscal_configuration_id = ?
+        ORDER BY occurred_at, created_at, id`, [tenantId, customerId, fiscalConfigurationId]);
+        let balance = 0;
+        for (const row of rows) {
+            balance = (0, customer_debt_ledger_util_1.clampDebtMoney)(balance + Number(row.amount_delta));
+            if (Math.abs(balance - Number(row.balance_after)) < 0.005)
+                continue;
+            await manager.query(`UPDATE acc_customer_debt_ledger SET balance_after = ? WHERE id = ?`, [balance, row.id]);
+        }
+    }
     async append(snapshot, input) {
         if (!snapshot || input.amountDelta === 0)
             return;

@@ -1203,6 +1203,7 @@ export declare class SalesOrderService {
         moved_to_waiting: boolean;
         summary: string[];
     }>;
+    private changeCustomer;
     private applyLineChange;
     private changeLabels;
     private syncDeskAfterChange;
