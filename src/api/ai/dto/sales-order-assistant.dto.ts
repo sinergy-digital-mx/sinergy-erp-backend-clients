@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsArray, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
 
 /**
  * Un mensaje del chat "Crear orden con IA" (multipart: texto + imágenes `files`).
@@ -39,6 +39,18 @@ export class SalesOrderAssistantTurnDto {
   @IsString()
   @MaxLength(500)
   notes?: string;
+}
+
+export class SalesOrderAssistantUnitsDto {
+  @IsString()
+  @MaxLength(64)
+  customer_id: string;
+
+  @IsArray()
+  @ArrayMaxSize(200)
+  @IsString({ each: true })
+  @MaxLength(36, { each: true })
+  product_ids: string[];
 }
 
 export class AssistantLearnItemDto {

@@ -1,5 +1,9 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-30 — Unidades de la lista del cliente
+
+- `POST ai/sales-order/units` (`customer_id`, `product_ids` hasta 200): unidades de cada producto, la base primero, con `in_list` si tienen precio en la lista del cliente. Permiso `sales_orders:Create`.
+
 ## 2026-12-30 — Carátula bancaria
 
 - `POST /tenant/ai/bank-cover` (multipart `file`, permiso de crear o editar proveedores): devuelve banco, titular, RFC, cuenta y CLABE. Revisa el dígito verificador de la CLABE. No guarda nada.

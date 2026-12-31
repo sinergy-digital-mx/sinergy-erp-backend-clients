@@ -9,39 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.449:0.0.449-1797548409021",
-    "version": "0.0.449",
-    "buildId": "0.0.449-1797548409021",
-    "channel": "frontend",
-    "title": "Versión 0.0.449",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Rastreo GPS: aviso claro cuando la cuenta de 3D Tracking no tiene acceso API (error 51113)",
-        "module": "logistics",
-        "moduleLabel": "Logística",
-        "requires": [
-          "gps_tracking"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-17T23:00:09.021Z"
-  },
-  {
-    "releaseKey": "backend:0.0.415:0.0.415-backend-1797548445194",
-    "version": "0.0.415",
-    "buildId": "0.0.415-backend-1797548445194",
-    "channel": "backend",
-    "title": "Versión 0.0.415",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-17T23:00:45.194Z"
-  },
-  {
     "releaseKey": "frontend:0.0.452:0.0.452-1797628076770",
     "version": "0.0.452",
     "buildId": "0.0.452-1797628076770",
@@ -4209,5 +4176,47 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-30T23:43:26.666Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.555:0.0.555-1798675008147",
+    "version": "0.0.555",
+    "buildId": "0.0.555-1798675008147",
+    "channel": "frontend",
+    "title": "Versión 0.0.555",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Crear orden con IA usa la unidad de la lista de precios del cliente, no la del documento. Si pidió en otra, el renglón lo avisa para revisar la cantidad",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta",
+        "requires": [
+          "sales-orders"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Al volver de un cliente, la lista conserva tu búsqueda, filtros, orden y página",
+        "module": "customers",
+        "moduleLabel": "Clientes",
+        "requires": [
+          "customers"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-30T23:56:48.147Z"
+  },
+  {
+    "releaseKey": "backend:0.0.514:0.0.514-backend-1798675053201",
+    "version": "0.0.514",
+    "buildId": "0.0.514-backend-1798675053201",
+    "channel": "backend",
+    "title": "Versión 0.0.514",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Unidad de la lista del cliente en órdenes con IA; la lista de clientes conserva la búsqueda"
+      }
+    ],
+    "releasedAt": "2026-12-30T23:57:33.201Z"
   }
 ];
