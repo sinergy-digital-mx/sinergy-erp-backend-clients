@@ -9941,9 +9941,9 @@
       "at": "2026-12-31T01:33:55-08:00",
       "scope": "both",
       "message": "Correos masivos: la IA diseña el correo con lo que le pides y pantalla nueva para armarlo, verlo y elegir a quién va",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.526",
+      "shippedAt": "2026-12-31T02:01:41-08:00",
       "module": "bulk-emails"
     }
   ]

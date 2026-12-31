@@ -1,15 +1,15 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.unsubscribePage = unsubscribePage;
-const campaign_html_util_1 = require("./campaign-html.util");
+const email_markup_util_1 = require("./email-markup.util");
 function unsubscribePage({ state, email = '', company = '', color = '#1f2937' }) {
     const accent = /^#[0-9a-f]{6}$/i.test(color) ? color : '#1f2937';
-    const from = company ? ` de ${(0, campaign_html_util_1.escapeHtml)(company)}` : '';
+    const from = company ? ` de ${(0, email_markup_util_1.escapeHtml)(company)}` : '';
     const button = (label, action) => `<form method="post"><input type="hidden" name="action" value="${action}"><button type="submit">${label}</button></form>`;
     const content = {
-        ask: ['¿Dejar de recibir correos?', `Ya no te llegarán los correos informativos${from} a <strong>${(0, campaign_html_util_1.escapeHtml)(email)}</strong>.`, button('Dejar de recibirlos', 'out')],
-        done: ['Listo, ya no te escribiremos', `Quitamos <strong>${(0, campaign_html_util_1.escapeHtml)(email)}</strong> de los correos informativos${from}. ¿Fue un error?`, button('Volver a recibirlos', 'back')],
-        back: ['Volverás a recibir correos', `<strong>${(0, campaign_html_util_1.escapeHtml)(email)}</strong> está otra vez en la lista${from}.`, ''],
+        ask: ['¿Dejar de recibir correos?', `Ya no te llegarán los correos informativos${from} a <strong>${(0, email_markup_util_1.escapeHtml)(email)}</strong>.`, button('Dejar de recibirlos', 'out')],
+        done: ['Listo, ya no te escribiremos', `Quitamos <strong>${(0, email_markup_util_1.escapeHtml)(email)}</strong> de los correos informativos${from}. ¿Fue un error?`, button('Volver a recibirlos', 'back')],
+        back: ['Volverás a recibir correos', `<strong>${(0, email_markup_util_1.escapeHtml)(email)}</strong> está otra vez en la lista${from}.`, ''],
         test: ['Este es un correo de prueba', 'En el correo real, aquí la persona se da de baja.', ''],
         missing: ['Esta liga ya no sirve', 'Responde al correo que recibiste y pide que te den de baja.', ''],
     };

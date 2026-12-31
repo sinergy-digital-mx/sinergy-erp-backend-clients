@@ -1,3 +1,4 @@
+import type { CampaignDesign } from './campaign-design.types';
 export type CampaignStatus = 'draft' | 'scheduled' | 'sending' | 'paused' | 'sent' | 'cancelled';
 export type AudienceScope = 'none' | 'all' | 'groups';
 export interface CampaignAudience {
@@ -11,7 +12,8 @@ export interface CampaignAudience {
     }>;
 }
 export interface CampaignContent {
-    mode: 'simple' | 'html';
+    mode: 'design' | 'simple' | 'html';
+    design?: CampaignDesign | null;
     title?: string;
     body?: string;
     image_id?: string | null;

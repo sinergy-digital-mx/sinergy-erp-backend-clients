@@ -24,6 +24,7 @@ const bulk_email_audience_service_1 = require("./services/bulk-email-audience.se
 const bulk_email_campaigns_service_1 = require("./services/bulk-email-campaigns.service");
 const bulk_email_events_service_1 = require("./services/bulk-email-events.service");
 const bulk_email_settings_service_1 = require("./services/bulk-email-settings.service");
+const design_agent_service_1 = require("./services/design-agent.service");
 const permission = (action) => ({ entityType: 'bulk_emails', action });
 const Can = (action) => (0, require_permissions_decorator_1.RequirePermissions)(permission(action));
 let BulkEmailsController = class BulkEmailsController {
@@ -31,11 +32,13 @@ let BulkEmailsController = class BulkEmailsController {
     audience;
     events;
     settings;
-    constructor(campaigns, audience, events, settings) {
+    designer;
+    constructor(campaigns, audience, events, settings, designer) {
         this.campaigns = campaigns;
         this.audience = audience;
         this.events = events;
         this.settings = settings;
+        this.designer = designer;
     }
     getSettings(req) {
         return this.settings.view(req.user.tenant_id);
@@ -60,6 +63,9 @@ let BulkEmailsController = class BulkEmailsController {
     }
     preview(dto, req) {
         return this.campaigns.preview(req.user.tenant_id, dto);
+    }
+    designTurn(dto, req) {
+        return this.designer.turn(req.user.tenant_id, dto);
     }
     suppressions(query, req) {
         return this.events.listSuppressions(req.user.tenant_id, query);
@@ -188,6 +194,17 @@ __decorate([
     __metadata("design:paramtypes", [bulk_emails_dto_1.PreviewDto, Object]),
     __metadata("design:returntype", void 0)
 ], BulkEmailsController.prototype, "preview", null);
+__decorate([
+    (0, common_1.Post)('design/turn'),
+    (0, common_1.HttpCode)(200),
+    Can('Create'),
+    (0, swagger_1.ApiOperation)({ summary: 'Pedirle a la IA el diseño del correo o un cambio. No guarda nada' }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [bulk_emails_dto_1.DesignTurnDto, Object]),
+    __metadata("design:returntype", void 0)
+], BulkEmailsController.prototype, "designTurn", null);
 __decorate([
     (0, common_1.Get)('suppressions'),
     Can('Read'),
@@ -353,6 +370,7 @@ exports.BulkEmailsController = BulkEmailsController = __decorate([
     __metadata("design:paramtypes", [bulk_email_campaigns_service_1.BulkEmailCampaignsService,
         bulk_email_audience_service_1.BulkEmailAudienceService,
         bulk_email_events_service_1.BulkEmailEventsService,
-        bulk_email_settings_service_1.BulkEmailSettingsService])
+        bulk_email_settings_service_1.BulkEmailSettingsService,
+        design_agent_service_1.DesignAgentService])
 ], BulkEmailsController);
 //# sourceMappingURL=bulk-emails.controller.js.map

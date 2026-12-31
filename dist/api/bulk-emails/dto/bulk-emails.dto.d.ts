@@ -1,3 +1,4 @@
+import type { CampaignDesign } from '../../../entities/bulk-emails/campaign-design.types';
 import type { AudienceScope } from '../../../entities/bulk-emails/email-campaign.entity';
 export declare class ExtraRecipientDto {
     email: string;
@@ -11,7 +12,8 @@ export declare class AudienceDto {
     extra: ExtraRecipientDto[];
 }
 export declare class ContentDto {
-    mode: 'simple' | 'html';
+    mode: 'design' | 'simple' | 'html';
+    design?: CampaignDesign | null;
     title?: string;
     body?: string;
     image_id?: string | null;
@@ -30,6 +32,20 @@ export declare class PreviewDto {
     subject: string;
     preheader: string;
     content: ContentDto;
+}
+export declare class DesignHistoryDto {
+    role: 'user' | 'assistant';
+    text: string;
+}
+export declare class DesignTurnDto {
+    message: string;
+    history: DesignHistoryDto[];
+    name: string;
+    subject: string;
+    preheader: string;
+    design?: CampaignDesign | null;
+    images: string[];
+    attached: string[];
 }
 export declare class TestEmailDto {
     email: string;

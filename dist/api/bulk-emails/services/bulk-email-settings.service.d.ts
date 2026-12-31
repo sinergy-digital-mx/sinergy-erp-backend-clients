@@ -2,6 +2,7 @@ import { Repository } from 'typeorm';
 import { S3Service } from '../../../common/services/s3.service';
 import { EmailCampaignImage } from '../../../entities/bulk-emails/email-campaign-image.entity';
 import { EmailCampaignSettings } from '../../../entities/bulk-emails/email-campaign-settings.entity';
+import { AiSettingsService } from '../../ai/services/ai-settings.service';
 import { MailerConfigurationEncryptionService } from '../../mailer-configuration/services/encryption.service';
 import type { SaveSettingsDto } from '../dto/bulk-emails.dto';
 import type { CampaignBrand } from '../utils/campaign-html.util';
@@ -12,7 +13,8 @@ export declare class BulkEmailSettingsService {
     private readonly s3;
     private readonly encryption;
     private readonly resend;
-    constructor(settings: Repository<EmailCampaignSettings>, images: Repository<EmailCampaignImage>, s3: S3Service, encryption: MailerConfigurationEncryptionService, resend: ResendClientService);
+    private readonly ai;
+    constructor(settings: Repository<EmailCampaignSettings>, images: Repository<EmailCampaignImage>, s3: S3Service, encryption: MailerConfigurationEncryptionService, resend: ResendClientService, ai: AiSettingsService);
     find(tenantId: string): Promise<EmailCampaignSettings>;
     view(tenantId: string): Promise<{
         company_name: string;
@@ -21,6 +23,7 @@ export declare class BulkEmailSettingsService {
         logo_id: string | null;
         logo_url: string | null;
         daily_limit: number;
+        ai: boolean;
         tracking: boolean;
         tracking_url: string;
         sender: {
@@ -36,6 +39,7 @@ export declare class BulkEmailSettingsService {
         logo_id: string | null;
         logo_url: string | null;
         daily_limit: number;
+        ai: boolean;
         tracking: boolean;
         tracking_url: string;
         sender: {
@@ -52,6 +56,7 @@ export declare class BulkEmailSettingsService {
         logo_id: string | null;
         logo_url: string | null;
         daily_limit: number;
+        ai: boolean;
         tracking: boolean;
         tracking_url: string;
         sender: {
@@ -67,6 +72,7 @@ export declare class BulkEmailSettingsService {
         logo_id: string | null;
         logo_url: string | null;
         daily_limit: number;
+        ai: boolean;
         tracking: boolean;
         tracking_url: string;
         sender: {
@@ -83,6 +89,7 @@ export declare class BulkEmailSettingsService {
         url: string | null;
     }>;
     requireImage(tenantId: string, id: string): Promise<void>;
+    requireImages(tenantId: string, ids: string[]): Promise<void>;
     readImage(id: string): Promise<{
         buffer: Buffer;
         type: string;

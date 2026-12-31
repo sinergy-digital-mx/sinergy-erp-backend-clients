@@ -19,7 +19,9 @@ const crypto_1 = require("crypto");
 const typeorm_2 = require("typeorm");
 const email_campaign_entity_1 = require("../../../entities/bulk-emails/email-campaign.entity");
 const bulk_emails_constants_1 = require("../bulk-emails.constants");
+const campaign_design_util_1 = require("../utils/campaign-design.util");
 const campaign_html_util_1 = require("../utils/campaign-html.util");
+const email_markup_util_1 = require("../utils/email-markup.util");
 const bulk_email_audience_service_1 = require("./bulk-email-audience.service");
 const bulk_email_settings_service_1 = require("./bulk-email-settings.service");
 const resend_client_service_1 = require("./resend-client.service");
@@ -116,7 +118,11 @@ let BulkEmailCampaignsService = class BulkEmailCampaignsService {
         return {
             ...rest,
             ...dates,
-            content: { ...campaign.content, image_url: this.settings.imageUrl(campaign.content.image_id) },
+            content: {
+                ...campaign.content,
+                image_url: this.settings.imageUrl(campaign.content.image_id),
+                image_urls: Object.fromEntries((0, campaign_design_util_1.designImageIds)(campaign.content.design).map((image) => [image, this.settings.imageUrl(image)])),
+            },
             counts: toCounts(counts),
             tracking: !!settings.webhook_secret,
         };
@@ -145,7 +151,12 @@ let BulkEmailCampaignsService = class BulkEmailCampaignsService {
     async save(tenantId, userId, dto, id) {
         if (dto.content.image_id)
             await this.settings.requireImage(tenantId, dto.content.image_id);
-        const values = { name: dto.name, subject: dto.subject, preheader: dto.preheader, content: { ...dto.content }, audience: { ...dto.audience } };
+        const content = { ...dto.content };
+        if (content.mode === 'design') {
+            content.design = (0, campaign_design_util_1.normalizeDesign)(content.design);
+            await this.settings.requireImages(tenantId, (0, campaign_design_util_1.designImageIds)(content.design));
+        }
+        const values = { name: dto.name, subject: dto.subject, preheader: dto.preheader, content, audience: { ...dto.audience } };
         if (!id) {
             const created = await this.campaigns.save(this.campaigns.create({ ...values, tenant_id: tenantId, created_by: userId, status: 'draft' }));
             return this.detail(tenantId, created.id);
@@ -181,17 +192,19 @@ let BulkEmailCampaignsService = class BulkEmailCampaignsService {
     async countAudience(tenantId, audience) {
         return (await this.audience.resolve(tenantId, audience)).summary;
     }
-    async preview(tenantId, dto) {
+    async preview(tenantId, dto, editable = true) {
         const settings = await this.settings.find(tenantId);
-        return (0, campaign_html_util_1.renderCampaign)({
+        const rendered = (0, campaign_html_util_1.renderCampaign)({
             subject: dto.subject,
             preheader: dto.preheader,
             content: dto.content,
             brand: this.settings.brand(settings),
             person: SAMPLE_PERSON,
-            image_url: this.settings.imageUrl(dto.content.image_id),
+            image_url: (id) => this.settings.imageUrl(id),
             unsubscribe_url: `${(0, bulk_emails_constants_1.publicApiBase)()}/baja/prueba`,
+            editable,
         });
+        return { ...rendered, gap: dto.content.mode === 'design' ? (0, campaign_design_util_1.designGap)((0, campaign_design_util_1.normalizeDesign)(dto.content.design)) : '' };
     }
     async sendTest(tenantId, id, email) {
         const to = email.trim().toLowerCase();
@@ -200,7 +213,7 @@ let BulkEmailCampaignsService = class BulkEmailCampaignsService {
         const campaign = await this.require(tenantId, id);
         this.assertComplete(campaign);
         const account = await this.resend.requireAccount(tenantId);
-        const rendered = await this.preview(tenantId, campaign);
+        const rendered = await this.preview(tenantId, campaign, false);
         const outcome = await this.resend.sendOne(account, { to, subject: `[Prueba] ${rendered.subject}`, html: rendered.html, unsubscribe_url: `${(0, bulk_emails_constants_1.publicApiBase)()}/baja/prueba` }, (0, crypto_1.randomUUID)());
         if (outcome.kind !== 'sent')
             throw new common_1.BadRequestException(`Resend no aceptó la prueba: ${outcome.message}`);
@@ -290,12 +303,18 @@ let BulkEmailCampaignsService = class BulkEmailCampaignsService {
     assertComplete({ subject, content }) {
         if (!subject.trim())
             throw new common_1.BadRequestException('Falta el asunto');
+        if (content.mode === 'design') {
+            const gap = (0, campaign_design_util_1.designGap)((0, campaign_design_util_1.normalizeDesign)(content.design));
+            if (gap)
+                throw new common_1.BadRequestException(gap);
+            return;
+        }
         if (content.mode === 'html' ? !content.html?.trim() : !content.body?.trim())
             throw new common_1.BadRequestException('Falta el mensaje');
         if (content.mode === 'simple' && !!content.button_text?.trim() !== !!content.button_url?.trim()) {
             throw new common_1.BadRequestException('El botón necesita texto y liga');
         }
-        if (content.mode === 'simple' && content.button_url?.trim() && !(0, campaign_html_util_1.isSafeLink)(content.button_url)) {
+        if (content.mode === 'simple' && content.button_url?.trim() && !(0, email_markup_util_1.isSafeLink)(content.button_url)) {
             throw new common_1.BadRequestException('La liga del botón debe empezar con https://');
         }
     }

@@ -20,6 +20,7 @@ const typeorm_2 = require("typeorm");
 const s3_service_1 = require("../../../common/services/s3.service");
 const email_campaign_image_entity_1 = require("../../../entities/bulk-emails/email-campaign-image.entity");
 const email_campaign_settings_entity_1 = require("../../../entities/bulk-emails/email-campaign-settings.entity");
+const ai_settings_service_1 = require("../../ai/services/ai-settings.service");
 const encryption_service_1 = require("../../mailer-configuration/services/encryption.service");
 const bulk_emails_constants_1 = require("../bulk-emails.constants");
 const resend_client_service_1 = require("./resend-client.service");
@@ -34,12 +35,14 @@ let BulkEmailSettingsService = class BulkEmailSettingsService {
     s3;
     encryption;
     resend;
-    constructor(settings, images, s3, encryption, resend) {
+    ai;
+    constructor(settings, images, s3, encryption, resend, ai) {
         this.settings = settings;
         this.images = images;
         this.s3 = s3;
         this.encryption = encryption;
         this.resend = resend;
+        this.ai = ai;
     }
     async find(tenantId) {
         const saved = await this.settings.findOne({ where: { tenant_id: tenantId } });
@@ -59,7 +62,11 @@ let BulkEmailSettingsService = class BulkEmailSettingsService {
         });
     }
     async view(tenantId) {
-        const [settings, account] = await Promise.all([this.find(tenantId), this.resend.account(tenantId)]);
+        const [settings, account, ai] = await Promise.all([
+            this.find(tenantId),
+            this.resend.account(tenantId),
+            this.ai.requireActive(tenantId).then(() => true, () => false),
+        ]);
         return {
             company_name: settings.company_name,
             address: settings.address,
@@ -67,6 +74,7 @@ let BulkEmailSettingsService = class BulkEmailSettingsService {
             logo_id: settings.logo_id,
             logo_url: this.imageUrl(settings.logo_id),
             daily_limit: settings.daily_limit,
+            ai,
             tracking: !!settings.webhook_secret,
             tracking_url: this.trackingUrl(tenantId),
             sender: account
@@ -133,6 +141,13 @@ let BulkEmailSettingsService = class BulkEmailSettingsService {
         if (!(await this.images.countBy({ id, tenant_id: tenantId })))
             throw new common_1.BadRequestException('Esa imagen ya no existe. Súbela otra vez.');
     }
+    async requireImages(tenantId, ids) {
+        if (!ids.length)
+            return;
+        if ((await this.images.countBy({ id: (0, typeorm_2.In)(ids), tenant_id: tenantId })) !== ids.length) {
+            throw new common_1.BadRequestException('Una de las fotos ya no existe. Súbela otra vez.');
+        }
+    }
     async readImage(id) {
         const image = await this.images.findOne({ where: { id } });
         if (!image)
@@ -155,6 +170,7 @@ exports.BulkEmailSettingsService = BulkEmailSettingsService = __decorate([
         typeorm_2.Repository,
         s3_service_1.S3Service,
         encryption_service_1.MailerConfigurationEncryptionService,
-        resend_client_service_1.ResendClientService])
+        resend_client_service_1.ResendClientService,
+        ai_settings_service_1.AiSettingsService])
 ], BulkEmailSettingsService);
 //# sourceMappingURL=bulk-email-settings.service.js.map

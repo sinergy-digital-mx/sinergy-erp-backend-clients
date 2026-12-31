@@ -39,7 +39,8 @@ export declare class BulkEmailCampaignsService {
     }>;
     remove(tenantId: string, id: string): Promise<void>;
     countAudience(tenantId: string, audience: AudienceDto): Promise<import("../utils/audience.util").AudienceSummary>;
-    preview(tenantId: string, dto: PreviewDto): Promise<{
+    preview(tenantId: string, dto: PreviewDto, editable?: boolean): Promise<{
+        gap: string;
         subject: string;
         html: string;
     }>;

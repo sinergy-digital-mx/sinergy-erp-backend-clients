@@ -1,14 +1,16 @@
-import { AddSuppressionDto, AudienceDto, LaunchDto, PageQueryDto, PreviewDto, SaveCampaignDto, SaveSettingsDto, TestEmailDto, TrackingDto } from './dto/bulk-emails.dto';
+import { AddSuppressionDto, AudienceDto, DesignTurnDto, LaunchDto, PageQueryDto, PreviewDto, SaveCampaignDto, SaveSettingsDto, TestEmailDto, TrackingDto } from './dto/bulk-emails.dto';
 import { BulkEmailAudienceService } from './services/bulk-email-audience.service';
 import { BulkEmailCampaignsService } from './services/bulk-email-campaigns.service';
 import { BulkEmailEventsService } from './services/bulk-email-events.service';
 import { BulkEmailSettingsService } from './services/bulk-email-settings.service';
+import { DesignAgentService } from './services/design-agent.service';
 export declare class BulkEmailsController {
     private readonly campaigns;
     private readonly audience;
     private readonly events;
     private readonly settings;
-    constructor(campaigns: BulkEmailCampaignsService, audience: BulkEmailAudienceService, events: BulkEmailEventsService, settings: BulkEmailSettingsService);
+    private readonly designer;
+    constructor(campaigns: BulkEmailCampaignsService, audience: BulkEmailAudienceService, events: BulkEmailEventsService, settings: BulkEmailSettingsService, designer: DesignAgentService);
     getSettings(req: any): Promise<{
         company_name: string;
         address: string;
@@ -16,6 +18,7 @@ export declare class BulkEmailsController {
         logo_id: string | null;
         logo_url: string | null;
         daily_limit: number;
+        ai: boolean;
         tracking: boolean;
         tracking_url: string;
         sender: {
@@ -31,6 +34,7 @@ export declare class BulkEmailsController {
         logo_id: string | null;
         logo_url: string | null;
         daily_limit: number;
+        ai: boolean;
         tracking: boolean;
         tracking_url: string;
         sender: {
@@ -46,6 +50,7 @@ export declare class BulkEmailsController {
         logo_id: string | null;
         logo_url: string | null;
         daily_limit: number;
+        ai: boolean;
         tracking: boolean;
         tracking_url: string;
         sender: {
@@ -61,6 +66,7 @@ export declare class BulkEmailsController {
         logo_id: string | null;
         logo_url: string | null;
         daily_limit: number;
+        ai: boolean;
         tracking: boolean;
         tracking_url: string;
         sender: {
@@ -99,8 +105,16 @@ export declare class BulkEmailsController {
     }>;
     countAudience(dto: AudienceDto, req: any): Promise<import("./utils/audience.util").AudienceSummary>;
     preview(dto: PreviewDto, req: any): Promise<{
+        gap: string;
         subject: string;
         html: string;
+    }>;
+    designTurn(dto: DesignTurnDto, req: any): Promise<{
+        reply: string;
+        name: string;
+        subject: string;
+        preheader: string;
+        design: import("../../entities/bulk-emails/campaign-design.types").CampaignDesign | null;
     }>;
     suppressions(query: PageQueryDto, req: any): Promise<{
         data: any;

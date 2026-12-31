@@ -16,13 +16,11 @@ export interface RenderInput {
     content: CampaignContent;
     brand: CampaignBrand;
     person: CampaignPerson;
-    image_url: string | null;
+    image_url: (id: string) => string | null;
     unsubscribe_url: string;
+    editable?: boolean;
 }
-export declare const escapeHtml: (value: string) => string;
 export declare function fillTokens(text: string, person: CampaignPerson, encode?: (value: string) => string): string;
-export declare const isSafeLink: (url: string) => boolean;
-export declare function formatBody(text: string, color: string): string;
 export declare function renderCampaign(input: RenderInput): {
     subject: string;
     html: string;

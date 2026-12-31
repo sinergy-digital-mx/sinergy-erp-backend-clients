@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TrackingDto = exports.SaveSettingsDto = exports.AddSuppressionDto = exports.PageQueryDto = exports.LaunchDto = exports.TestEmailDto = exports.PreviewDto = exports.SaveCampaignDto = exports.ContentDto = exports.AudienceDto = exports.ExtraRecipientDto = void 0;
+exports.TrackingDto = exports.SaveSettingsDto = exports.AddSuppressionDto = exports.PageQueryDto = exports.LaunchDto = exports.TestEmailDto = exports.DesignTurnDto = exports.DesignHistoryDto = exports.PreviewDto = exports.SaveCampaignDto = exports.ContentDto = exports.AudienceDto = exports.ExtraRecipientDto = void 0;
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 const SCOPES = ['none', 'all', 'groups'];
@@ -67,6 +67,7 @@ __decorate([
 ], AudienceDto.prototype, "extra", void 0);
 class ContentDto {
     mode;
+    design;
     title;
     body;
     image_id;
@@ -76,9 +77,14 @@ class ContentDto {
 }
 exports.ContentDto = ContentDto;
 __decorate([
-    (0, class_validator_1.IsIn)(['simple', 'html']),
+    (0, class_validator_1.IsIn)(['design', 'simple', 'html']),
     __metadata("design:type", String)
 ], ContentDto.prototype, "mode", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsObject)(),
+    __metadata("design:type", Object)
+], ContentDto.prototype, "design", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
@@ -172,6 +178,75 @@ __decorate([
     (0, class_transformer_1.Type)(() => ContentDto),
     __metadata("design:type", ContentDto)
 ], PreviewDto.prototype, "content", void 0);
+class DesignHistoryDto {
+    role;
+    text;
+}
+exports.DesignHistoryDto = DesignHistoryDto;
+__decorate([
+    (0, class_validator_1.IsIn)(['user', 'assistant']),
+    __metadata("design:type", String)
+], DesignHistoryDto.prototype, "role", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(4000),
+    __metadata("design:type", String)
+], DesignHistoryDto.prototype, "text", void 0);
+class DesignTurnDto {
+    message;
+    history;
+    name;
+    subject;
+    preheader;
+    design;
+    images;
+    attached;
+}
+exports.DesignTurnDto = DesignTurnDto;
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(4000),
+    __metadata("design:type", String)
+], DesignTurnDto.prototype, "message", void 0);
+__decorate([
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMaxSize)(40),
+    (0, class_validator_1.ValidateNested)({ each: true }),
+    (0, class_transformer_1.Type)(() => DesignHistoryDto),
+    __metadata("design:type", Array)
+], DesignTurnDto.prototype, "history", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(150),
+    __metadata("design:type", String)
+], DesignTurnDto.prototype, "name", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(200),
+    __metadata("design:type", String)
+], DesignTurnDto.prototype, "subject", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(200),
+    __metadata("design:type", String)
+], DesignTurnDto.prototype, "preheader", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsObject)(),
+    __metadata("design:type", Object)
+], DesignTurnDto.prototype, "design", void 0);
+__decorate([
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMaxSize)(40),
+    (0, class_validator_1.IsUUID)(undefined, { each: true }),
+    __metadata("design:type", Array)
+], DesignTurnDto.prototype, "images", void 0);
+__decorate([
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMaxSize)(4),
+    (0, class_validator_1.IsUUID)(undefined, { each: true }),
+    __metadata("design:type", Array)
+], DesignTurnDto.prototype, "attached", void 0);
 class TestEmailDto {
     email;
 }
