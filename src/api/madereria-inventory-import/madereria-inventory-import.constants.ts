@@ -4,10 +4,14 @@ export const MADERERIA_ORGANIZATION_ID =
 
 export const IMPORT_VENDOR_NAME = 'PROVEEDOR IMPORTACION';
 
+/** Palabra que se escribe para confirmar el borrado de los datos de prueba. */
+export const RESET_CONFIRMATION = 'ELIMINAR';
+
 export const MODULE_CODE = 'madereria_inventory_import';
 export const ENTITY_CODE = 'madereria_inventory_import';
 export const MODULE_NAME = 'Madereria Importacion Inventario';
 
-export const DEFAULT_IVA_PERCENTAGE = 16;
+/** Tasa de la franja fronteriza: la misma del resto del catálogo. */
+export const DEFAULT_IVA_PERCENTAGE = 8;
 export const DEFAULT_IEPS_PERCENTAGE = 0;
 export const DEFAULT_UOM_NAME = 'Pieza';

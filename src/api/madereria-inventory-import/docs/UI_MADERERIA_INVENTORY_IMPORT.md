@@ -2,6 +2,32 @@
 
 Módulo **solo para Madereria Zona Norte**. Vive en **Ajustes / Configuración** (`category: settings`).
 
+## 2026-12-31 — Resultado detallado y borrado de datos de prueba
+
+Por qué: Maderería entra a producción; hay que vaciar las pruebas y cargar el inventario real por sucursal.
+
+**Importación**
+- `products_created` trae también `uom`, `sat_clave`, `price`, `cost` y `quantity`. Nuevos: `products_existing` y `prices_kept` (ya tenían otro precio y se respeta).
+- IVA de precios y costos nuevos: **8%** (franja fronteriza, como el resto del catálogo). Antes ponía 16%.
+- Cada lote escribe su movimiento `import` en el kardex y guarda `unit_cost_mxn`. Antes el lote quedaba sin historial.
+- Cada renglón entra completo o no entra; los demás siguen.
+- No corren dos importaciones a la vez, ni una importación durante el borrado.
+- `GET warehouses/:warehouseId/stock` → `{ batches, products }`: importar **suma** a lo que ya hay.
+
+**Borrado de datos de prueba** (`organization-reset.*`)
+
+| Endpoint (`tenant/madereria-inventory-import`) | Permiso | Uso |
+|---|---|---|
+| `GET reset` | `Read` | Totales, `can_reset` y `locked_reason` |
+| `POST reset` | `Delete` | `{ confirmation: 'ELIMINAR', include_quotations }`; corre en segundo plano |
+| `GET reset/status` | `Delete` | Avance |
+
+- Borra inventario, órdenes de venta y compra, transferencias, auditorías y envíos con todo lo que cuelga de ellos. Con `include_quotations`, también cotizaciones, anticipos y cortes de caja.
+- No toca catálogo, precios, clientes, proveedores, usuarios, almacenes ni configuración.
+- Conserva las facturas timbradas con certificado real. Si hay una real vigente, el borrado se bloquea.
+- Antes guarda un respaldo en S3 (`<organización>/respaldos/datos-de-prueba/`, JSON por renglón en gzip). Si falla, no borra. El borrado es una sola transacción.
+- Migración `1799690000000-madereria-reset-permission`: da `Delete` al rol Direccion.
+
 ## 2026-10-17 — Unidad de medida
 
 El Excel agrega la columna `UM` (entre pedimento y `PRECIO1`). El resto del archivo no cambia.
@@ -127,7 +153,7 @@ GET /api/tenant/madereria-inventory-import/jobs/:jobId
 1. Busca producto por `CODIGO` (sku o sku externo, sin importar mayúsculas / espacios). El código viene con espacios a la izquierda en el reporte; se recortan.
 2. Si **no existe**, lo crea (`sku` = CODIGO, `name` = DESCRIPCION, `sat_clave` = CLAVE SAT). La UoM base es la columna `UM`. Si `UM` viene vacía, usa **Pieza**.
 3. Si **ya existe** y el archivo trae `CLAVE SAT`, actualiza `products.sat_clave` cuando cambia. Clave de 7 dígitos (ej. `1010101`) se guarda en 8 (`01010101`).
-4. Precio (`PRECIO1`): solo si el producto **no tiene** precio en la lista activa. IVA 16%.
+4. Precio (`PRECIO1`): solo si el producto **no tiene** precio en la lista activa. IVA 8%.
 5. Costo (`COSTO PROM`): proveedor **PROVEEDOR IMPORTACION** (se reutiliza; no duplica el proveedor). Si ya hay costo con ese proveedor, lo actualiza; si no, crea el registro. No toca costos de otros proveedores.
 6. Cantidad > 0: crea lote en el almacén elegido (`batch_number` del generador de lotes). El lote queda en la UM del renglón.
 7. `PEDIMENTO/FECHA/ADUANA/PROVEEDOR`: cada línea de la celda es un pedimento. Se guardan todas en el lote (`pedimento_entries`). `pedimento_number` es el de fecha más reciente. El número completo queda `YY  AA  PPPP  NNNNNNN`. Si el reporte trae solo patente-consecutivo (`3610-4006189`), se guarda así. La cantidad del renglón no se parte entre pedimentos.

@@ -6,7 +6,10 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **31 dic** · Inventario · Maderería, importación de inventario: botón para borrar los datos de prueba antes de entrar a producción, con respaldo previo
+- **31 dic** · Inventario · Maderería, importación de inventario: crea los productos que falten y muestra el resultado con descarga en Excel; IVA 8%; cada lote queda en el historial
 
 ## Enviados
 

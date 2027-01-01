@@ -8,8 +8,21 @@ export type ImportInventoryJobResult = {
   warehouse_id: string;
   warehouse_name: string;
   file_rows: number;
-  products_created: Array<{ sku: string; name: string; row_number: number }>;
+  /** Productos del archivo que ya estaban en catálogo. */
+  products_existing: number;
+  products_created: Array<{
+    sku: string;
+    name: string;
+    row_number: number;
+    uom: string | null;
+    sat_clave: string | null;
+    price: number | null;
+    cost: number | null;
+    quantity: number | null;
+  }>;
   prices_created: number;
+  /** Ya tenían precio y el del archivo es otro: se respeta el del sistema. */
+  prices_kept: number;
   costs_created: number;
   costs_updated: number;
   batches_created: number;
@@ -106,6 +119,14 @@ export function updateImportJob(
   if (!job) return;
   Object.assign(job, patch);
   touch(job);
+}
+
+export function hasActiveImportJob(organizationId: string): boolean {
+  return [...jobs.values()].some(
+    (job) =>
+      job.organization_id === organizationId &&
+      (job.status === 'queued' || job.status === 'processing'),
+  );
 }
 
 function purgeExpiredJobs(): void {

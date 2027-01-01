@@ -12,8 +12,11 @@ import { Vendor } from '../../entities/vendor/vendor.entity';
 import { UoMCatalog } from '../../entities/uom-catalog/uom-catalog.entity';
 import { InventoryBatch } from '../../entities/purchase-orders/inventory-batch.entity';
 import { PurchaseOrdersModule } from '../purchase-orders/purchase-orders.module';
+import { S3Service } from '../../common/services/s3.service';
+import { InventoryStockLedgerModule } from '../inventory/inventory-stock-ledger.module';
 import { RBACModule } from '../rbac/rbac.module';
 import { MadereriaInventoryImportController } from './madereria-inventory-import.controller';
+import { OrganizationResetService } from './organization-reset.service';
 import { MadereriaInventoryImportService } from './madereria-inventory-import.service';
 
 @Module({
@@ -32,9 +35,10 @@ import { MadereriaInventoryImportService } from './madereria-inventory-import.se
       InventoryBatch,
     ]),
     PurchaseOrdersModule,
+    InventoryStockLedgerModule,
     RBACModule,
   ],
   controllers: [MadereriaInventoryImportController],
-  providers: [MadereriaInventoryImportService],
+  providers: [MadereriaInventoryImportService, OrganizationResetService, S3Service],
 })
 export class MadereriaInventoryImportModule {}

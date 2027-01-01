@@ -9965,6 +9965,32 @@
       "version": "0.0.527",
       "shippedAt": "2026-12-31T13:12:45-08:00",
       "module": "purchase-orders"
+    },
+    {
+      "id": "20261231-164107",
+      "at": "2026-12-31T16:41:07-08:00",
+      "scope": "both",
+      "message": "Maderería, importación de inventario: crea los productos que falten y muestra el resultado con descarga en Excel; IVA 8%; cada lote queda en el historial",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "inventory",
+      "requires": [
+        "madereria_inventory_import"
+      ]
+    },
+    {
+      "id": "20261231-164108",
+      "at": "2026-12-31T16:41:08-08:00",
+      "scope": "both",
+      "message": "Maderería, importación de inventario: botón para borrar los datos de prueba antes de entrar a producción, con respaldo previo",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "inventory",
+      "requires": [
+        "madereria_inventory_import"
+      ]
     }
   ]
 }
