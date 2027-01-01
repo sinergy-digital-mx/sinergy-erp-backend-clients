@@ -26,6 +26,8 @@ export type ImportInventoryJobResult = {
   costs_created: number;
   costs_updated: number;
   batches_created: number;
+  /** Lotes anteriores que quedaron en cero (solo al reemplazar). */
+  batches_replaced: number;
   sat_claves_saved: number;
   uoms_created: string[];
   skipped: Array<{ sku: string; row_number: number; reason: string }>;

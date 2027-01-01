@@ -62,6 +62,7 @@ export class MadereriaInventoryImportController {
         fiscal_configuration_id: { type: 'string', format: 'uuid' },
         billing_branch_id: { type: 'string', format: 'uuid' },
         warehouse_id: { type: 'string', format: 'uuid' },
+        stock_mode: { type: 'string', enum: ['add', 'replace'] },
       },
     },
   })
@@ -83,6 +84,7 @@ export class MadereriaInventoryImportController {
       fiscalConfigurationId: dto.fiscal_configuration_id,
       billingBranchId: dto.billing_branch_id,
       warehouseId: dto.warehouse_id,
+      stockMode: dto.stock_mode,
       file,
     });
   }
@@ -105,7 +107,7 @@ export class MadereriaInventoryImportController {
 
   @Get('warehouses/:warehouseId/stock')
   @RequirePermission(ENTITY_CODE, 'Create')
-  @ApiOperation({ summary: 'Existencia que ya tiene el almacén (importar la suma)' })
+  @ApiOperation({ summary: 'Existencia que ya tiene el almacén (se pregunta si sumar o reemplazar)' })
   getWarehouseStock(@Param('warehouseId', ParseUUIDPipe) warehouseId: string, @Req() req: AuthRequest) {
     return this.service.getWarehouseStock(warehouseId, this.organizationId(req));
   }

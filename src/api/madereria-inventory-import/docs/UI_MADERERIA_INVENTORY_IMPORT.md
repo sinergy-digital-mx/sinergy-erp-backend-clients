@@ -2,6 +2,14 @@
 
 Módulo **solo para Madereria Zona Norte**. Vive en **Ajustes / Configuración** (`category: settings`).
 
+## 2026-12-31 — Sumar o reemplazar la existencia
+
+- `POST` recibe `stock_mode`: `add` o `replace`. Es obligatorio si el almacén ya tiene existencia (400 si falta).
+- `replace` deja en cero todo lo que tenía **ese almacén**, también los productos que no vienen en el archivo. Los lotes no se borran: cada baja queda en el kardex como `audit_adjustment`.
+- Es todo o nada: si un renglón del archivo no entra, `replace` cancela la importación completa. Con `add`, los demás renglones siguen entrando.
+- El resultado trae `batches_replaced`.
+- Si después se cancela una venta hecha con un lote reemplazado, esa cantidad regresa a su lote.
+
 ## 2026-12-31 — Resultado detallado y borrado de datos de prueba
 
 Por qué: Maderería entra a producción; hay que vaciar las pruebas y cargar el inventario real por sucursal.

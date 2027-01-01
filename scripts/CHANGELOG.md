@@ -6,7 +6,9 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **31 dic** · Inventario · Importación de inventario: ahora pregunta si la existencia del almacén se suma o se reemplaza
 
 ## Enviados
 

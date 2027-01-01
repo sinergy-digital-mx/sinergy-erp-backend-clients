@@ -10024,6 +10024,19 @@
       "version": "0.0.531",
       "shippedAt": "2026-12-31T18:45:37-08:00",
       "module": "purchase-orders"
+    },
+    {
+      "id": "20261231-185013",
+      "at": "2026-12-31T18:50:13-08:00",
+      "scope": "both",
+      "message": "Importación de inventario: ahora pregunta si la existencia del almacén se suma o se reemplaza",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "inventory",
+      "requires": [
+        "madereria_inventory_import"
+      ]
     }
   ]
 }

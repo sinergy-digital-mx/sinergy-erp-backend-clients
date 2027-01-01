@@ -15,3 +15,7 @@ export const MODULE_NAME = 'Madereria Importacion Inventario';
 export const DEFAULT_IVA_PERCENTAGE = 8;
 export const DEFAULT_IEPS_PERCENTAGE = 0;
 export const DEFAULT_UOM_NAME = 'Pieza';
+
+/** Qué hacer con la existencia que ya tiene el almacén: sumarle el archivo o dejarla en cero. */
+export const STOCK_MODES = ['add', 'replace'] as const;
+export type StockMode = (typeof STOCK_MODES)[number];

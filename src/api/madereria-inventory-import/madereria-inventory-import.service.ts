@@ -22,6 +22,7 @@ import { UoMCatalog } from '../../entities/uom-catalog/uom-catalog.entity';
 import { InventoryBatch } from '../../entities/purchase-orders/inventory-batch.entity';
 import { InventoryStockLedgerMovementType } from '../../entities/inventory/inventory-stock-ledger-movement-type.enum';
 import { InventoryStockLedgerService } from '../inventory/services/inventory-stock-ledger.service';
+import { InventoryStockLedgerValuationService } from '../inventory/services/inventory-stock-ledger-valuation.service';
 import { BatchNumberGeneratorService } from '../purchase-orders/services/batch-number-generator.service';
 import {
   DEFAULT_IEPS_PERCENTAGE,
@@ -29,6 +30,7 @@ import {
   DEFAULT_UOM_NAME,
   IMPORT_VENDOR_NAME,
   MADERERIA_ORGANIZATION_ID,
+  StockMode,
 } from './madereria-inventory-import.constants';
 import {
   InventoryExcelRow,
@@ -68,6 +70,7 @@ export class MadereriaInventoryImportService {
     private readonly warehouseRepository: Repository<Warehouse>,
     private readonly batchNumberGenerator: BatchNumberGeneratorService,
     private readonly stockLedger: InventoryStockLedgerService,
+    private readonly valuation: InventoryStockLedgerValuationService,
     private readonly organizationReset: OrganizationResetService,
   ) {}
 
@@ -89,6 +92,7 @@ export class MadereriaInventoryImportService {
     fiscalConfigurationId: string;
     billingBranchId: string;
     warehouseId: string;
+    stockMode?: StockMode;
     file: Express.Multer.File;
   }): Promise<ImportInventoryJob> {
     this.assertOrganization(params.organizationId);
@@ -114,6 +118,12 @@ export class MadereriaInventoryImportService {
       throw new BadRequestException('El Excel no tiene renglones de inventario');
     }
 
+    if (!params.stockMode && (await this.getWarehouseStock(warehouse.id, params.organizationId)).batches > 0) {
+      throw new BadRequestException(
+        'Este almacén ya tiene existencia. Recarga la página y elige si se suma o se reemplaza.',
+      );
+    }
+
     // Después de las esperas de arriba y antes de crear el trabajo: no se cruzan dos importaciones ni un borrado.
     if (this.organizationReset.isRunning()) {
       throw new BadRequestException('Se están borrando los datos de prueba. Espera a que termine.');
@@ -135,6 +145,7 @@ export class MadereriaInventoryImportService {
         userId: params.userId,
         warehouse,
         rows,
+        stockMode: params.stockMode ?? 'add',
       }).catch((err) => {
         this.logger.error(`Import job ${job.id} failed`, err);
         updateImportJob(job.id, {
@@ -157,7 +168,7 @@ export class MadereriaInventoryImportService {
     return job;
   }
 
-  /** Existencia que ya tiene el almacén: importar suma, no reemplaza. */
+  /** Existencia que ya tiene el almacén, para preguntar si se suma o se reemplaza. */
   async getWarehouseStock(warehouseId: string, organizationId: string) {
     this.assertOrganization(organizationId);
     const row = await this.dataSource
@@ -205,6 +216,7 @@ export class MadereriaInventoryImportService {
       userId: params.userId,
       warehouse,
       rows,
+      stockMode: 'add',
     });
   }
 
@@ -215,6 +227,7 @@ export class MadereriaInventoryImportService {
       userId: string;
       warehouse: Warehouse;
       rows: InventoryExcelRow[];
+      stockMode: StockMode;
     },
   ): Promise<void> {
     updateImportJob(jobId, {
@@ -229,6 +242,8 @@ export class MadereriaInventoryImportService {
         userId: params.userId,
         warehouse: params.warehouse,
         rows: params.rows,
+        stockMode: params.stockMode,
+        onReplacing: () => updateImportJob(jobId, { current_sku: null, message: 'Dejando en cero la existencia anterior…' }),
         onProgress: (processed, total, sku) => {
           updateImportJob(jobId, {
             status: 'processing',
@@ -263,6 +278,8 @@ export class MadereriaInventoryImportService {
     userId: string;
     warehouse: Warehouse;
     rows: InventoryExcelRow[];
+    stockMode: StockMode;
+    onReplacing?: () => void;
     onProgress?: (processed: number, total: number, sku: string | null) => void;
   }): Promise<ImportInventoryResult> {
     return this.dataSource.transaction(async (manager) => {
@@ -277,12 +294,13 @@ export class MadereriaInventoryImportService {
       const result = this.emptyResult(params.warehouse, params.rows.length);
       result.uoms_created = uomCatalog.created;
 
+      const importedBatchIds: string[] = [];
       let processed = 0;
       for (const row of params.rows) {
         try {
           // Cada renglón entra completo (producto, precio, costo, lote y kardex) o no entra.
           const rowResult = this.emptyResult(params.warehouse, 0);
-          await manager.transaction((rowManager) =>
+          const batchId = await manager.transaction((rowManager) =>
             this.importRow(rowManager, {
               organizationId: params.organizationId,
               userId: params.userId,
@@ -296,6 +314,7 @@ export class MadereriaInventoryImportService {
             }),
           );
           this.addRowResult(result, rowResult);
+          if (batchId) importedBatchIds.push(batchId);
         } catch (error) {
           this.logger.warn(`Renglón ${row.row_number} (${row.sku}): ${error instanceof Error ? error.message : error}`);
           result.errors.push({
@@ -311,8 +330,82 @@ export class MadereriaInventoryImportService {
         params.onProgress?.(processed, params.rows.length, row.sku);
       }
 
+      if (params.stockMode === 'replace') {
+        // Con renglones sin entrar, reemplazar borraría existencia que sí está en el archivo: se cancela todo.
+        if (result.errors.length) {
+          throw new BadRequestException(this.replaceCancelledMessage(result.errors));
+        }
+        params.onReplacing?.();
+        result.batches_replaced = await this.clearPreviousStock(manager, {
+          organizationId: params.organizationId,
+          userId: params.userId,
+          warehouseId: params.warehouse.id,
+          importedBatchIds: new Set(importedBatchIds),
+        });
+      }
       return result;
     });
+  }
+
+  private replaceCancelledMessage(errors: ImportInventoryResult['errors']): string {
+    const sample = errors.slice(0, 5).map((item) => `fila ${item.row_number} (${item.sku})`).join(', ');
+    const more = errors.length > 5 ? ` y ${errors.length - 5} más` : '';
+    return `No se cambió nada: no se pudo guardar ${sample}${more}. Corrige el archivo e impórtalo otra vez.`;
+  }
+
+  /**
+   * Deja en cero lo que el almacén tenía antes de esta importación, también lo que no viene en el archivo.
+   * Los lotes no se borran: conservan su historial y cada baja queda en el kardex.
+   */
+  private async clearPreviousStock(
+    manager: EntityManager,
+    ctx: { organizationId: string; userId: string; warehouseId: string; importedBatchIds: Set<string> },
+  ): Promise<number> {
+    const batches = await manager
+      .createQueryBuilder(InventoryBatch, 'batch')
+      .where('batch.tenant_id = :organizationId', { organizationId: ctx.organizationId })
+      .andWhere('batch.warehouse_id = :warehouseId', { warehouseId: ctx.warehouseId })
+      .andWhere('batch.available_quantity > 0')
+      .orderBy('batch.id', 'ASC')
+      .setLock('pessimistic_write')
+      .getMany();
+    const previous = batches.filter((batch) => !ctx.importedBatchIds.has(batch.id));
+
+    const start = Date.now();
+    const movements = new Map<string, number>();
+    for (const batch of previous) {
+      const { unitCostMxn, unitSalePriceMxn } = await this.valuation.resolveFromBatchId(
+        ctx.organizationId,
+        batch.id,
+        manager,
+      );
+      // El kardex ordena por segundo: un segundo por lote del mismo producto para que el saldo se encadene bien.
+      const key = `${batch.product_id}:${batch.uom_id}`;
+      const order = (movements.get(key) ?? 0) + 1;
+      movements.set(key, order);
+      await this.stockLedger.append(
+        {
+          tenantId: ctx.organizationId,
+          productId: batch.product_id,
+          warehouseId: batch.warehouse_id,
+          uomId: batch.uom_id,
+          inventoryBatchId: batch.id,
+          movementType: InventoryStockLedgerMovementType.AUDIT_ADJUSTMENT,
+          quantityDelta: -Number(batch.available_quantity),
+          unitCostMxn,
+          unitSalePriceMxn,
+          occurredAt: new Date(start + order * 1000),
+          referenceType: 'inventory_batch',
+          referenceId: batch.id,
+          referenceFolio: batch.batch_number,
+          createdBy: ctx.userId,
+          notes: 'Existencia reemplazada por la importación de inventario',
+        },
+        manager,
+      );
+      await manager.update(InventoryBatch, { id: batch.id }, { available_quantity: 0 });
+    }
+    return previous.length;
   }
 
   private emptyResult(warehouse: Warehouse, fileRows: number): ImportInventoryResult {
@@ -327,6 +420,7 @@ export class MadereriaInventoryImportService {
       costs_created: 0,
       costs_updated: 0,
       batches_created: 0,
+      batches_replaced: 0,
       sat_claves_saved: 0,
       uoms_created: [],
       skipped: [],
@@ -399,7 +493,7 @@ export class MadereriaInventoryImportService {
       row: InventoryExcelRow;
       result: ImportInventoryResult;
     },
-  ): Promise<void> {
+  ): Promise<string | null> {
     const { row, result } = ctx;
     let created = false;
     let product = await this.findProduct(manager, ctx.organizationId, row);
@@ -474,7 +568,7 @@ export class MadereriaInventoryImportService {
           ? 'Producto creado; cantidad 0, sin lote'
           : 'Cantidad 0 o vacía, sin lote',
       });
-      return;
+      return null;
     }
 
     const batchNumber = await this.batchNumberGenerator.generateBatchNumber(
@@ -523,6 +617,7 @@ export class MadereriaInventoryImportService {
       manager,
     );
     result.batches_created += 1;
+    return batch.id;
   }
 
   private async findProduct(
