@@ -17,6 +17,7 @@ const permission_service_1 = require("../../rbac/services/permission.service");
 const s3_service_1 = require("../../../common/services/s3.service");
 const product_search_correction_util_1 = require("../../products/utils/product-search-correction.util");
 const customer_match_util_1 = require("../utils/customer-match.util");
+const assistant_metrics_service_1 = require("./assistant-metrics.service");
 const RFC_PERSONA_FISICA = /^[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}$/i;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -24,11 +25,13 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
     dataSource;
     permissions;
     s3;
+    metrics;
     logger = new common_1.Logger(AssistantToolsService_1.name);
-    constructor(dataSource, permissions, s3) {
+    constructor(dataSource, permissions, s3, metrics) {
         this.dataSource = dataSource;
         this.permissions = permissions;
         this.s3 = s3;
+        this.metrics = metrics;
     }
     tools = [
         {
@@ -45,8 +48,46 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
             },
         },
         {
+            name: 'sales_chart',
+            description: 'Muestra en el chat una gráfica de órdenes de venta: cuántas (orders) o su importe (total), agrupadas por día, semana, mes, sucursal, estatus, vendedor, cliente o producto. Úsala si piden gráfica, tendencia, comparación o «los que más»: mejores clientes, productos más vendidos, ventas por sucursal o vendedor. Las canceladas solo salen al agrupar por estatus.',
+            permission: { entity: 'sales_orders', action: 'Read' },
+            input_schema: {
+                type: 'object',
+                properties: {
+                    group_by: { type: 'string', enum: [...assistant_metrics_service_1.CHART_GROUPS] },
+                    measure: { type: 'string', enum: ['orders', 'total'], description: 'orders = número de órdenes; total = importe vendido' },
+                    date_from: { type: 'string', description: 'AAAA-MM-DD inclusive' },
+                    date_to: { type: 'string', description: 'AAAA-MM-DD inclusive' },
+                    currency: { type: 'string', description: 'Opcional, solo con total: MXN o USD. Por omisión la más usada.' },
+                },
+                required: ['group_by', 'measure', 'date_from', 'date_to'],
+            },
+        },
+        {
+            name: 'customer_metrics',
+            description: 'Métricas de clientes en un periodo: cuántos hay registrados, cuántos compraron, cuántos repitieron, cuántos compraron por primera vez y cuántos compraron en cada sucursal (con gráfica).',
+            permission: { entity: 'customers', action: 'Read' },
+            input_schema: {
+                type: 'object',
+                properties: {
+                    date_from: { type: 'string', description: 'AAAA-MM-DD inclusive' },
+                    date_to: { type: 'string', description: 'AAAA-MM-DD inclusive' },
+                },
+                required: ['date_from', 'date_to'],
+            },
+        },
+        {
+            name: 'inactive_customers',
+            description: 'Clientes que ya compraron antes y llevan cierto número de días sin comprar. Los de más órdenes primero, hasta 20.',
+            permission: { entity: 'customers', action: 'Read' },
+            input_schema: {
+                type: 'object',
+                properties: { days: { type: 'integer', description: 'Días sin comprar. Por omisión 30.' } },
+            },
+        },
+        {
             name: 'find_sales_orders',
-            description: 'Busca órdenes de venta por folio, cliente, estatus o fechas. Devuelve hasta 20, las más recientes primero.',
+            description: 'Busca órdenes de venta por folio, cliente, estatus, pago, fecha de creación o fecha de entrega. Devuelve hasta 20, las más recientes primero, y en total_found cuántas hay en total.',
             permission: { entity: 'sales_orders', action: 'Read' },
             input_schema: {
                 type: 'object',
@@ -54,8 +95,11 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
                     folio: { type: 'string', description: 'Folio completo o parte' },
                     customer: { type: 'string', description: 'Nombre o razón social del cliente' },
                     status: { type: 'string', description: 'Estatus: Creada, Reservada, En Selección, Surtida, En Camino, Entregada, Cancelada…' },
-                    date_from: { type: 'string', description: 'AAAA-MM-DD' },
-                    date_to: { type: 'string', description: 'AAAA-MM-DD' },
+                    payment_status: { type: 'string', enum: ['Pendiente', 'Pagado'] },
+                    date_from: { type: 'string', description: 'Creada desde, AAAA-MM-DD' },
+                    date_to: { type: 'string', description: 'Creada hasta, AAAA-MM-DD' },
+                    delivery_from: { type: 'string', description: 'Entrega desde, AAAA-MM-DD' },
+                    delivery_to: { type: 'string', description: 'Entrega hasta, AAAA-MM-DD' },
                     limit: { type: 'integer', minimum: 1, maximum: 20 },
                 },
             },
@@ -172,6 +216,12 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
             switch (name) {
                 case 'sales_summary':
                     return { content: await this.salesSummary(caller.tenantId, input) };
+                case 'sales_chart':
+                    return await this.metrics.salesChart(caller.tenantId, input);
+                case 'customer_metrics':
+                    return await this.metrics.customerMetrics(caller.tenantId, input);
+                case 'inactive_customers':
+                    return await this.metrics.inactiveCustomers(caller.tenantId, input);
                 case 'find_sales_orders':
                     return { content: await this.findSalesOrders(caller.tenantId, input) };
                 case 'get_sales_order':
@@ -262,6 +312,21 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
             where.push(`DATE(CONVERT_TZ(so.created_at, '+00:00', 'America/Tijuana')) <= ?`);
             params.push(to);
         }
+        const payment = textArg(input.payment_status);
+        const deliveryFrom = dateArg(input.delivery_from);
+        const deliveryTo = dateArg(input.delivery_to);
+        if (payment) {
+            where.push('so.payment_status = ?');
+            params.push(payment);
+        }
+        if (deliveryFrom) {
+            where.push('DATE(so.expected_delivery_date) >= ?');
+            params.push(deliveryFrom);
+        }
+        if (deliveryTo) {
+            where.push('DATE(so.expected_delivery_date) <= ?');
+            params.push(deliveryTo);
+        }
         const limit = Math.min(Math.max(Number(input.limit) || 10, 1), 20);
         const rows = await this.dataSource.query(`SELECT so.folio, so.general_status AS status, so.payment_status, so.total, so.currency,
               DATE_FORMAT(CONVERT_TZ(so.created_at, '+00:00', 'America/Tijuana'), '%Y-%m-%d %H:%i') AS created_at,
@@ -275,7 +340,11 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
         if (!rows.length && customer) {
             return { count: 0, orders: [], ...(await this.similarCustomersHint(tenantId, customer)) };
         }
-        return { count: rows.length, orders: rows.map(numbers('total')) };
+        const [found] = await this.dataSource.query(`SELECT COUNT(*) AS total
+         FROM inv_s_sales_orders so
+         LEFT JOIN customers c ON c.id = so.customer_id AND c.tenant_id = so.tenant_id
+        WHERE ${where.join(' AND ')}`, params);
+        return { total_found: Number(found?.total ?? rows.length), count: rows.length, orders: rows.map(numbers('total')) };
     }
     async getSalesOrder(tenantId, input) {
         const folio = textArg(input.folio);
@@ -543,7 +612,8 @@ exports.AssistantToolsService = AssistantToolsService = AssistantToolsService_1 
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [typeorm_1.DataSource,
         permission_service_1.PermissionService,
-        s3_service_1.S3Service])
+        s3_service_1.S3Service,
+        assistant_metrics_service_1.AssistantMetricsService])
 ], AssistantToolsService);
 function textArg(value) {
     return typeof value === 'string' ? value.trim().slice(0, 200) : value == null ? '' : String(value).trim().slice(0, 200);

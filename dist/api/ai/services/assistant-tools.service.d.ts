@@ -1,6 +1,8 @@
 import { DataSource } from 'typeorm';
 import { PermissionService } from '../../rbac/services/permission.service';
 import { S3Service } from '../../../common/services/s3.service';
+import type { AssistantChart } from '../utils/assistant-chart.util';
+import { AssistantMetricsService } from './assistant-metrics.service';
 export interface AssistantCaller {
     tenantId: string;
     userId: string;
@@ -21,7 +23,7 @@ export type AssistantAction = {
     label: string;
     url: string;
     query?: Record<string, string>;
-} | {
+} | AssistantChart | {
     type: 'send_whatsapp';
     message: string;
     attachment_number: number;
@@ -55,8 +57,9 @@ export declare class AssistantToolsService {
     private readonly dataSource;
     private readonly permissions;
     private readonly s3;
+    private readonly metrics;
     private readonly logger;
-    constructor(dataSource: DataSource, permissions: PermissionService, s3: S3Service);
+    constructor(dataSource: DataSource, permissions: PermissionService, s3: S3Service, metrics: AssistantMetricsService);
     private readonly tools;
     available(caller: AssistantCaller): Promise<{
         name: string;

@@ -9,40 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.470:0.0.470-1797716767290",
-    "version": "0.0.470",
-    "buildId": "0.0.470-1797716767290",
-    "channel": "frontend",
-    "title": "Versión 0.0.470",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "POS: los botones de categoría solo muestran categorías con productos de la sucursal. Menú de Otay cargado (La Góndola).",
-        "module": "pos",
-        "moduleLabel": "POS Ventas",
-        "requires": [
-          "pos_category_chips",
-          "price_lists_by_branch"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-19T21:46:07.290Z"
-  },
-  {
-    "releaseKey": "backend:0.0.434:0.0.434-backend-1797716804494",
-    "version": "0.0.434",
-    "buildId": "0.0.434-backend-1797716804494",
-    "channel": "backend",
-    "title": "Versión 0.0.434",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      }
-    ],
-    "releasedAt": "2026-12-19T21:46:44.494Z"
-  },
-  {
     "releaseKey": "frontend:0.0.471:0.0.471-1797717414591",
     "version": "0.0.471",
     "buildId": "0.0.471-1797717414591",
@@ -4110,5 +4076,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2027-01-01T03:39:15.175Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.574:0.0.574-1798777206026",
+    "version": "0.0.574",
+    "buildId": "0.0.574-1798777206026",
+    "channel": "frontend",
+    "title": "Versión 0.0.574",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Asistente IA: inicio con cuadritos por tema, gráficas de ventas en el chat y métricas de clientes por periodo y sucursal",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      }
+    ],
+    "releasedAt": "2027-01-01T04:20:06.026Z"
+  },
+  {
+    "releaseKey": "backend:0.0.533:0.0.533-backend-1798777241585",
+    "version": "0.0.533",
+    "buildId": "0.0.533-backend-1798777241585",
+    "channel": "backend",
+    "title": "Versión 0.0.533",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Asistente IA: inicio con cuadritos, gráficas de ventas y métricas de clientes"
+      }
+    ],
+    "releasedAt": "2027-01-01T04:20:41.585Z"
   }
 ];

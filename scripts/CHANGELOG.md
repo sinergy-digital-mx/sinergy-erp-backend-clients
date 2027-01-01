@@ -6,13 +6,15 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **31 dic** · Configuración · Asistente IA: inicio con cuadritos por tema, gráficas de ventas en el chat y métricas de clientes por periodo y sucursal
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.533 · 31 dic
+
+- Configuración · Asistente IA: inicio con cuadritos por tema, gráficas de ventas en el chat y métricas de clientes por periodo y sucursal
 
 #### Versión 0.0.532 · 31 dic
 

@@ -10043,9 +10043,9 @@
       "at": "2026-12-31T19:59:52-08:00",
       "scope": "both",
       "message": "Asistente IA: inicio con cuadritos por tema, gráficas de ventas en el chat y métricas de clientes por periodo y sucursal",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.533",
+      "shippedAt": "2026-12-31T20:21:05-08:00",
       "module": "settings"
     }
   ]

@@ -23,6 +23,7 @@ const sales_order_assistant_service_1 = require("./services/sales-order-assistan
 const purchase_order_assistant_service_1 = require("./services/purchase-order-assistant.service");
 const central_assistant_service_1 = require("./services/central-assistant.service");
 const assistant_tools_service_1 = require("./services/assistant-tools.service");
+const assistant_metrics_service_1 = require("./services/assistant-metrics.service");
 const s3_service_1 = require("../../common/services/s3.service");
 let AiModule = class AiModule {
 };
@@ -31,7 +32,7 @@ exports.AiModule = AiModule = __decorate([
     (0, common_1.Module)({
         imports: [typeorm_1.TypeOrmModule.forFeature([third_party_config_entity_1.ThirdPartyConfig]), rbac_module_1.RBACModule, whatsapp_module_1.WhatsappModule],
         controllers: [ai_controller_1.AiController],
-        providers: [ai_secret_cipher_service_1.AiSecretCipherService, ai_settings_service_1.AiSettingsService, ai_client_service_1.AiClientService, agent_loop_service_1.AgentLoopService, driver_license_reader_service_1.DriverLicenseReaderService, bank_cover_reader_service_1.BankCoverReaderService, sales_order_assistant_service_1.SalesOrderAssistantService, purchase_order_assistant_service_1.PurchaseOrderAssistantService, central_assistant_service_1.CentralAssistantService, assistant_tools_service_1.AssistantToolsService, s3_service_1.S3Service],
+        providers: [ai_secret_cipher_service_1.AiSecretCipherService, ai_settings_service_1.AiSettingsService, ai_client_service_1.AiClientService, agent_loop_service_1.AgentLoopService, driver_license_reader_service_1.DriverLicenseReaderService, bank_cover_reader_service_1.BankCoverReaderService, sales_order_assistant_service_1.SalesOrderAssistantService, purchase_order_assistant_service_1.PurchaseOrderAssistantService, central_assistant_service_1.CentralAssistantService, assistant_tools_service_1.AssistantToolsService, assistant_metrics_service_1.AssistantMetricsService, s3_service_1.S3Service],
         exports: [ai_client_service_1.AiClientService, ai_settings_service_1.AiSettingsService, agent_loop_service_1.AgentLoopService],
     })
 ], AiModule);
