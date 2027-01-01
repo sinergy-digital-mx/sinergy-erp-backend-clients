@@ -6,7 +6,9 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **31 dic** · Inventario · Maderería, borrar datos de prueba: incluye siempre cotizaciones, anticipos y cortes de caja
 
 ## Enviados
 

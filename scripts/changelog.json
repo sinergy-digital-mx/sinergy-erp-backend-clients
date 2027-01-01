@@ -9991,6 +9991,19 @@
       "requires": [
         "madereria_inventory_import"
       ]
+    },
+    {
+      "id": "20261231-173622",
+      "at": "2026-12-31T17:36:22-08:00",
+      "scope": "frontend",
+      "message": "Maderería, borrar datos de prueba: incluye siempre cotizaciones, anticipos y cortes de caja",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "inventory",
+      "requires": [
+        "advance_payments"
+      ]
     }
   ]
 }
