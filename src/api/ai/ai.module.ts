@@ -14,12 +14,13 @@ import { SalesOrderAssistantService } from './services/sales-order-assistant.ser
 import { PurchaseOrderAssistantService } from './services/purchase-order-assistant.service';
 import { CentralAssistantService } from './services/central-assistant.service';
 import { AssistantToolsService } from './services/assistant-tools.service';
+import { AssistantMetricsService } from './services/assistant-metrics.service';
 import { S3Service } from '../../common/services/s3.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([ThirdPartyConfig]), RBACModule, WhatsappModule],
   controllers: [AiController],
-  providers: [AiSecretCipherService, AiSettingsService, AiClientService, AgentLoopService, DriverLicenseReaderService, BankCoverReaderService, SalesOrderAssistantService, PurchaseOrderAssistantService, CentralAssistantService, AssistantToolsService, S3Service],
+  providers: [AiSecretCipherService, AiSettingsService, AiClientService, AgentLoopService, DriverLicenseReaderService, BankCoverReaderService, SalesOrderAssistantService, PurchaseOrderAssistantService, CentralAssistantService, AssistantToolsService, AssistantMetricsService, S3Service],
   exports: [AiClientService, AiSettingsService, AgentLoopService],
 })
 export class AiModule {}

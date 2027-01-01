@@ -10037,6 +10037,16 @@
       "requires": [
         "madereria_inventory_import"
       ]
+    },
+    {
+      "id": "20261231-195952",
+      "at": "2026-12-31T19:59:52-08:00",
+      "scope": "both",
+      "message": "Asistente IA: inicio con cuadritos por tema, gráficas de ventas en el chat y métricas de clientes por periodo y sucursal",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "settings"
     }
   ]
 }

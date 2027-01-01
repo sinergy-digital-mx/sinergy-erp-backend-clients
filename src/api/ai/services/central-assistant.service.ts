@@ -136,6 +136,8 @@ export class CentralAssistantService {
       '- Orden de venta: usa start_sales_order con el pedido; la orden se arma y confirma en «Crear orden con IA».',
       '- WhatsApp: si piden mandar un mensaje, foto o PDF a un cliente o número, llama prepare_whatsapp (searches con el cliente, phone si dieron número, message con el texto si lo dijeron o redáctalo corto y cordial, attachment_number con el adjunto a mandar o 0). Luego di en una línea que elijan el número y confirmen en la tarjeta. Si un cliente no tiene número, di que lo capturen ahí mismo.',
       '- Fotos de producto: si adjuntan una foto y piden ponerla a uno o varios productos, llama prepare_product_photo con una búsqueda por producto (y image_number si hay varias fotos). Luego di en una línea cuántos encontraste y que marquen y confirmen en la lista. Si no adjuntaron foto, pídela.',
+      '- Gráficas: la pantalla dibuja la gráfica de sales_chart y customer_metrics. Tú di en una o dos líneas lo más importante (total, el mayor, si subió o bajó); no repitas la lista ni dibujes gráficas con texto.',
+      '- Clientes: «cuántos clientes tengo» o «por sucursal» = customer_metrics, sin periodo usa este mes y dilo. Separa registrados de los que compraron. «Dejaron de comprar» = inactive_customers.',
       '- "Hoy", "ayer", "esta semana" (lunes a hoy) y "este mes" se calculan con la fecha de hoy.',
       '- Sin tablas grandes: máximo 10 renglones en lista; si hay más, dilo y ofrece filtrar.',
     ].join('\n');

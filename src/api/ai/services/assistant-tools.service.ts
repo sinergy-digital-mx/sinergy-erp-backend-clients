@@ -4,6 +4,8 @@ import { PermissionService } from '../../rbac/services/permission.service';
 import { S3Service } from '../../../common/services/s3.service';
 import { findCorrectedProductSearch } from '../../products/utils/product-search-correction.util';
 import { similarCustomers } from '../utils/customer-match.util';
+import type { AssistantChart } from '../utils/assistant-chart.util';
+import { AssistantMetricsService, CHART_GROUPS } from './assistant-metrics.service';
 
 /** Usuario que conversa con el asistente (sale del JWT, nunca de la IA). */
 export interface AssistantCaller {
@@ -26,6 +28,7 @@ export type AssistantAction =
       };
     }
   | { type: 'navigate'; label: string; url: string; query?: Record<string, string> }
+  | AssistantChart
   | {
       type: 'send_whatsapp';
       /** Texto sugerido (el usuario lo edita en la tarjeta). */
@@ -86,6 +89,7 @@ export class AssistantToolsService {
     private readonly dataSource: DataSource,
     private readonly permissions: PermissionService,
     private readonly s3: S3Service,
+    private readonly metrics: AssistantMetricsService,
   ) {}
 
   private readonly tools: ToolDefinition[] = [
@@ -104,9 +108,49 @@ export class AssistantToolsService {
       },
     },
     {
+      name: 'sales_chart',
+      description:
+        'Muestra en el chat una gráfica de órdenes de venta: cuántas (orders) o su importe (total), agrupadas por día, semana, mes, sucursal, estatus, vendedor, cliente o producto. Úsala si piden gráfica, tendencia, comparación o «los que más»: mejores clientes, productos más vendidos, ventas por sucursal o vendedor. Las canceladas solo salen al agrupar por estatus.',
+      permission: { entity: 'sales_orders', action: 'Read' },
+      input_schema: {
+        type: 'object',
+        properties: {
+          group_by: { type: 'string', enum: [...CHART_GROUPS] },
+          measure: { type: 'string', enum: ['orders', 'total'], description: 'orders = número de órdenes; total = importe vendido' },
+          date_from: { type: 'string', description: 'AAAA-MM-DD inclusive' },
+          date_to: { type: 'string', description: 'AAAA-MM-DD inclusive' },
+          currency: { type: 'string', description: 'Opcional, solo con total: MXN o USD. Por omisión la más usada.' },
+        },
+        required: ['group_by', 'measure', 'date_from', 'date_to'],
+      },
+    },
+    {
+      name: 'customer_metrics',
+      description:
+        'Métricas de clientes en un periodo: cuántos hay registrados, cuántos compraron, cuántos repitieron, cuántos compraron por primera vez y cuántos compraron en cada sucursal (con gráfica).',
+      permission: { entity: 'customers', action: 'Read' },
+      input_schema: {
+        type: 'object',
+        properties: {
+          date_from: { type: 'string', description: 'AAAA-MM-DD inclusive' },
+          date_to: { type: 'string', description: 'AAAA-MM-DD inclusive' },
+        },
+        required: ['date_from', 'date_to'],
+      },
+    },
+    {
+      name: 'inactive_customers',
+      description: 'Clientes que ya compraron antes y llevan cierto número de días sin comprar. Los de más órdenes primero, hasta 20.',
+      permission: { entity: 'customers', action: 'Read' },
+      input_schema: {
+        type: 'object',
+        properties: { days: { type: 'integer', description: 'Días sin comprar. Por omisión 30.' } },
+      },
+    },
+    {
       name: 'find_sales_orders',
       description:
-        'Busca órdenes de venta por folio, cliente, estatus o fechas. Devuelve hasta 20, las más recientes primero.',
+        'Busca órdenes de venta por folio, cliente, estatus, pago, fecha de creación o fecha de entrega. Devuelve hasta 20, las más recientes primero, y en total_found cuántas hay en total.',
       permission: { entity: 'sales_orders', action: 'Read' },
       input_schema: {
         type: 'object',
@@ -114,8 +158,11 @@ export class AssistantToolsService {
           folio: { type: 'string', description: 'Folio completo o parte' },
           customer: { type: 'string', description: 'Nombre o razón social del cliente' },
           status: { type: 'string', description: 'Estatus: Creada, Reservada, En Selección, Surtida, En Camino, Entregada, Cancelada…' },
-          date_from: { type: 'string', description: 'AAAA-MM-DD' },
-          date_to: { type: 'string', description: 'AAAA-MM-DD' },
+          payment_status: { type: 'string', enum: ['Pendiente', 'Pagado'] },
+          date_from: { type: 'string', description: 'Creada desde, AAAA-MM-DD' },
+          date_to: { type: 'string', description: 'Creada hasta, AAAA-MM-DD' },
+          delivery_from: { type: 'string', description: 'Entrega desde, AAAA-MM-DD' },
+          delivery_to: { type: 'string', description: 'Entrega hasta, AAAA-MM-DD' },
           limit: { type: 'integer', minimum: 1, maximum: 20 },
         },
       },
@@ -238,6 +285,12 @@ export class AssistantToolsService {
       switch (name) {
         case 'sales_summary':
           return { content: await this.salesSummary(caller.tenantId, input) };
+        case 'sales_chart':
+          return await this.metrics.salesChart(caller.tenantId, input);
+        case 'customer_metrics':
+          return await this.metrics.customerMetrics(caller.tenantId, input);
+        case 'inactive_customers':
+          return await this.metrics.inactiveCustomers(caller.tenantId, input);
         case 'find_sales_orders':
           return { content: await this.findSalesOrders(caller.tenantId, input) };
         case 'get_sales_order':
@@ -322,6 +375,12 @@ export class AssistantToolsService {
     if (status) { where.push(`REPLACE(LOWER(so.general_status), ' ', '') = REPLACE(LOWER(?), ' ', '')`); params.push(status); }
     if (from) { where.push(`DATE(CONVERT_TZ(so.created_at, '+00:00', 'America/Tijuana')) >= ?`); params.push(from); }
     if (to) { where.push(`DATE(CONVERT_TZ(so.created_at, '+00:00', 'America/Tijuana')) <= ?`); params.push(to); }
+    const payment = textArg(input.payment_status);
+    const deliveryFrom = dateArg(input.delivery_from);
+    const deliveryTo = dateArg(input.delivery_to);
+    if (payment) { where.push('so.payment_status = ?'); params.push(payment); }
+    if (deliveryFrom) { where.push('DATE(so.expected_delivery_date) >= ?'); params.push(deliveryFrom); }
+    if (deliveryTo) { where.push('DATE(so.expected_delivery_date) <= ?'); params.push(deliveryTo); }
     const limit = Math.min(Math.max(Number(input.limit) || 10, 1), 20);
     const rows = await this.dataSource.query(
       `SELECT so.folio, so.general_status AS status, so.payment_status, so.total, so.currency,
@@ -338,7 +397,14 @@ export class AssistantToolsService {
     if (!rows.length && customer) {
       return { count: 0, orders: [], ...(await this.similarCustomersHint(tenantId, customer)) };
     }
-    return { count: rows.length, orders: rows.map(numbers('total')) };
+    const [found] = await this.dataSource.query(
+      `SELECT COUNT(*) AS total
+         FROM inv_s_sales_orders so
+         LEFT JOIN customers c ON c.id = so.customer_id AND c.tenant_id = so.tenant_id
+        WHERE ${where.join(' AND ')}`,
+      params,
+    );
+    return { total_found: Number(found?.total ?? rows.length), count: rows.length, orders: rows.map(numbers('total')) };
   }
 
   private async getSalesOrder(tenantId: string, input: Record<string, unknown>) {

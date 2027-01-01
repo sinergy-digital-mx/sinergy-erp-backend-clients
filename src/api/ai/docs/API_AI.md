@@ -1,5 +1,15 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-31 — Gráficas y métricas de clientes en el asistente
+
+- `services/assistant-metrics.service.ts` (solo lectura, por organización):
+  - `sales_chart`: órdenes o importe por día, semana, mes, sucursal, estatus, vendedor, cliente o producto. Devuelve la acción `chart`; los números salen de la consulta, no de la IA. Permiso `sales_orders:Read`.
+  - `customer_metrics`: registrados, compraron, repitieron, primera compra y compradores por sucursal. Permiso `customers:Read`.
+  - `inactive_customers`: clientes que llevan N días sin comprar. Permiso `customers:Read`.
+- Pesos y dólares no se suman: la gráfica usa una moneda y avisa de la otra.
+- «Por sucursal» es dónde compraron, porque casi ningún cliente importado tiene sucursal de registro. No cuenta «Público en general».
+- `find_sales_orders` también filtra por pago y fecha de entrega, y devuelve `total_found`.
+
 ## 2026-12-31 — Límite del formato de respuesta
 
 - El proveedor acepta máximo 16 campos con tipos combinados (`anyOf`) por solicitud; compras pedía 18 y todo se rechazaba con 400. Ahora los textos sin dato llegan como `""`.
