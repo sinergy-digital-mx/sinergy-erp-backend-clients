@@ -9,51 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.466:0.0.466-1797652318518",
-    "version": "0.0.466",
-    "buildId": "0.0.466-1797652318518",
-    "channel": "frontend",
-    "title": "Versión 0.0.466",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Nueva opción por razón social: anticipos solo desde Punto de venta (activa en Maderería)",
-        "module": "settings",
-        "moduleLabel": "Configuración",
-        "requires": [
-          "advance_payments"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-19T03:51:58.518Z"
-  },
-  {
-    "releaseKey": "backend:0.0.430:0.0.430-backend-1797652353793",
-    "version": "0.0.430",
-    "buildId": "0.0.430-backend-1797652353793",
-    "channel": "backend",
-    "title": "Versión 0.0.430",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en facturación"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en facturación electrónica"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      }
-    ],
-    "releasedAt": "2026-12-19T03:52:33.793Z"
-  },
-  {
     "releaseKey": "frontend:0.0.467:0.0.467-1797652536050",
     "version": "0.0.467",
     "buildId": "0.0.467-1797652536050",
@@ -4133,5 +4088,38 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2027-01-01T00:56:30.638Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.570:0.0.570-1798768002634",
+    "version": "0.0.570",
+    "buildId": "0.0.570-1798768002634",
+    "channel": "frontend",
+    "title": "Versión 0.0.570",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Maderería, borrar datos de prueba: incluye siempre cotizaciones, anticipos y cortes de caja",
+        "module": "inventory",
+        "moduleLabel": "Inventario",
+        "requires": [
+          "advance_payments"
+        ]
+      }
+    ],
+    "releasedAt": "2027-01-01T01:46:42.634Z"
+  },
+  {
+    "releaseKey": "backend:0.0.529:0.0.529-backend-1798768043411",
+    "version": "0.0.529",
+    "buildId": "0.0.529-backend-1798768043411",
+    "channel": "backend",
+    "title": "Versión 0.0.529",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Maderería: el borrado de datos de prueba incluye siempre cotizaciones y cortes de caja"
+      }
+    ],
+    "releasedAt": "2027-01-01T01:47:23.411Z"
   }
 ];

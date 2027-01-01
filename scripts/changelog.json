@@ -9997,9 +9997,9 @@
       "at": "2026-12-31T17:36:22-08:00",
       "scope": "frontend",
       "message": "Maderería, borrar datos de prueba: incluye siempre cotizaciones, anticipos y cortes de caja",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.529",
+      "shippedAt": "2026-12-31T17:47:51-08:00",
       "module": "inventory",
       "requires": [
         "advance_payments"
