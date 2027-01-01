@@ -3,12 +3,19 @@ export type ImportInventoryJobResult = {
     warehouse_id: string;
     warehouse_name: string;
     file_rows: number;
+    products_existing: number;
     products_created: Array<{
         sku: string;
         name: string;
         row_number: number;
+        uom: string | null;
+        sat_clave: string | null;
+        price: number | null;
+        cost: number | null;
+        quantity: number | null;
     }>;
     prices_created: number;
+    prices_kept: number;
     costs_created: number;
     costs_updated: number;
     batches_created: number;
@@ -48,3 +55,4 @@ export declare function createImportJob(input: {
 }): ImportInventoryJob;
 export declare function getImportJob(jobId: string, organizationId: string): ImportInventoryJob | null;
 export declare function updateImportJob(jobId: string, patch: Partial<Pick<ImportInventoryJob, 'status' | 'processed' | 'current_sku' | 'message' | 'result' | 'error' | 'total'>>): void;
+export declare function hasActiveImportJob(organizationId: string): boolean;

@@ -20,12 +20,16 @@ const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
 const permission_guard_1 = require("../rbac/guards/permission.guard");
 const require_permissions_decorator_1 = require("../rbac/decorators/require-permissions.decorator");
 const import_inventory_dto_1 = require("./dto/import-inventory.dto");
+const reset_organization_dto_1 = require("./dto/reset-organization.dto");
 const madereria_inventory_import_constants_1 = require("./madereria-inventory-import.constants");
 const madereria_inventory_import_service_1 = require("./madereria-inventory-import.service");
+const organization_reset_service_1 = require("./organization-reset.service");
 let MadereriaInventoryImportController = class MadereriaInventoryImportController {
     service;
-    constructor(service) {
+    organizationReset;
+    constructor(service, organizationReset) {
         this.service = service;
+        this.organizationReset = organizationReset;
     }
     startImport(file, dto, req) {
         if (!file) {
@@ -50,6 +54,30 @@ let MadereriaInventoryImportController = class MadereriaInventoryImportControlle
             throw new common_1.BadRequestException('No se pudo determinar la organización');
         }
         return this.service.getJobStatus(jobId, organizationId);
+    }
+    getWarehouseStock(warehouseId, req) {
+        return this.service.getWarehouseStock(warehouseId, this.organizationId(req));
+    }
+    previewReset(req) {
+        return this.organizationReset.preview(this.organizationId(req), req.user.id);
+    }
+    getResetStatus(req) {
+        return this.organizationReset.getState(this.organizationId(req));
+    }
+    startReset(dto, req) {
+        return this.organizationReset.start({
+            organizationId: this.organizationId(req),
+            userId: req.user.id,
+            confirmation: dto.confirmation,
+            includeQuotations: dto.include_quotations,
+        });
+    }
+    organizationId(req) {
+        const organizationId = req.user.tenantId ?? req.user.tenant_id;
+        if (!organizationId) {
+            throw new common_1.BadRequestException('No se pudo determinar la organización');
+        }
+        return organizationId;
     }
 };
 exports.MadereriaInventoryImportController = MadereriaInventoryImportController;
@@ -97,11 +125,50 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], MadereriaInventoryImportController.prototype, "getJob", null);
+__decorate([
+    (0, common_1.Get)('warehouses/:warehouseId/stock'),
+    (0, require_permissions_decorator_1.RequirePermission)(madereria_inventory_import_constants_1.ENTITY_CODE, 'Create'),
+    (0, swagger_1.ApiOperation)({ summary: 'Existencia que ya tiene el almacén (importar la suma)' }),
+    __param(0, (0, common_1.Param)('warehouseId', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], MadereriaInventoryImportController.prototype, "getWarehouseStock", null);
+__decorate([
+    (0, common_1.Get)('reset'),
+    (0, require_permissions_decorator_1.RequirePermission)(madereria_inventory_import_constants_1.ENTITY_CODE, 'Read'),
+    (0, swagger_1.ApiOperation)({ summary: 'Qué se borraría al limpiar los datos de prueba y si el usuario puede hacerlo' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], MadereriaInventoryImportController.prototype, "previewReset", null);
+__decorate([
+    (0, common_1.Get)('reset/status'),
+    (0, require_permissions_decorator_1.RequirePermission)(madereria_inventory_import_constants_1.ENTITY_CODE, 'Delete'),
+    (0, swagger_1.ApiOperation)({ summary: 'Avance del borrado de los datos de prueba' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], MadereriaInventoryImportController.prototype, "getResetStatus", null);
+__decorate([
+    (0, common_1.Post)('reset'),
+    (0, require_permissions_decorator_1.RequirePermission)(madereria_inventory_import_constants_1.ENTITY_CODE, 'Delete'),
+    (0, swagger_1.ApiOperation)({ summary: 'Borrar los datos de prueba. Respalda antes y corre en segundo plano.' }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [reset_organization_dto_1.ResetOrganizationDto, Object]),
+    __metadata("design:returntype", void 0)
+], MadereriaInventoryImportController.prototype, "startReset", null);
 exports.MadereriaInventoryImportController = MadereriaInventoryImportController = __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, permission_guard_1.PermissionGuard),
     (0, common_1.Controller)('tenant/madereria-inventory-import'),
     (0, swagger_1.ApiTags)('Madereria Importacion Inventario'),
     (0, swagger_1.ApiBearerAuth)(),
-    __metadata("design:paramtypes", [madereria_inventory_import_service_1.MadereriaInventoryImportService])
+    __metadata("design:paramtypes", [madereria_inventory_import_service_1.MadereriaInventoryImportService,
+        organization_reset_service_1.OrganizationResetService])
 ], MadereriaInventoryImportController);
 //# sourceMappingURL=madereria-inventory-import.controller.js.map

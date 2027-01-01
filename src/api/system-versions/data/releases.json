@@ -1,38 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.465:0.0.465-1797650808257",
-    "version": "0.0.465",
-    "buildId": "0.0.465-1797650808257",
-    "channel": "frontend",
-    "title": "Versión 0.0.465",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Caja ya no pide una segunda factura en ventas con anticipo aplicado; la forma de pago del CFDI sale de cómo se cobró",
-        "module": "pos",
-        "moduleLabel": "POS Ventas",
-        "requires": [
-          "advance_payments"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-19T03:26:48.257Z"
-  },
-  {
-    "releaseKey": "backend:0.0.429:0.0.429-backend-1797650843343",
-    "version": "0.0.429",
-    "buildId": "0.0.429-backend-1797650843343",
-    "channel": "backend",
-    "title": "Versión 0.0.429",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      }
-    ],
-    "releasedAt": "2026-12-19T03:27:23.343Z"
-  },
-  {
     "releaseKey": "frontend:0.0.466:0.0.466-1797652318518",
     "version": "0.0.466",
     "buildId": "0.0.466-1797652318518",
@@ -4115,5 +4082,47 @@
       }
     ],
     "releasedAt": "2026-12-31T21:12:13.266Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.569:0.0.569-1798764944979",
+    "version": "0.0.569",
+    "buildId": "0.0.569-1798764944979",
+    "channel": "frontend",
+    "title": "Versión 0.0.569",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Maderería, importación de inventario: crea los productos que falten y muestra el resultado con descarga en Excel; IVA 8%; cada lote queda en el historial",
+        "module": "inventory",
+        "moduleLabel": "Inventario",
+        "requires": [
+          "madereria_inventory_import"
+        ]
+      },
+      {
+        "scope": "frontend",
+        "message": "Maderería, importación de inventario: botón para borrar los datos de prueba antes de entrar a producción, con respaldo previo",
+        "module": "inventory",
+        "moduleLabel": "Inventario",
+        "requires": [
+          "madereria_inventory_import"
+        ]
+      }
+    ],
+    "releasedAt": "2027-01-01T00:55:44.979Z"
+  },
+  {
+    "releaseKey": "backend:0.0.528:0.0.528-backend-1798764990638",
+    "version": "0.0.528",
+    "buildId": "0.0.528-backend-1798764990638",
+    "channel": "backend",
+    "title": "Versión 0.0.528",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Maderería: importador con resultado detallado y borrado de datos de prueba"
+      }
+    ],
+    "releasedAt": "2027-01-01T00:56:30.638Z"
   }
 ]

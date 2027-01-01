@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.createImportJob = createImportJob;
 exports.getImportJob = getImportJob;
 exports.updateImportJob = updateImportJob;
+exports.hasActiveImportJob = hasActiveImportJob;
 const jobs = new Map();
 const JOB_TTL_MS = 2 * 60 * 60 * 1000;
 function touch(job) {
@@ -49,6 +50,10 @@ function updateImportJob(jobId, patch) {
         return;
     Object.assign(job, patch);
     touch(job);
+}
+function hasActiveImportJob(organizationId) {
+    return [...jobs.values()].some((job) => job.organization_id === organizationId &&
+        (job.status === 'queued' || job.status === 'processing'));
 }
 function purgeExpiredJobs() {
     const cutoff = Date.now() - JOB_TTL_MS;

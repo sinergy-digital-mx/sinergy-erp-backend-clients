@@ -30,23 +30,30 @@ const vendor_entity_1 = require("../../entities/vendor/vendor.entity");
 const vendor_type_enum_1 = require("../../entities/vendor/vendor-type.enum");
 const uom_catalog_entity_1 = require("../../entities/uom-catalog/uom-catalog.entity");
 const inventory_batch_entity_1 = require("../../entities/purchase-orders/inventory-batch.entity");
+const inventory_stock_ledger_movement_type_enum_1 = require("../../entities/inventory/inventory-stock-ledger-movement-type.enum");
+const inventory_stock_ledger_service_1 = require("../inventory/services/inventory-stock-ledger.service");
 const batch_number_generator_service_1 = require("../purchase-orders/services/batch-number-generator.service");
 const madereria_inventory_import_constants_1 = require("./madereria-inventory-import.constants");
 const excel_inventory_parser_1 = require("./excel-inventory.parser");
 const import_job_store_1 = require("./import-job.store");
+const organization_reset_service_1 = require("./organization-reset.service");
 let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class MadereriaInventoryImportService {
     dataSource;
     fiscalRepository;
     branchRepository;
     warehouseRepository;
     batchNumberGenerator;
+    stockLedger;
+    organizationReset;
     logger = new common_1.Logger(MadereriaInventoryImportService_1.name);
-    constructor(dataSource, fiscalRepository, branchRepository, warehouseRepository, batchNumberGenerator) {
+    constructor(dataSource, fiscalRepository, branchRepository, warehouseRepository, batchNumberGenerator, stockLedger, organizationReset) {
         this.dataSource = dataSource;
         this.fiscalRepository = fiscalRepository;
         this.branchRepository = branchRepository;
         this.warehouseRepository = warehouseRepository;
         this.batchNumberGenerator = batchNumberGenerator;
+        this.stockLedger = stockLedger;
+        this.organizationReset = organizationReset;
     }
     assertOrganization(organizationId) {
         if (organizationId !== madereria_inventory_import_constants_1.MADERERIA_ORGANIZATION_ID) {
@@ -66,6 +73,12 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
         }
         if (!rows.length) {
             throw new common_1.BadRequestException('El Excel no tiene renglones de inventario');
+        }
+        if (this.organizationReset.isRunning()) {
+            throw new common_1.BadRequestException('Se están borrando los datos de prueba. Espera a que termine.');
+        }
+        if ((0, import_job_store_1.hasActiveImportJob)(params.organizationId)) {
+            throw new common_1.BadRequestException('Ya hay una importación en curso. Espera a que termine.');
         }
         const job = (0, import_job_store_1.createImportJob)({
             id: (0, uuid_1.v4)(),
@@ -97,6 +110,19 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
             throw new common_1.NotFoundException('Trabajo de importación no encontrado');
         }
         return job;
+    }
+    async getWarehouseStock(warehouseId, organizationId) {
+        this.assertOrganization(organizationId);
+        const row = await this.dataSource
+            .getRepository(inventory_batch_entity_1.InventoryBatch)
+            .createQueryBuilder('batch')
+            .select('COUNT(*)', 'batches')
+            .addSelect('COUNT(DISTINCT batch.product_id)', 'products')
+            .where('batch.tenant_id = :organizationId', { organizationId })
+            .andWhere('batch.warehouse_id = :warehouseId', { warehouseId })
+            .andWhere('batch.available_quantity > 0')
+            .getRawOne();
+        return { batches: Number(row?.batches ?? 0), products: Number(row?.products ?? 0) };
     }
     async importFile(params) {
         this.assertOrganization(params.organizationId);
@@ -161,24 +187,13 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
             const vendor = await this.ensureImportVendor(manager, params.organizationId);
             const priceList = await this.ensurePriceList(manager, params.organizationId);
             const uomCatalog = await this.ensureUomCatalog(manager, params.organizationId, params.rows);
-            const result = {
-                warehouse_id: params.warehouse.id,
-                warehouse_name: params.warehouse.name,
-                file_rows: params.rows.length,
-                products_created: [],
-                prices_created: 0,
-                costs_created: 0,
-                costs_updated: 0,
-                batches_created: 0,
-                sat_claves_saved: 0,
-                uoms_created: uomCatalog.created,
-                skipped: [],
-                errors: [],
-            };
+            const result = this.emptyResult(params.warehouse, params.rows.length);
+            result.uoms_created = uomCatalog.created;
             let processed = 0;
             for (const row of params.rows) {
                 try {
-                    await this.importRow(manager, {
+                    const rowResult = this.emptyResult(params.warehouse, 0);
+                    await manager.transaction((rowManager) => this.importRow(rowManager, {
                         organizationId: params.organizationId,
                         userId: params.userId,
                         warehouseId: params.warehouse.id,
@@ -187,14 +202,18 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
                         uomCatalogId: this.resolveRowUomId(row, uomCatalog),
                         piezaUomId: uomCatalog.piezaId,
                         row,
-                        result,
-                    });
+                        result: rowResult,
+                    }));
+                    this.addRowResult(result, rowResult);
                 }
                 catch (error) {
+                    this.logger.warn(`Renglón ${row.row_number} (${row.sku}): ${error instanceof Error ? error.message : error}`);
                     result.errors.push({
                         sku: row.sku,
                         row_number: row.row_number,
-                        message: error instanceof Error ? error.message : 'Error al importar renglón',
+                        message: error instanceof Error && !(error instanceof typeorm_2.QueryFailedError)
+                            ? error.message
+                            : 'No se pudo guardar este renglón',
                     });
                 }
                 processed += 1;
@@ -202,6 +221,35 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
             }
             return result;
         });
+    }
+    emptyResult(warehouse, fileRows) {
+        return {
+            warehouse_id: warehouse.id,
+            warehouse_name: warehouse.name,
+            file_rows: fileRows,
+            products_existing: 0,
+            products_created: [],
+            prices_created: 0,
+            prices_kept: 0,
+            costs_created: 0,
+            costs_updated: 0,
+            batches_created: 0,
+            sat_claves_saved: 0,
+            uoms_created: [],
+            skipped: [],
+            errors: [],
+        };
+    }
+    addRowResult(total, row) {
+        total.products_existing += row.products_existing;
+        total.prices_created += row.prices_created;
+        total.prices_kept += row.prices_kept;
+        total.costs_created += row.costs_created;
+        total.costs_updated += row.costs_updated;
+        total.batches_created += row.batches_created;
+        total.sat_claves_saved += row.sat_claves_saved;
+        total.products_created.push(...row.products_created);
+        total.skipped.push(...row.skipped);
     }
     assertExcelFile(file) {
         if (!file?.buffer?.length) {
@@ -244,21 +292,32 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
                 sku: product.sku,
                 name: product.name,
                 row_number: row.row_number,
+                uom: row.uom,
+                sat_clave: row.sat_clave,
+                price: row.price,
+                cost: row.cost,
+                quantity: row.quantity,
             });
             if (row.sat_clave) {
                 result.sat_claves_saved += 1;
             }
         }
-        else if (row.sat_clave && product.sat_clave !== row.sat_clave) {
-            product.sat_clave = row.sat_clave;
-            await manager.getRepository(product_entity_1.Product).save(product);
-            result.sat_claves_saved += 1;
+        else {
+            result.products_existing += 1;
+            if (row.sat_clave && product.sat_clave !== row.sat_clave) {
+                product.sat_clave = row.sat_clave;
+                await manager.getRepository(product_entity_1.Product).save(product);
+                result.sat_claves_saved += 1;
+            }
         }
         const productUom = await this.ensureProductUom(manager, product.id, ctx.uomCatalogId, ctx.piezaUomId);
         if (row.price != null && row.price > 0) {
-            const createdPrice = await this.ensurePriceIfMissing(manager, product.id, ctx.priceListId, productUom.id, row.price);
-            if (createdPrice) {
+            const priceAction = await this.ensurePriceIfMissing(manager, product.id, ctx.priceListId, productUom.id, row.price);
+            if (priceAction === 'created') {
                 result.prices_created += 1;
+            }
+            else if (priceAction === 'different') {
+                result.prices_kept += 1;
             }
         }
         if (row.cost != null && row.cost > 0) {
@@ -284,7 +343,8 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
         const pedimentos = row.pedimentos ?? [];
         const primaryPedimento = (0, excel_inventory_parser_1.selectPrimaryPedimento)(pedimentos);
         const batchRepo = manager.getRepository(inventory_batch_entity_1.InventoryBatch);
-        await batchRepo.save(batchRepo.create({
+        const unitCost = row.cost != null && row.cost > 0 ? row.cost : null;
+        const batch = await batchRepo.save(batchRepo.create({
             tenant_id: ctx.organizationId,
             batch_number: batchNumber,
             source_tag_identifier: 'IMPORTACION',
@@ -295,8 +355,25 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
             uom_id: productUom.uom_catalog_id,
             initial_quantity: row.quantity,
             available_quantity: row.quantity,
+            unit_cost_mxn: unitCost,
             created_by: ctx.userId,
         }));
+        await this.stockLedger.append({
+            tenantId: ctx.organizationId,
+            productId: product.id,
+            warehouseId: ctx.warehouseId,
+            uomId: productUom.uom_catalog_id,
+            inventoryBatchId: batch.id,
+            movementType: inventory_stock_ledger_movement_type_enum_1.InventoryStockLedgerMovementType.IMPORT,
+            quantityDelta: row.quantity,
+            unitCostMxn: unitCost,
+            unitSalePriceMxn: row.price,
+            referenceType: 'inventory_batch',
+            referenceId: batch.id,
+            referenceFolio: batch.batch_number,
+            createdBy: ctx.userId,
+            notes: 'Importación de inventario',
+        }, manager);
         result.batches_created += 1;
     }
     async findProduct(manager, organizationId, row) {
@@ -368,7 +445,7 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
             where: { product_id: productId, price_list_id: priceListId, product_uom_id: productUomId },
         });
         if (existing) {
-            return false;
+            return Math.abs(Number(existing.price) - price) < 0.005 ? 'same' : 'different';
         }
         const totals = this.calculateTotals(price);
         await repo.save(repo.create({
@@ -380,7 +457,7 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
             ieps_percentage: madereria_inventory_import_constants_1.DEFAULT_IEPS_PERCENTAGE,
             ...totals,
         }));
-        return true;
+        return 'created';
     }
     async upsertImportCost(manager, productId, vendorId, productUomId, cost) {
         const repo = manager.getRepository(product_vendor_cost_entity_1.ProductVendorCost);
@@ -534,6 +611,8 @@ exports.MadereriaInventoryImportService = MadereriaInventoryImportService = Made
         typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,
-        batch_number_generator_service_1.BatchNumberGeneratorService])
+        batch_number_generator_service_1.BatchNumberGeneratorService,
+        inventory_stock_ledger_service_1.InventoryStockLedgerService,
+        organization_reset_service_1.OrganizationResetService])
 ], MadereriaInventoryImportService);
 //# sourceMappingURL=madereria-inventory-import.service.js.map
