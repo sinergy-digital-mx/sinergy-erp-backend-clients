@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.467:0.0.467-1797652536050",
-    "version": "0.0.467",
-    "buildId": "0.0.467-1797652536050",
-    "channel": "frontend",
-    "title": "Versión 0.0.467",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Razones sociales: cada pestaña ordenada en secciones (Impuestos, Inventario, Vigencia, Anticipos)",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      }
-    ],
-    "releasedAt": "2026-12-19T03:55:36.050Z"
-  },
-  {
-    "releaseKey": "backend:0.0.431:0.0.431-backend-1797652576105",
-    "version": "0.0.431",
-    "buildId": "0.0.431-backend-1797652576105",
-    "channel": "backend",
-    "title": "Versión 0.0.431",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-19T03:56:16.105Z"
-  },
-  {
     "releaseKey": "frontend:0.0.468:0.0.468-1797669566584",
     "version": "0.0.468",
     "buildId": "0.0.468-1797669566584",
@@ -4121,5 +4091,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2027-01-01T01:47:23.411Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.571:0.0.571-1798771025173",
+    "version": "0.0.571",
+    "buildId": "0.0.571-1798771025173",
+    "channel": "frontend",
+    "title": "Versión 0.0.571",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Crear órdenes de compra con IA (Maderería): sube la factura y la cuenta de gastos, revisa productos, gastos y totales, y confirma antes de guardar",
+        "module": "purchase-orders",
+        "moduleLabel": "Órdenes de compra"
+      }
+    ],
+    "releasedAt": "2027-01-01T02:37:05.173Z"
+  },
+  {
+    "releaseKey": "backend:0.0.530:0.0.530-backend-1798771086692",
+    "version": "0.0.530",
+    "buildId": "0.0.530-backend-1798771086692",
+    "channel": "backend",
+    "title": "Versión 0.0.530",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Órdenes de compra con IA para Maderería: factura, gastos y confirmación"
+      }
+    ],
+    "releasedAt": "2027-01-01T02:38:06.692Z"
   }
 ];

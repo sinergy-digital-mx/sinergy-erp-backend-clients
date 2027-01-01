@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AI_CONFIG_CATEGORY = exports.AI_FEATURES = exports.AI_PROVIDERS = void 0;
+exports.AI_CONFIG_CATEGORY = exports.PURCHASE_ORDER_AI_ACTION = exports.PURCHASE_ORDER_AI_ENTITY = exports.AI_FEATURES = exports.AI_PROVIDERS = void 0;
 exports.findAiProvider = findAiProvider;
 exports.AI_PROVIDERS = [
     {
@@ -37,11 +37,18 @@ exports.AI_FEATURES = [
         description: 'En Órdenes de venta › Crear orden con IA: chat con voz y capturas; arma los renglones, los busca en el catálogo y pregunta cuando hay dudas.',
     },
     {
+        code: 'purchase_order_assistant',
+        label: 'Crear orden de compra con IA',
+        description: 'En Órdenes de compra › Crear orden con IA: lee la factura o cotización del proveedor, busca los productos y separa los gastos.',
+    },
+    {
         code: 'price_list_format',
         label: 'Formato de listas de precio',
         description: 'En Actualización de precio › Envío de listas: describe cómo quiere la lista tu cliente o adjunta un ejemplo y arma el PDF o Excel.',
     },
 ];
+exports.PURCHASE_ORDER_AI_ENTITY = 'purchase_order_ai';
+exports.PURCHASE_ORDER_AI_ACTION = 'Create';
 exports.AI_CONFIG_CATEGORY = 'ai';
 function findAiProvider(code) {
     return exports.AI_PROVIDERS.find((provider) => provider.code === code);

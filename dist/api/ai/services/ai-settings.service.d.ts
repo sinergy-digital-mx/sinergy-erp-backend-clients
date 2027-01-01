@@ -30,6 +30,10 @@ export declare class AiSettingsService {
             readonly label: "Crear orden con IA";
             readonly description: "En Órdenes de venta › Crear orden con IA: chat con voz y capturas; arma los renglones, los busca en el catálogo y pregunta cuando hay dudas.";
         }, {
+            readonly code: "purchase_order_assistant";
+            readonly label: "Crear orden de compra con IA";
+            readonly description: "En Órdenes de compra › Crear orden con IA: lee la factura o cotización del proveedor, busca los productos y separa los gastos.";
+        }, {
             readonly code: "price_list_format";
             readonly label: "Formato de listas de precio";
             readonly description: "En Actualización de precio › Envío de listas: describe cómo quiere la lista tu cliente o adjunta un ejemplo y arma el PDF o Excel.";
@@ -54,6 +58,10 @@ export declare class AiSettingsService {
             readonly label: "Crear orden con IA";
             readonly description: "En Órdenes de venta › Crear orden con IA: chat con voz y capturas; arma los renglones, los busca en el catálogo y pregunta cuando hay dudas.";
         }, {
+            readonly code: "purchase_order_assistant";
+            readonly label: "Crear orden de compra con IA";
+            readonly description: "En Órdenes de compra › Crear orden con IA: lee la factura o cotización del proveedor, busca los productos y separa los gastos.";
+        }, {
             readonly code: "price_list_format";
             readonly label: "Formato de listas de precio";
             readonly description: "En Actualización de precio › Envío de listas: describe cómo quiere la lista tu cliente o adjunta un ejemplo y arma el PDF o Excel.";
@@ -77,6 +85,10 @@ export declare class AiSettingsService {
             readonly code: "sales_order_assistant";
             readonly label: "Crear orden con IA";
             readonly description: "En Órdenes de venta › Crear orden con IA: chat con voz y capturas; arma los renglones, los busca en el catálogo y pregunta cuando hay dudas.";
+        }, {
+            readonly code: "purchase_order_assistant";
+            readonly label: "Crear orden de compra con IA";
+            readonly description: "En Órdenes de compra › Crear orden con IA: lee la factura o cotización del proveedor, busca los productos y separa los gastos.";
         }, {
             readonly code: "price_list_format";
             readonly label: "Formato de listas de precio";

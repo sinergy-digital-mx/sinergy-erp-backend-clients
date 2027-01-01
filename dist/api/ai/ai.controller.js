@@ -26,6 +26,9 @@ const bank_cover_reader_service_1 = require("./services/bank-cover-reader.servic
 const update_ai_settings_dto_1 = require("./dto/update-ai-settings.dto");
 const sales_order_assistant_dto_1 = require("./dto/sales-order-assistant.dto");
 const sales_order_assistant_service_1 = require("./services/sales-order-assistant.service");
+const purchase_order_assistant_service_1 = require("./services/purchase-order-assistant.service");
+const purchase_order_assistant_dto_1 = require("./dto/purchase-order-assistant.dto");
+const ai_constants_1 = require("./ai.constants");
 const central_assistant_service_1 = require("./services/central-assistant.service");
 const central_assistant_dto_1 = require("./dto/central-assistant.dto");
 let AiController = class AiController {
@@ -35,13 +38,15 @@ let AiController = class AiController {
     bankCover;
     orderAssistant;
     centralAssistant;
-    constructor(settings, client, driverLicense, bankCover, orderAssistant, centralAssistant) {
+    purchaseAssistant;
+    constructor(settings, client, driverLicense, bankCover, orderAssistant, centralAssistant, purchaseAssistant) {
         this.settings = settings;
         this.client = client;
         this.driverLicense = driverLicense;
         this.bankCover = bankCover;
         this.orderAssistant = orderAssistant;
         this.centralAssistant = centralAssistant;
+        this.purchaseAssistant = purchaseAssistant;
     }
     assistantWhatsapp(dto, file, req) {
         const user = req.user ?? {};
@@ -91,6 +96,24 @@ let AiController = class AiController {
     }
     salesOrderLearn(dto, req) {
         return this.orderAssistant.learn(this.tenantId(req), dto.customer_id?.trim() || null, dto.items ?? []);
+    }
+    purchaseOrderTurn(dto, files, req) {
+        return this.purchaseAssistant.turn(this.tenantId(req), {
+            message: dto.message ?? '',
+            history: parseJsonArray(dto.history),
+            draft: parseJsonObject(dto.draft),
+            vendor_id: dto.vendor_id?.trim() || null,
+            billing_branch_id: dto.billing_branch_id?.trim() || null,
+        }, files ?? []);
+    }
+    purchaseOrderProducts(search, branchId, req) {
+        return this.purchaseAssistant.searchProducts(this.tenantId(req), search, branchId?.trim() || null);
+    }
+    purchaseOrderReview(dto, req) {
+        return this.purchaseAssistant.review(this.tenantId(req), dto.vendor_id ?? null, dto.product_ids, dto.invoice_numbers);
+    }
+    purchaseOrderLearn(dto, req) {
+        return this.purchaseAssistant.learn(this.tenantId(req), dto.vendor_id, dto.items);
     }
     tenantId(req) {
         return req.user.tenant_id ?? req.user.tenantId;
@@ -242,6 +265,53 @@ __decorate([
     __metadata("design:paramtypes", [sales_order_assistant_dto_1.SalesOrderAssistantLearnDto, Object]),
     __metadata("design:returntype", void 0)
 ], AiController.prototype, "salesOrderLearn", null);
+__decorate([
+    (0, common_1.Post)('purchase-order/turn'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: ai_constants_1.PURCHASE_ORDER_AI_ENTITY, action: ai_constants_1.PURCHASE_ORDER_AI_ACTION }),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FilesInterceptor)('files', 6, { limits: { fileSize: 11 * 1024 * 1024 } })),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiOperation)({ summary: 'Crear orden de compra con IA: un mensaje del chat (texto + fotos, PDF o Excel) → proveedor, productos y gastos' }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.UploadedFiles)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [purchase_order_assistant_dto_1.PurchaseOrderAssistantTurnDto, Array, Object]),
+    __metadata("design:returntype", void 0)
+], AiController.prototype, "purchaseOrderTurn", null);
+__decorate([
+    (0, common_1.Get)('purchase-order/products'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: ai_constants_1.PURCHASE_ORDER_AI_ENTITY, action: ai_constants_1.PURCHASE_ORDER_AI_ACTION }),
+    (0, swagger_1.ApiOperation)({ summary: 'Crear orden de compra con IA: buscar un producto a mano' }),
+    __param(0, (0, common_1.Query)('search')),
+    __param(1, (0, common_1.Query)('billing_branch_id')),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, Object]),
+    __metadata("design:returntype", void 0)
+], AiController.prototype, "purchaseOrderProducts", null);
+__decorate([
+    (0, common_1.Post)('purchase-order/review'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: ai_constants_1.PURCHASE_ORDER_AI_ENTITY, action: ai_constants_1.PURCHASE_ORDER_AI_ACTION }),
+    (0, swagger_1.ApiOperation)({ summary: 'Crear orden de compra con IA: unidades y último costo de los productos, y facturas ya capturadas' }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [purchase_order_assistant_dto_1.PurchaseOrderAssistantReviewDto, Object]),
+    __metadata("design:returntype", void 0)
+], AiController.prototype, "purchaseOrderReview", null);
+__decorate([
+    (0, common_1.Post)('purchase-order/learn'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: ai_constants_1.PURCHASE_ORDER_AI_ENTITY, action: ai_constants_1.PURCHASE_ORDER_AI_ACTION }),
+    (0, swagger_1.ApiOperation)({ summary: 'Crear orden de compra con IA: recordar qué producto es cada referencia del proveedor' }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [purchase_order_assistant_dto_1.PurchaseOrderAssistantLearnDto, Object]),
+    __metadata("design:returntype", void 0)
+], AiController.prototype, "purchaseOrderLearn", null);
 exports.AiController = AiController = __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, permission_guard_1.PermissionGuard),
     (0, common_1.Controller)('tenant/ai'),
@@ -252,7 +322,8 @@ exports.AiController = AiController = __decorate([
         driver_license_reader_service_1.DriverLicenseReaderService,
         bank_cover_reader_service_1.BankCoverReaderService,
         sales_order_assistant_service_1.SalesOrderAssistantService,
-        central_assistant_service_1.CentralAssistantService])
+        central_assistant_service_1.CentralAssistantService,
+        purchase_order_assistant_service_1.PurchaseOrderAssistantService])
 ], AiController);
 function parseJsonArray(raw) {
     if (!raw)
@@ -263,6 +334,17 @@ function parseJsonArray(raw) {
     }
     catch {
         return [];
+    }
+}
+function parseJsonObject(raw) {
+    if (!raw)
+        return {};
+    try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    }
+    catch {
+        return {};
     }
 }
 //# sourceMappingURL=ai.controller.js.map

@@ -5,6 +5,8 @@ import { BankCoverReaderService } from './services/bank-cover-reader.service';
 import { UpdateAiSettingsDto } from './dto/update-ai-settings.dto';
 import { SalesOrderAssistantLearnDto, SalesOrderAssistantTurnDto, SalesOrderAssistantUnitsDto } from './dto/sales-order-assistant.dto';
 import { SalesOrderAssistantService } from './services/sales-order-assistant.service';
+import { PurchaseOrderAssistantService } from './services/purchase-order-assistant.service';
+import { PurchaseOrderAssistantLearnDto, PurchaseOrderAssistantReviewDto, PurchaseOrderAssistantTurnDto } from './dto/purchase-order-assistant.dto';
 import { CentralAssistantService } from './services/central-assistant.service';
 import { AssistantWhatsappSendDto, CentralAssistantTurnDto } from './dto/central-assistant.dto';
 export declare class AiController {
@@ -14,7 +16,8 @@ export declare class AiController {
     private readonly bankCover;
     private readonly orderAssistant;
     private readonly centralAssistant;
-    constructor(settings: AiSettingsService, client: AiClientService, driverLicense: DriverLicenseReaderService, bankCover: BankCoverReaderService, orderAssistant: SalesOrderAssistantService, centralAssistant: CentralAssistantService);
+    private readonly purchaseAssistant;
+    constructor(settings: AiSettingsService, client: AiClientService, driverLicense: DriverLicenseReaderService, bankCover: BankCoverReaderService, orderAssistant: SalesOrderAssistantService, centralAssistant: CentralAssistantService, purchaseAssistant: PurchaseOrderAssistantService);
     assistantWhatsapp(dto: AssistantWhatsappSendDto, file: Express.Multer.File | undefined, req: any): Promise<{
         status: string;
         phone: string;
@@ -41,6 +44,10 @@ export declare class AiController {
             readonly label: "Crear orden con IA";
             readonly description: "En Órdenes de venta › Crear orden con IA: chat con voz y capturas; arma los renglones, los busca en el catálogo y pregunta cuando hay dudas.";
         }, {
+            readonly code: "purchase_order_assistant";
+            readonly label: "Crear orden de compra con IA";
+            readonly description: "En Órdenes de compra › Crear orden con IA: lee la factura o cotización del proveedor, busca los productos y separa los gastos.";
+        }, {
             readonly code: "price_list_format";
             readonly label: "Formato de listas de precio";
             readonly description: "En Actualización de precio › Envío de listas: describe cómo quiere la lista tu cliente o adjunta un ejemplo y arma el PDF o Excel.";
@@ -64,6 +71,10 @@ export declare class AiController {
             readonly code: "sales_order_assistant";
             readonly label: "Crear orden con IA";
             readonly description: "En Órdenes de venta › Crear orden con IA: chat con voz y capturas; arma los renglones, los busca en el catálogo y pregunta cuando hay dudas.";
+        }, {
+            readonly code: "purchase_order_assistant";
+            readonly label: "Crear orden de compra con IA";
+            readonly description: "En Órdenes de compra › Crear orden con IA: lee la factura o cotización del proveedor, busca los productos y separa los gastos.";
         }, {
             readonly code: "price_list_format";
             readonly label: "Formato de listas de precio";
@@ -89,6 +100,10 @@ export declare class AiController {
             readonly label: "Crear orden con IA";
             readonly description: "En Órdenes de venta › Crear orden con IA: chat con voz y capturas; arma los renglones, los busca en el catálogo y pregunta cuando hay dudas.";
         }, {
+            readonly code: "purchase_order_assistant";
+            readonly label: "Crear orden de compra con IA";
+            readonly description: "En Órdenes de compra › Crear orden con IA: lee la factura o cotización del proveedor, busca los productos y separa los gastos.";
+        }, {
             readonly code: "price_list_format";
             readonly label: "Formato de listas de precio";
             readonly description: "En Actualización de precio › Envío de listas: describe cómo quiere la lista tu cliente o adjunta un ejemplo y arma el PDF o Excel.";
@@ -100,9 +115,15 @@ export declare class AiController {
     }>;
     readDriverLicense(file: Express.Multer.File, req: any): Promise<import("./utils/driver-license.util").DriverLicenseReading>;
     salesOrderTurn(dto: SalesOrderAssistantTurnDto, files: Express.Multer.File[], req: any): Promise<import("./services/sales-order-assistant.service").AssistantTurnResult>;
-    salesOrderProducts(search: string, branchId: string, req: any): Promise<import("./services/sales-order-assistant.service").AssistantProduct[]>;
+    salesOrderProducts(search: string, branchId: string, req: any): Promise<import("./services/order-assistant.base").AssistantProduct[]>;
     salesOrderUnits(dto: SalesOrderAssistantUnitsDto, req: any): Promise<import("./services/sales-order-assistant.service").AssistantProductUnit[]>;
     salesOrderLearn(dto: SalesOrderAssistantLearnDto, req: any): Promise<{
+        saved: number;
+    }>;
+    purchaseOrderTurn(dto: PurchaseOrderAssistantTurnDto, files: Express.Multer.File[], req: any): Promise<import("./services/purchase-order-assistant.service").PurchaseTurnResult>;
+    purchaseOrderProducts(search: string, branchId: string, req: any): Promise<import("./services/order-assistant.base").AssistantProduct[]>;
+    purchaseOrderReview(dto: PurchaseOrderAssistantReviewDto, req: any): Promise<import("./services/purchase-order-assistant.service").PurchaseReview>;
+    purchaseOrderLearn(dto: PurchaseOrderAssistantLearnDto, req: any): Promise<{
         saved: number;
     }>;
     private tenantId;
