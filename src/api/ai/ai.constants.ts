@@ -66,12 +66,22 @@ export const AI_FEATURES = [
       'En Órdenes de venta › Crear orden con IA: chat con voz y capturas; arma los renglones, los busca en el catálogo y pregunta cuando hay dudas.',
   },
   {
+    code: 'purchase_order_assistant',
+    label: 'Crear orden de compra con IA',
+    description:
+      'En Órdenes de compra › Crear orden con IA: lee la factura o cotización del proveedor, busca los productos y separa los gastos.',
+  },
+  {
     code: 'price_list_format',
     label: 'Formato de listas de precio',
     description:
       'En Actualización de precio › Envío de listas: describe cómo quiere la lista tu cliente o adjunta un ejemplo y arma el PDF o Excel.',
   },
 ] as const;
+
+/** Crear órdenes de compra con IA: módulo y permiso propios, para darlo solo a quien se decida. */
+export const PURCHASE_ORDER_AI_ENTITY = 'purchase_order_ai';
+export const PURCHASE_ORDER_AI_ACTION = 'Create';
 
 /** Las filas de IA en third_party_configs llevan esta categoría en metadata. */
 export const AI_CONFIG_CATEGORY = 'ai';

@@ -6,7 +6,9 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **31 dic** · Órdenes de compra · Crear órdenes de compra con IA (Maderería): sube la factura y la cuenta de gastos, revisa productos, gastos y totales, y confirma antes de guardar
 
 ## Enviados
 

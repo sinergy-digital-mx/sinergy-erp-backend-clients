@@ -25,7 +25,11 @@ import { DriverLicenseReaderService } from './services/driver-license-reader.ser
 import { BankCoverReaderService } from './services/bank-cover-reader.service';
 import { UpdateAiSettingsDto } from './dto/update-ai-settings.dto';
 import { SalesOrderAssistantLearnDto, SalesOrderAssistantTurnDto, SalesOrderAssistantUnitsDto } from './dto/sales-order-assistant.dto';
-import { AssistantDraftLine, AssistantHistoryItem, SalesOrderAssistantService } from './services/sales-order-assistant.service';
+import { AssistantDraftLine, AssistantHistoryItem } from './services/order-assistant.base';
+import { SalesOrderAssistantService } from './services/sales-order-assistant.service';
+import { PurchaseOrderAssistantService, PurchaseDraft } from './services/purchase-order-assistant.service';
+import { PurchaseOrderAssistantLearnDto, PurchaseOrderAssistantReviewDto, PurchaseOrderAssistantTurnDto } from './dto/purchase-order-assistant.dto';
+import { PURCHASE_ORDER_AI_ACTION, PURCHASE_ORDER_AI_ENTITY } from './ai.constants';
 import { CentralAssistantHistoryItem, CentralAssistantService } from './services/central-assistant.service';
 import { AssistantWhatsappSendDto, CentralAssistantTurnDto } from './dto/central-assistant.dto';
 
@@ -42,6 +46,7 @@ export class AiController {
     private readonly bankCover: BankCoverReaderService,
     private readonly orderAssistant: SalesOrderAssistantService,
     private readonly centralAssistant: CentralAssistantService,
+    private readonly purchaseAssistant: PurchaseOrderAssistantService,
   ) {}
 
   @Post('assistant/whatsapp')
@@ -178,6 +183,49 @@ export class AiController {
     return this.orderAssistant.learn(this.tenantId(req), dto.customer_id?.trim() || null, dto.items ?? []);
   }
 
+  @Post('purchase-order/turn')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions({ entityType: PURCHASE_ORDER_AI_ENTITY, action: PURCHASE_ORDER_AI_ACTION })
+  @UseInterceptors(FilesInterceptor('files', 6, { limits: { fileSize: 11 * 1024 * 1024 } }))
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Crear orden de compra con IA: un mensaje del chat (texto + fotos, PDF o Excel) → proveedor, productos y gastos' })
+  purchaseOrderTurn(@Body() dto: PurchaseOrderAssistantTurnDto, @UploadedFiles() files: Express.Multer.File[], @Req() req) {
+    return this.purchaseAssistant.turn(
+      this.tenantId(req),
+      {
+        message: dto.message ?? '',
+        history: parseJsonArray<AssistantHistoryItem>(dto.history),
+        draft: parseJsonObject<PurchaseDraft>(dto.draft),
+        vendor_id: dto.vendor_id?.trim() || null,
+        billing_branch_id: dto.billing_branch_id?.trim() || null,
+      },
+      files ?? [],
+    );
+  }
+
+  @Get('purchase-order/products')
+  @RequirePermissions({ entityType: PURCHASE_ORDER_AI_ENTITY, action: PURCHASE_ORDER_AI_ACTION })
+  @ApiOperation({ summary: 'Crear orden de compra con IA: buscar un producto a mano' })
+  purchaseOrderProducts(@Query('search') search: string, @Query('billing_branch_id') branchId: string, @Req() req) {
+    return this.purchaseAssistant.searchProducts(this.tenantId(req), search, branchId?.trim() || null);
+  }
+
+  @Post('purchase-order/review')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions({ entityType: PURCHASE_ORDER_AI_ENTITY, action: PURCHASE_ORDER_AI_ACTION })
+  @ApiOperation({ summary: 'Crear orden de compra con IA: unidades y último costo de los productos, y facturas ya capturadas' })
+  purchaseOrderReview(@Body() dto: PurchaseOrderAssistantReviewDto, @Req() req) {
+    return this.purchaseAssistant.review(this.tenantId(req), dto.vendor_id ?? null, dto.product_ids, dto.invoice_numbers);
+  }
+
+  @Post('purchase-order/learn')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions({ entityType: PURCHASE_ORDER_AI_ENTITY, action: PURCHASE_ORDER_AI_ACTION })
+  @ApiOperation({ summary: 'Crear orden de compra con IA: recordar qué producto es cada referencia del proveedor' })
+  purchaseOrderLearn(@Body() dto: PurchaseOrderAssistantLearnDto, @Req() req) {
+    return this.purchaseAssistant.learn(this.tenantId(req), dto.vendor_id, dto.items);
+  }
+
   private tenantId(req): string {
     return req.user.tenant_id ?? req.user.tenantId;
   }
@@ -190,5 +238,15 @@ function parseJsonArray<T>(raw: string | undefined): T[] {
     return Array.isArray(parsed) ? (parsed as T[]) : [];
   } catch {
     return [];
+  }
+}
+
+function parseJsonObject<T>(raw: string | undefined): Partial<T> {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Partial<T>) : {};
+  } catch {
+    return {};
   }
 }

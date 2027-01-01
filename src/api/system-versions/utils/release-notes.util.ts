@@ -164,7 +164,7 @@ export function changesFromSubjects(subjects: string[], scope: ReleaseScope, lim
 export const RELEASE_MODULES: Record<string, { label: string; codes: string[] }> = {
   customers: { label: 'Clientes', codes: ['customers'] },
   crm: { label: 'CRM', codes: ['leads'] },
-  'purchase-orders': { label: 'Órdenes de compra', codes: ['purchase_orders', 'purchase_order_real_cost'] },
+  'purchase-orders': { label: 'Órdenes de compra', codes: ['purchase_orders', 'purchase_order_real_cost', 'purchase_order_ai'] },
   vendors: { label: 'Proveedores', codes: ['vendors'] },
   'sales-orders': { label: 'Órdenes de venta', codes: ['sales_orders'] },
   sales: { label: 'Ventas', codes: ['sales_orders', 'pos', 'pos-shifts', 'pos-configuration', 'global_discounts'] },

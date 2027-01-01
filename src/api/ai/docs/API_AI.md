@@ -1,5 +1,16 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-31 — Órdenes de compra con IA
+
+Permiso `purchase_order_ai:Create` (módulo `purchase_order_ai`). Por ahora solo Maderería, en los roles Dirección y Administración.
+
+- `POST ai/purchase-order/turn` (multipart: `message`, `history`, `draft`, `vendor_id`, `billing_branch_id`, `files`): lee el documento y devuelve proveedor, moneda, facturas, pedimento, renglones y gastos. No guarda nada.
+- `GET ai/purchase-order/products`: búsqueda manual.
+- `POST ai/purchase-order/review`: unidades y último costo de cada producto con el proveedor, y facturas que ya están en otra orden.
+- `POST ai/purchase-order/learn`: recuerda qué producto es cada referencia. Se guarda en `ai_order_aliases` con `customer_id = vendor:<id>`.
+- Lo común con ventas está en `services/order-assistant.base.ts`.
+- `utils/measure-match.util.ts`: en compras las medidas cuentan. El nombre idéntico se elige solo; otra medida queda como opción. Ventas no cambia.
+
 ## 2026-12-30 — Unidades de la lista del cliente
 
 - `POST ai/sales-order/units` (`customer_id`, `product_ids` hasta 200): unidades de cada producto, la base primero, con `in_list` si tienen precio en la lista del cliente. Permiso `sales_orders:Create`.
