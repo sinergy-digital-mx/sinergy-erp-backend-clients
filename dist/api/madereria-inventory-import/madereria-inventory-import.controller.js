@@ -45,6 +45,7 @@ let MadereriaInventoryImportController = class MadereriaInventoryImportControlle
             fiscalConfigurationId: dto.fiscal_configuration_id,
             billingBranchId: dto.billing_branch_id,
             warehouseId: dto.warehouse_id,
+            stockMode: dto.stock_mode,
             file,
         });
     }
@@ -103,6 +104,7 @@ __decorate([
                 fiscal_configuration_id: { type: 'string', format: 'uuid' },
                 billing_branch_id: { type: 'string', format: 'uuid' },
                 warehouse_id: { type: 'string', format: 'uuid' },
+                stock_mode: { type: 'string', enum: ['add', 'replace'] },
             },
         },
     }),
@@ -128,7 +130,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)('warehouses/:warehouseId/stock'),
     (0, require_permissions_decorator_1.RequirePermission)(madereria_inventory_import_constants_1.ENTITY_CODE, 'Create'),
-    (0, swagger_1.ApiOperation)({ summary: 'Existencia que ya tiene el almacén (importar la suma)' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Existencia que ya tiene el almacén (se pregunta si sumar o reemplazar)' }),
     __param(0, (0, common_1.Param)('warehouseId', common_1.ParseUUIDPipe)),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),

@@ -32,6 +32,7 @@ const uom_catalog_entity_1 = require("../../entities/uom-catalog/uom-catalog.ent
 const inventory_batch_entity_1 = require("../../entities/purchase-orders/inventory-batch.entity");
 const inventory_stock_ledger_movement_type_enum_1 = require("../../entities/inventory/inventory-stock-ledger-movement-type.enum");
 const inventory_stock_ledger_service_1 = require("../inventory/services/inventory-stock-ledger.service");
+const inventory_stock_ledger_valuation_service_1 = require("../inventory/services/inventory-stock-ledger-valuation.service");
 const batch_number_generator_service_1 = require("../purchase-orders/services/batch-number-generator.service");
 const madereria_inventory_import_constants_1 = require("./madereria-inventory-import.constants");
 const excel_inventory_parser_1 = require("./excel-inventory.parser");
@@ -44,15 +45,17 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
     warehouseRepository;
     batchNumberGenerator;
     stockLedger;
+    valuation;
     organizationReset;
     logger = new common_1.Logger(MadereriaInventoryImportService_1.name);
-    constructor(dataSource, fiscalRepository, branchRepository, warehouseRepository, batchNumberGenerator, stockLedger, organizationReset) {
+    constructor(dataSource, fiscalRepository, branchRepository, warehouseRepository, batchNumberGenerator, stockLedger, valuation, organizationReset) {
         this.dataSource = dataSource;
         this.fiscalRepository = fiscalRepository;
         this.branchRepository = branchRepository;
         this.warehouseRepository = warehouseRepository;
         this.batchNumberGenerator = batchNumberGenerator;
         this.stockLedger = stockLedger;
+        this.valuation = valuation;
         this.organizationReset = organizationReset;
     }
     assertOrganization(organizationId) {
@@ -74,6 +77,9 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
         if (!rows.length) {
             throw new common_1.BadRequestException('El Excel no tiene renglones de inventario');
         }
+        if (!params.stockMode && (await this.getWarehouseStock(warehouse.id, params.organizationId)).batches > 0) {
+            throw new common_1.BadRequestException('Este almacén ya tiene existencia. Recarga la página y elige si se suma o se reemplaza.');
+        }
         if (this.organizationReset.isRunning()) {
             throw new common_1.BadRequestException('Se están borrando los datos de prueba. Espera a que termine.');
         }
@@ -92,6 +98,7 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
                 userId: params.userId,
                 warehouse,
                 rows,
+                stockMode: params.stockMode ?? 'add',
             }).catch((err) => {
                 this.logger.error(`Import job ${job.id} failed`, err);
                 (0, import_job_store_1.updateImportJob)(job.id, {
@@ -140,6 +147,7 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
             userId: params.userId,
             warehouse,
             rows,
+            stockMode: 'add',
         });
     }
     async runImportJob(jobId, params) {
@@ -154,6 +162,8 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
                 userId: params.userId,
                 warehouse: params.warehouse,
                 rows: params.rows,
+                stockMode: params.stockMode,
+                onReplacing: () => (0, import_job_store_1.updateImportJob)(jobId, { current_sku: null, message: 'Dejando en cero la existencia anterior…' }),
                 onProgress: (processed, total, sku) => {
                     (0, import_job_store_1.updateImportJob)(jobId, {
                         status: 'processing',
@@ -189,11 +199,12 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
             const uomCatalog = await this.ensureUomCatalog(manager, params.organizationId, params.rows);
             const result = this.emptyResult(params.warehouse, params.rows.length);
             result.uoms_created = uomCatalog.created;
+            const importedBatchIds = [];
             let processed = 0;
             for (const row of params.rows) {
                 try {
                     const rowResult = this.emptyResult(params.warehouse, 0);
-                    await manager.transaction((rowManager) => this.importRow(rowManager, {
+                    const batchId = await manager.transaction((rowManager) => this.importRow(rowManager, {
                         organizationId: params.organizationId,
                         userId: params.userId,
                         warehouseId: params.warehouse.id,
@@ -205,6 +216,8 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
                         result: rowResult,
                     }));
                     this.addRowResult(result, rowResult);
+                    if (batchId)
+                        importedBatchIds.push(batchId);
                 }
                 catch (error) {
                     this.logger.warn(`Renglón ${row.row_number} (${row.sku}): ${error instanceof Error ? error.message : error}`);
@@ -219,8 +232,63 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
                 processed += 1;
                 params.onProgress?.(processed, params.rows.length, row.sku);
             }
+            if (params.stockMode === 'replace') {
+                if (result.errors.length) {
+                    throw new common_1.BadRequestException(this.replaceCancelledMessage(result.errors));
+                }
+                params.onReplacing?.();
+                result.batches_replaced = await this.clearPreviousStock(manager, {
+                    organizationId: params.organizationId,
+                    userId: params.userId,
+                    warehouseId: params.warehouse.id,
+                    importedBatchIds: new Set(importedBatchIds),
+                });
+            }
             return result;
         });
+    }
+    replaceCancelledMessage(errors) {
+        const sample = errors.slice(0, 5).map((item) => `fila ${item.row_number} (${item.sku})`).join(', ');
+        const more = errors.length > 5 ? ` y ${errors.length - 5} más` : '';
+        return `No se cambió nada: no se pudo guardar ${sample}${more}. Corrige el archivo e impórtalo otra vez.`;
+    }
+    async clearPreviousStock(manager, ctx) {
+        const batches = await manager
+            .createQueryBuilder(inventory_batch_entity_1.InventoryBatch, 'batch')
+            .where('batch.tenant_id = :organizationId', { organizationId: ctx.organizationId })
+            .andWhere('batch.warehouse_id = :warehouseId', { warehouseId: ctx.warehouseId })
+            .andWhere('batch.available_quantity > 0')
+            .orderBy('batch.id', 'ASC')
+            .setLock('pessimistic_write')
+            .getMany();
+        const previous = batches.filter((batch) => !ctx.importedBatchIds.has(batch.id));
+        const start = Date.now();
+        const movements = new Map();
+        for (const batch of previous) {
+            const { unitCostMxn, unitSalePriceMxn } = await this.valuation.resolveFromBatchId(ctx.organizationId, batch.id, manager);
+            const key = `${batch.product_id}:${batch.uom_id}`;
+            const order = (movements.get(key) ?? 0) + 1;
+            movements.set(key, order);
+            await this.stockLedger.append({
+                tenantId: ctx.organizationId,
+                productId: batch.product_id,
+                warehouseId: batch.warehouse_id,
+                uomId: batch.uom_id,
+                inventoryBatchId: batch.id,
+                movementType: inventory_stock_ledger_movement_type_enum_1.InventoryStockLedgerMovementType.AUDIT_ADJUSTMENT,
+                quantityDelta: -Number(batch.available_quantity),
+                unitCostMxn,
+                unitSalePriceMxn,
+                occurredAt: new Date(start + order * 1000),
+                referenceType: 'inventory_batch',
+                referenceId: batch.id,
+                referenceFolio: batch.batch_number,
+                createdBy: ctx.userId,
+                notes: 'Existencia reemplazada por la importación de inventario',
+            }, manager);
+            await manager.update(inventory_batch_entity_1.InventoryBatch, { id: batch.id }, { available_quantity: 0 });
+        }
+        return previous.length;
     }
     emptyResult(warehouse, fileRows) {
         return {
@@ -234,6 +302,7 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
             costs_created: 0,
             costs_updated: 0,
             batches_created: 0,
+            batches_replaced: 0,
             sat_claves_saved: 0,
             uoms_created: [],
             skipped: [],
@@ -337,7 +406,7 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
                     ? 'Producto creado; cantidad 0, sin lote'
                     : 'Cantidad 0 o vacía, sin lote',
             });
-            return;
+            return null;
         }
         const batchNumber = await this.batchNumberGenerator.generateBatchNumber(ctx.warehouseId, ctx.organizationId, manager);
         const pedimentos = row.pedimentos ?? [];
@@ -375,6 +444,7 @@ let MadereriaInventoryImportService = MadereriaInventoryImportService_1 = class 
             notes: 'Importación de inventario',
         }, manager);
         result.batches_created += 1;
+        return batch.id;
     }
     async findProduct(manager, organizationId, row) {
         const repo = manager.getRepository(product_entity_1.Product);
@@ -613,6 +683,7 @@ exports.MadereriaInventoryImportService = MadereriaInventoryImportService = Made
         typeorm_2.Repository,
         batch_number_generator_service_1.BatchNumberGeneratorService,
         inventory_stock_ledger_service_1.InventoryStockLedgerService,
+        inventory_stock_ledger_valuation_service_1.InventoryStockLedgerValuationService,
         organization_reset_service_1.OrganizationResetService])
 ], MadereriaInventoryImportService);
 //# sourceMappingURL=madereria-inventory-import.service.js.map

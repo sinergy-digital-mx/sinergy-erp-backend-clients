@@ -3,7 +3,9 @@ import { FiscalConfiguration } from '../../entities/billing/fiscal-configuration
 import { BillingBranch } from '../../entities/billing/billing-branch.entity';
 import { Warehouse } from '../../entities/warehouse/warehouse.entity';
 import { InventoryStockLedgerService } from '../inventory/services/inventory-stock-ledger.service';
+import { InventoryStockLedgerValuationService } from '../inventory/services/inventory-stock-ledger-valuation.service';
 import { BatchNumberGeneratorService } from '../purchase-orders/services/batch-number-generator.service';
+import { StockMode } from './madereria-inventory-import.constants';
 import { ImportInventoryJob, ImportInventoryJobResult } from './import-job.store';
 import { OrganizationResetService } from './organization-reset.service';
 export type ImportInventoryResult = ImportInventoryJobResult;
@@ -14,9 +16,10 @@ export declare class MadereriaInventoryImportService {
     private readonly warehouseRepository;
     private readonly batchNumberGenerator;
     private readonly stockLedger;
+    private readonly valuation;
     private readonly organizationReset;
     private readonly logger;
-    constructor(dataSource: DataSource, fiscalRepository: Repository<FiscalConfiguration>, branchRepository: Repository<BillingBranch>, warehouseRepository: Repository<Warehouse>, batchNumberGenerator: BatchNumberGeneratorService, stockLedger: InventoryStockLedgerService, organizationReset: OrganizationResetService);
+    constructor(dataSource: DataSource, fiscalRepository: Repository<FiscalConfiguration>, branchRepository: Repository<BillingBranch>, warehouseRepository: Repository<Warehouse>, batchNumberGenerator: BatchNumberGeneratorService, stockLedger: InventoryStockLedgerService, valuation: InventoryStockLedgerValuationService, organizationReset: OrganizationResetService);
     assertOrganization(organizationId: string): void;
     startImportJob(params: {
         organizationId: string;
@@ -24,6 +27,7 @@ export declare class MadereriaInventoryImportService {
         fiscalConfigurationId: string;
         billingBranchId: string;
         warehouseId: string;
+        stockMode?: StockMode;
         file: Express.Multer.File;
     }): Promise<ImportInventoryJob>;
     getJobStatus(jobId: string, organizationId: string): ImportInventoryJob;
@@ -41,6 +45,8 @@ export declare class MadereriaInventoryImportService {
     }): Promise<ImportInventoryResult>;
     private runImportJob;
     private executeImport;
+    private replaceCancelledMessage;
+    private clearPreviousStock;
     private emptyResult;
     private addRowResult;
     private assertExcelFile;

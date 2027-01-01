@@ -10030,9 +10030,9 @@
       "at": "2026-12-31T18:50:13-08:00",
       "scope": "both",
       "message": "Importación de inventario: ahora pregunta si la existencia del almacén se suma o se reemplaza",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.532",
+      "shippedAt": "2026-12-31T19:39:47-08:00",
       "module": "inventory",
       "requires": [
         "madereria_inventory_import"

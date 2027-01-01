@@ -1,42 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.469:0.0.469-1797716233986",
-    "version": "0.0.469",
-    "buildId": "0.0.469-1797716233986",
-    "channel": "frontend",
-    "title": "Versión 0.0.469",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Listas de precios por sucursal (submódulo «Listas por sucursal», solo La Góndola): una lista puede ser de una sucursal y en su punto de venta sale primero. Sucursal Otay creada.",
-        "module": "settings",
-        "moduleLabel": "Configuración",
-        "requires": [
-          "price_lists_by_branch"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-19T21:37:13.986Z"
-  },
-  {
-    "releaseKey": "backend:0.0.433:0.0.433-backend-1797716272488",
-    "version": "0.0.433",
-    "buildId": "0.0.433-backend-1797716272488",
-    "channel": "backend",
-    "title": "Versión 0.0.433",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en productos"
-      }
-    ],
-    "releasedAt": "2026-12-19T21:37:52.488Z"
-  },
-  {
     "releaseKey": "frontend:0.0.470:0.0.470-1797716767290",
     "version": "0.0.470",
     "buildId": "0.0.470-1797716767290",
@@ -4105,5 +4068,38 @@
       }
     ],
     "releasedAt": "2027-01-01T02:45:07.242Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.573:0.0.573-1798774709558",
+    "version": "0.0.573",
+    "buildId": "0.0.573-1798774709558",
+    "channel": "frontend",
+    "title": "Versión 0.0.573",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Importación de inventario: ahora pregunta si la existencia del almacén se suma o se reemplaza",
+        "module": "inventory",
+        "moduleLabel": "Inventario",
+        "requires": [
+          "madereria_inventory_import"
+        ]
+      }
+    ],
+    "releasedAt": "2027-01-01T03:38:29.558Z"
+  },
+  {
+    "releaseKey": "backend:0.0.532:0.0.532-backend-1798774755175",
+    "version": "0.0.532",
+    "buildId": "0.0.532-backend-1798774755175",
+    "channel": "backend",
+    "title": "Versión 0.0.532",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Maderería: la importación de inventario pregunta si suma o reemplaza la existencia"
+      }
+    ],
+    "releasedAt": "2027-01-01T03:39:15.175Z"
   }
 ]

@@ -19,6 +19,7 @@ export type ImportInventoryJobResult = {
     costs_created: number;
     costs_updated: number;
     batches_created: number;
+    batches_replaced: number;
     sat_claves_saved: number;
     uoms_created: string[];
     skipped: Array<{

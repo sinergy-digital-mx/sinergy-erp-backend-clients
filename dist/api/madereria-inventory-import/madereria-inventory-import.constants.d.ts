@@ -7,3 +7,5 @@ export declare const MODULE_NAME = "Madereria Importacion Inventario";
 export declare const DEFAULT_IVA_PERCENTAGE = 8;
 export declare const DEFAULT_IEPS_PERCENTAGE = 0;
 export declare const DEFAULT_UOM_NAME = "Pieza";
+export declare const STOCK_MODES: readonly ["add", "replace"];
+export type StockMode = (typeof STOCK_MODES)[number];
