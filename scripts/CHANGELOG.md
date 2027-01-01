@@ -6,13 +6,15 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **31 dic** · Órdenes de compra · Órdenes de compra con IA: se corrigió el error que rechazaba las imágenes y documentos
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.531 · 31 dic
+
+- Órdenes de compra · Órdenes de compra con IA: se corrigió el error que rechazaba las imágenes y documentos
 
 #### Versión 0.0.530 · 31 dic
 

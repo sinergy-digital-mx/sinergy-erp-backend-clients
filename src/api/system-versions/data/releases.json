@@ -1,42 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.468:0.0.468-1797669566584",
-    "version": "0.0.468",
-    "buildId": "0.0.468-1797669566584",
-    "channel": "frontend",
-    "title": "Versión 0.0.468",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cotización con anticipo (razón social de anticipos solo en POS): Convertir a venta y Cancelar cotización se bloquean en el detalle; se hacen desde Punto de venta.",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones",
-        "requires": [
-          "advance_payments"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-19T08:39:26.584Z"
-  },
-  {
-    "releaseKey": "backend:0.0.432:0.0.432-backend-1797669606216",
-    "version": "0.0.432",
-    "buildId": "0.0.432-backend-1797669606216",
-    "channel": "backend",
-    "title": "Versión 0.0.432",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en facturación"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-12-19T08:40:06.216Z"
-  },
-  {
     "releaseKey": "frontend:0.0.469:0.0.469-1797716233986",
     "version": "0.0.469",
     "buildId": "0.0.469-1797716233986",
@@ -4112,5 +4075,35 @@
       }
     ],
     "releasedAt": "2027-01-01T02:38:06.692Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.572:0.0.572-1798771463808",
+    "version": "0.0.572",
+    "buildId": "0.0.572-1798771463808",
+    "channel": "frontend",
+    "title": "Versión 0.0.572",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Órdenes de compra con IA: se corrigió el error que rechazaba las imágenes y documentos",
+        "module": "purchase-orders",
+        "moduleLabel": "Órdenes de compra"
+      }
+    ],
+    "releasedAt": "2027-01-01T02:44:23.808Z"
+  },
+  {
+    "releaseKey": "backend:0.0.531:0.0.531-backend-1798771507242",
+    "version": "0.0.531",
+    "buildId": "0.0.531-backend-1798771507242",
+    "channel": "backend",
+    "title": "Versión 0.0.531",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Órdenes de compra con IA: formato de respuesta dentro del límite del proveedor"
+      }
+    ],
+    "releasedAt": "2027-01-01T02:45:07.242Z"
   }
 ]

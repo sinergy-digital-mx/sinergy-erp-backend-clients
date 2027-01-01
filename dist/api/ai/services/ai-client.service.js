@@ -144,7 +144,10 @@ let AiClientService = AiClientService_1 = class AiClientService {
                 return new common_1.BadRequestException('La cuenta de IA no tiene saldo. Recárgala en console.anthropic.com.');
             }
             this.logger.warn(`Solicitud a IA rechazada: ${message}`);
-            return new common_1.BadRequestException('La IA no aceptó la imagen. Toma otra foto (JPG o PNG, menos de 5 MB).');
+            if (/image|pdf|document/i.test(message)) {
+                return new common_1.BadRequestException('La IA no aceptó el archivo. Súbelo otra vez como JPG, PNG o PDF de menos de 5 MB.');
+            }
+            return new common_1.BadGatewayException('La IA rechazó la solicitud por un error del sistema. Avisa a soporte.');
         }
         if (error instanceof Sdk.APIConnectionError) {
             return new common_1.ServiceUnavailableException('No se pudo conectar con la IA. Intenta otra vez.');
