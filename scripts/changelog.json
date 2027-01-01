@@ -10014,6 +10014,16 @@
       "version": "0.0.530",
       "shippedAt": "2026-12-31T18:38:37-08:00",
       "module": "purchase-orders"
+    },
+    {
+      "id": "20261231-184138",
+      "at": "2026-12-31T18:41:38-08:00",
+      "scope": "backend",
+      "message": "Órdenes de compra con IA: se corrigió el error que rechazaba las imágenes y documentos",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "purchase-orders"
     }
   ]
 }

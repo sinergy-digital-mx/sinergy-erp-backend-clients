@@ -1,5 +1,11 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-31 — Límite del formato de respuesta
+
+- El proveedor acepta máximo 16 campos con tipos combinados (`anyOf`) por solicitud; compras pedía 18 y todo se rechazaba con 400. Ahora los textos sin dato llegan como `""`.
+- `utils/schema-limits.spec.ts` revisa los `*_SCHEMA` de la IA.
+- Un rechazo que no es por el archivo ya no dice «no aceptó la imagen».
+
 ## 2026-12-31 — Órdenes de compra con IA
 
 Permiso `purchase_order_ai:Create` (módulo `purchase_order_ai`). Por ahora solo Maderería, en los roles Dirección y Administración.
